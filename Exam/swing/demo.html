@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java Swing editor</title>
+<style>
+:root{--bg:#f2f5f1;--ink:#14231c;--mut:#4f6158;--g:#1f7a4d;--g2:#dcebe1;--line:#c9d8cf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h1{margin:0 0 4px;font-size:24px}
+.sub{color:var(--mut);margin:0 0 16px}
+.task{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px}
+.task ul{margin:6px 0 0;padding-left:20px}
+.log{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;
+     font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mut)}
+code{font:13.5px Consolas,monospace;background:var(--g2);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Java Swing editor</h1>
+  <p class="sub">The code is compiled by the Java 8 compiler and runs in this page. The first run
+    downloads Java into the browser and takes longer; the next ones are faster.</p>
+
+  <div class="task">
+    <b>Exercise.</b> Complete the window <code>Campus Library</code>:
+    <ul>
+      <li>600 × 400, centred on the screen, it does not close by itself;</li>
+      <li>a field for the title of a book and a button <code>Borrow</code>;</li>
+      <li>a click on the button shows the title in a message box.</li>
+    </ul>
+  </div>
+
+  <div id="ide"></div>
+  <div class="log" id="log">The result of each compilation is shown here (what the exam page will record).</div>
+</main>
+
+<script src="swing-ide.js"></script>
+<script>
+var START = [
+'import javax.swing.*;',
+'import java.awt.*;',
+'',
+'public class Library extends JFrame {',
+'',
+'    private JTextField title = new JTextField(20);',
+'    private JButton borrow = new JButton("Borrow");',
+'',
+'    public Library() {',
+'        setTitle("Campus Library");',
+'        setSize(600, 400);',
+'        setLocationRelativeTo(null);',
+'        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);',
+'',
+'        JPanel p = new JPanel(new FlowLayout());',
+'        p.add(new JLabel("Book:"));',
+'        p.add(title);',
+'        p.add(borrow);',
+'        add(p, BorderLayout.NORTH);',
+'',
+'        borrow.addActionListener(e ->',
+'            JOptionPane.showMessageDialog(this, "You borrow: " + title.getText()));',
+'    }',
+'',
+'    public static void main(String[] args) {',
+'        SwingUtilities.invokeLater(() -> new Library().setVisible(true));',
+'        System.out.println("The window is open.");',
+'    }',
+'}',
+''].join('\n');
+
+var ide = SwingIDE.create(document.getElementById('ide'), {
+  code: START,
+  onCompile: function (r) {
+    document.getElementById('log').textContent =
+      (r.ok ? 'Compiles ✔' : (r.failed ? 'Java did not start' : r.errorCount + ' error(s)')) +
+      '  ·  file ' + r.fileName + '  ·  main ' + r.mainClass + '  ·  ' + r.time + ' s' +
+      (r.errors.length ? '\n' + r.errors.map(function (e) {
+        return 'line ' + e.line + ': ' + e.message; }).join('\n') : '');
+  }
+});
+</script>
+</body>
+</html>
