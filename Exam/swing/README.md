@@ -42,12 +42,20 @@ The student can also press **Ctrl+Enter** to compile and run.
 
 ## How it works
 
-1. The module writes the code in a frame that loads `swing-runner.html`.
-2. That page starts Java in the browser with **CheerpJ** (from `cjrtnc.leaningtech.com`).
-3. Java runs `ExamRunner`: it compiles the file with `javac` into a new folder, sends the
-   messages of the compiler back to the page, then calls the `main` method. The Swing windows
-   are drawn in the frame.
-4. Each run loads the frame again, so it always starts from a clean Java.
+1. When the page opens, the module loads `swing-runner.html` in a frame, and that page starts
+   Java in the browser with **CheerpJ** (from `cjrtnc.leaningtech.com`). The status says
+   *Preparing Java…*, then *Ready*. The student can already write.
+2. Java runs `ExamRunner`. It compiles a small class to load the compiler, then **stays alive**
+   and waits for the next job.
+3. Each click hands the code to that Java: it compiles it with `javac` into a new folder, sends
+   the messages of the compiler back, closes the windows of the earlier run, and calls `main`.
+   The Swing windows are drawn in the frame.
+4. `System.exit` (for example a window with `EXIT_ON_CLOSE` that is closed) closes the windows
+   of the program, but Java stays alive for the next run. If Java stops anyway, the frame is
+   loaded again at the next click.
+
+Only the first start is slow (Java is downloaded and the compiler is loaded). After that, a
+compilation takes a few seconds or less.
 
 ## Things to know
 
@@ -68,8 +76,10 @@ The student can also press **Ctrl+Enter** to compile and run.
 
 Tested here with the real Java 8: the compiler in `javac8.jar` and `ExamRunner` (errors, compile
 only, a Swing window that opens with the right title and size, a program that crashes, a wrong
-class name for `main`). The module and the runner page were tested in Chromium, with the Java
-calls going to the real Java 8 instead of CheerpJ.
+class name for `main`, several jobs in the same Java, `System.exit` that does not stop Java).
+The module and the runner page were tested in Chromium, with the Java calls going to the real
+Java 8 instead of CheerpJ: one Java for every click, the window area given to Java at its real
+size, and the slower mode used when Java cannot wait for jobs.
 
 **Not tested yet: CheerpJ itself**, because its address was blocked where this was built.
 Open `demo.html` on GitHub Pages and press **Compile and run** to check it on a real machine.

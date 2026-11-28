@@ -23,9 +23,12 @@
  *   options.windowHeight height of the window area in px (default 420)
  *   options.readOnly    true = the code cannot be changed
  *   options.runnerUrl   address of swing-runner.html (default: next to this script)
+ *   options.preload     false = do not start Java before the first click (default: start it
+ *                       at once, so the first compilation is faster)
  *   options.onChange(code)       at every change of the code
  *   options.onCompile(result)    after every compilation (see result below)
- *   options.onStatus(state)      'starting' 'compiling' 'compiled' 'errors' 'running' 'ended' 'failed'
+ *   options.onStatus(state)      'preparing' 'ready' 'starting' 'compiling' 'compiled' 'errors'
+ *                                'running' 'ended' 'failed'
  *
  * ide.getCode() / ide.setCode(text)
  * ide.run()      compile, and run if it compiles   -> Promise<result>
@@ -52,7 +55,9 @@ var CSS = [
 '.swi{--swg:#1f7a4d;--swg2:#dcebe1;--swl:#c9d8cf;--swm:#4f6158;--swb:#b3261e;--swb2:#fbe3e0;',
 '  --swd:#0f1d16;border:1px solid var(--swl);border-radius:12px;background:#fff;color:#14231c;',
 '  font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column}',
+'.swi{position:relative}',
 '.swi *{box-sizing:border-box}',
+'.swi-off{position:absolute!important;left:-99999px;top:0;width:100%;visibility:hidden}',
 '.swi-bar{display:flex;gap:8px;align-items:center;padding:7px 10px;background:var(--swd);color:#e6f2ea;flex-wrap:wrap}',
 '.swi-file{font:700 13px Consolas,"Courier New",monospace;background:#ffffff1a;border-radius:7px;padding:3px 9px}',
 '.swi-sp{flex:1}',
@@ -82,6 +87,7 @@ var CSS = [
 '.swi-pane{position:relative;background:#fff}',
 '.swi-pane[hidden]{display:none}',
 '.swi-win iframe{display:block;width:100%;height:100%;border:0;background:#e9eef0}',
+'.swi-ph[hidden]{display:none!important}',
 '.swi-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--swm);text-align:center;padding:20px;background:#e9eef0}',
 '.swi-msg{overflow:auto;padding:4px 0}',
 '.swi-err{padding:8px 12px;border-top:1px solid var(--swl);cursor:pointer}',
@@ -229,7 +235,6 @@ function create(host, opt) {
 
   var frame = document.createElement('iframe');
   frame.title = 'Java window';
-  frame.hidden = true;
   win.insertBefore(frame, ph);
   FRAMES.push(frame);
 
@@ -305,11 +310,12 @@ function create(host, opt) {
     ta.scrollTop = Math.max(0, (n - 4) * 21);
   }
 
-  /* ---- tabs ---- */
+  /* ---- tabs. The window pane is moved out of sight, never hidden: a hidden frame has
+     no size, and Java would draw the windows in a screen of 0 x 0. ---- */
   function tab(t) {
     Array.prototype.forEach.call(root.querySelectorAll('.swi-tabs [data-t]'), function (b) {
       b.classList.toggle('on', b.dataset.t === t); });
-    win.hidden = t !== 'win'; msg.hidden = t !== 'msg'; out.hidden = t !== 'out';
+    win.classList.toggle('swi-off', t !== 'win'); msg.hidden = t !== 'msg'; out.hidden = t !== 'out';
   }
   Array.prototype.forEach.call(root.querySelectorAll('.swi-tabs [data-t]'), function (b) {
     b.onclick = function () { tab(b.dataset.t); }; });
@@ -317,14 +323,16 @@ function create(host, opt) {
   q('.swi-close').onclick = function () { root.classList.remove('swi-full'); };
 
   /* ---- status ---- */
-  var LABEL = { starting: 'Starting Java…', compiling: 'Compiling…', compiled: 'Compiled ✔',
-                errors: 'Errors', running: 'Running', ended: 'Program ended', failed: 'Java did not start' };
+  var LABEL = { preparing: 'Preparing Java…', ready: 'Ready', starting: 'Starting Java…',
+                compiling: 'Compiling…', compiled: 'Compiled ✔', errors: 'Errors', running: 'Running',
+                ended: 'Program ended', failed: 'Java did not start' };
   function state(s, extra) {
-    st.className = 'swi-st' + ({ compiled: ' ok', running: ' ok', errors: ' bad', failed: ' bad',
-                                 starting: ' busy', compiling: ' busy' }[s] || '');
+    st.className = 'swi-st' + ({ compiled: ' ok', running: ' ok', ready: ' ok', errors: ' bad', failed: ' bad',
+                                 starting: ' busy', compiling: ' busy', preparing: ' busy' }[s] || '');
     st.textContent = (LABEL[s] || s) + (extra || '');
     if (opt.onStatus) opt.onStatus(s);
   }
+  function secs(ms) { return (Math.round(ms / 100) / 10) + ' s'; }
   function tickClock() {
     clearInterval(clock);
     clock = setInterval(function () {
@@ -334,40 +342,77 @@ function create(host, opt) {
     }, 1000);
   }
 
-  /* ---- talking to the frame ---- */
+  /* ---- the frame where Java runs. Java starts once and takes job after job. ---- */
+  var seq = 0, hello = false, usable = false, waiting = null, warm = null, javaAt = 0, token = '';
+
+  /* every load of the frame has its own token: messages of an earlier load are ignored */
+  function load(first) {
+    hello = false; usable = false; waiting = first; javaAt = Date.now();
+    token = String(Date.now()) + Math.random().toString(36).slice(2, 7);
+    frame.src = runnerUrl + (runnerUrl.indexOf('?') < 0 ? '?' : '&') + 't=' + token;
+  }
+  function post(j) {
+    frame.contentWindow.postMessage({ sw: 1, type: 'job', id: j.id, files: j.files, main: j.main, run: j.run },
+                                    location.origin);
+  }
+  function dispatch(j) { if (hello && usable) post(j); else load(j); }
+  function mine(d) { return job && d.id === job.id; }
+
   function onMsg(e) {
-    if (e.source !== frame.contentWindow || !e.data || e.data.sw !== 1) return;
+    if (e.source !== frame.contentWindow || !e.data || e.data.sw !== 1 || e.data.load !== token) return;
     var d = e.data;
-    if (d.type === 'hello' && job) {
-      frame.contentWindow.postMessage({ sw: 1, type: 'job', files: job.files, main: job.main, run: job.run },
-                                      location.origin);
-    } else if (d.type === 'status') {
-      state(d.state);
-    } else if (d.type === 'compiled') {
-      finish(d);
-    } else if (d.type === 'running') {
-      ph.hidden = true; frame.hidden = false; state('running');
+    if (d.type === 'hello') {
+      hello = true; usable = true;
+      if (waiting) { post(waiting); waiting = null; }
+    } else if (d.type === 'java') {
+      javaReady = true;
     } else if (d.type === 'out') {
       out.textContent += d.text;
       out.scrollTop = out.scrollHeight;
+    } else if (d.type === 'exit' || d.type === 'error') {
+      usable = false;
+      if (busy && !job.compiled) {
+        var m = d.type === 'error' ? d.message : 'Java stopped. Press the button again.';
+        endBusy(); state('failed'); showFail(m); settle(fail(m));
+      } else if (d.type === 'exit' && job && job.run && self.result && self.result.ok) {
+        state('ended');
+      } else if (warm && !busy) {
+        state('failed'); showFail(d.message || 'Java stopped.');
+      }
+    } else if (warm && d.id === warm.id) {
+      if (d.type === 'compiled') {
+        if (!d.warm) usable = false;
+        warm = null; javaReady = true;
+        if (!busy) state('ready', ' · Java loaded in ' + secs(Date.now() - javaAt));
+      }
+    } else if (!mine(d)) {
+      return;
+    } else if (d.type === 'cold') {
+      load(job);
+    } else if (d.type === 'status') {
+      state(d.state === 'compiling' ? 'compiling' : 'starting');
+    } else if (d.type === 'compiled') {
+      if (!d.warm) usable = false;
+      finish(d);
+    } else if (d.type === 'running') {
+      ph.hidden = true; state('running');
     } else if (d.type === 'crash') {
       if (out.textContent.indexOf(d.text.split('\n')[0]) < 0) out.textContent += d.text;
       state('errors'); st.textContent = 'The program stopped (exception)';
       tab('out');
     } else if (d.type === 'nomain') {
       state('errors'); st.textContent = 'No main method'; out.textContent += d.text + '\n'; tab('out');
-    } else if (d.type === 'exit') {
-      state('ended', ' (code ' + d.exitCode + ')');
-    } else if (d.type === 'error') {
-      busy = false; clearTimeout(waitT); setButtons();
-      state('failed');
-      showFail(d.message);
-      settle(fail(d.message));
+    } else if (d.type === 'ended') {
+      state('ended');
+      ph.hidden = false;
+      ph.textContent = d.text + ' Press Compile and run to start it again.';
     }
   }
   window.addEventListener('message', onMsg);
+  var javaReady = false;
 
   function setButtons() { bRun.disabled = bComp.disabled = busy; }
+  function endBusy() { busy = false; clearTimeout(waitT); setButtons(); }
 
   function start(run) {
     if (busy) return job.promise;
@@ -375,32 +420,42 @@ function create(host, opt) {
     var fname = opt.fileName || info.fileName;
     var main = opt.mainClass || info.mainClass || '?';
     var p = new Promise(function (res) {
-      job = { files: [{ name: fname, code: code }], main: main, run: run, code: code, resolve: res,
-              fileName: fname, done: false };
+      job = { id: 'j' + (++seq), files: [{ name: fname, code: code }], main: main, run: run, code: code,
+              resolve: res, fileName: fname, done: false, compiled: false };
     });
     job.promise = p;
     busy = true; t0 = Date.now(); setButtons();
     bad = {}; lines();
-    out.textContent = '';
     q('.swi-n').textContent = '';
-    state('starting'); tickClock();
-    frame.hidden = true;
-    ph.hidden = false;
-    ph.textContent = run ? 'Starting Java…' : 'Compiling only. Press Compile and run to see the window.';
-    frame.src = runnerUrl + (runnerUrl.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
-    clearTimeout(waitT);
-    waitT = setTimeout(function () {
-      if (!busy) return;
-      busy = false; setButtons(); state('failed');
-      var m = 'Java did not answer after 3 minutes. Check the internet connection, then try again.';
-      showFail(m); settle(fail(m));
-    }, 180000);
+    state(javaReady && usable ? 'compiling' : 'starting'); tickClock();
+    if (run) {
+      out.textContent = '';
+      tab('win');
+      ph.hidden = false;
+      ph.textContent = javaReady && usable ? 'Compiling…'
+        : 'Starting Java… The first time takes longer: Java is downloaded into the browser.';
+    }
+    dispatch(job);
+    armTimer(job);
     return p;
   }
 
-  function finish(d) {
+  function armTimer(j) {
     clearTimeout(waitT);
-    busy = false; setButtons();
+    waitT = setTimeout(function () {
+      if (!busy || job !== j) return;
+      if (javaReady && !j.retried) {            /* a Java that was alive stopped answering */
+        j.retried = true; load(j); armTimer(j); return;
+      }
+      endBusy(); state('failed');
+      var m = 'Java did not answer. Check the internet connection, then try again.';
+      showFail(m); settle(fail(m));
+    }, javaReady ? 90000 : 240000);
+  }
+
+  function finish(d) {
+    job.compiled = true;
+    endBusy();
     var errs = parseErrors(d.raw);
     bad = {};
     errs.forEach(function (x) { bad[x.line] = (bad[x.line] ? bad[x.line] + '\n' : '') + x.message; });
@@ -411,12 +466,16 @@ function create(host, opt) {
     self.result = r;
     drawMsg(r);
     if (r.ok) {
-      state('compiled');
-      if (job.run) { ph.textContent = 'Compiled. Starting the program…'; tab('win'); }
+      state('compiled', ' · ' + secs(Date.now() - t0));
+      if (job.run) {
+        ph.textContent = 'Compiled. Starting the program…';
+        tab('win');
+        if (!d.warm) setTimeout(function () { ph.hidden = true; }, 2500);
+      }
     } else {
       state('errors', ': ' + r.errorCount);
       q('.swi-n').textContent = r.errorCount;
-      ph.hidden = false; frame.hidden = true;
+      ph.hidden = false;
       ph.textContent = 'It does not compile. Read the messages of the compiler.';
       tab('msg');
     }
@@ -431,7 +490,7 @@ function create(host, opt) {
              mainClass: job.main, code: job.code, time: 0 };
   }
   function showFail(m) {
-    ph.hidden = false; frame.hidden = true; ph.textContent = m;
+    ph.hidden = false; ph.textContent = m;
     msg.innerHTML = '<div class="swi-raw"></div>'; msg.firstChild.textContent = m;
   }
 
@@ -478,6 +537,13 @@ function create(host, opt) {
     host.innerHTML = '';
   };
   lines();
+  if (opt.preload !== false) {
+    warm = { id: 'w' + (++seq), run: false, main: '-',
+             files: [{ name: 'Warm.java', code: 'import javax.swing.*;\nimport java.awt.*;\n' +
+               'public class Warm { JFrame f = new JFrame("x"); JButton b = new JButton("y"); }\n' }] };
+    state('preparing');
+    load(warm);
+  }
   return self;
 }
 
