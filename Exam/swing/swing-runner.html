@@ -6,24 +6,20 @@
 <meta name="robots" content="noindex">
 <title>Java runner</title>
 <!--
-  Runs inside the frame made by swing-ide.js. One load of this page = one Java:
-  it compiles the files it is given, then runs them, and the Swing windows are drawn here.
-  The page is loaded again for every run, so each run starts from a clean Java.
-  Java runs in the browser with CheerpJ (https://cheerpj.com).
+  Runs inside the frame made by swing-ide.js. Java starts once (CheerpJ) and stays alive:
+  each job (compile, or compile and run) is handed to the Java that is already running,
+  so the compiler is warm and fast after the first time. The Swing windows are drawn here.
+  If Java stops (or cannot wait for jobs), swing-ide.js loads this page again.
 -->
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#e9eef0;color:#14231c;
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e9eef0;color:#14231c;
   font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
-#display{position:absolute;inset:0}
-#idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
-  color:#4f6158;background:#e9eef0;z-index:2}
-#idle b{display:block;font-size:15px;color:#14231c;margin-bottom:4px}
+#display{position:absolute;left:0;top:0;width:100%;height:100%}
 #console{display:none}
 </style>
 </head>
 <body>
 <div id="display"></div>
-<div id="idle"><div><b id="ib">Java</b><span id="is">Waiting…</span></div></div>
 <pre id="console"></pre>
 <script>
 (function(){
@@ -35,67 +31,94 @@ var CHEERPJ = 'https://cjrtnc.leaningtech.com/3.0/cj3loader.js';
 /* CheerpJ sees the web server under /app/ */
 var JAR = '/app' + new URL('javac8.jar', location.href).pathname;
 var me = (parent !== window) ? parent : null;
-var stamp = Date.now(), LOG = '/files/swing-' + stamp + '.log', OUT = '/files/swing-' + stamp;
-var compiledSent = false, phase = 'wait';
+var LOAD = new URLSearchParams(location.search).get('t') || '';
+var stamp = Date.now(), started = false, booting = false, alive = false, viaNative = false;
+var queue = [], waiter = null, jobs = {}, t0 = 0, pend = [];
 
 function $(i){ return document.getElementById(i); }
-function idle(b, s){ $('ib').textContent = b; $('is').textContent = s || ''; $('idle').hidden = false; }
 function send(type, data){
   if (!me) return;
-  var m = { sw: 1, type: type };
+  var m = { sw: 1, type: type, load: LOAD };
   for (var k in (data || {})) m[k] = data[k];
   me.postMessage(m, location.origin);
 }
+if (!me) { document.body.textContent = 'This page is used by swing-ide.js inside a frame.'; return; }
 
-if (!me) { idle('Java runner', 'This page is used by swing-ide.js inside a frame.'); return; }
+function clean(t){ return String(t || '').replace(/\/str\/j[\w-]+\//g, '').replace(/\s+$/, ''); }
+function split(text){ var i = text.indexOf('\n'); return i < 0 ? [text, ''] : [text.slice(0, i), text.slice(i + 1)]; }
 
 /* ---- what Java tells the page (ExamRunner.report) ---- */
 function fromJava(kind, text){
   kind = String(kind); text = text == null ? '' : String(text);
-  if (kind === 'compiled') {
-    var nl = text.indexOf('\n');
-    compiled(Number(text.slice(0, nl)), text.slice(nl + 1));
-  } else if (kind === 'running') {
-    phase = 'run'; $('idle').hidden = true; send('running', { mainClass: text });
-  } else if (kind === 'out') {
-    send('out', { text: text });
-  } else if (kind === 'crash') {
-    send('crash', { text: text });
-  } else if (kind === 'nomain') {
-    idle('No main method', text); send('nomain', { text: text });
-  }
+  if (kind === 'out') { send('out', { text: text }); return; }
+  if (kind === 'start') { viaNative = true; send('java', { ms: Date.now() - t0 }); flush(); return; }
+  var p = split(text), id = p[0];
+  if (kind === 'compiled') { var q = split(p[1]); compiled(id, Number(q[0]), q[1], true); }
+  else if (kind === 'running') send('running', { id: id, mainClass: p[1] });
+  else if (kind === 'crash') send('crash', { id: id, text: p[1] });
+  else if (kind === 'nomain') send('nomain', { id: id, text: p[1] });
+  else if (kind === 'ended') send('ended', { id: id, text: p[1] });
 }
-function compiled(rc, text){
-  if (compiledSent) return;
-  compiledSent = true;
-  text = clean(text);
-  if (rc !== 0) idle('It does not compile', 'Read the messages of the compiler.');
-  else if (phase !== 'run') idle('Compiled', '');
-  send('compiled', { ok: rc === 0, exitCode: rc, raw: text });
+function compiled(id, rc, text, nat){
+  var j = jobs[id];
+  if (!j || j.done) return;
+  j.done = true;
+  send('compiled', { id: id, ok: rc === 0, exitCode: rc, raw: clean(text), warm: !!nat,
+                     ms: Date.now() - j.at });
+  if (!nat) flush();
 }
-function clean(t){ return String(t || '').split('/str/').join('').replace(/\s+$/, ''); }
 
-/* ---- if report() is not available: read the log file ---- */
-function pollLog(n){
-  if (compiledSent || n > 600) return;
-  var get = window.cjFileBlob ? cjFileBlob(LOG) : Promise.reject();
-  Promise.resolve(get).then(function(b){ return b.text(); }).then(function(t){
+/* jobs that came while Java was starting */
+function flush(){
+  booting = false;
+  var p = pend; pend = [];
+  p.forEach(function(d){
+    if (alive && viaNative) more(d); else send('cold', { id: String(d.id) });
+  });
+}
+
+/* ---- if report() is not available: read the log file of the first job ---- */
+function readLog(id){
+  var j = jobs[id];
+  if (!j || j.done) return Promise.resolve(true);
+  var get = window.cjFileBlob ? cjFileBlob(j.log) : Promise.reject();
+  return Promise.resolve(get).then(function(b){ return b.text(); }).then(function(t){
     var m = /\n@@exit (-?\d+)\s*$/.exec(t);
-    if (m) compiled(Number(m[1]), t.slice(0, m.index));
-    else setTimeout(function(){ pollLog(n + 1); }, 400);
-  }, function(){ setTimeout(function(){ pollLog(n + 1); }, 400); });
+    if (m) compiled(id, Number(m[1]), t.slice(0, m.index), false);
+    return !!m;
+  }, function(){ return false; });
+}
+function pollLog(id, n){
+  if (n > 900) return;
+  readLog(id).then(function(done){ if (!done) setTimeout(function(){ pollLog(id, n + 1); }, 400); });
+}
+/* before saying that Java stopped, read the logs of the jobs that have no answer yet */
+function lastRead(){
+  return Promise.all(Object.keys(jobs).map(readLog));
 }
 
 /* ---- what the program prints, if it does not come through report() ---- */
 var seen = 0;
 new MutationObserver(function(){
   var t = $('console').textContent;
-  if (t.length <= seen) { seen = t.length; return; }
-  var add = t.slice(seen); seen = t.length;
-  if (phase === 'run' || compiledSent) send('out', { text: add, fallback: true });
+  if (t.length > seen) send('out', { text: t.slice(seen), fallback: true });
+  seen = t.length;
 }).observe($('console'), { childList: true, characterData: true, subtree: true });
 
-/* ---- one job ---- */
+/* ---- jobs ---- */
+function prepare(d){
+  var id = String(d.id), dir = '/str/j' + id + '/', enc = new TextEncoder(), paths = [];
+  d.files.forEach(function(f){
+    cheerpOSAddStringFile(dir + f.name, enc.encode(f.code));
+    paths.push(dir + f.name);
+  });
+  var j = { id: id, log: '/files/swing-' + stamp + '-' + id + '.log', out: '/files/swing-' + stamp + '-' + id,
+            main: d.run ? (d.main || '?') : '-', paths: paths, at: Date.now(), done: false };
+  jobs[id] = j;
+  return j;
+}
+function line(j){ return [j.id, j.log, j.out, j.main].concat(j.paths).join('\n'); }
+
 function load(src){
   return new Promise(function(ok, ko){
     var s = document.createElement('script');
@@ -105,42 +128,52 @@ function load(src){
   });
 }
 
-function start(job){
-  phase = 'start';
-  idle('Starting Java…', 'The first time can take a little while.');
-  send('status', { state: 'starting' });
+function boot(first){
+  started = true; booting = true; t0 = Date.now();
+  send('status', { id: first.id, state: 'starting' });
   load(CHEERPJ).then(function(){
     return cheerpjInit({
       status: 'none',
       natives: {
-        Java_ExamRunner_report: function(lib, kind, text){ fromJava(kind, text); }
+        Java_ExamRunner_report: function(lib, kind, text){ fromJava(kind, text); },
+        Java_ExamRunner_waitJob: function(lib){
+          return new Promise(function(res){
+            if (queue.length) res(queue.shift()); else waiter = res;
+          });
+        }
       }
     });
   }).then(function(){
+    alive = true;
     cheerpjCreateDisplay(-1, -1, $('display'));
-    var enc = new TextEncoder(), paths = [];
-    job.files.forEach(function(f){
-      var p = '/str/' + f.name;
-      cheerpOSAddStringFile(p, enc.encode(f.code));
-      paths.push(p);
-    });
-    phase = 'compile';
-    idle('Compiling…', '');
-    send('status', { state: 'compiling' });
-    setTimeout(function(){ pollLog(0); }, 1500);
-    var args = ['ExamRunner', JAR, LOG, OUT, job.run ? (job.main || '?') : '-'].concat(paths);
-    return cheerpjRunMain.apply(null, args);
+    var j = prepare(first);
+    send('status', { id: j.id, state: 'compiling' });
+    setTimeout(function(){ pollLog(j.id, 0); }, 1500);
+    return cheerpjRunMain.apply(null, ['ExamRunner', JAR, j.id, j.log, j.out, j.main].concat(j.paths));
   }).then(function(rc){
-    if (phase === 'run') { send('exit', { exitCode: rc }); idle('Program ended', 'Exit code ' + rc + '.'); }
+    alive = false;
+    return lastRead().then(function(){ flush(); send('exit', { exitCode: rc }); });
   }).catch(function(e){
-    idle('Java could not start', String(e && e.message || e));
+    alive = false; flush();
     send('error', { message: String(e && e.message || e) });
   });
 }
 
+function more(d){
+  var j = prepare(d);
+  send('status', { id: j.id, state: 'compiling' });
+  var s = line(j);
+  if (waiter) { var w = waiter; waiter = null; w(s); } else queue.push(s);
+}
+
 window.addEventListener('message', function(e){
   if (e.source !== me || e.origin !== location.origin || !e.data || e.data.sw !== 1) return;
-  if (e.data.type === 'job' && phase === 'wait') start(e.data);
+  var d = e.data;
+  if (d.type !== 'job') return;
+  if (!started) boot(d);
+  else if (alive && viaNative) more(d);
+  else if (booting) pend.push(d);
+  else send('cold', { id: String(d.id) });   /* this Java cannot take another job: reload */
 });
 send('hello');
 })();
