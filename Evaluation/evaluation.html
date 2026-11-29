@@ -88,8 +88,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 36px}
 <main class="wrap">
   <!-- not open yet -->
   <section class="card login hide" id="closed">
-    <h2>Not open yet</h2>
-    <p class="muted">The evaluation platform is not open yet. Come back later.</p>
+    <h2 id="closedT">Not open yet</h2>
+    <p class="muted" id="closedP">The evaluation platform is not open yet. Come back later.</p>
   </section>
 
   <!-- sign in -->
@@ -170,7 +170,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 36px}
 </main>
 <footer>Human&ndash;Computer Interaction &amp; NoSQL &middot; Prof. Izountar Yousra &middot; University of Algiers 1</footer>
 
-<script src="evaluation-config.js?v=2"></script>
+<script src="evaluation-config.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -321,6 +321,12 @@ function load(keepTab){
 function start(){
   show('app', false); show('who', false); show('closed', false);
   if (!API){ show('login', false); show('closed', true); return; }
+  if (window.EVAL_STUDENTS_OPEN === false){
+    setToken('');
+    $('closedT').textContent = 'Closed';
+    $('closedP').textContent = 'The evaluation platform is closed.';
+    show('login', false); show('closed', true); return;
+  }
   if (token()) { show('login', false); load(); } else show('login', true);
 }
 start();
