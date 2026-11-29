@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HCI Lab 4 (III) – Teacher solution and marking guide</title><style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{font:13px/1.5 "Segoe UI",Arial,sans-serif;color:#1f2937;max-width:860px;margin:0 auto;padding:16px}
+.warn{background:#b91c1c;color:#fff;padding:7px 12px;border-radius:8px;font-weight:700;margin-bottom:12px;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:11.5px;text-align:center}
+.hd .ar{direction:rtl;font-size:13px}
+.logo{font-weight:800;font-size:26px;color:#1e3a8a;line-height:1}.logo small{display:block;font-size:9px;color:#f97316;font-weight:700}
+.bar{background:#f97316;height:22px;margin:10px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.meta{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+h1{font-size:19px;margin:10px 0;text-align:center;border-top:1px solid #111;padding-top:8px}
+h2{font-size:14px;color:#fff;background:#f97316;padding:3px 10px;margin:22px 0 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h3{font-size:13.5px;margin:14px 0 4px;color:#9a3412}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid #cbd5e1;padding:5px 7px;vertical-align:top;font-size:12px}
+th{background:#fff7ed;text-align:left}
+td.k{background:#f8fafc;font-weight:600;width:22%}
+.good{background:#f0fdf4;border-left:3px solid #16a34a;padding:7px 11px;margin:7px 0}
+.bad{background:#fef2f2;border-left:3px solid #b91c1c;padding:7px 11px;margin:7px 0}
+.note{background:#fff7ed;border-left:3px solid #f97316;padding:7px 11px;margin:7px 0}
+ul{margin:5px 0 5px 18px;padding:0}li{margin:2px 0}
+.ft{margin-top:22px;font-size:11px;color:#64748b;border-top:1px solid #111;padding-top:6px;display:flex;justify-content:space-between;font-style:italic}
+.pb{position:fixed;right:14px;bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);background:#f97316;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+@media print{.pb{display:none}}
+</style></head><body>
+<button class="pb" onclick="window.print()">Print / save as PDF</button>
+
+<div class="warn">Teachers only — do not put this file on the students' machines.</div>
+
+<div class="hd">
+<div>PEOPLE'S DEMOCRATIC REPUBLIC OF ALGERIA<br>Ministry of Higher Education and Scientific Research<br>The National School of Artificial Intelligence<br><b>Intelligent Systems Engineering Department</b></div>
+<div class="logo">ensia<small>The National School of<br>Artificial Intelligence</small></div>
+<div class="ar">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة التعليم العالي والبحث العلمي<br>المدرسة الوطنية العليا للذكاء الاصطناعي<br>قسم هندسة الأنظمة الذكية</div>
+</div>
+<div class="bar"></div>
+<div class="meta"><span>Human Computer Interaction Labs</span><span>4<sup>th</sup> Year 2026/2027</span></div>
+<div class="meta"><span>Lab 4 (III) Semester: S7</span><span>Solution and marking guide</span></div>
+<h1>From Users to Interfaces - part III:<br>Toward Real Experiences &mdash; High-Fidelity Design</h1>
+<div class="bar"></div>
+
+<div class="note"><b>No single answer.</b> Each group brings its own prototype, built on its own wireframes
+from Lab 4 (II). Mark the <b>decisions and their reasons</b>, not the beauty of the screens. A rough
+prototype whose every choice is justified by a persona is worth more than a handsome one that could
+belong to any product.</div>
+
+<h2>What this lab is really testing</h2>
+<ol>
+<li>Does the high-fidelity prototype <b>come from their own low-fidelity work</b>, or was it started again from zero?</li>
+<li>Are the visual choices &mdash; colour, type, icons, motion &mdash; <b>decisions</b>, or decoration?</li>
+<li>Does the mobile version show real adaptation to touch, or a shrunken desktop?</li>
+<li>Can they judge an AI-generated screen instead of accepting it?</li>
+</ol>
+
+<h2>1 &middot; Quick reflection question [15 mins]</h2>
+
+<h3>A. What makes an app feel polished, compared with a sketch?</h3>
+<div class="good"><b>Accept</b> anything the student can point at. The answers that show real observation:
+<ul>
+<li><b>Real content</b> instead of grey boxes and lorem ipsum &mdash; the single biggest difference.</li>
+<li><b>Typographic hierarchy</b>: two families at most, clear sizes, so the eye knows where to start.</li>
+<li><b>A palette</b>, not colours picked one by one: a main colour, a secondary, neutrals, plus red and
+green reserved for meaning.</li>
+<li><b>Consistent icons</b> from one family, with labels.</li>
+<li><b>Micro-interactions</b>: the button changes when pressed, the transition shows where you came from.</li>
+<li><b>The states nobody sketches</b>: loading, empty, error. A sketch only ever shows the happy case.</li>
+<li><b>Alignment and spacing</b> on a grid.</li>
+</ul></div>
+<div class="bad"><b>Refuse</b> &ldquo;it is beautiful&rdquo;, &ldquo;the colours are nice&rdquo;, &ldquo;it looks
+professional&rdquo; with nothing to point at. Ask: <i>what exactly, on the screen, makes you say that?</i></div>
+
+<h3>B. What would each persona expect?</h3>
+<table>
+<tr><th style="width:20%">Persona</th><th>Expected in a high-fidelity prototype</th></tr>
+<tr><td><b>Busy Student</b></td><td>Speed above all: the main task in one or two taps, state saved between
+sessions, as little typing as possible, usable with one hand on the bus, notifications for what cannot be
+missed. Price and time visible without opening anything.</td></tr>
+<tr><td><b>Elderly User</b></td><td>Larger type and strong contrast, touch targets of at least 44&nbsp;px,
+plain words instead of jargon, confirmation before anything destructive, <b>no action that depends on a
+gesture</b> and <b>no countdown</b>. Every icon carries its label.</td></tr>
+<tr><td><b>Gamer</b></td><td>Density is welcome: full specifications, side-by-side comparison, dark theme,
+keyboard shortcuts, immediate and visible feedback on every action. Tolerates &mdash; even expects &mdash;
+a richer, more animated interface.</td></tr>
+</table>
+<div class="note"><b>The point of this question</b> is the contradiction. The Elderly User wants bigger and
+simpler; the Gamer wants denser and faster. <b>One interface cannot satisfy both</b>, so the group must say
+which persona it designs for, and what it gives up. A student who claims to serve all three has not
+understood what a persona is for.</div>
+
+<h2>2 &middot; Activity 1: From sketches to high-fidelity [60 mins]</h2>
+
+<h3>A. The prototype itself</h3>
+<div class="good"><b>Accept:</b> the screens of Lab 4 (II) recognisable under the paint &mdash; same flow,
+same structure, now finished. Web and mobile, clickable, in Figma or any equivalent tool.</div>
+<div class="bad"><b>Refuse:</b> a design with no link to their own wireframes, or a downloaded template
+filled with their text. Ask for the previous lab's sheet and compare, screen by screen.</div>
+
+<h3>B. Visual design elements</h3>
+<table>
+<tr><th style="width:22%">Element</th><th>What a good answer shows</th><th style="width:30%">What to refuse</th></tr>
+<tr><td><b>Colour</b></td><td>A limited palette with roles: main, secondary, neutrals, plus semantic red
+and green. Contrast checked, at least 4.5:1 for body text.</td><td>Colours chosen one by one, text on a
+photo with no contrast check, red and green used for decoration</td></tr>
+<tr><td><b>Typography</b></td><td>Two families at most. A visible hierarchy: title, subtitle, body, caption.
+Line length kept readable.</td><td>Four or five fonts, everything at the same size, centred paragraphs</td></tr>
+<tr><td><b>Icons</b></td><td>One single family, the same weight everywhere, with labels.</td>
+<td>Icons collected from different sets, icon-only buttons for an important action</td></tr>
+<tr><td><b>Interactivity</b></td><td>Buttons really clickable, the navigation flow walkable from end to end,
+transitions that say where you came from.</td><td>A single screen with no link, or links that lead nowhere</td></tr>
+</table>
+<div class="note"><b>Branding.</b> Ask where the colour comes from. &ldquo;I like blue&rdquo; is not an answer;
+&ldquo;blue because the showroom's sign is blue and the customer must recognise the brand&rdquo; is one.</div>
+
+<h3>C. Web into mobile</h3>
+<div class="good"><b>Accept</b> real adaptation decisions, each with a reason:
+<ul>
+<li>Touch targets of 44&nbsp;px or more, and the main action placed in the thumb's reach, at the bottom.</li>
+<li>Navigation moved to a bottom bar of three to five items.</li>
+<li>Filters hidden behind a button that opens a sheet.</li>
+<li>Comparison reduced to two cars, or turned into a swipe.</li>
+<li>One column, and the content reordered &mdash; what matters most comes first, which is not the desktop order.</li>
+</ul></div>
+<div class="bad"><b>Refuse</b> the desktop layout scaled down, a hover effect kept on a touch screen, or a
+gesture with no visible alternative.</div>
+<p>The subject allows one or two screens only. Depth is what counts here, not coverage.</p>
+
+<h3>D. Using AI for design (Google Stitch)</h3>
+<div class="good"><b>Accept</b> a comparison with something concrete on both sides. The honest findings
+usually are: Stitch produces a plausible screen in seconds and is excellent for breaking a blank page;
+but its result is <b>generic</b> &mdash; it knows nothing of the Car Showroom, of their personas, or of
+the decisions taken in the previous lab. Figma is slower and gives control, reuse, and a design system.</div>
+<div class="bad"><b>Refuse</b> &ldquo;AI is better&rdquo; or &ldquo;AI is useless&rdquo; with no example. Ask:
+<i>what exactly did you have to correct in what Stitch produced, and why?</i></div>
+<div class="note"><b>The lesson worth drawing in class.</b> AI moves the designer's work from
+<b>drawing</b> to <b>judging</b>. Producing a screen is no longer the hard part; knowing that this screen
+fails the Elderly User still is. That is also the honest answer to the student who asks whether this
+module still matters.</div>
+
+<h2>3 &middot; Activity 2: Final reflection and presentation [15 mins]</h2>
+
+<h3>A. How did the design evolve from low to high fidelity?</h3>
+<p>Expected: the flow barely moved &mdash; that was settled in Lab 4 (II) &mdash; but <b>the hierarchy
+changed</b>. On a grey wireframe every block has the same weight; with colour and type, choices must be
+made about what dominates. Accept also the opposite answer, if argued: the high-fidelity version
+<i>revealed</i> a flow problem that the wireframe hid.</p>
+
+<h3>B. How did the personas influence the decisions?</h3>
+<p>The subject gives the three expected directions, so require one concrete example of each:
+<b>typography</b> for readability, <b>colour</b> for engagement, <b>interaction flow</b> for efficiency.
+An answer with no example from their own prototype is incomplete.</p>
+
+<h3>C. One specific design choice, and its contribution to UX</h3>
+<div class="good">A complete answer has three parts: the choice, the persona or the need behind it, and
+what would have happened without it. For instance: &ldquo;the Book a test drive button is fixed at the
+bottom of the mobile screen, because the Busy Student browses one-handed on the bus; higher up, it
+disappears as soon as you scroll.&rdquo;</div>
+
+<h2>Marking guide (on 20)</h2>
+<table>
+<tr><th>Criterion</th><th style="width:12%">Points</th></tr>
+<tr><td>Both prototypes exist, web and mobile, clickable, and continue their own Lab 4 (II) wireframes</td><td>4</td></tr>
+<tr><td>Colour and typography: a real palette and a visible hierarchy, contrast respected</td><td>3</td></tr>
+<tr><td>Icons and visual consistency across screens</td><td>2</td></tr>
+<tr><td>Interactivity: the main flow can be walked from beginning to end</td><td>3</td></tr>
+<tr><td>Mobile adaptation: at least three real decisions, each with a reason</td><td>3</td></tr>
+<tr><td>Personas: the visual choices are traced back to them, with examples</td><td>3</td></tr>
+<tr><td>AI comparison (Stitch vs Figma) argued with something concrete</td><td>1</td></tr>
+<tr><td>Final reflection: one choice explained end to end</td><td>1</td></tr>
+</table>
+
+<h2>Common mistakes to watch for</h2>
+<ul>
+<li><b>The restart.</b> A prototype with no link to their own wireframes. The lab is a continuation, not a new design.</li>
+<li><b>The template.</b> A downloaded Figma file whose colours and layout they cannot justify.</li>
+<li><b>Decoration instead of decision.</b> Gradients, shadows and animations everywhere, and no answer to
+&ldquo;why this one here?&rdquo;.</li>
+<li><b>The shrunken desktop</b> presented as the mobile version.</li>
+<li><b>The happy path only.</b> No loading state, no empty state, no error &mdash; and it is precisely
+these that separate a prototype from a product.</li>
+<li><b>Unreadable contrast</b>, usually light grey text on white, or text laid over a photograph.</li>
+<li><b>The personas forgotten</b> the moment colour appears: the prototype could belong to anyone.</li>
+<li><b>The AI accepted as it comes</b>, with no criticism of what it produced.</li>
+</ul>
+
+<h2>Two things to tell the groups before they start</h2>
+<div class="note"><b>Fidelity is not quality.</b> A high-fidelity prototype that answers the wrong need is
+worth less than a sketch that answers the right one. High fidelity is for testing the <i>look and
+feel</i> &mdash; the flow should already have been settled in the previous lab.</div>
+<div class="note"><b>No personal data in the screens.</b> If they use real photographs or real names in
+their prototype, remind them to use fictional content, and free images.</div>
+
+<div class="note"><b>Notes on the subject itself.</b> The PDF is named <code>HCI4Y_Lab7.pdf</code> but its
+title is <b>Lab 4 (III)</b> &mdash; the same mismatch as the part II file. And the objectives ask for
+<b>groups of 3 max</b> while Activity 1 asks for <b>groups of 3 to 4</b>, exactly as in part II. Worth
+settling before the session, since the groups were formed in the previous lab.</div>
+
+<div class="ft"><span>Human Computer Interaction: Lab 4 (III)</span><span>Teacher solution</span><span>Semester 7, 2026/2027</span></div>
+</body></html>
