@@ -16,6 +16,12 @@ h1{margin:0 0 4px;font-size:24px}
 .log{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;
      font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mut)}
 code{font:13.5px Consolas,monospace;background:var(--g2);padding:1px 5px;border-radius:5px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pick button{font:600 14px inherit;border:1.5px solid var(--line);background:#fff;color:var(--mut);
+  border-radius:10px;padding:8px 14px;cursor:pointer;text-align:left}
+.pick button small{display:block;font-weight:400;font-size:12.5px}
+.pick button.on{border-color:var(--g);background:var(--g2);color:var(--g)}
+.task[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -25,8 +31,15 @@ code{font:13.5px Consolas,monospace;background:var(--g2);padding:1px 5px;border-
     page opens (<i>Preparing Java…</i>); wait for <i>Ready</i> the first time. Use
     <b>Compile and run</b> to see the window; <b>Compile</b> only checks the code.</p>
 
-  <div class="task">
-    <b>Exercise.</b> Complete the window <code>Campus Library</code>:
+  <div class="pick" id="pick">
+    <button type="button" data-ex="library" class="on">Example 1 · Campus Library
+      <small>JFrame, FlowLayout, button, message box</small></button>
+    <button type="button" data-ex="registration">Example 2 · Student Registration
+      <small>GridLayout, combo box, radio buttons, check box, text area, checks</small></button>
+  </div>
+
+  <div class="task" data-task="library">
+    <b>Exercise 1.</b> Complete the window <code>Campus Library</code>:
     <ul>
       <li>600 × 400, centred on the screen, it does not close by itself;</li>
       <li>a field for the title of a book and a button <code>Borrow</code>;</li>
@@ -34,46 +47,143 @@ code{font:13.5px Consolas,monospace;background:var(--g2);padding:1px 5px;border-
     </ul>
   </div>
 
+  <div class="task" data-task="registration" hidden>
+    <b>Exercise 2.</b> The window <code>Student Registration</code>, 520 × 420, centred:
+    <ul>
+      <li>a form in a <code>GridLayout</code>: name, matricule, group (<code>JComboBox</code> G1/G2/G3),
+        level M1 or M2 (two <code>JRadioButton</code> in a <code>ButtonGroup</code>),
+        a <code>JCheckBox</code> for the lab announcements;</li>
+      <li><code>Register</code> checks the name is written and the matricule has 8 digits,
+        otherwise a warning box; then it adds one line to the list (<code>JTextArea</code>, not editable);</li>
+      <li><code>Clear</code> empties the fields.</li>
+    </ul>
+  </div>
+
   <div id="ide"></div>
   <div class="log" id="log">The result of each compilation is shown here (what the exam page will record).</div>
 </main>
 
+<!-- The code of each example. Edit it here; it is shown as it is in the editor. -->
+<script type="text/x-java" id="ex-library">
+import javax.swing.*;
+import java.awt.*;
+
+public class Library extends JFrame {
+
+    private JTextField title = new JTextField(20);
+    private JButton borrow = new JButton("Borrow");
+
+    public Library() {
+        setTitle("Campus Library");
+        setSize(600, 400);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        JPanel p = new JPanel(new FlowLayout());
+        p.add(new JLabel("Book:"));
+        p.add(title);
+        p.add(borrow);
+        add(p, BorderLayout.NORTH);
+
+        borrow.addActionListener(e ->
+            JOptionPane.showMessageDialog(this, "You borrow: " + title.getText()));
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new Library().setVisible(true));
+        System.out.println("The window is open.");
+    }
+}
+</script>
+
+<script type="text/x-java" id="ex-registration">
+import javax.swing.*;
+import java.awt.*;
+
+public class Registration extends JFrame {
+
+    private JTextField name = new JTextField(15);
+    private JTextField matricule = new JTextField(10);
+    private JComboBox<String> group = new JComboBox<>(new String[] {"G1", "G2", "G3"});
+    private JRadioButton m1 = new JRadioButton("M1", true);
+    private JRadioButton m2 = new JRadioButton("M2");
+    private JCheckBox news = new JCheckBox("Receive the lab announcements");
+    private JTextArea list = new JTextArea(6, 30);
+
+    public Registration() {
+        setTitle("Student Registration");
+        setSize(520, 420);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        ButtonGroup level = new ButtonGroup();
+        level.add(m1);
+        level.add(m2);
+        JPanel levels = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        levels.add(m1);
+        levels.add(m2);
+
+        JPanel form = new JPanel(new GridLayout(5, 2, 8, 8));
+        form.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        form.add(new JLabel("Name:"));
+        form.add(name);
+        form.add(new JLabel("Matricule:"));
+        form.add(matricule);
+        form.add(new JLabel("Group:"));
+        form.add(group);
+        form.add(new JLabel("Level:"));
+        form.add(levels);
+        form.add(new JLabel(""));
+        form.add(news);
+
+        JButton register = new JButton("Register");
+        JButton clear = new JButton("Clear");
+        JPanel buttons = new JPanel();
+        buttons.add(register);
+        buttons.add(clear);
+
+        list.setEditable(false);
+        add(form, BorderLayout.NORTH);
+        add(new JScrollPane(list), BorderLayout.CENTER);
+        add(buttons, BorderLayout.SOUTH);
+
+        register.addActionListener(e -> register());
+        clear.addActionListener(e -> {
+            name.setText("");
+            matricule.setText("");
+            news.setSelected(false);
+        });
+    }
+
+    private void register() {
+        String n = name.getText().trim();
+        String m = matricule.getText().trim();
+        if (n.isEmpty() || !m.matches("\\d{8}")) {
+            JOptionPane.showMessageDialog(this, "Write a name and a matricule of 8 digits.",
+                    "Missing information", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String lvl = m1.isSelected() ? "M1" : "M2";
+        list.append(n + " (" + m + ") - " + group.getSelectedItem() + " - " + lvl
+                + (news.isSelected() ? " - announcements" : "") + "\n");
+        System.out.println("Registered: " + n);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new Registration().setVisible(true));
+    }
+}
+</script>
+
 <script src="swing-ide.js"></script>
 <script>
-var START = [
-'import javax.swing.*;',
-'import java.awt.*;',
-'',
-'public class Library extends JFrame {',
-'',
-'    private JTextField title = new JTextField(20);',
-'    private JButton borrow = new JButton("Borrow");',
-'',
-'    public Library() {',
-'        setTitle("Campus Library");',
-'        setSize(600, 400);',
-'        setLocationRelativeTo(null);',
-'        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);',
-'',
-'        JPanel p = new JPanel(new FlowLayout());',
-'        p.add(new JLabel("Book:"));',
-'        p.add(title);',
-'        p.add(borrow);',
-'        add(p, BorderLayout.NORTH);',
-'',
-'        borrow.addActionListener(e ->',
-'            JOptionPane.showMessageDialog(this, "You borrow: " + title.getText()));',
-'    }',
-'',
-'    public static void main(String[] args) {',
-'        SwingUtilities.invokeLater(() -> new Library().setVisible(true));',
-'        System.out.println("The window is open.");',
-'    }',
-'}',
-''].join('\n');
+function example(id) {
+  return document.getElementById('ex-' + id).textContent.replace(/^\n/, '');
+}
+var current = 'library', saved = {};
 
 var ide = SwingIDE.create(document.getElementById('ide'), {
-  code: START,
+  code: example(current),
   onCompile: function (r) {
     document.getElementById('log').textContent =
       (r.ok ? 'Compiles ✔' : (r.failed ? 'Java did not start' : r.errorCount + ' error(s)')) +
@@ -81,6 +191,21 @@ var ide = SwingIDE.create(document.getElementById('ide'), {
       (r.errors.length ? '\n' + r.errors.map(function (e) {
         return 'line ' + e.line + ': ' + e.message; }).join('\n') : '');
   }
+});
+
+/* switch example; what was typed in the other one is kept until the page is reloaded */
+Array.prototype.forEach.call(document.querySelectorAll('#pick button'), function (b) {
+  b.onclick = function () {
+    var to = b.dataset.ex;
+    if (to === current) return;
+    saved[current] = ide.getCode();
+    current = to;
+    ide.setCode(saved[to] || example(to));
+    Array.prototype.forEach.call(document.querySelectorAll('#pick button'), function (x) {
+      x.classList.toggle('on', x === b); });
+    Array.prototype.forEach.call(document.querySelectorAll('.task'), function (t) {
+      t.hidden = t.dataset.task !== to; });
+  };
 });
 </script>
 </body>
