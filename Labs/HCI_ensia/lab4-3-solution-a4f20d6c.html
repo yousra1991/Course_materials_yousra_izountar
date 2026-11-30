@@ -42,160 +42,157 @@ ul{margin:5px 0 5px 18px;padding:0}li{margin:2px 0}
 <h1>From Users to Interfaces - part III:<br>Toward Real Experiences &mdash; High-Fidelity Design</h1>
 <div class="bar"></div>
 
-<div class="note"><b>No single answer.</b> Each group brings its own prototype, built on its own wireframes
-from Lab 4 (II). Mark the <b>decisions and their reasons</b>, not the beauty of the screens. A rough
-prototype whose every choice is justified by a persona is worth more than a handsome one that could
-belong to any product.</div>
+<div class="note"><b>How to use this guide.</b> It follows the answer sheet question by question, in the same order and with the same bullets, so you can put the two side by side. There is no single right answer: each group works on its own wireframes, so mark the <i>reasoning</i>, not the taste. The points in the right column add up to 20.</div>
 
-<h2>What this lab is really testing</h2>
-<ol>
-<li>Does the high-fidelity prototype <b>come from their own low-fidelity work</b>, or was it started again from zero?</li>
-<li>Are the visual choices &mdash; colour, type, icons, motion &mdash; <b>decisions</b>, or decoration?</li>
-<li>Does the mobile version show real adaptation to touch, or a shrunken desktop?</li>
-<li>Can they judge an AI-generated screen instead of accepting it?</li>
-</ol>
+<h2>Lab Work</h2>
 
-<h2>1 &middot; Quick reflection question [15 mins]</h2>
+<h2>1. Quick Reflection Question [15mins Disc] &mdash; 4 points</h2>
 
-<h3>A. What makes an app feel polished, compared with a sketch?</h3>
-<div class="good"><b>Accept</b> anything the student can point at. The answers that show real observation:
-<ul>
-<li><b>Real content</b> instead of grey boxes and lorem ipsum &mdash; the single biggest difference.</li>
-<li><b>Typographic hierarchy</b>: two families at most, clear sizes, so the eye knows where to start.</li>
-<li><b>A palette</b>, not colours picked one by one: a main colour, a secondary, neutrals, plus red and
-green reserved for meaning.</li>
-<li><b>Consistent icons</b> from one family, with labels.</li>
-<li><b>Micro-interactions</b>: the button changes when pressed, the transition shows where you came from.</li>
-<li><b>The states nobody sketches</b>: loading, empty, error. A sketch only ever shows the happy case.</li>
-<li><b>Alignment and spacing</b> on a grid.</li>
-</ul></div>
-<div class="bad"><b>Refuse</b> &ldquo;it is beautiful&rdquo;, &ldquo;the colours are nice&rdquo;, &ldquo;it looks
-professional&rdquo; with nothing to point at. Ask: <i>what exactly, on the screen, makes you say that?</i></div>
-
-<h3>B. What would each persona expect?</h3>
+<h3>A. Think about an app or website you use daily (Instagram, WhatsApp, Google,...). What design details (<i>colors, icons, animations, and typography</i>) make it feel <b>polished</b> from your own <i>UX</i> compared to a simple sketch or wireframe? &mdash; 2 pts</h3>
+<p>What a complete answer names, with the app said out loud:</p>
 <table>
-<tr><th style="width:20%">Persona</th><th>Expected in a high-fidelity prototype</th></tr>
-<tr><td><b>Busy Student</b></td><td>Speed above all: the main task in one or two taps, state saved between
-sessions, as little typing as possible, usable with one hand on the bus, notifications for what cannot be
-missed. Price and time visible without opening anything.</td></tr>
-<tr><td><b>Elderly User</b></td><td>Larger type and strong contrast, touch targets of at least 44&nbsp;px,
-plain words instead of jargon, confirmation before anything destructive, <b>no action that depends on a
-gesture</b> and <b>no countdown</b>. Every icon carries its label.</td></tr>
-<tr><td><b>Gamer</b></td><td>Density is welcome: full specifications, side-by-side comparison, dark theme,
-keyboard shortcuts, immediate and visible feedback on every action. Tolerates &mdash; even expects &mdash;
-a richer, more animated interface.</td></tr>
+<tr><td class="k">Colors</td><td>A small palette, used always for the same meaning: one accent for the action, grey for what is secondary, red kept for destructive or error. The sketch is grey on white, so nothing tells the eye where to go first.</td></tr>
+<tr><td class="k">Icons</td><td>One single family, same thickness and same size, each one next to a word or with a known meaning. In a sketch they are empty squares, so the user has to read everything.</td></tr>
+<tr><td class="k">Animations</td><td>Short (around 200&ndash;300 ms) and explaining: the page slides in the direction of the navigation, a button answers the press, a loading state replaces the empty screen. In a sketch, nothing moves, so the product feels dead and the user does not know if the click worked.</td></tr>
+<tr><td class="k">Typography</td><td>Two sizes or three at most, real contrast between title and text, enough line height. The sketch has one size everywhere, so there is no hierarchy.</td></tr>
 </table>
-<div class="note"><b>The point of this question</b> is the contradiction. The Elderly User wants bigger and
-simpler; the Gamer wants denser and faster. <b>One interface cannot satisfy both</b>, so the group must say
-which persona it designs for, and what it gives up. A student who claims to serve all three has not
-understood what a persona is for.</div>
+<div class="good"><b>Accept</b> any app, even one you do not use, if the answer stays concrete and says what the detail <i>does for the user</i>, not only that it is beautiful.</div>
+<div class="bad"><b>Refuse 1 pt</b> for the four words copied with no example ("colors are nice, icons are modern"), and for an answer that forgets the comparison with the sketch, which is the real question.</div>
 
-<h2>2 &middot; Activity 1: From sketches to high-fidelity [60 mins]</h2>
-
-<h3>A. The prototype itself</h3>
-<div class="good"><b>Accept:</b> the screens of Lab 4 (II) recognisable under the paint &mdash; same flow,
-same structure, now finished. Web and mobile, clickable, in Figma or any equivalent tool.</div>
-<div class="bad"><b>Refuse:</b> a design with no link to their own wireframes, or a downloaded template
-filled with their text. Ask for the previous lab's sheet and compare, screen by screen.</div>
-
-<h3>B. Visual design elements</h3>
+<h3>B. Based on these personas: <i>Busy Student, Elderly User, Gamer</i>. What specific features, design details, or interactions would they expect to see in a polished high-fidelity prototype? &mdash; 2 pts</h3>
 <table>
-<tr><th style="width:22%">Element</th><th>What a good answer shows</th><th style="width:30%">What to refuse</th></tr>
-<tr><td><b>Colour</b></td><td>A limited palette with roles: main, secondary, neutrals, plus semantic red
-and green. Contrast checked, at least 4.5:1 for body text.</td><td>Colours chosen one by one, text on a
-photo with no contrast check, red and green used for decoration</td></tr>
-<tr><td><b>Typography</b></td><td>Two families at most. A visible hierarchy: title, subtitle, body, caption.
-Line length kept readable.</td><td>Four or five fonts, everything at the same size, centred paragraphs</td></tr>
-<tr><td><b>Icons</b></td><td>One single family, the same weight everywhere, with labels.</td>
-<td>Icons collected from different sets, icon-only buttons for an important action</td></tr>
-<tr><td><b>Interactivity</b></td><td>Buttons really clickable, the navigation flow walkable from end to end,
-transitions that say where you came from.</td><td>A single screen with no link, or links that lead nowhere</td></tr>
+<tr><th>Persona</th><th>Features</th><th>Design details</th><th>Interactions</th></tr>
+<tr><td class="k">Busy Student</td><td>Search and filters first, recent items, saved selection, everything reachable in two or three taps.</td><td>Dense but readable layout, short labels, clear prices, no decorative page that delays the task.</td><td>Shortcuts, autofill, a booking form that keeps what was typed, instant feedback.</td></tr>
+<tr><td class="k">Elderly User</td><td>Few options on one screen, one clear main action, visible help, no hidden menu.</td><td>Large text (16&nbsp;px and above), strong contrast (4.5:1), big touch targets (44&nbsp;px and above), words instead of icons alone.</td><td>Simple taps, no swipe needed, confirmation before anything important, mistakes easy to undo.</td></tr>
+<tr><td class="k">Gamer</td><td>Rich visuals, comparison between cars, 3D or gallery, customisation.</td><td>Dark theme, strong accent colour, animated transitions, sound or haptics.</td><td>Swipes, drag, hover effects, fast and reactive interface.</td></tr>
 </table>
-<div class="note"><b>Branding.</b> Ask where the colour comes from. &ldquo;I like blue&rdquo; is not an answer;
-&ldquo;blue because the showroom's sign is blue and the customer must recognise the brand&rdquo; is one.</div>
+<div class="note"><b>The real point of the question.</b> The three expectations contradict each other: the Gamer's dark theme and animation are what the Elderly User reads worst. A group that notices this and says which persona it serves first has understood the lab; it should get the full 2 pts even with a shorter table.</div>
 
-<h3>C. Web into mobile</h3>
-<div class="good"><b>Accept</b> real adaptation decisions, each with a reason:
+<h2>2. Activity 1: From Sketches to High-Fidelity [60 mins] &mdash; 13 points</h2>
+<div class="note">Work in groups of 3&ndash;4 students. Collaboration and discussion are strongly encouraged.</div>
+
+<h3>A. Using the Car Showroom case (<i>Appendix A</i>), the personas, and your previously created low/medium-fidelity sketches, recreate a polished and interactive prototype (Web and Mobile App) using Figma, or any other prototyping tool of your choice. &mdash; 4 pts</h3>
 <ul>
-<li>Touch targets of 44&nbsp;px or more, and the main action placed in the thumb's reach, at the bottom.</li>
-<li>Navigation moved to a bottom bar of three to five items.</li>
-<li>Filters hidden behind a button that opens a sheet.</li>
-<li>Comparison reduced to two cars, or turned into a swipe.</li>
-<li>One column, and the content reordered &mdash; what matters most comes first, which is not the desktop order.</li>
-</ul></div>
-<div class="bad"><b>Refuse</b> the desktop layout scaled down, a hover effect kept on a touch screen, or a
-gesture with no visible alternative.</div>
-<p>The subject allows one or two screens only. Depth is what counts here, not coverage.</p>
+<li>The tool and the two links are filled, and the links really open (share link set to "Anyone with the link").</li>
+<li>It is the <b>same product</b> as in Lab 4 (II): the same screens, the same flow. A brand-new design means question 3A cannot be answered.</li>
+<li>The Car Showroom content is real: car models, prices, photos, a booking or test-drive path &mdash; not Lorem ipsum and grey boxes.</li>
+<li>Both versions exist: Web and Mobile App.</li>
+</ul>
+<div class="good"><b>4 pts</b> complete prototype, both versions, continues the wireframes, real content.<br><b>3 pts</b> one version clearly thinner than the other.<br><b>2 pts</b> only screens, no case content, or a prototype that restarts from zero.<br><b>0 pt</b> links do not open: ask them to fix the sharing before you mark.</div>
 
-<h3>D. Using AI for design (Google Stitch)</h3>
-<div class="good"><b>Accept</b> a comparison with something concrete on both sides. The honest findings
-usually are: Stitch produces a plausible screen in seconds and is excellent for breaking a blank page;
-but its result is <b>generic</b> &mdash; it knows nothing of the Car Showroom, of their personas, or of
-the decisions taken in the previous lab. Figma is slower and gives control, reuse, and a design system.</div>
-<div class="bad"><b>Refuse</b> &ldquo;AI is better&rdquo; or &ldquo;AI is useless&rdquo; with no example. Ask:
-<i>what exactly did you have to correct in what Stitch produced, and why?</i></div>
-<div class="note"><b>The lesson worth drawing in class.</b> AI moves the designer's work from
-<b>drawing</b> to <b>judging</b>. Producing a screen is no longer the hard part; knowing that this screen
-fails the Elderly User still is. That is also the honest answer to the student who asks whether this
-module still matters.</div>
+<h3>B. Enhance your prototype with visual design elements: &mdash; 4 pts (1 pt per bullet)</h3>
+<p><b>&bull; Appropriate colors, branding, and typography.</b></p>
+<ul>
+<li>A named palette (two or three colours plus neutrals) with one accent carrying the main action, and the same meaning kept on every screen.</li>
+<li>A name, a logo or at least a consistent visual identity for the showroom.</li>
+<li>One or two font families, a visible hierarchy: title, sub-title, body.</li>
+<li>Contrast checked for text on colour. Accept "we checked it with a contrast plugin" as a good answer.</li>
+</ul>
+<p><b>&bull; Icons, layout refinements, and consistent visual hierarchy.</b></p>
+<ul>
+<li>One icon set only (Iconify, Material, Feather&hellip;), same size and same stroke.</li>
+<li>A real grid: alignment, equal margins, spacing that repeats (8&nbsp;px, 16&nbsp;px, 24&nbsp;px).</li>
+<li>On each screen, the eye finds the main element first. Ask them: what is the most important thing on this screen? The design must already answer.</li>
+</ul>
+<p><b>&bull; More realistic interactivity (clickable buttons, navigation flows, and transitions).</b></p>
+<ul>
+<li>At least one flow clickable from beginning to end, for example home &rarr; car list &rarr; car details &rarr; booking &rarr; confirmation.</li>
+<li>Buttons have states (normal, hover or pressed), and a back path exists.</li>
+<li>Transitions are chosen, not random: push in the direction of the navigation, overlay for a modal.</li>
+</ul>
+<p><b>&bull; Optional: Install Figma plugins, and explore Figma aesthetic side (e.g., Unsplash for images, Iconify for icons,...).</b></p>
+<ul>
+<li>Optional in the lab, so <b>no penalty</b> if the box is empty. Give the point if they tried any plugin and say what it gave them.</li>
+<li>If a group used no plugin but has real photos and a proper icon set, that is the same result: give the point.</li>
+</ul>
+<div class="bad"><b>Common loss.</b> A prototype that is only colourful: beautiful screens, no states, nothing clickable. Visual work alone is 2 pts out of 4 here, because the lab asks for <i>interactivity</i> too.</div>
 
-<h2>3 &middot; Activity 2: Final reflection and presentation [15 mins]</h2>
+<h3>C. Adapt the Web version into a Mobile App version. You may focus on one or two representative screens rather than the entire prototype. Consider: &mdash; 3 pts (1 pt per bullet)</h3>
+<p><b>&bull; Screen size constraints</b></p>
+<ul>
+<li>A real mobile frame (375&times;812 or similar), not the web page squeezed.</li>
+<li>Multi-column becomes one column; the table of specifications becomes a list or an accordion; the long form is cut into steps.</li>
+<li>The main action stays visible without scrolling, or is fixed at the bottom.</li>
+</ul>
+<p><b>&bull; Gestures and touch interactions</b></p>
+<ul>
+<li>Touch targets of 44&nbsp;px and above, with space between them; no hover-only information, because there is no hover on a phone.</li>
+<li>Gestures that fit: swipe in the car gallery, pull to refresh, swipe to delete from favourites.</li>
+<li>A group that says "we kept taps only, because of the Elderly User" has answered well: it is a justified choice.</li>
+</ul>
+<p><b>&bull; Layout reorganization for usability on smaller devices</b></p>
+<ul>
+<li>Navigation moves: top menu becomes a bottom bar or a burger; filters move into a bottom sheet.</li>
+<li>What is secondary is hidden behind "See more" instead of being deleted.</li>
+<li>The thumb zone is used: main action low on the screen, not in the top corner.</li>
+</ul>
+<div class="good"><b>Accept one or two screens only</b> &mdash; the lab says so. Mark the quality of the adaptation, not the number of screens.</div>
 
-<h3>A. How did the design evolve from low to high fidelity?</h3>
-<p>Expected: the flow barely moved &mdash; that was settled in Lab 4 (II) &mdash; but <b>the hierarchy
-changed</b>. On a grey wireframe every block has the same weight; with colour and type, choices must be
-made about what dominates. Accept also the opposite answer, if argued: the high-fidelity version
-<i>revealed</i> a flow problem that the wireframe hid.</p>
-
-<h3>B. How did the personas influence the decisions?</h3>
-<p>The subject gives the three expected directions, so require one concrete example of each:
-<b>typography</b> for readability, <b>colour</b> for engagement, <b>interaction flow</b> for efficiency.
-An answer with no example from their own prototype is incomplete.</p>
-
-<h3>C. One specific design choice, and its contribution to UX</h3>
-<div class="good">A complete answer has three parts: the choice, the persona or the need behind it, and
-what would have happened without it. For instance: &ldquo;the Book a test drive button is fixed at the
-bottom of the mobile screen, because the Busy Student browses one-handed on the bus; higher up, it
-disappears as soon as you scroll.&rdquo;</div>
-
-<h2>Marking guide (on 20)</h2>
+<h3>D. Using AI for design: &mdash; 2 pts</h3>
+<p><b>&bull; Explore Google Stitch website.</b> &mdash; they say what Stitch is: a Google tool that generates a UI from a text description, and exports to Figma.</p>
+<p><b>&bull; Try to recreate one of the screens of the website and the app using Stitch.</b></p>
+<ul>
+<li>A screenshot of the result, and the prompt they wrote. A long, precise prompt is already good work.</li>
+<li>What they had to correct afterwards: generic content, no real cars, wrong palette, no personas, components not reusable.</li>
+</ul>
+<p><b>&bull; <i>Reflection:</i> Compare your UX between Figma and Stitch as a designer.</b></p>
 <table>
-<tr><th>Criterion</th><th style="width:12%">Points</th></tr>
-<tr><td>Both prototypes exist, web and mobile, clickable, and continue their own Lab 4 (II) wireframes</td><td>4</td></tr>
-<tr><td>Colour and typography: a real palette and a visible hierarchy, contrast respected</td><td>3</td></tr>
-<tr><td>Icons and visual consistency across screens</td><td>2</td></tr>
-<tr><td>Interactivity: the main flow can be walked from beginning to end</td><td>3</td></tr>
-<tr><td>Mobile adaptation: at least three real decisions, each with a reason</td><td>3</td></tr>
-<tr><td>Personas: the visual choices are traced back to them, with examples</td><td>3</td></tr>
-<tr><td>AI comparison (Stitch vs Figma) argued with something concrete</td><td>1</td></tr>
-<tr><td>Final reflection: one choice explained end to end</td><td>1</td></tr>
+<tr><th></th><th>Figma</th><th>Stitch</th></tr>
+<tr><td class="k">First screen</td><td>Slow, everything is built by hand.</td><td>Very fast, a few seconds from a sentence.</td></tr>
+<tr><td class="k">Control</td><td>Total, down to the pixel and the component.</td><td>Indirect: you change the prompt and hope.</td></tr>
+<tr><td class="k">Our case and personas</td><td>Follows exactly what the group decided.</td><td>Generic; it does not know the Car Showroom case or the three personas.</td></tr>
+<tr><td class="k">Good for</td><td>The real prototype, the final work.</td><td>Starting fast, finding ideas, a first draft to rework.</td></tr>
 </table>
+<div class="good"><b>Full 2 pts</b> for a group that says AI is a starting point and not the final design, and shows one concrete thing it had to correct.</div>
+<div class="bad"><b>1 pt</b> for "Stitch is fast, Figma is better" with nothing behind it, and for a Stitch screen pasted with no comment.</div>
 
-<h2>Common mistakes to watch for</h2>
+<h2>3. Activity 2: Final Reflection &amp; Presentation [15 mins Disc] &mdash; 3 points</h2>
+<div class="note">This Activity is an open discussion between the groups.</div>
+
+<h3>A. How did your design evolve when moving to high fidelity (Comparing to last lab)? &mdash; 1 pt</h3>
 <ul>
-<li><b>The restart.</b> A prototype with no link to their own wireframes. The lab is a continuation, not a new design.</li>
-<li><b>The template.</b> A downloaded Figma file whose colours and layout they cannot justify.</li>
-<li><b>Decoration instead of decision.</b> Gradients, shadows and animations everywhere, and no answer to
-&ldquo;why this one here?&rdquo;.</li>
-<li><b>The shrunken desktop</b> presented as the mobile version.</li>
-<li><b>The happy path only.</b> No loading state, no empty state, no error &mdash; and it is precisely
-these that separate a prototype from a product.</li>
-<li><b>Unreadable contrast</b>, usually light grey text on white, or text laid over a photograph.</li>
-<li><b>The personas forgotten</b> the moment colour appears: the prototype could belong to anyone.</li>
-<li><b>The AI accepted as it comes</b>, with no criticism of what it produced.</li>
+<li>What they discovered only in high fidelity: a text too long for its button, a grey that cannot be read, a missing screen (empty state, error, confirmation), a form that is painful once the real fields are there.</li>
+<li>What they removed: an element that looked fine as a rectangle and became noise once coloured.</li>
+<li>Full point if they name at least one real change <b>and</b> say why the sketch could not show it.</li>
 </ul>
 
-<h2>Two things to tell the groups before they start</h2>
-<div class="note"><b>Fidelity is not quality.</b> A high-fidelity prototype that answers the wrong need is
-worth less than a sketch that answers the right one. High fidelity is for testing the <i>look and
-feel</i> &mdash; the flow should already have been settled in the previous lab.</div>
-<div class="note"><b>No personal data in the screens.</b> If they use real photographs or real names in
-their prototype, remind them to use fictional content, and free images.</div>
+<h3>B. Explain how your chosen personas influenced design decisions in your high-fidelity prototype. <i>Example: typography choices for readability, color choices for engagement, interaction flow for efficiency.</i> &mdash; 1 pt</h3>
+<ul>
+<li>Typography: bigger body text and more contrast for the Elderly User.</li>
+<li>Colour: a strong accent and a dark theme for the Gamer, kept inside a zone so the rest stays readable.</li>
+<li>Flow: fewer steps, saved search and autofill for the Busy Student.</li>
+<li>The answer must link each decision to a persona. "We chose blue because it is calm" with no persona gets half the point.</li>
+</ul>
 
-<div class="note"><b>Notes on the subject itself.</b> The PDF is named <code>HCI4Y_Lab7.pdf</code> but its
-title is <b>Lab 4 (III)</b> &mdash; the same mismatch as the part II file. And the objectives ask for
-<b>groups of 3 max</b> while Activity 1 asks for <b>groups of 3 to 4</b>, exactly as in part II. Worth
-settling before the session, since the groups were formed in the previous lab.</div>
+<h3>C. Highlight one specific design choice you made (e.g., typography, color scheme, layout, interaction flow) and explain how it contributes to improving the overall UX. &mdash; 1 pt</h3>
+<ul>
+<li>Three things are expected: the choice, who it is for, and what would happen without it.</li>
+<li>Good example: "the booking button is fixed at the bottom of the mobile screen, for the Busy Student; without it she had to scroll back to the top of a long page every time."</li>
+<li>If only the choice is given, with no effect on the user, give half the point.</li>
+</ul>
+
+<h2>Marking grid &mdash; /20</h2>
+<table>
+<tr><th>Question</th><th>What is marked</th><th>Points</th></tr>
+<tr><td class="k">1 A</td><td>Four details, concrete, compared with the sketch</td><td>2</td></tr>
+<tr><td class="k">1 B</td><td>The three personas, and the contradiction seen</td><td>2</td></tr>
+<tr><td class="k">2 A</td><td>Prototype Web + Mobile, continues the wireframes, real content</td><td>4</td></tr>
+<tr><td class="k">2 B</td><td>Colours/branding/typography &middot; icons/layout/hierarchy &middot; interactivity &middot; plugins</td><td>4</td></tr>
+<tr><td class="k">2 C</td><td>Size &middot; gestures &middot; reorganization</td><td>3</td></tr>
+<tr><td class="k">2 D</td><td>Stitch tried, result corrected, comparison justified</td><td>2</td></tr>
+<tr><td class="k">3 A</td><td>One real change since the last lab</td><td>1</td></tr>
+<tr><td class="k">3 B</td><td>Decisions tied to the personas</td><td>1</td></tr>
+<tr><td class="k">3 C</td><td>One choice, its user, its effect</td><td>1</td></tr>
+<tr><td class="k"><b>Total</b></td><td></td><td><b>20</b></td></tr>
+</table>
+
+<h2>Two things to say to the groups before they start</h2>
+<ul>
+<li><b>Keep the same screens as Lab 4 (II).</b> High fidelity is not a new design; it is the same product, finished. Question 3A depends on it.</li>
+<li><b>Prototype first, then beauty.</b> A clickable flow with a plain palette is worth more here than beautiful screens that do nothing.</li>
+</ul>
+
+<div class="note"><b>Two details in the subject.</b> The file is named <code>HCI4Y_Lab7.pdf</code> but it is Lab 4 (III). And the objectives say groups of <b>3 max</b> while Activity 1 says <b>3&ndash;4 students</b>; say out loud which one applies before the groups form.</div>
 
 <div class="ft"><span>Human Computer Interaction: Lab 4 (III)</span><span>Teacher solution</span><span>Semester 7, 2026/2027</span></div>
 </body></html>
