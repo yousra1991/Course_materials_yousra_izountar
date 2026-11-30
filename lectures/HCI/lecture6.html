@@ -1172,16 +1172,13 @@ html.pj .pj-hide{display:none!important}
 
 </section>
 <section class="module" id="m1-sec" aria-labelledby="m1h">
-<div class="slide" id="m1" data-mod="m1" data-title="Module 1: Introduction"><div class="mh"><span class="dia"><b>1</b></span><h2 id="m1h">Introduction</h2></div><p class="lead">Evaluation is the key phase of an iterative design process: we test what we produced, validate it and propose improvements.</p><div class="mods"><a href="#s-why"><b>Why and when</b><small>Formative vs summative</small></a><a href="#s-what"><b>What to evaluate</b><small>Utility, usability, usage</small></a><a href="#s-iso"><b>Usability (ISO 9241)</b><small>Effectiveness, efficiency, satisfaction</small></a></div></div>
+<div class="slide" id="m1" data-mod="m1" data-title="Module 1: Introduction"><div class="mh"><span class="dia"><b>1</b></span><h2 id="m1h">Introduction</h2></div><p class="lead">Evaluation is the key phase of an iterative design process: we test what we produced, validate it and propose improvements.</p><div class="mods"><a href="#s-why"><b>Why and when</b><small>Formative vs summative</small></a><a href="#s-what"><b>What to evaluate</b><small>Utility, usability, usage</small></a></div></div>
 <div class="slide" id="s-why" data-mod="m1" data-title="Why and when to evaluate"><h3 style="margin-top:.4em">Why evaluate?</h3><p class="prose">Evaluation is a <b>key phase</b> of the design process, inside an iterative loop. We use it to <b>test</b> the solutions we produced: <b>validate</b> them and <b>propose improvements</b>.</p>
 <h3>When? Pick a moment</h3>
 <div class="xdemo"><div class="chipbar" id="when-tabs" role="tablist"></div><div id="when-body"></div></div></div>
 <div class="slide" id="s-what" data-mod="m1" data-title="What to evaluate"><h3 style="margin-top:.4em">What do we evaluate?</h3><p class="prose">Software quality is perceived as a whole (<b>user experience, UX</b>), but we can look at three aspects. Click a card to flip it.</p>
 <div class="fcards" id="what-cards"></div>
-<div class="xdemo"><b>Mini-game.</b> Which aspect is being evaluated?<div id="w-what"></div></div></div>
-<div class="slide" id="s-iso" data-mod="m1" data-title="Usability according to ISO 9241"><h3 style="margin-top:.4em">Usability (ISO 9241)</h3><div class="note blue"><p style="margin:0"><b>Usability</b> = the degree to which a product can be used <b>by identified users</b>, to achieve <b>defined goals</b>, in a <b>specified context of use</b>, with <b>effectiveness, efficiency and satisfaction</b>.</p></div>
-<div class="xdemo"><b>Same task, three results.</b> Pick a scenario: which of the three measures is poor?<div class="chipbar" id="iso-tabs"></div><div id="iso-body"></div></div>
-<p class="prose"><b>Learnability</b> = how quickly one gets to grips with the software. <b>Intuitiveness</b> = usable the very first time, without training. <b>UX</b> is broader: it includes all the aspects of the experience.</p><div class="donebar"><button class="btn done" type="button" data-done="m1" aria-pressed="false">Mark module 1 complete</button><a class="btn small" href="#m2">Next: Evaluation approaches</a></div></div>
+<div class="xdemo"><b>Mini-game.</b> Which aspect is being evaluated?<div id="w-what"></div></div><div class="donebar"><button class="btn done" type="button" data-done="m1" aria-pressed="false">Mark module 1 complete</button><a class="btn small" href="#m2">Next: Evaluation approaches</a></div></div>
 </section>
 <section class="module" id="m2-sec" aria-labelledby="m2h">
 <div class="slide" id="m2" data-mod="m2" data-title="Module 2: Evaluation approaches"><div class="mh"><span class="dia"><b>2</b></span><h2 id="m2h">Evaluation approaches</h2></div><p class="lead">Two big distinctions organise every evaluation technique.</p><div class="mods"><a href="#s-ae"><b>Analytical vs experimental</b><small>Before or after development</small></a><a href="#s-qq"><b>Quantitative vs qualitative</b><small>Numbers or explanations</small></a></div></div>
@@ -1437,11 +1434,6 @@ mcq(G('w-what'),[
  ['&ldquo;The app crashes when two users edit the same file.&rdquo;',['Utility (technical quality)','Usability','Usage'],0,'A reliability problem concerns the engineering quality: does the software do what it should?'],
  ['&ldquo;Users cannot find the Save button.&rdquo;',['Utility','Usability','Usage'],1,'Finding a function easily is about how easy the software is to use.'],
  ['&ldquo;The team expected daily use, but people open the app once a month.&rdquo;',['Utility','Usability','Usage'],2,'Real use differs from planned use: this is a usage question.']]);
-/* 3. ISO */
-tabset(G('iso-tabs'),G('iso-body'),[
-['Scenario A','<p>Users reach the goal, in 40 seconds instead of 8, with many extra clicks, and say they liked it.</p><p><span class="pill2">Effectiveness: good</span><span class="pill2">Efficiency: poor</span><span class="pill2">Satisfaction: good</span></p><p class="small muted">Efficiency = minimum resources (effort, time).</p>'],
-['Scenario B','<p>Fast, direct path, but 4 users out of 10 never reach the expected result.</p><p><span class="pill2">Effectiveness: poor</span><span class="pill2">Efficiency: good</span></p><p class="small muted">Effectiveness = reaching the intended result.</p>'],
-['Scenario C','<p>Everyone succeeds quickly, but all say the screen is tiring and annoying.</p><p><span class="pill2">Satisfaction: poor</span></p><p class="small muted">Satisfaction = comfort and subjective evaluation.</p>']]);
 /* 4. analytical vs experimental */
 mcq(G('w-ae'),[
  ['Experts walk through the task as the persona would, on a paper mock-up.',['Analytical','Experimental'],0,'No users needed: experts imagine the user. Cognitive inspection is analytical.'],
