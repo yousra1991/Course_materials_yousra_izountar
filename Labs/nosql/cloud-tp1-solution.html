@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 1 Cloud – Solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: a teacher's answer key — sticky exercise bar, one section per exercise: answers (tables filled with measured values), the calculation, then "how to explain it" tips. */
+:root{--bg:#F1F4F8;--card:#FFFFFF;--ink:#14202E;--muted:#556273;--line:#D6DEE8;--acc:#1D4ED8;--teal:#0F766E;--warm:#B45309;--soft:#EAF0FB;--tip:#ECF7F5;--warn:#FFF4E5;
+--fd:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D141D;--card:#152030;--ink:#E3EAF2;--muted:#9AABBE;--line:#2A3A4E;--acc:#7EA6FF;--teal:#4CC2B2;--warm:#F0A956;--soft:#1A2A44;--tip:#14302C;--warn:#3A2A14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D141D;--card:#152030;--ink:#E3EAF2;--muted:#9AABBE;--line:#2A3A4E;--acc:#7EA6FF;--teal:#4CC2B2;--warm:#F0A956;--soft:#1A2A44;--tip:#14302C;--warn:#3A2A14;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 72px}
+h1{font:700 clamp(1.7rem,4vw,2.5rem)/1.12 var(--fd);margin:.15em 0 .35em;text-wrap:balance}
+.eyebrow{margin:0;font:600 .78rem/1 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.lead{color:var(--muted);max-width:72ch;margin:0 0 14px}
+.note{background:var(--warn);border-radius:10px;padding:10px 14px;font-size:.93rem;max-width:80ch}
+nav.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:18px;border-bottom:1px solid var(--line)}
+nav.bar a{flex:none;font:600 .8rem/1 var(--fm);color:var(--acc);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 11px}
+nav.bar a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+section.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:26px;scroll-margin-top:60px}
+section.ex>h2{font:700 1.45rem/1.2 var(--fd);margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.ex>h2 .num{font:600 .95rem/1 var(--fm);color:var(--card);background:var(--acc);border-radius:6px;padding:5px 8px}
+.goal{color:var(--muted);margin:0 0 12px}
+h3{font:700 1.05rem/1.3 var(--fd);margin:20px 0 6px;color:var(--acc)}
+.qa{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:12px 0}
+.qa>.q{font-weight:700;margin:0 0 4px}
+.qa>.q b{font-family:var(--fm);color:var(--acc);margin-right:6px}
+.qa p{margin:0 0 6px}
+.f{font-family:var(--fm);font-size:.9rem;background:var(--soft);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto;white-space:pre-wrap}
+.tbl{overflow-x:auto;margin:8px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.hl{font-weight:700;color:var(--teal)}
+td.bad{color:var(--warm);font-weight:600}
+.tip{background:var(--tip);border-radius:10px;padding:12px 16px;margin:14px 0 4px}
+.tip>b:first-child{display:block;font:700 .82rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.tip ul{margin:0;padding-left:20px}.tip li{margin:3px 0}
+.trap{background:var(--warn);border-radius:10px;padding:10px 16px;margin:10px 0 0}
+.trap>b:first-child{font:700 .82rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--warm)}
+.trap ul{margin:4px 0 0;padding-left:20px}
+code{font-family:var(--fm);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.plan div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.plan b{display:block;font-family:var(--fd)}
+footer{color:var(--muted);font-size:.85rem;margin-top:30px}
+@media (max-width:640px){section.ex{padding:16px 14px}}
+.cours{display:inline-block;font:600 .74rem/1 var(--fm);color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:2px}
+.def{border-left:3px solid var(--teal);background:var(--tip);border-radius:0 8px 8px 0;padding:6px 12px;margin:6px 0;font-size:.95rem}
+.ret{background:var(--soft);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0 4px}
+.ret>b:first-child{display:block;font:700 .8rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.sit{background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0}
+.lex td:first-child{font-weight:600}.lex td:last-child{font-size:1.02rem;direction:rtl;text-align:right}
+h4{font:700 .98rem/1.3 var(--fd);margin:14px 0 4px}
+ol.steps{padding-left:20px}ol.steps li{margin:4px 0}
+@media print{.toplinks{display:none}}
+@media print{@page{size:A4;margin:14mm 13mm 16mm}body{background:#fff;font-size:10.5pt;padding:0}nav.bar{display:none}.wrap{padding:0;max-width:none}section.ex{border:1px solid #D6DEE8;margin-top:12px;padding:12px 14px}section.ex>h2,h3,h4{break-after:avoid}.tbl,table,.tip,.trap,.def,.f,.ret,.sit{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.toplinks{font-size:.88rem;margin:0 0 12px}.toplinks a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="toplinks"><a href="../../index.html">Accueil</a> · <a href="cloud-tp1.html">Énoncé du TP 1</a> · <a href="../../lectures/nosql/lecture4-cloudsim.html">Cours, chapitre 3</a> · <a href="../../lectures/nosql/simulateur.html">Simulateur</a> · <a href="#" onclick="window.print();return false">Imprimer / PDF</a></p>
+<p class="eyebrow">Solution détaillée · NoSQL &amp; Cloud · Chapitre 3 · TP 1 · M2 ASD</p>
+<h1>TP 1 Simulation cloud : la solution expliquée pas à pas</h1>
+<p class="lead">Pour chaque exercice : la situation, le calcul étape par étape, ce que montre le simulateur et comment le lire, la notion du cours utilisée <span class="cours">cours 1.x</span>, une image pour bien comprendre et ce qu'il faut retenir. Essayez d'abord de faire le TP seul, puis comparez avec cette solution.</p>
+<p class="note"><b>Les valeurs mesurées.</b> Elles ont été obtenues avec le simulateur du cours, en suivant exactement les manipulations de la fiche (graine aléatoire 42). Vous devez retrouver les mêmes nombres à quelques unités près : l'instant exact d'un clic de panne ou la lecture d'une courbe peuvent faire varier un peu le résultat. <b>Faites le TP sur ordinateur</b> : sur téléphone, toucher une instance revient à cliquer dessus, ce qui provoque sa panne.</p>
+<nav class="bar" aria-label="Exercices"><a href="#lex">Lexique</a><a href="#e0">0 · Cours</a><a href="#e1">1 · Saturation</a><a href="#e2">2 · Vertical / horizontal</a><a href="#e3">3 · Répartition</a><a href="#e4">4 · Auto-scaling</a><a href="#e5">5 · Pannes</a><a href="#e6">6 · Coûts</a><a href="#e7">7 · Énergie</a><a href="#e8">Synthèse</a></nav>
+
+<section class="ex" id="lex">
+<h2>Lexique du TP (français · arabe)</h2>
+<div class="tbl"><table class="lex"><tr><th>Mot</th><th>Ce que ça veut dire dans le TP</th><th>العربية</th></tr>
+<tr><td>Instance</td><td>Un serveur virtuel loué (small, medium, large)</td><td>خادم افتراضي</td></tr>
+<tr><td>Flotte</td><td>L'ensemble des instances qui font tourner l'application (de l'anglais <i>fleet</i>). Dans le simulateur : « groupe »</td><td>أسطول الخوادم</td></tr>
+<tr><td>vCPU</td><td>Processeur virtuel ; 1 vCPU traite 20 req/s</td><td>معالج افتراضي</td></tr>
+<tr><td>Débit λ</td><td>Nombre de requêtes reçues par seconde (req/s)</td><td>معدل الطلبات</td></tr>
+<tr><td>Capacité</td><td>Nombre maximal de requêtes par seconde : vCPU × 20</td><td>السعة</td></tr>
+<tr><td>Utilisation ρ</td><td>Part du temps où le serveur travaille : ρ = λ / capacité</td><td>نسبة الاستخدام</td></tr>
+<tr><td>Latence</td><td>Temps entre l'envoi d'une requête et la réponse</td><td>زمن الاستجابة</td></tr>
+<tr><td>Latence moyenne</td><td>La latence d'une requête « habituelle »</td><td>متوسط زمن الاستجابة</td></tr>
+<tr><td>p95</td><td>Latence sous laquelle passent 95 % des requêtes ; 5 % (1 sur 20) attendent plus</td><td>المئين 95</td></tr>
+<tr><td>File d'attente</td><td>Les requêtes qui attendent qu'un vCPU se libère</td><td>طابور الانتظار</td></tr>
+<tr><td>M/M/c</td><td>Modèle de file d'attente : arrivées au hasard, service de durée variable, c serveurs (les vCPU) pour une seule file</td><td>نموذج الطابور M/M/c</td></tr>
+<tr><td>Répartiteur de charge</td><td>Reçoit toutes les requêtes et choisit une instance pour chacune (<i>load balancer</i>)</td><td>موزع الحمل</td></tr>
+<tr><td>Survoler</td><td>Passer la souris au-dessus d'un élément sans cliquer (<i>hover</i>)</td><td>تمرير الفأرة فوق</td></tr>
+<tr><td>Auto-scaling</td><td>Ajout ou retrait automatique d'instances selon la charge</td><td>التوسع التلقائي</td></tr>
+<tr><td>Panne / MTTR</td><td>Arrêt d'une instance / temps moyen pour revenir à la normale</td><td>عطل / متوسط زمن الإصلاح</td></tr>
+<tr><td>Disponibilité</td><td>Part des requêtes servies avec succès</td><td>التوفر</td></tr>
+<tr><td>SLO / budget d'erreur</td><td>Objectif de service (99,9 %) / nombre d'échecs permis (0,1 %)</td><td>هدف الخدمة / ميزانية الأخطاء</td></tr>
+<tr><td>Zone de disponibilité</td><td>Bâtiment(s) indépendant(s) avec leur propre électricité</td><td>منطقة التوفر</td></tr>
+<tr><td>Réservé / Spot</td><td>Payé en permanence à −40 % / à −70 % mais interruptible</td><td>محجوز / فوري (قابل للمقاطعة)</td></tr>
+<tr><td>Surallocation</td><td>Placer plus de vCPU que de cœurs physiques</td><td>الإفراط في التخصيص</td></tr></table></div>
+</section>
+
+<section class="ex" id="e0">
+<h2><span class="num">Ex. 0</span>Questions de cours <span class="cours">1.6</span></h2>
+<div class="sit"><b>La situation.</b> Avant de manipuler, il faut savoir <b>sur quoi tourne le cloud</b> : un serveur physique découpé en machines virtuelles, ou en conteneurs.</div>
+<div class="qa"><p class="q"><b>Q0.1</b>Le rôle de l'hyperviseur et son type</p>
+<div class="def">Cours : « Hyperviseur : logiciel qui partage le processeur, la mémoire et le disque de l'hôte entre les VM. »</div>
+<p>Un serveur physique (l'<b>hôte</b>) est très puissant. Plutôt que de le louer à un seul client, l'hyperviseur le <b>découpe</b> en plusieurs machines virtuelles isolées, louées à des clients différents.</p>
+<div class="tbl"><table><tr><th></th><th>Type 1 (bare-metal)</th><th>Type 2 (hébergé)</th></tr>
+<tr><td>Où il s'installe</td><td>Directement sur le matériel</td><td>Au-dessus d'un système (Windows, Linux)</td></tr>
+<tr><td>Exemples</td><td>KVM, Xen, Hyper-V, ESXi</td><td>VirtualBox, VMware Workstation</td></tr>
+<tr><td>Qui l'utilise</td><td><b>Les fournisseurs cloud</b></td><td>Un PC personnel</td></tr></table></div>
+<p><b>Pourquoi le type 1 :</b> il n'y a pas de système intermédiaire, donc il est <b>plus rapide</b> et <b>mieux isolé</b> : une panne ou une attaque dans une VM n'atteint pas les voisines.</p></div>
+<div class="qa"><p class="q"><b>Q0.2</b>vCPU et instance small</p>
+<p>Un <b>vCPU</b> est un « processeur virtuel » : la part de processeur physique que l'hyperviseur attribue à une VM, qui le voit comme un vrai processeur. L'instance small a <b>2 vCPU et 4 Go</b> de mémoire.</p></div>
+<div class="qa"><p class="q"><b>Q0.3</b>Machine virtuelle ou conteneur</p>
+<div class="tbl"><table><tr><th>Critère</th><th>Machine virtuelle</th><th>Conteneur</th><th>Pourquoi</th></tr>
+<tr><td>Démarrage</td><td>dizaines de secondes à minutes</td><td>moins d'une seconde à quelques secondes</td><td>La VM démarre un système complet ; le conteneur non</td></tr>
+<tr><td>Isolation</td><td>forte (système complet séparé)</td><td>plus faible (noyau partagé)</td><td>Les conteneurs partagent le noyau de l'hôte</td></tr>
+<tr><td>Taille</td><td>plusieurs Go</td><td>quelques dizaines de Mo</td><td>Pas de système d'exploitation à embarquer</td></tr>
+<tr><td>Nombre par hôte</td><td>des dizaines</td><td>des centaines</td><td>Plus léger, donc plus nombreux</td></tr></table></div></div>
+<div class="qa"><p class="q"><b>Q0.4</b>Pourquoi le conteneur absorbe mieux un pic</p>
+<p>Cours : « Pendant un pic de trafic, une nouvelle instance n'aide qu'une fois démarrée. » Dans le simulateur, une VM sert après <b>60 s</b>, un conteneur après <b>5 s</b> : à chaque ajout, la capacité arrive <b>55 s plus tôt</b>, donc moins de requêtes sont perdues.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>La <b>VM</b> est une maison complète avec ses propres fondations (son système). Le <b>conteneur</b> est un appartement qui partage les fondations de l'immeuble (le noyau) : il se construit vite et on en met beaucoup, mais les murs sont plus fins.</li></ul></div>
+<div class="ret"><b>À retenir</b>Le cloud utilise un hyperviseur de type 1. Un conteneur est plus léger et démarre plus vite qu'une VM, mais il est moins isolé.</div>
+</section>
+
+<section class="ex" id="e1">
+<h2><span class="num">Ex. 1</span>Saturation d'un serveur <span class="cours">1.8</span></h2>
+<div class="sit"><b>La situation.</b> Une seule instance small : 2 vCPU, donc <b>capacité = 2 × 20 = 40 req/s</b>. Le trafic monte régulièrement de 0 à 60 req/s en 30 minutes (1 800 s), soit +1 req/s toutes les 30 s : <b>λ = t / 30</b>. On observe ce qui arrive quand on s'approche de 40, puis qu'on dépasse 40.</div>
+
+<div class="qa"><p class="q"><b>Q1.1</b>Le débit du dépassement de 300 ms et des premières erreurs</p>
+<p>La réponse contient <b>deux seuils différents</b>, qui n'arrivent pas au même moment :</p>
+<div class="tbl"><table><tr><th>Instant</th><th>Débit λ = t / 30</th><th>ρ = λ / 40</th><th>Ce qui se passe</th></tr>
+<tr><td>744 s (12 min 24 s)</td><td>≈ 25 req/s</td><td>≈ 0,62</td><td>Le site devient <b>lent</b> : p95 &gt; 300 ms</td></tr>
+<tr><td>1 200 s (20 min)</td><td>40 req/s</td><td>1</td><td>Le serveur est <b>plein</b> : la file commence à grandir</td></tr>
+<tr><td>1 307 s (21 min 47 s)</td><td>≈ 43,6 req/s</td><td>&gt; 1</td><td>Les requêtes <b>échouent</b></td></tr></table></div>
+<h4>Seuil 1 : le site devient lent (744 s)</h4>
+<p>À 25 req/s, le serveur n'est occupé qu'à 62 % : il n'est <b>pas plein</b>. Mais les requêtes arrivent <b>au hasard</b> ; parfois plusieurs arrivent en même temps et doivent attendre leur tour. La plupart passent vite, mais <b>5 % attendent plus de 300 ms</b> : le p95 dépasse l'objectif. C'est la valeur du cours : « le p95 dépasse 300 ms dès ρ ≈ 0,6 (≈ 24 req/s) ».</p>
+<h4>Seuil 2 : les requêtes échouent (1 307 s)</h4>
+<ol class="steps"><li>À 1 200 s, le débit atteint 40 req/s : le serveur est plein.</li>
+<li>Au-delà, il arrive plus de requêtes qu'il ne peut en traiter. Les requêtes en trop <b>ne sont pas rejetées</b> : elles font la queue.</li>
+<li>Une requête n'échoue que si elle attend <b>plus de 5 s</b> (le délai d'expiration). En 5 s, le serveur traite 40 × 5 = <b>200 requêtes</b> : les erreurs commencent quand la file dépasse 200 requêtes.</li>
+<li>Juste après 1 200 s, il y a à peine 1 requête de trop par seconde, puis 2, puis 3… Il faut environ <b>110 s</b> pour en accumuler 200 : 1 200 + 110 = <b>1 310 s</b>. Le simulateur montre 1 307 s.</li></ol>
+<div class="f">Calcul exact : l'excédent vaut (t − 1 200) / 30 req/s ; la file est l'aire du triangle = (t − 1 200)² / 60.
+(t − 1 200)² / 60 = 200  →  t − 1 200 = √12 000 ≈ 110 s  →  t ≈ 1 310 s</div>
+<div class="tip"><b>Pour bien comprendre : la boulangerie</b><ul><li>744 s : trois clients entrent en même temps, le troisième attend un peu : <b>c'est lent</b>.</li><li>1 200 s : il entre plus de clients que le boulanger n'en sert : <b>la queue s'allonge</b>.</li><li>1 307 s : les derniers attendent trop et <b>repartent sans pain</b> : ce sont les erreurs.</li></ul></div>
+<div class="ret"><b>À retenir</b>« Lent » arrive bien avant « plein » ; « erreur » arrive un peu après « plein », le temps que la file se remplisse.</div></div>
+
+<div class="qa"><p class="q"><b>Q1.2</b>Le calcul de la ligne λ = 20, puis les mesures</p>
+<h4>Le calcul, étape par étape (formule du cours pour une small)</h4>
+<ol class="steps"><li><b>Utilisation :</b> ρ = λ / 40 = 20 / 40 = <b>0,5</b>. Le serveur travaille la moitié du temps.</li>
+<li><b>Probabilité d'attendre :</b> P = 2ρ² / (1 + ρ) = 2 × 0,25 / 1,5 = <b>0,333</b>. Une requête sur trois trouve les 2 vCPU occupés.</li>
+<li><b>Attente moyenne :</b> attente = P / (40 − λ) = 0,333 / 20 = 0,0167 s = <b>17 ms</b>. Le terme 40 − λ est la <b>marge libre</b> du serveur : plus elle est grande, plus la file se vide vite. Attention aux unités : le résultat sort en secondes, on multiplie par 1 000 pour avoir des ms.</li>
+<li><b>Latence :</b> 20 ms (réseau) + 50 ms (calcul de la requête) + 17 ms (attente) = <b>87 ms</b>.</li></ol>
+<div class="tbl"><table><tr><th>λ</th><th>ρ</th><th>P(attente)</th><th>Attente</th><th>Latence théorique</th><th>Moyenne mesurée</th><th>p95 mesuré</th></tr>
+<tr><td>10</td><td>0,25</td><td>0,100</td><td>0,100 / 30 = 3 ms</td><td>73</td><td>73 ms</td><td>202 ms</td></tr>
+<tr><td>20</td><td>0,50</td><td>0,333</td><td>0,333 / 20 = 17 ms</td><td class="hl">87</td><td>87 ms</td><td>281 ms</td></tr>
+<tr><td>30</td><td>0,75</td><td>0,643</td><td>0,643 / 10 = 64 ms</td><td>134</td><td>138 ms</td><td class="bad">514 ms</td></tr>
+<tr><td>35</td><td>0,875</td><td>0,817</td><td>0,817 / 5 = 163 ms</td><td>233</td><td>261 ms</td><td class="bad">1 264 ms</td></tr></table></div>
+<h4>D'où viennent les mesures</h4>
+<p>Dans le simulateur : scénario <b>Exploration libre</b>, <b>Instances au départ = 1</b>, <b>Débit de base = λ</b>, <b>Réinitialiser</b>, 30 minutes simulées, puis <b>Bilan</b> : on y lit « Latence moyenne » et « p95 global ».</p>
+<h4>Comment lire le tableau</h4>
+<ul><li><b>La moyenne mesurée colle à la théorie</b> : la formule du cours est juste. Le petit écart à 35 req/s vient des rafales aléatoires, qui comptent davantage près de la saturation.</li>
+<li><b>Le p95 est 3 à 5 fois plus grand que la moyenne.</b> La formule donne l'attente moyenne ; le p95 mesure les 5 % qui arrivent au mauvais moment, derrière une petite file. Il ne se calcule pas avec la formule du cours : on le <b>lit dans le Bilan</b>.</li>
+<li><b>p95 = 514 ms</b> veut dire : 95 % des requêtes répondent en moins de 514 ms, donc 5 % = 5/100 = <b>1 utilisateur sur 20</b> attend plus de 514 ms, c'est-à-dire plus d'une demi-seconde (500 ms).</li></ul></div>
+
+<div class="qa"><p class="q"><b>Q1.3</b>Quand ρ approche 1</p>
+<p>L'attente a pour dénominateur <b>40 − λ</b>. Quand λ s'approche de 40, ce nombre tend vers 0 et l'attente <b>explose</b>. Dans le tableau, de ρ = 0,5 à 0,875, la moyenne triple et le p95 est multiplié par 4,5.</p>
+<p>Le cours recommande de garder <b>50 à 70 %</b> d'utilisation. Avec une small, pour respecter p95 ≤ 300 ms, il faut rester vers <b>50 %</b> (20 req/s → p95 = 281 ms).</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>La moyenne, c'est le temps d'attente habituel à la boulangerie ; le p95, c'est celui du client qui arrive juste derrière trois autres. Le site doit être rapide aussi pour lui.</li><li>La courbe latence = f(ρ) a la forme d'une « crosse de hockey » : plate, puis presque verticale quand ρ approche 1.</li></ul></div>
+<div class="ret"><b>À retenir</b>La latence explose quand ρ → 1. On garde de la marge (≈ 50 % pour une small). On juge un service sur le p95, pas sur la moyenne.</div>
+</section>
+
+<section class="ex" id="e2">
+<h2><span class="num">Ex. 2</span>Vertical ou horizontal ? <span class="cours">1.8</span></h2>
+<div class="sit"><b>La situation.</b> On doit servir <b>120 req/s</b> avec un budget de <b>0,40 $/h</b>. Trois façons de dépenser cet argent, trois <b>flottes</b> : une grosse machine (<b>vertical</b>) ou plusieurs petites (<b>horizontal</b>).
+<div class="tbl" style="margin-top:8px"><table><tr><th>Flotte</th><th>Ce qu'on achète</th><th>Prix</th><th>vCPU au total</th></tr>
+<tr><td>1 × large</td><td>1 instance de 8 vCPU</td><td>0,40 $/h</td><td>8</td></tr>
+<tr><td>2 × medium</td><td>2 instances de 4 vCPU</td><td>2 × 0,20 = 0,40 $/h</td><td>8</td></tr>
+<tr><td>4 × small</td><td>4 instances de 2 vCPU</td><td>4 × 0,10 = 0,40 $/h</td><td>8</td></tr></table></div></div>
+<h4>Le tableau : calculs et mesures</h4>
+<div class="tbl"><table><tr><th>Flotte</th><th>Capacité totale (calcul)</th><th>ρ (calcul)</th><th>Latence moyenne (mesure)</th><th>p95 global (mesure)</th></tr>
+<tr><td>1 × large</td><td>1 × 8 × 20 = 160 req/s</td><td>120 / 160 = 0,75</td><td class="hl">79 ms</td><td class="hl">229 ms ✅</td></tr>
+<tr><td>2 × medium</td><td>2 × 4 × 20 = 160 req/s</td><td>0,75</td><td>96 ms</td><td>306 ms (limite)</td></tr>
+<tr><td>4 × small</td><td>4 × 2 × 20 = 160 req/s</td><td>0,75</td><td>135 ms</td><td class="bad">467 ms ❌</td></tr></table></div>
+<p>Mesures : scénario <b>Exo 2</b>, régler <b>Type d'instance du groupe</b> et <b>Instances au départ</b>, <b>Réinitialiser</b>, 20 minutes, <b>Bilan</b>.</p>
+<p><b>Le paradoxe :</b> même prix, même nombre de vCPU, même utilisation (0,75)… et pourtant la latence passe de 79 à 135 ms.</p>
+<div class="qa"><p class="q"><b>Q2.1</b>Pourquoi la large est la plus rapide : la mutualisation</p>
+<div class="def">Cours : « À utilisation égale, une large (8 vCPU) attend moins que 4 small : c'est la mutualisation. »</div>
+<ul><li><b>1 × large :</b> les 8 vCPU partagent <b>une seule file</b>. Dès qu'un vCPU se libère, il prend la requête suivante. Une requête n'attend que si les <b>8</b> sont occupés en même temps : c'est rare.</li>
+<li><b>4 × small :</b> le répartiteur envoie chaque requête à <b>une</b> small, qui a sa propre file et seulement 2 vCPU. La requête attend dès que <b>ses 2</b> vCPU sont occupés, même si une autre small est libre à côté.</li></ul>
+<h4>La vérification par la théorie (pour aller plus loin)</h4>
+<div class="tbl"><table><tr><th>Flotte</th><th>Une instance reçoit</th><th>c (vCPU)</th><th>P(attente)</th><th>Attente</th><th>70 ms + attente</th><th>Mesurée</th></tr>
+<tr><td>1 × large</td><td>120 req/s</td><td>8</td><td>0,357</td><td>8,9 ms</td><td>79 ms</td><td>79 ms</td></tr>
+<tr><td>2 × medium</td><td>60 req/s</td><td>4</td><td>0,509</td><td>25,5 ms</td><td>95 ms</td><td>96 ms</td></tr>
+<tr><td>4 × small</td><td>30 req/s</td><td>2</td><td>0,643</td><td>64,3 ms</td><td>134 ms</td><td>135 ms</td></tr></table></div>
+<p>À ρ égal, la probabilité d'attendre passe de 64 % (2 vCPU) à 36 % (8 vCPU) : c'est la mutualisation en chiffres. Seule la ligne small se fait avec la formule du cours (c = 2) ; les autres demandent la formule générale d'Erlang C, <b>qui n'est pas demandée dans ce TP</b>.</p></div>
+<div class="qa"><p class="q"><b>Q2.2</b>Le prix par vCPU</p>
+<div class="tbl"><table><tr><th>Type</th><th>Prix</th><th>vCPU</th><th>Prix par vCPU</th></tr>
+<tr><td>small</td><td>0,10 $/h</td><td>2</td><td>0,05 $/h</td></tr><tr><td>medium</td><td>0,20 $/h</td><td>4</td><td>0,05 $/h</td></tr><tr><td>large</td><td>0,40 $/h</td><td>8</td><td>0,05 $/h</td></tr></table></div>
+<p>Le prix par vCPU est <b>identique</b> : on ne choisit pas la flotte sur le prix, mais entre <b>deux critères qui s'opposent</b> :</p>
+<div class="tbl"><table><tr><th></th><th>1 × large (vertical)</th><th>4 × small (horizontal)</th></tr>
+<tr><td>Latence</td><td class="hl">la meilleure (mutualisation)</td><td class="bad">la moins bonne</td></tr>
+<tr><td>Panne d'une instance (ex. 5)</td><td class="bad">tout s'arrête : 10 916 erreurs, 92,4 %</td><td class="hl">il en reste 3 : 891 erreurs, 99,4 %</td></tr></table></div>
+<p>En pratique, on choisit le <b>compromis</b> : quelques instances moyennes, assez pour survivre à une panne tout en gardant une bonne latence.</p></div>
+<div class="tip"><b>Pour bien comprendre : la poste</b><ul><li>Large = un grand bureau de 8 guichets avec <b>une seule file</b> : le premier guichet libre appelle le client suivant.</li><li>4 small = 4 petites agences de 2 guichets, chacune avec sa file : on peut rester bloqué derrière un client lent alors que l'agence voisine est vide.</li></ul></div>
+<div class="ret"><b>À retenir</b>Même prix, même charge : une grosse machine fait moins attendre (mutualisation) mais tombe d'un bloc ; plusieurs petites résistent mieux aux pannes.</div>
+</section>
+
+<section class="ex" id="e3">
+<h2><span class="num">Ex. 3</span>Répartition de charge <span class="cours">1.8</span></h2>
+<div class="sit"><b>La situation.</b> Une flotte <b>hétérogène</b> (des instances de tailles différentes) :
+<div class="tbl" style="margin-top:8px"><table><tr><th>Instance</th><th>vCPU</th><th>Capacité (vCPU × 20)</th></tr>
+<tr><td>small 1</td><td>2</td><td>40 req/s</td></tr><tr><td>small 2</td><td>2</td><td>40 req/s</td></tr><tr><td>large</td><td>8</td><td>160 req/s</td></tr><tr><td><b>Total</b></td><td><b>12</b></td><td><b>240 req/s</b></td></tr></table></div>
+Il arrive <b>170 req/s</b> : la capacité totale suffit. La question est : <b>comment le répartiteur partage-t-il ces 170 req/s ?</b> Sa règle de choix s'appelle l'<b>algorithme</b>.</div>
+<div class="qa"><p class="q"><b>Q3.1</b>Le calcul avant de lancer le simulateur</p>
+<h4>① Tourniquet (Round Robin) : « chacun son tour »</h4>
+<p>Requête 1 → small 1, requête 2 → small 2, requête 3 → large, requête 4 → small 1… Chaque instance reçoit <b>la même part</b> : 170 ÷ 3 = <b>56,7 req/s</b>.</p>
+<div class="tbl"><table><tr><th>Instance</th><th>Reçoit</th><th>Capacité</th><th>ρ</th><th>Résultat</th></tr>
+<tr><td>small 1</td><td>56,7</td><td>40</td><td>1,42</td><td class="bad">dépasse</td></tr><tr><td>small 2</td><td>56,7</td><td>40</td><td>1,42</td><td class="bad">dépasse</td></tr><tr><td>large</td><td>56,7</td><td>160</td><td>0,35</td><td>presque vide</td></tr></table></div>
+<p>Les small sont débordées pendant que la large se tourne les pouces : le tourniquet <b>ignore la taille</b> des instances.</p>
+<h4>② Tourniquet pondéré : « chacun selon sa force »</h4>
+<p>Chaque instance reçoit une part proportionnelle à ses vCPU : poids 2 : 2 : 8, total 12.</p>
+<div class="tbl"><table><tr><th>Instance</th><th>Calcul</th><th>Reçoit</th><th>Capacité</th><th>ρ</th></tr>
+<tr><td>small 1</td><td>170 × 2/12</td><td>28,3</td><td>40</td><td>0,71 ✅</td></tr><tr><td>small 2</td><td>170 × 2/12</td><td>28,3</td><td>40</td><td>0,71 ✅</td></tr><tr><td>large</td><td>170 × 8/12</td><td>113,3</td><td>160</td><td>0,71 ✅</td></tr></table></div>
+<p>Astuce : 170 / 240 = 0,71. Le pondéré met toutes les instances à l'utilisation moyenne de la flotte.</p></div>
+<h4>Ce que montre le simulateur (20 min, Bilan)</h4>
+<p>Pour lire le CPU de chaque instance, on la <b>survole</b> : on passe la souris dessus <b>sans cliquer</b>, une bulle s'affiche. ⚠️ Un <b>clic</b> provoque la panne de l'instance.</p>
+<div class="tbl"><table><tr><th>Algorithme</th><th>Disponibilité</th><th>p95 global</th><th>CPU small / large</th></tr>
+<tr><td>Tourniquet</td><td class="bad">80,5 %</td><td class="bad">5 170 ms</td><td>100 % / 40 %</td></tr>
+<tr><td>Tourniquet pondéré</td><td class="hl">100 %</td><td class="hl">403 ms</td><td>≈ 79 % / 79 %</td></tr>
+<tr><td>Moins de connexions</td><td>100 %</td><td>585 ms</td><td>85 % / 76 %</td></tr></table></div>
+<ul><li><b>Tourniquet :</b> les small saturent, leur file grossit, les requêtes attendent plus de 5 s et échouent : <b>1 requête sur 5 perdue</b>, alors que la large est à 40 %.</li>
+<li><b>Pondéré :</b> tout le monde vers 79 %, aucune erreur : le meilleur. (79 % mesuré au lieu de 71 % calculé : effet des arrivées aléatoires.)</li>
+<li><b>Moins de connexions :</b> il envoie chaque requête à l'instance qui a le moins de requêtes en cours. Pas d'erreur, mais les small sont un peu trop chargées (85 %), d'où un p95 plus élevé.</li></ul>
+<div class="qa"><p class="q"><b>Q3.2</b>Le tableau « point faible » du cours</p>
+<div class="tbl"><table><tr><th>Algorithme</th><th>Principe</th><th>Point faible (cours)</th><th>Dans l'exercice</th></tr>
+<tr><td>Tourniquet</td><td>chacun son tour</td><td>ignore la taille des instances</td><td>les small saturent : 20 % d'erreurs</td></tr>
+<tr><td>Tourniquet pondéré</td><td>proportionnel aux vCPU</td><td>il faut connaître les poids</td><td>ici on les connaît (2 : 2 : 8) : parfait</td></tr>
+<tr><td>Moins de connexions</td><td>vers l'instance la moins occupée</td><td>attire le trafic vers une instance morte (« trou noir »)</td><td>avec une panne, il envoie 85 % du trafic à l'instance morte (pondéré : 17 %)</td></tr></table></div>
+<p><b>Le trou noir :</b> une instance en panne refuse les requêtes <b>instantanément</b>. Elle n'a donc jamais de requête en cours et paraît « la moins occupée » : l'algorithme lui envoie presque tout, et tout échoue pendant les 30 s avant sa détection.</p>
+<p>Même le pondéré a un p95 de 403 ms : une small à ρ ≈ 0,7–0,8 dépasse la marge de 50 % vue à l'exercice 1.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li><b>Tourniquet :</b> distribuer les copies une par une à un stagiaire et à un professeur expérimenté : le stagiaire est débordé, l'expérimenté attend.</li><li><b>Pondéré :</b> 1 copie au stagiaire pour 4 à l'expérimenté : chacun finit en même temps.</li><li><b>Trou noir :</b> à la banque, on choisit toujours la file la plus courte ; le guichet fermé n'a jamais personne… et c'est là qu'on va.</li></ul></div>
+<div class="ret"><b>À retenir</b>Avec des instances de tailles différentes, on répartit selon la capacité, pas par le nombre.</div>
+</section>
+
+<section class="ex" id="e4">
+<h2><span class="num">Ex. 4</span>Auto-scaling face à un pic <span class="cours">1.9</span></h2>
+<div class="sit"><b>La situation.</b> Le trafic est de 100 req/s, puis passe à <b>500 req/s</b> entre 10:00 et 10:30 (600 → 630 s). Le groupe d'auto-scaling suit une <b>boucle</b> (cours 1.9) : <b>mesurer</b> le CPU moyen → <b>décider</b> → <b>agir</b>, toutes les 10 s. Règles : CPU &gt; 70 % → +2 instances ; fenêtre de mesure 60 s ; refroidissement 120 s ; une VM sert 60 s après son lancement.</div>
+<div class="qa"><p class="q"><b>Q4.1</b>Combien d'instances faut-il</p>
+<ol class="steps"><li>Une small à 70 % traite 40 × 0,7 = <b>28 req/s</b>.</li>
+<li>À 100 req/s : 100 / 28 = 3,6 → on arrondit <b>au-dessus</b> → <b>4 instances</b> (avec 3, on dépasserait 70 %).</li>
+<li>À 500 req/s : 500 / 28 = 17,9 → <b>18 instances</b>.</li></ol></div>
+<div class="qa"><p class="q"><b>Q4.2</b>Pourquoi des erreurs pendant la montée</p>
+<div class="def">Cours, « 1. Le retard » : « Mesurer, attendre le refroidissement, démarrer : la capacité arrive après le pic. Entre-temps, des requêtes sont perdues. »</div>
+<div class="tbl"><table><tr><th>Instant</th><th>Ce qui se passe</th><th>Pourquoi</th></tr>
+<tr><td>600 → 630 s</td><td>Le trafic monte de 100 à 500 req/s</td><td>Début du pic</td></tr>
+<tr><td>620 s</td><td><b>Premières erreurs</b></td><td>Les 5 instances (200 req/s) sont débordées</td></tr>
+<tr><td>630 s</td><td>1ʳᵉ décision : 5 → 7</td><td>① <b>Mesurer</b> : la moyenne du CPU sur 60 s doit d'abord dépasser 70 %</td></tr>
+<tr><td>690 s</td><td>Les 2 nouvelles servent</td><td>② <b>Démarrer</b> : 60 s par VM</td></tr>
+<tr><td>750, 870, 990 s</td><td>+2 à chaque fois : 9, 11, 13</td><td>③ <b>Refroidissement</b> : 120 s entre deux décisions</td></tr>
+<tr><td>1 049 s</td><td><b>Dernières erreurs</b></td><td>13 instances prêtes = 520 req/s &gt; 500</td></tr></table></div>
+<p>La flotte ne grandit que de <b>+2 instances toutes les 120 s</b>, soit 1 instance par minute. Il faut 7 décisions (~7 min) pour arriver à 18.</p></div>
+<h4>Les variantes (on change un seul paramètre à la fois)</h4>
+<div class="tbl"><table><tr><th>Variante (40 min)</th><th>Disponibilité</th><th>Erreurs</th><th>Coût</th><th>Lecture</th></tr>
+<tr><td>Référence (VM)</td><td>89,45 %</td><td>70 330</td><td>0,83 $</td><td>1 requête sur 10 perdue</td></tr>
+<tr><td>(a) Conteneurs (5 s)</td><td>91,94 %</td><td>53 732</td><td>0,83 $</td><td>aide peu</td></tr>
+<tr><td>(b) +4 par action</td><td>96,56 %</td><td>22 931</td><td>0,96 $</td><td>aide beaucoup</td></tr>
+<tr><td>(c) 18 instances fixes</td><td class="hl">100 %</td><td class="hl">0</td><td class="bad">1,20 $</td><td>parfait mais cher</td></tr></table></div>
+<div class="qa"><p class="q"><b>Q4.3</b>Meilleure disponibilité, coût, et la flotte fixe</p>
+<ul><li><b>Meilleure disponibilité :</b> la flotte fixe (100 %), car les 18 instances sont là avant le pic.</li>
+<li><b>La plus chère :</b> aussi la flotte fixe (1,20 $) : elle paie le pic en permanence, même à 100 req/s.</li>
+<li><b>Ce que montre la comparaison :</b> le <b>prix du retard</b>. L'auto-scaling économise 30 %, mais perd 10 % des requêtes avec les réglages de référence.</li>
+<li><b>Pourquoi les conteneurs aident peu :</b> ils gagnent 55 s de démarrage, mais l'auto-scaling attend toujours 120 s entre deux paliers de +2 : on accélère une étape qui n'était pas le principal frein. Le pas de +4 double la vitesse de croissance : c'est lui qui aide le plus.</li>
+<li><b>Pour un pic connu</b> (comme la publication des résultats), on ajoute les instances <b>avant</b> le pic : mise à l'échelle planifiée.</li></ul></div>
+<div class="tip"><b>Pour bien comprendre : le restaurant</b><ul><li>On appelle des serveurs en renfort seulement quand la salle est pleine depuis une minute (mesurer) ; ils arrivent une minute plus tard (démarrer) ; et on s'interdit de rappeler avant deux minutes (refroidissement). Pendant ce temps, des clients repartent.</li><li>Sur une frise du temps, on voit que « l'auto-scaling réagit au passé » : il agit sur une mesure de la minute précédente.</li></ul></div>
+<div class="ret"><b>À retenir</b>L'auto-scaling arrive toujours en retard. Le frein principal est la cadence (refroidissement × pas), pas seulement le démarrage. Les deux autres pièges du cours : les oscillations et le CPU qui plafonne à 100 %.</div>
+</section>
+
+<section class="ex" id="e5">
+<h2><span class="num">Ex. 5</span>Pannes et zones de disponibilité <span class="cours">1.7 · 1.10</span></h2>
+<div class="sit"><b>La situation.</b> Une instance tombe en panne. Le simulateur met <b>30 s</b> à s'en rendre compte (contrôles de santé), puis lance une remplaçante qui sert <b>60 s</b> plus tard. Durée de la panne : <b>MTTR = 30 + 60 = 90 s</b>.</div>
+<div class="qa"><p class="q"><b>Q5.1</b>Combien de requêtes perdues (120 req/s)</p>
+<h4>1 × large : une seule instance</h4>
+<p>Pendant 30 s, le répartiteur envoie encore tout à l'instance morte : 120 × 30 = 3 600. Puis il n'y a plus aucune instance pendant 60 s : 120 × 60 = 7 200. Total : <b>120 × 90 = 10 800</b>.</p>
+<h4>4 × small : quatre instances</h4>
+<p>Pendant 30 s, seul <b>un quart</b> du trafic part vers l'instance morte : 120 / 4 = 30 req/s × 30 s = <b>900</b>. Ensuite, les 3 autres absorbent la charge.</p>
+<div class="tbl"><table><tr><th>Flotte (panne à 10 min)</th><th>Calcul</th><th>Erreurs mesurées</th><th>Disponibilité sur 20 min</th></tr>
+<tr><td>1 × large</td><td>10 800</td><td class="bad">10 916</td><td class="bad">92,44 %</td></tr>
+<tr><td>4 × small</td><td>900</td><td class="hl">891</td><td class="hl">99,38 %</td></tr></table></div>
+<p>Les mesures confirment le calcul. Les 116 erreurs de plus pour la large : les requêtes qui attendaient déjà dans sa file au moment de la panne. Journal du simulateur : panne à 600 s → déclarée hors service à 630 s → remplaçante prête à 690 s.</p>
+<p><b>Formule générale :</b> requêtes perdues ≈ (part du trafic envoyée à l'instance) × débit × temps de détection.</p></div>
+<h4>La panne d'une zone entière</h4>
+<div class="tbl"><table><tr><th>Placement (9 small, panne de la zone A)</th><th>Où sont les instances</th><th>Perdues</th><th>Erreurs</th><th>Disponibilité</th></tr>
+<tr><td>First Fit</td><td>8 sur A1 + 1 sur A2 : toutes en zone A</td><td class="bad">9</td><td class="bad">17 804</td><td class="bad">95,06 %</td></tr>
+<tr><td>Équilibrage par zones</td><td>1 par hôte, 3 par zone</td><td class="hl">3</td><td class="hl">1 943</td><td class="hl">99,46 %</td></tr></table></div>
+<div class="qa"><p class="q"><b>Q5.2</b>L'écart : le rayon d'impact</p>
+<div class="def">Cours : « Si toutes les instances sont sur le même hôte (First Fit), une panne de cet hôte arrête presque tout. Réparties sur 3 zones, une panne de zone n'en arrête qu'un tiers. »</div>
+<p><b>First Fit</b> remplit le premier hôte qui a de la place : un hôte de 16 cœurs accueille 8 small (8 × 2 vCPU). Toutes les instances finissent dans la zone A : la panne de zone emporte <b>tout</b>.</p>
+<p>L'<b>équilibrage par zones</b> met 3 instances par zone : on ne perd qu'<b>un tiers</b>. Les erreurs se limitent au temps de détection : 1/3 × 200 × 30 = 2 000 (mesuré : 1 943).</p></div>
+<div class="qa"><p class="q"><b>Q5.3</b>Combien d'instances pour perdre une zone sur 3</p>
+<ol class="steps"><li>Besoin à 200 req/s sous 70 % : 200 / 28 = 7,1 → <b>8 instances</b>.</li>
+<li>Si une zone tombe, il ne reste que 2 zones sur 3. Elles doivent contenir ces 8 instances : 4 par zone.</li>
+<li>Avec 3 zones de 4 : <b>12 instances</b>. C'est la règle du cours : 8 × 1,5 = 12.</li></ol>
+<p>Vérification dans le simulateur : juste après la perte de la zone A, CPU = <b>62 %</b> avec 12 instances, contre <b>83 %</b> avec 9.</p></div>
+<div class="qa"><p class="q"><b>Q5.4</b>Le budget d'erreur</p>
+<div class="def">Cours : « Budget d'erreur = 1 − SLO. Avec 99,9 % sur 1 million de requêtes, on a droit à 1 000 échecs. »</div>
+<ol class="steps"><li>1 − 0,999 = 0,001, soit 0,1 % des requêtes.</li><li>Sur 1 000 000 requêtes : 0,001 × 1 000 000 = <b>1 000 échecs permis</b>.</li>
+<li>Dans la simulation de la panne de zone (≈ 360 000 requêtes en 30 min, donc 360 échecs permis), le Bilan affiche un budget consommé de <b>539 %</b> en équilibrage par zones (1 943 / 360), et de <b>4 940 %</b> en First Fit.</li></ol>
+<p>Même la bonne architecture dépasse son budget en une seule panne. Le levier : <b>raccourcir la détection</b> (contrôles de santé plus fréquents).</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>« Ne pas mettre tous ses œufs dans le même panier » : montrer le centre de données pendant la panne avec First Fit, toute la zone A est noire.</li><li>Règle du 1,5 × : « il faut 6 serveurs, on en met 9, 3 par zone ; si une zone tombe, il en reste 6 ».</li></ul></div>
+<div class="ret"><b>À retenir</b>Une panne coûte (part du trafic) × débit × temps de détection. On réduit la part en répartissant sur les zones, et on garde 1,5 fois la capacité nécessaire.</div>
+</section>
+
+<section class="ex" id="e6">
+<h2><span class="num">Ex. 6</span>Coût d'une journée <span class="cours">1.11</span></h2>
+<div class="sit"><b>La situation.</b> Une journée de 24 h où le trafic varie de 50 à 400 req/s, avec auto-scaling. On compare trois façons de payer la même instance (0,10 $/h à la demande) : <b>à la demande</b> (prix plein), <b>réservé</b> (−40 %, soit 0,06 $/h, payé en permanence), <b>Spot</b> (−70 %, interruptible).</div>
+<div class="qa"><p class="q"><b>Q6.1</b>Coût de la journée et économie</p>
+<ol class="steps"><li>Bilan après 24 h : <b>23,75 $</b> (9,85 instances en moyenne, 17 au maximum, 2 au minimum).</li>
+<li>Flotte fixe pour le pic : 15 × 0,10 $/h × 24 h = <b>36 $</b>.</li>
+<li>Économie : 36 − 23,75 = 12,25 $, soit 12,25 / 36 = <b>34 %</b>.</li></ol>
+<p>L'élasticité permet de ne payer que les instances utiles à chaque heure.</p></div>
+<div class="tbl"><table><tr><th>Instances réservées</th><td>0</td><td>4</td><td class="hl">8</td><td>12</td></tr><tr><th>Coût / jour</th><td>23,75 $</td><td>20,30 $</td><td class="hl">19,50 $</td><td>20,51 $</td></tr></table></div>
+<div class="qa"><p class="q"><b>Q6.2</b>Pourquoi 8 réservées coûtent le moins</p>
+<h4>Le seuil de 60 %</h4>
+<p>Une réservée coûte 0,06 $/h <b>tout le temps</b>. Une instance à la demande coûte 0,10 $/h <b>seulement quand elle tourne</b>. Réserver est rentable si l'instance tourne plus de 0,06 / 0,10 = <b>60 % du temps</b>.</p>
+<h4>Appliqué à la journée</h4>
+<ul><li>La journée a toujours au moins 8 instances en service <b>60,4 %</b> du temps : la 8ᵉ réservée est tout juste rentable.</li>
+<li>Au moins 9 instances : seulement <b>55,8 %</b> du temps : la 9ᵉ ne l'est plus.</li>
+<li>Avec 12 réservées, on paie toute la nuit des instances qui dorment (la nuit, seules 3 tournent) : le coût remonte.</li></ul>
+<div class="def">Règle du cours : « réserver la base, payer les pics à la demande, Spot pour l'interruptible ».</div></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>L'<b>abonnement de bus</b> contre les <b>tickets</b> : l'abonnement n'est rentable que si l'on prend le bus plus de 60 % des jours.</li><li>Imaginez la courbe de la journée en couches : le socle (toujours présent) en réservé, le milieu à la demande, la crête en Spot.</li></ul></div>
+<div class="ret"><b>À retenir</b>On réserve seulement ce qui tourne plus de 60 % du temps ; trop réserver fait payer des instances inutilisées.</div>
+</section>
+
+<section class="ex" id="e7">
+<h2><span class="num">Ex. 7</span>Placement et énergie <span class="cours">1.7 · 1.11</span></h2>
+<div class="sit"><b>La situation.</b> 10 instances small, 150 req/s. Le centre de données a 12 hôtes de 16 cœurs. Où placer les instances : <b>étalées</b> sur beaucoup d'hôtes, ou <b>regroupées</b> sur peu d'hôtes ? Modèle d'énergie du cours : un hôte allumé consomme 150 W + 150 W × charge ; un hôte vide en veille, 10 W.</div>
+<div class="tbl"><table><tr><th>Placement (1 h)</th><th>Hôtes actifs</th><th>Énergie (kWh / h)</th><th>Latence moyenne</th></tr>
+<tr><td>Équilibrage par zones (étaler)</td><td>10</td><td>2,39</td><td>78 ms</td></tr><tr><td>First Fit (regrouper)</td><td class="hl">2</td><td class="hl">0,71</td><td>78 ms</td></tr></table></div>
+<div class="qa"><p class="q"><b>Q7.1</b>L'économie et son prix</p>
+<ol class="steps"><li>Mesures identiques au cours (≈ 2,4 et ≈ 0,7 kWh/h).</li><li>Économie : (2,39 − 0,71) / 2,39 ≈ <b>70 %</b>.</li>
+<li><b>Pourquoi autant :</b> « un serveur allumé mais inactif consomme déjà environ la moitié de sa puissance maximale » (150 W sur 300 W). Regrouper sur 2 hôtes permet de mettre 8 hôtes de plus en veille à 10 W.</li>
+<li><b>La latence ne change pas :</b> chaque instance garde ses vCPU (10 × 2 = 20 vCPU pour 32 cœurs).</li>
+<li><b>Le prix de la consolidation :</b> « la panne d'un hôte touche alors 8 instances » (rayon d'impact, exercice 5).</li></ol></div>
+<div class="qa"><p class="q"><b>Q7.2</b>Surallocation à 2, 350 req/s : le voisin bruyant</p>
+<div class="def">Cours : « Surallocation : placer plus de vCPU que de cœurs physiques. Rentable si les instances ne sont pas toutes chargées en même temps. Sinon, elles se ralentissent mutuellement : c'est le voisin bruyant. »</div>
+<ol class="steps"><li>Avec une surallocation de 2, un hôte de 16 cœurs accepte 32 vCPU : les 10 small (20 vCPU) tiennent sur <b>un seul hôte</b>.</li>
+<li>À 150 req/s, les instances demandent 150 × 0,05 = <b>7,5 cœurs</b> : il y en a 16, tout va bien (78 ms).</li>
+<li>À 350 req/s, elles demandent 350 × 0,05 = <b>17,5 cœurs</b> pour <b>16 cœurs</b> physiques. Chacune ne reçoit que 16 / 17,5 ≈ <b>80 %</b> de son CPU.</li>
+<li>La capacité d'une small tombe de 40 à 32 req/s, alors qu'elle en reçoit 35 : saturation. Mesuré : latence <b>4 990 ms</b>, disponibilité <b>91,6 %</b>.</li></ol>
+<p><b>Quand c'est acceptable :</b> quand les instances <b>ne culminent pas en même temps</b> (développement, tests, bureaux virtuels, charges faibles).</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>La consolidation, c'est le <b>covoiturage</b> : moins de voitures, mais une panne retarde tout le monde.</li><li>La surallocation, c'est le <b>surbooking d'un avion</b> : ça marche tant que tous les passagers ne viennent pas. Le voisin bruyant, c'est le voisin d'immeuble qui prend toute l'eau chaude.</li></ul></div>
+<div class="ret"><b>À retenir</b>Regrouper économise beaucoup d'énergie mais agrandit le rayon d'impact. La surallocation ne marche que si les instances ne sont pas chargées en même temps.</div>
+</section>
+
+<section class="ex" id="e8">
+<h2><span class="num">Q8</span>Synthèse</h2>
+<div class="sit"><b>La situation.</b> Une application à trafic variable doit rester disponible si une zone tombe. Voici une réponse possible en 5 lignes : <b>chaque choix est justifié</b> par une notion du cours ou une mesure du TP.</div>
+<div class="tbl"><table><tr><th>Choix</th><th>Réponse</th><th>Justification</th></tr>
+<tr><td>Type</td><td>medium plutôt que small</td><td>Mutualisation : meilleur p95 à ρ égal (ex. 2) <span class="cours">1.8</span></td></tr>
+<tr><td>Placement</td><td>Équilibrage par zones, 1,5 fois la capacité nécessaire</td><td>Une zone perdue = un tiers seulement (ex. 5) <span class="cours">1.7 · 1.10</span></td></tr>
+<tr><td>Auto-scaling</td><td>Suivi de cible en requêtes par instance, refroidissement court</td><td>Le CPU plafonne à 100 % ; la cadence est le frein (ex. 4) <span class="cours">1.9</span></td></tr>
+<tr><td>Répartiteur</td><td>Tourniquet pondéré, contrôles de santé fréquents</td><td>Pas de trou noir ; moins d'erreurs par panne (ex. 3, 5) <span class="cours">1.8 · 1.10</span></td></tr>
+<tr><td>Tarification</td><td>Base réservée, pics à la demande, Spot pour l'interruptible</td><td>Seuil de 60 % (ex. 6) <span class="cours">1.11</span></td></tr></table></div>
+<p><b>Exemple validé dans le simulateur</b> (journée de l'exercice 6, zone A en panne à 12:00 jusqu'au soir) : medium, cible 40 req/s par instance, min 3 / max 20, refroidissement 30 s, détection 10 s, placement par zones, 5 réservées → <b>99,994 %</b> de disponibilité, p95 <b>202 ms</b>, <b>23,95 $/jour</b>.</p>
+<div class="trap"><b>Erreur à éviter</b><ul><li>Tout mettre en Spot (on perd des instances au pire moment) ou tout en réservé (on paie la nuit des instances qui dorment) : relisez la question 6.2.</li></ul></div>
+</section>
+
+<footer>Solution du TP 1 « Simuler une infrastructure cloud », chapitre 3 « Traitement de données dans les systèmes clouds » (sections 1.6 à 1.11). Prof. Izountar Yousra · Université d'Alger 1 · M2 ASD.</footer>
+</div>
+
+</body>
+</html>
