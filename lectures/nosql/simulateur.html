@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur Cloud</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#18212f;--mut:#5d687a;--line:#dbe2ec;--acc:#2563eb;--acc2:#1d4ed8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--pur:#7c3aed}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:14px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input,textarea{font:inherit}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:#0f172a;color:#fff}
+.brand{font-weight:700;font-size:17px;white-space:nowrap}.brand small{font-weight:400;opacity:.65;margin-left:6px;font-size:12px}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.pri:hover{background:var(--acc2)}
+.btn.dng{color:var(--bad);border-color:#f1b5b5}.btn.sm{padding:2px 8px;font-size:12px;border-radius:6px}
+header .btn{background:#1e293b;color:#fff;border-color:#334155}header .btn.pri{background:var(--acc);border-color:var(--acc)}
+header select{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:5px 6px}
+header a{color:#cbd5e1;font-size:13px}
+.clock{font:600 16px ui-monospace,Consolas,monospace;background:#1e293b;padding:5px 10px;border-radius:8px;letter-spacing:.5px}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+aside.panel{position:sticky;top:62px;max-height:calc(100vh - 76px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px}
+.panel h2{font-size:15px;margin:2px 0 8px}
+.scsel{width:100%;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}
+.scdesc{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:8px 0}
+.pending{display:none;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:6px 10px;font-size:12.5px;margin:8px 0}
+.pending.on{display:block}
+details{border-top:1px solid var(--line);padding:8px 0}summary{font-weight:650;cursor:pointer;padding:2px 0}
+.f{display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center;margin:6px 0}
+.f label{font-size:12.5px;color:var(--mut)}
+.f input[type=number],.f select{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.f.ck{grid-template-columns:1fr auto}.f.ck input{width:18px;height:18px}
+.rs{color:var(--warn);font-weight:700}
+.model{font-size:12.5px;color:var(--mut)}.model p{margin:6px 0}.model code{background:#f1f5f9;padding:0 3px;border-radius:3px}
+main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:11.5px;color:var(--mut)}
+.kpi.g{border-left-color:#22c55e}.kpi.w{border-left-color:#f59e0b}.kpi.b{border-left-color:#ef4444}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .hint{font-size:12px;font-weight:400;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar select{padding:5px 6px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dc{display:grid;grid-template-columns:repeat(var(--z,3),minmax(0,1fr));gap:10px}
+.zone{border:1px dashed #b8c3d4;border-radius:10px;padding:8px;background:#f8fafc;min-width:0}
+.zone.down{background:#fff1f1;border-color:#ef4444}
+.zone h3{font-size:13px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.host{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 6px;margin-bottom:6px}
+.host.down{background:repeating-linear-gradient(45deg,#fee2e2 0 8px,#fff 8px 16px);border-color:#ef4444}
+.host.idle .hh{opacity:.6}
+.hh{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--mut);cursor:pointer}
+.hh b{color:var(--ink)}
+.hb{height:5px;background:#e5e9f0;border-radius:3px;margin:4px 0;overflow:hidden}.hb i{display:block;height:100%}
+.vms{display:flex;flex-wrap:wrap;gap:3px;min-height:22px}
+.vm{height:22px;border-radius:5px;font:600 10px/22px ui-monospace,Consolas,monospace;color:#fff;text-align:center;cursor:pointer;overflow:hidden;white-space:nowrap}
+.vm.boot{background:repeating-linear-gradient(45deg,#94a3b8 0 5px,#cbd5e1 5px 10px)!important;color:#1e293b}
+.vm.fail{background:#111!important;color:#f87171}
+.vm.drain{opacity:.45;outline:2px dashed #64748b;outline-offset:-2px}
+.vm.spot{box-shadow:inset 0 -4px 0 #facc15}
+.cref{font-weight:400;font-size:12px;opacity:.65}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend2 span{display:inline-flex;align-items:center;gap:5px}.legend2 i{width:16px;height:12px;border-radius:3px;display:inline-block}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:14px}
+.chart canvas{width:100%;height:220px;display:block;cursor:crosshair}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--mut);flex-wrap:wrap;margin:-4px 0 6px}
+.lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.log{max-height:240px;overflow:auto;font:12.5px/1.55 ui-monospace,Consolas,monospace}
+.log div{padding:1px 0;border-bottom:1px solid #f0f2f6}.log b{color:var(--mut);font-weight:500;margin-right:8px}
+.log .ok{color:var(--ok)}.log .warn{color:var(--warn)}.log .bad{color:var(--bad)}.log .scale{color:var(--acc2)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:16px;max-width:720px;width:92vw}
+dialog textarea{width:100%;height:340px;font:12.5px/1.5 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+@media (max-width:980px){.layout{grid-template-columns:1fr}aside.panel{position:static;max-height:none}.charts{grid-template-columns:1fr}}
+@media (max-width:640px){.layout{padding:10px 16px}.dc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">☁ Simulateur Cloud<small>TP Cloud Computing</small></div>
+  <div class="ctrl">
+    <button class="btn pri" id="bPlay" type="button">▶ Lancer</button>
+    <button class="btn" id="bStep" type="button" title="Avancer d'une minute simulée">+1 min</button>
+    <button class="btn" id="bReset" type="button">↺ Réinitialiser</button>
+    <label>Vitesse <select id="speed">
+      <option value="1">×1 (temps réel)</option><option value="10">×10</option><option value="60" selected>×60 (1 min/s)</option>
+      <option value="300">×300 (5 min/s)</option><option value="1200">×1200 (20 min/s)</option></select></label>
+    <span class="clock" id="clock" title="Horloge simulée (jour, heure)">J1 00:00:00</span>
+  </div>
+  <span class="sp"></span>
+  <a href="../../index.html">Accueil</a>
+</header>
+
+<div class="layout">
+  <aside class="panel">
+    <h2>Scénario</h2>
+    <select class="scsel" id="scen"></select>
+    <div class="scdesc" id="scdesc"></div>
+    <div class="pending" id="pending">↻ Certains paramètres ne s'appliquent qu'après <b>Réinitialiser</b>.</div>
+    <div id="cfg"></div>
+    <details class="model">
+      <summary>Modèle de simulation</summary>
+      <p>Le temps avance par pas de <b>1 seconde</b> simulée.</p>
+      <p>Une requête demande <b>50 ms</b> de CPU : un vCPU traite au plus <b>20 req/s</b>, donc capacité = vCPU × 20 req/s (cours 1.8).</p>
+      <p>Latence = réseau (20 ms) + calcul + attente dans la file. L’attente explose quand l’utilisation ρ = λ / capacité approche 1. Le <b>p95</b> est la latence sous laquelle passent 95 % des requêtes.</p>
+      <p>Au-delà de la capacité, les requêtes en trop attendent puis sont rejetées : ce sont les <b>erreurs</b>.</p>
+      <p>Une instance en panne reste dans le répartiteur jusqu’à sa détection (30 s) : les requêtes qu’elle reçoit échouent (cours 1.8 et 1.10).</p>
+      <p>Surallocation : si les vCPU placés dépassent les cœurs physiques d’un hôte, ses instances se ralentissent (« voisin bruyant », cours 1.7).</p>
+      <p>Coût : facturé à la seconde ; réservé = −40 %, Spot = −70 % (cours 1.11).</p>
+      <p>Énergie : hôte actif = 150 W + 150 W × charge CPU ; hôte vide en veille = 10 W ; multiplié par un PUE de 1,5.</p>
+    </details>
+  </aside>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Indicateurs"></section>
+
+    <section class="card">
+      <h2>Centre de données <span class="hint">Cliquez sur une instance pour la mettre en panne, sur le nom d'un hôte pour le casser ou le réparer.</span></h2>
+      <div class="bar">
+        <select id="addType" aria-label="Type d'instance à ajouter"></select>
+        <button class="btn" id="bAdd" type="button">+ Ajouter une instance</button>
+        <button class="btn" id="bDel" type="button">− Retirer une instance</button>
+        <button class="btn dng" id="bKill" type="button">✖ Panne d'une instance au hasard</button>
+      </div>
+      <div class="dc" id="dc"></div>
+      <div class="legend2">
+        <span><i style="background:hsl(130,60%,40%)"></i>CPU faible</span>
+        <span><i style="background:hsl(45,85%,45%)"></i>CPU moyen</span>
+        <span><i style="background:hsl(0,72%,48%)"></i>CPU saturé</span>
+        <span><i style="background:repeating-linear-gradient(45deg,#94a3b8 0 4px,#cbd5e1 4px 8px)"></i>En démarrage</span>
+        <span><i style="background:#111"></i>En panne</span>
+        <span><i style="background:#e2e8f0;outline:2px dashed #64748b;outline-offset:-2px"></i>En drainage</span>
+        <span><i style="background:#e2e8f0;box-shadow:inset 0 -4px 0 #facc15"></i>Spot</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Courbes
+        <label class="hint">Fenêtre <select id="view">
+          <option value="600">10 dernières min</option><option value="3600">1 h</option><option value="21600">6 h</option>
+          <option value="86400">24 h</option><option value="all" selected>Tout</option></select></label>
+        <span class="hint">Survolez une courbe pour lire les valeurs.</span>
+      </h2>
+      <div class="charts" id="charts"></div>
+    </section>
+
+    <section class="card">
+      <h2>Journal des événements
+        <span class="sp"></span>
+        <button class="btn sm" id="bSum" type="button">Bilan pour le compte rendu</button>
+      </h2>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 8px;font-size:16px">Bilan de la simulation</h2>
+  <textarea id="sumTxt" readonly></textarea>
+  <div class="bar" style="margin:10px 0 0;justify-content:flex-end">
+    <span id="copyMsg" class="hint" style="font-size:12px;color:var(--ok)"></span>
+    <button class="btn" id="bCopy" type="button">Copier</button>
+    <button class="btn pri" id="bClose" type="button">Fermer</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TYPES={small:{vcpu:2,ram:4,price:0.10},medium:{vcpu:4,ram:8,price:0.20},large:{vcpu:8,ram:16,price:0.40}};
+const TLAB=t=>`${t} · ${TYPES[t].vcpu} vCPU · ${TYPES[t].ram} Go · ${TYPES[t].price.toFixed(2)} $/h`;
+const NET=0.020,RES_F=0.6,SPOT_F=0.3,P_IDLE=150,P_MAX=300,P_SLEEP=10,PUE=1.5,HMAX=172800,ZN='ABCD';
+const KEYS=['lam','arr','ok','err','lat','p95','cpu','run','boot','cost','hosts','watt'];
+
+const DEF={profile:'constant',base:100,peak:400,noise:true,work:50,timeout:5,
+  unit:'vm',boot:60,type:'small',initial:2,fleet:null,
+  lb:'rr',detect:30,heal:true,
+  as:'none',min:2,max:20,high:70,low:30,step:2,tmetric:'cpu',target:60,treq:25,eval:10,window:60,cooldown:120,
+  zones:3,hostsPerZone:4,hostCores:16,hostRam:64,overcommit:1,placement:'spread',
+  reserved:0,spot:false,spotRate:10,slo:300,avail:99.9,seed:42};
+
+const SCEN={
+  libre:{t:'Exploration libre',d:'2 instances small, trafic constant de 100 req/s, aucun auto-scaling. Modifiez librement les paramètres.',s:{}},
+  ex1:{t:'Exo 1 – Saturation d\'un serveur',d:'Une seule instance small (2 vCPU, 40 req/s au maximum). Le trafic monte de 0 à 60 req/s en 30 min. Notez quand la latence p95 dépasse l\'objectif, puis quand les erreurs apparaissent.',s:{profile:'rampe',base:0,peak:60,initial:1}},
+  ex2:{t:'Exo 2 – Vertical ou horizontal ?',d:'Trafic constant de 120 req/s servi par une seule instance large (8 vCPU). Comparez avec d\'autres flottes de même coût, puis provoquez une panne.',s:{base:120,type:'large',initial:1,heal:true}},
+  ex3:{t:'Exo 3 – Algorithmes de répartition',d:'Flotte hétérogène : 2 small + 1 large (capacité 240 req/s) pour 170 req/s. Comparez les quatre algorithmes du répartiteur.',s:{base:170,fleet:['small','small','large'],initial:3}},
+  ex4:{t:'Exo 4 – Auto-scaling face à un pic',d:'100 req/s, puis un pic à 500 req/s pendant 15 min à partir de 10 min. Auto-scaling par seuils (70 % / 30 %). Observez les 40 premières minutes.',s:{profile:'pic',base:100,peak:500,initial:3,as:'step',min:3,max:24}},
+  ex5:{t:'Exo 5 – Pannes et zones de disponibilité',d:'9 instances small, 200 req/s, placement First Fit. Provoquez la panne de l\'hôte A1, puis de la zone A, et comparez avec le placement équilibré par zones.',s:{base:200,initial:9,placement:'firstfit',as:'step',min:9,max:24,high:80,low:20}},
+  ex6:{t:'Exo 6 – Coûts : à la demande, réservé, Spot',d:'Cycle journalier de 50 à 400 req/s, suivi de cible à 60 % de CPU. Simulez 24 h (vitesse ×1200) et comparez les modèles de tarification.',s:{profile:'journalier',base:50,peak:400,initial:6,as:'target',min:2,max:30}},
+  ex7:{t:'Exo 7 – Placement, énergie et surallocation',d:'10 instances small, 150 req/s. Comparez le nombre d\'hôtes allumés et l\'énergie selon la politique de placement, puis activez la surallocation CPU.',s:{base:150,initial:10}},
+};
+
+const O=(...a)=>a.map(x=>x.split('|'));
+const SCHEMA=[
+ ['Trafic',true,[
+  {k:'profile',l:'Profil de charge',t:'sel',o:O('constant|Constant','rampe|Rampe (base → pointe en 30 min)','journalier|Cycle journalier (creux 4 h, pic 16 h)','pic|Pic soudain (à 10 min, pendant 15 min)')},
+  {k:'base',l:'Débit de base (req/s)',t:'num',o:[0,5000,5]},
+  {k:'peak',l:'Débit de pointe (req/s)',t:'num',o:[0,5000,5],h:'Utilisé par les profils rampe, journalier et pic.'},
+  {k:'work',l:'Coût CPU d\'une requête (ms)',t:'num',o:[5,1000,5],h:'Temps de calcul d\'une requête sur un vCPU. 50 ms → un vCPU traite 20 req/s.'}]],
+ ['Instances',true,[
+  {k:'unit',l:'Unité de déploiement',t:'sel',o:O('vm|Machine virtuelle','ct|Conteneur'),h:'Change le temps de démarrage par défaut (VM 60 s, conteneur 5 s).'},
+  {k:'boot',l:'Temps de démarrage (s)',t:'num',o:[0,900,1]},
+  {k:'type',l:'Type d\'instance du groupe',t:'sel',o:Object.keys(TYPES).map(k=>[k,TLAB(k)])},
+  {k:'initial',l:'Instances au départ',t:'num',o:[0,100,1],r:1}]],
+ ['Répartiteur de charge',true,[
+  {k:'lb',l:'Algorithme',t:'sel',o:O('rr|Tourniquet (Round Robin)','wrr|Tourniquet pondéré (par vCPU)','lc|Moins de connexions (Least Conn.)','random|Aléatoire')},
+  {k:'detect',l:'Détection d\'une panne (s)',t:'num',o:[1,300,1],h:'Temps pour que les contrôles de santé déclarent une instance hors service.'},
+  {k:'heal',l:'Remplacer les instances en panne',t:'ck',h:'Auto-réparation : le groupe relance une instance pour chaque instance déclarée hors service.'}]],
+ ['Auto-scaling',false,[
+  {k:'as',l:'Politique',t:'sel',o:O('none|Aucune (manuel)','step|Seuils (step scaling)','target|Suivi de cible (target tracking)')},
+  {k:'min',l:'Instances min',t:'num',o:[0,200,1]},
+  {k:'max',l:'Instances max',t:'num',o:[1,200,1]},
+  {k:'high',l:'Seuil haut CPU (%)',t:'num',o:[1,100,1]},
+  {k:'low',l:'Seuil bas CPU (%)',t:'num',o:[0,99,1]},
+  {k:'step',l:'Instances ajoutées par action',t:'num',o:[1,50,1]},
+  {k:'tmetric',l:'Métrique du suivi de cible',t:'sel',o:O('cpu|CPU moyen (%)','req|Requêtes par instance (req/s)')},
+  {k:'target',l:'Cible CPU (%)',t:'num',o:[5,95,1]},
+  {k:'treq',l:'Cible requêtes / instance (req/s)',t:'num',o:[1,5000,1],h:'Avec cette métrique, le nombre souhaité = débit reçu ÷ cible.'},
+  {k:'eval',l:'Période d\'évaluation (s)',t:'num',o:[1,600,1]},
+  {k:'window',l:'Fenêtre de mesure du CPU (s)',t:'num',o:[1,900,1]},
+  {k:'cooldown',l:'Refroidissement (s)',t:'num',o:[0,1800,5],h:'Temps minimal entre deux actions de mise à l\'échelle.'}]],
+ ['Centre de données',false,[
+  {k:'overcommit',l:'Surallocation CPU (vCPU / cœur)',t:'num',o:[1,4,0.5],h:'1 = pas de surallocation. 2 = on place deux fois plus de vCPU que de cœurs physiques.'},
+  {k:'placement',l:'Placement des instances',t:'sel',o:O('spread|Équilibrage par zones','firstfit|First Fit (premier hôte)','bestfit|Best Fit (hôte le plus rempli)','worstfit|Worst Fit (hôte le plus libre)')}]],
+ ['Tarification',false,[
+  {k:'reserved',l:'Instances réservées (type du groupe)',t:'num',o:[0,100,1],h:'Payées en permanence à −40 %, qu\'elles soient utilisées ou non.'},
+  {k:'spot',l:'Instances d\'extension en Spot',t:'ck',h:'Au-delà du minimum, les nouvelles instances sont des instances Spot (−70 %), interruptibles.'},
+  {k:'spotRate',l:'Risque d\'interruption Spot (%/h)',t:'num',o:[0,100,1]}]],
+ ['Objectifs de service (SLO)',false,[
+  {k:'slo',l:'Latence p95 visée (ms)',t:'num',o:[10,10000,10]},
+  {k:'avail',l:'Disponibilité visée (%)',t:'num',o:[90,99.999,0.001]}]],
+];
+
+/* ---------- aléatoire reproductible ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(){let u=0;while(!u)u=S.rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*S.rnd());}
+function poisson(l){if(l<=0)return 0;if(l<30){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=S.rnd();}while(p>L);return k-1;}return Math.max(0,Math.round(l+Math.sqrt(l)*gauss()));}
+function binom(n,p){if(n<=0||p<=0)return 0;if(p>=1)return n;if(n<40){let k=0;for(let i=0;i<n;i++)if(S.rnd()<p)k++;return k;}return Math.min(n,Math.max(0,Math.round(n*p+Math.sqrt(n*p*(1-p))*gauss())));}
+/* probabilité d'attente d'une file M/M/c (Erlang C), a = charge offerte en erlangs */
+function erlangC(c,a){if(a<=0)return 0;if(a>=c)return 1;let s=1,t=1;for(let k=1;k<c;k++){t*=a/k;s+=t;}t*=a/c;const top=t*c/(c-a);return top/(s+top);}
+
+/* ---------- état ---------- */
+let C=Object.assign({},DEF),S=null,SC='libre',running=false,dirtyR=false;
+
+function rate(t){const b=C.base,p=C.peak;switch(C.profile){
+  case 'rampe':return b+(p-b)*Math.min(1,t/1800);
+  case 'journalier':{const h=(t/3600)%24;return b+(p-b)*(1-Math.cos(2*Math.PI*(h-4)/24))/2;}
+  case 'pic':{const s=600;if(t<s)return b;if(t<s+30)return b+(p-b)*(t-s)/30;if(t<s+930)return p;if(t<s+1230)return p-(p-b)*(t-s-930)/300;return b;}
+  default:return b;}}
+
+function reset(){
+  S={t:0,n:0,rnd:mulberry32((C.seed>>>0)||1),hosts:[],vms:[],next:1,desired:0,lastScale:-1e9,rr:0,repl:[],lost:0,capWarn:-1e9,
+     log:[],H:{},tot:{arr:0,ok:0,err:0,lat:0,cost:0,wh:0,secs:0,sloOK:0,maxRun:0,sumRun:0},dirty:true};
+  for(const k of KEYS)S.H[k]=new Float32Array(HMAX);
+  for(let z=0;z<C.zones;z++)for(let h=0;h<C.hostsPerZone;h++)S.hosts.push({id:ZN[z]+(h+1),z:ZN[z],cores:C.hostCores,ram:C.hostRam,alive:true,dem:0,busy:0,has:false});
+  const fleet=C.fleet||Array(C.initial).fill(C.type);
+  for(const ty of fleet)if(launch(ty,true))S.desired++;
+  const tv=S.vms.reduce((a,v)=>a+v.vcpu,0);for(const v of S.vms)v.lam=tv?rate(0)*v.vcpu/tv:0;   // régime établi dès t = 0
+  log(`Démarrage : ${S.vms.length} instance(s) en service, ${S.hosts.length} hôtes physiques dans ${C.zones} zone(s).`);
+  dirtyR=false;$('pending').classList.remove('on');
+  if(typeof render==='function')render(true);
+}
+
+function log(m,c){S.log.push({t:S.t,m,c:c||''});if(S.log.length>600)S.log.splice(0,S.log.length-600);S.logDirty=true;}
+const inGroup=v=>v.state==='boot'||v.state==='run'||v.state==='fail';
+function used(h){let c=0,r=0;for(const v of S.vms)if(v.host===h&&v.state!=='dead'){c+=v.vcpu;r+=v.ram;}return[c,r];}
+
+function place(T){
+  const cs=[];
+  for(const h of S.hosts){if(!h.alive)continue;const[c,r]=used(h),fc=h.cores*C.overcommit-c,fr=h.ram-r;if(fc>=T.vcpu&&fr>=T.ram)cs.push({h,fc:fc-T.vcpu});}
+  if(!cs.length)return null;
+  switch(C.placement){
+    case 'firstfit':return cs[0].h;
+    case 'bestfit':return cs.reduce((a,b)=>b.fc<a.fc?b:a).h;
+    case 'worstfit':return cs.reduce((a,b)=>b.fc>a.fc?b:a).h;
+    default:{const zc={};for(const v of S.vms)if(inGroup(v))zc[v.host.z]=(zc[v.host.z]||0)+1;
+      let best=null;for(const c of cs){const k=zc[c.h.z]||0;if(!best||k<best.k||(k===best.k&&c.fc>best.fc))best={h:c.h,fc:c.fc,k};}return best.h;}
+  }}
+
+function launch(type,ready){
+  const T=TYPES[type],h=place(T);
+  if(!h){if(S.t-S.capWarn>=60){log(`⚠ Capacité insuffisante : aucun hôte ne peut accueillir une instance ${type}.`,'bad');S.capWarn=S.t;}return null;}
+  const od=S.vms.filter(v=>inGroup(v)&&!v.spot).length,spot=!ready&&C.spot&&od>=C.min;
+  const v={id:S.next++,type,vcpu:T.vcpu,ram:T.ram,price:T.price,host:h,state:ready?'run':'boot',inLB:ready,boot:ready?0:C.boot,
+    q:0,a:0,lam:0,f:1,util:0,sv:0,lat:0,p95:0,spot,born:S.t,fail:0};
+  v.name=(C.unit==='ct'?'ct-':'vm-')+String(v.id).padStart(2,'0');
+  if(!ready&&C.boot<=0){v.state='run';v.inLB=true;}
+  S.vms.push(v);
+  if(!ready)log(`Lancement de ${v.name} (${type}${spot?', Spot':''}) sur l'hôte ${h.id}`+(C.boot>0?` – prête dans ${C.boot} s`:''));
+  return v;}
+
+function reconcile(){
+  const g=S.vms.filter(inGroup);let d=S.desired-g.length;
+  while(d>0){const ty=S.repl.length?S.repl[0]:C.type;if(!launch(ty,false))break;if(S.repl.length)S.repl.shift();d--;}
+  if(d<=0)S.repl.length=0;
+  while(d<0){
+    const c=g.filter(v=>v.state!=='fail');if(!c.length)break;
+    const zc={};for(const v of g)zc[v.host.z]=(zc[v.host.z]||0)+1;
+    c.sort((a,b)=>((a.state==='boot'?0:1)-(b.state==='boot'?0:1))||(zc[b.host.z]-zc[a.host.z])||(b.born-a.born)||(b.id-a.id));
+    const v=c[0];g.splice(g.indexOf(v),1);
+    if(v.state==='boot'){v.state='dead';log(`${v.name} : démarrage annulé`);}else{v.state='drain';log(`${v.name} retirée du répartiteur (drainage des requêtes en cours)`);}
+    d++;}
+}
+
+function autoscale(){
+  const w=Math.min(C.window,S.n),lo=Math.min(C.min,C.max),hi=Math.max(C.min,C.max),old=S.desired;
+  let s=0,k=0;for(let i=S.n-w;i<S.n;i++)if(S.H.run[i]>0){s+=S.H.cpu[i];k++;}
+  S.desired=Math.min(hi,Math.max(lo,S.desired));
+  let why='bornes min/max';
+  const cool=S.t-S.lastScale<C.cooldown,booting=S.vms.some(v=>v.state==='boot'),clamp=x=>Math.max(lo,Math.min(hi,x));
+  if(w>0&&!cool){
+    if(C.as==='target'&&C.tmetric==='req'){
+      let ar=0;for(let i=S.n-w;i<S.n;i++)ar+=S.H.arr[i];
+      const r=ar/w,want=clamp(Math.ceil(r/C.treq));why=`${nf(r)} req/s reçues sur ${w} s, cible ${C.treq} req/s par instance`;
+      if(want>S.desired)S.desired=want;else if(want<S.desired&&!booting)S.desired--;
+    }else if(k){
+      const m=s/k;why=`CPU moyen ${m.toFixed(0)} % sur ${w} s`;
+      if(C.as==='step'){
+        if(m>C.high&&S.desired<hi)S.desired=Math.min(hi,S.desired+C.step);
+        else if(m<C.low&&S.desired>lo)S.desired--;
+      }else{
+        const run=S.vms.filter(v=>v.state==='run').length,want=clamp(Math.ceil(run*m/C.target));
+        if(want>S.desired)S.desired=want;else if(want<S.desired&&!booting)S.desired--;
+      }}}
+  if(S.desired!==old){S.lastScale=S.t;log(`Auto-scaling ${S.desired>old?'↑':'↓'} : ${why} → ${old} → ${S.desired} instance(s)`,'scale');}
+}
+
+function lcConn(v,a){
+  if(v.state==='fail')return a*0.005;          // une instance morte refuse les connexions en ~5 ms
+  const ES=C.work/1000/(v.f||1),cap=v.vcpu/ES;
+  if(a>=cap*0.98)return v.q+a*ES+50+(a-cap*0.98);
+  const A=a*ES,r=a/cap;return v.q+A+erlangC(v.vcpu,A)*r/(1-r);}
+
+function distribute(n,tg){
+  const k=tg.length;
+  switch(C.lb){
+    case 'lc':{const ch=Math.max(1,Math.ceil(n/200));let r=n;
+      while(r>0){const c=Math.min(ch,r);let b=tg[0],bv=Infinity;for(const v of tg){const x=lcConn(v,v.a+c);if(x<bv){bv=x;b=v;}}b.a+=c;r-=c;}break;}
+    case 'random':{let r=n;for(let i=0;i<k;i++){const x=i===k-1?r:binom(r,1/(k-i));tg[i].a=x;r-=x;}break;}
+    default:{const w=tg.map(v=>C.lb==='wrr'?v.vcpu:1),W=w.reduce((a,b)=>a+b,0);let g=0;
+      tg.forEach((v,i)=>{v.a=Math.floor(n*w[i]/W);g+=v.a;});
+      for(let j=0,r=n-g;r>0;j++,r--)tg[(S.rr+j)%k].a++;S.rr=(S.rr+1)%k;}
+  }}
+
+function tick(){
+  if(S.n>=HMAX){if(running)setRun(false);log('Limite de 48 h simulées atteinte : exportez les données puis réinitialisez.','warn');return false;}
+  const t=S.t,H=S.H,lam=Math.max(0,rate(t)),n=C.noise?poisson(lam):Math.round(lam);
+  for(const v of S.vms)if(v.state==='boot'&&--v.boot<=0){v.state='run';v.inLB=true;log(`${v.name} prête : elle reçoit maintenant du trafic`,'ok');}
+  if(C.spot&&C.spotRate>0)for(const v of S.vms)if(v.spot&&v.state==='run'&&S.rnd()<C.spotRate/100/3600){v.state='drain';v.notice=120;log(`Interruption Spot : ${v.name} sera reprise par le fournisseur dans 120 s`,'warn');}
+  for(const v of S.vms)if(v.state==='fail'&&t-v.fail>=C.detect){
+    v.state='dead';log(`Contrôle de santé : ${v.name} déclarée hors service${v.inLB?' et retirée du répartiteur':''}`,'warn');
+    if(C.heal)S.repl.push(v.type);else S.desired=Math.max(0,S.desired-1);}
+  if(C.as!=='none'&&t>0&&t%C.eval===0)autoscale();
+  reconcile();
+
+  const tg=S.vms.filter(v=>v.state==='run'||(v.state==='fail'&&v.inLB));
+  for(const v of S.vms)v.a=0;
+  let err=S.lost;S.lost=0;
+  if(tg.length)distribute(n,tg);else err+=n;
+
+  for(const h of S.hosts){h.dem=0;h.busy=0;h.has=false;}
+  for(const v of S.vms){if(v.state==='dead')continue;v.host.has=true;
+    if(v.state==='run'||v.state==='drain')v.host.dem+=Math.min(v.vcpu,(v.q+v.a)*C.work/1000);}
+
+  let ok=0,latW=0,cpuS=0,cpuK=0,boot=0;const P=[];
+  for(const v of S.vms){
+    if(v.state==='boot'){boot++;continue;}
+    if(v.state==='fail'){err+=v.a;v.util=0;continue;}
+    if(v.state!=='run'&&v.state!=='drain')continue;
+    const h=v.host;v.f=h.dem>h.cores?h.cores/h.dem:1;
+    const ES=C.work/1000/v.f,cap=v.vcpu/ES,load=v.q+v.a,sv=Math.min(load,cap),qm=cap*C.timeout;
+    let q=load-sv;if(q>qm){err+=q-qm;q=qm;}
+    v.q=q;v.sv=sv;v.util=sv/cap;h.busy+=sv*C.work/1000;
+    v.lam+=0.1*(v.a-v.lam);                       // débit lissé : la variabilité de Poisson est déjà dans M/M/c
+    const lq=Math.min(v.lam,cap*0.98),Cq=erlangC(v.vcpu,lq*ES),gap=cap-lq,rho=lq/cap,bw=Math.max(0,q-Cq*rho/(1-rho))/cap;
+    v.lat=Math.min(NET+ES+Cq/gap+bw,NET+ES+C.timeout);
+    v.p95=Math.min(NET+3*ES+(Cq>0.05?Math.log(Cq/0.05)/gap:0)+bw,NET+3*ES+C.timeout);
+    if(sv>0){ok+=sv;latW+=sv*v.lat;P.push([v.p95,sv]);}
+    if(v.state==='run'){cpuS+=v.util;cpuK++;}
+    else if(v.notice!==undefined){if(--v.notice<=0){err+=v.q;v.q=0;v.state='dead';log(`${v.name} reprise par le fournisseur (Spot)`,'warn');}}
+    else if(v.q<0.5){v.state='dead';log(`${v.name} arrêtée après drainage`);}
+  }
+  let p95=NaN;if(ok>0){P.sort((a,b)=>a[0]-b[0]);let c=0;for(const[x,w]of P){c+=w;if(c>=0.95*ok-1e-9){p95=x;break;}}}
+
+  const gp=TYPES[C.type].price;let cost=C.reserved*gp*RES_F,cov=C.reserved;
+  for(const v of S.vms){if(v.state==='dead')continue;if(v.spot)cost+=v.price*SPOT_F;else if(cov>0&&v.type===C.type)cov--;else cost+=v.price;}
+  let W=0,act=0;
+  for(const h of S.hosts){if(!h.alive)continue;if(h.has){act++;W+=P_IDLE+(P_MAX-P_IDLE)*Math.min(1,h.busy/h.cores);}else W+=P_SLEEP;}
+  W*=PUE;
+
+  S.vms=S.vms.filter(v=>v.state!=='dead');
+  const i=S.n;
+  H.lam[i]=lam;H.arr[i]=n;H.ok[i]=ok;H.err[i]=err;H.lat[i]=ok>0?latW/ok*1000:NaN;H.p95[i]=p95*1000;
+  H.cpu[i]=cpuK?cpuS/cpuK*100:NaN;H.run[i]=cpuK;H.boot[i]=boot;H.cost[i]=cost;H.hosts[i]=act;H.watt[i]=W;
+  const T=S.tot;T.arr+=n;T.ok+=ok;T.err+=err;T.lat+=latW;T.cost+=cost/3600;T.wh+=W/3600;
+  if(n>0||ok>0){T.secs++;if(p95*1000<=C.slo&&err<=0.01*(ok+err))T.sloOK++;}
+  T.maxRun=Math.max(T.maxRun,cpuK);T.sumRun+=cpuK;
+  S.n++;S.t++;S.dirty=true;return true;
+}
+
+/* ---------- pannes ---------- */
+function failVM(v,why){
+  if(!v||v.state==='fail'||v.state==='dead')return;
+  S.lost+=v.q;v.q=0;v.state='fail';v.fail=S.t;v.notice=undefined;
+  log(`✖ Panne de ${v.name}${why?' ('+why+')':''}`,'bad');S.dirty=true;}
+function toggleHost(h,quiet){
+  if(h.alive){h.alive=false;if(!quiet)log(`✖ Panne de l'hôte physique ${h.id}`,'bad');for(const v of S.vms)if(v.host===h)failVM(v,'hôte '+h.id);}
+  else{h.alive=true;if(!quiet)log(`Hôte ${h.id} réparé`,'ok');}
+  S.dirty=true;}
+function toggleZone(z){
+  const hs=S.hosts.filter(h=>h.z===z),down=hs.every(h=>!h.alive);
+  if(down){hs.forEach(h=>h.alive=true);log(`Zone ${z} rétablie`,'ok');}
+  else{log(`✖ Panne de la zone ${z} (coupure électrique / réseau)`,'bad');hs.forEach(h=>{if(h.alive)toggleHost(h,true);});}
+  S.dirty=true;}
+function failRandom(){const c=S.vms.filter(v=>v.state==='run');if(!c.length)return;failVM(c[Math.floor(Math.random()*c.length)],'aléatoire');}
+
+/* ---------- mesures ---------- */
+function wpct(vals,ws,a,b,p){const A=[];let W=0;for(let i=a;i<b;i++){const v=vals[i],w=ws[i];if(v===v&&w>0){A.push([v,w]);W+=w;}}
+  if(!W)return NaN;A.sort((x,y)=>x[0]-y[0]);let c=0;for(const[v,w]of A){c+=w;if(c>=p*W-1e-9)return v;}return A[A.length-1][0];}
+function summary(){
+  const T=S.tot,H=S.H,tot=T.ok+T.err;
+  return{t:S.t,arr:T.arr,ok:T.ok,err:T.err,avail:tot?T.ok/tot*100:100,lat:T.ok?T.lat/T.ok*1000:NaN,
+    p95:wpct(H.p95,H.ok,0,S.n,.95),slo:T.secs?T.sloOK/T.secs*100:100,cost:T.cost,perM:T.ok?T.cost/T.ok*1e6:NaN,
+    kwh:T.wh/1000,maxRun:T.maxRun,avgRun:S.n?T.sumRun/S.n:0,budget:tot?T.err/((1-C.avail/100)*tot)*100:0};}
+
+/* ---------- formats ---------- */
+const pad=x=>String(x).padStart(2,'0');
+function fclock(t){const d=Math.floor(t/86400),s=t%86400;return`J${d+1} ${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;}
+function fdur(t){const h=Math.floor(t/3600);return`${h?h+' h ':''}${pad(Math.floor(t/60)%60)} min ${pad(t%60)} s`;}
+const nf=(x,d=0)=>x===x&&isFinite(x)?x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+function fpct(x){if(!(x===x))return'–';if(x>=100)return'100 %';const d=x>=99.99?3:x>=99?2:1;return nf(Math.min(x,100-Math.pow(10,-d)),d)+' %';}
+
+/* ---------- interface : panneau ---------- */
+const ITEMS={};
+const REFS={'Trafic':'1.8','Instances':'1.6','Répartiteur de charge':'1.8','Auto-scaling':'1.9','Centre de données':'1.7','Tarification':'1.11','Objectifs de service (SLO)':'1.10'};
+function buildPanel(){
+  const sel=$('scen');sel.innerHTML=Object.entries(SCEN).map(([k,v])=>`<option value="${k}">${v.t}</option>`).join('');
+  const P=$('cfg');P.innerHTML='';
+  for(const[sec,open,items]of SCHEMA){
+    const d=document.createElement('details');d.open=open;d.innerHTML=`<summary>${sec}${REFS[sec]?` <span class="cref">cours ${REFS[sec]}</span>`:''}</summary>`;
+    for(const it of items){
+      ITEMS[it.k]=it;const id='c_'+it.k,row=document.createElement('div');row.className='f'+(it.t==='ck'?' ck':'');if(it.h)row.title=it.h;
+      const ctl=it.t==='sel'?`<select id="${id}">${it.o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`
+        :it.t==='ck'?`<input type="checkbox" id="${id}">`:`<input type="number" id="${id}" min="${it.o[0]}" max="${it.o[1]}" step="${it.o[2]}">`;
+      row.innerHTML=`<label for="${id}">${it.l}${it.r?' <span class="rs" title="Appliqué après Réinitialiser">↻</span>':''}${it.h?' <span style="opacity:.6">ⓘ</span>':''}</label>${ctl}`;
+      d.appendChild(row);
+      row.querySelector('#'+id).addEventListener('change',e=>onCfg(it,e.target));}
+    P.appendChild(d);}
+  $('addType').innerHTML=Object.keys(TYPES).map(k=>`<option value="${k}">${TLAB(k)}</option>`).join('');
+}
+function syncPanel(){
+  for(const k in ITEMS){const el=$('c_'+k);if(ITEMS[k].t==='ck')el.checked=!!C[k];else el.value=C[k];}
+  $('scen').value=SC;$('scdesc').textContent=SCEN[SC].d;$('addType').value=C.type;}
+function onCfg(it,el){
+  let v;
+  if(it.t==='ck')v=el.checked;else if(it.t==='sel')v=el.value;
+  else{v=parseFloat(String(el.value).replace(',','.'));if(!isFinite(v))v=C[it.k];v=Math.min(it.o[1],Math.max(it.o[0],v));if(it.o[2]>=1)v=Math.round(v);el.value=v;}
+  C[it.k]=v;
+  if(it.k==='unit'){C.boot=v==='vm'?60:5;$('c_boot').value=C.boot;}
+  if(it.k==='initial'||it.k==='type')C.fleet=null;
+  if(it.k==='type')$('addType').value=v;
+  if(it.r){dirtyR=true;$('pending').classList.add('on');}
+  if(it.k==='as'&&v!=='none'&&S.desired<C.min){S.desired=C.min;}
+  S.dirty=true;render(true);}
+function loadScen(k){SC=k;C=Object.assign({},DEF,SCEN[k].s);if(C.fleet)C.initial=C.fleet.length;syncPanel();reset();}
+
+/* ---------- interface : rendu ---------- */
+const KP=[['time','Temps simulé'],['arr','Requêtes reçues'],['avail','Disponibilité'],['lat','Latence moyenne'],['p95','Latence p95 (1 min)'],
+  ['slo','Conformité SLO'],['inst','Instances'],['cpu','CPU moyen (1 min)'],['cost','Coût total'],['nrj','Énergie']];
+function buildKpis(){$('kpis').innerHTML=KP.map(([k,l])=>`<div class="kpi" id="k_${k}"><div class="l">${l}</div><div class="v">–</div><div class="s">&nbsp;</div></div>`).join('');}
+function setK(k,v,s,c){const e=$('k_'+k);e.children[1].textContent=v;e.children[2].textContent=s;e.className='kpi'+(c?' '+c:'');}
+function renderKpis(){
+  const H=S.H,n=S.n,a=Math.max(0,n-60),T=S.tot,sm=summary();
+  let c=0,cs=0;for(let i=a;i<n;i++)if(H.run[i]>0){cs+=H.cpu[i];c++;}
+  const p=wpct(H.p95,H.ok,a,n,.95),cpu=c?cs/c:NaN,run=S.vms.filter(v=>v.state==='run').length,bt=S.vms.filter(v=>v.state==='boot').length;
+  setK('time',fdur(S.t),`profil : ${ITEMS.profile.o.find(o=>o[0]===C.profile)[1].split(' (')[0].toLowerCase()}`);
+  setK('arr',nf(T.arr),`${nf(n?H.lam[n-1]:rate(0))} req/s actuellement`);
+  setK('avail',fpct(sm.avail),`objectif ${nf(C.avail,C.avail%1?2:0)} % · budget d'erreur ${nf(sm.budget)} %`,T.arr?(sm.avail>=C.avail?'g':'b'):'');
+  setK('lat',sm.lat===sm.lat?nf(sm.lat)+' ms':'–','depuis le début');
+  setK('p95',p===p?nf(p)+' ms':'–',`objectif ${nf(C.slo)} ms`,p===p?(p<=C.slo?'g':'b'):'');
+  setK('slo',T.secs?nf(sm.slo,1)+' %':'–','secondes où p95 ≤ objectif et erreurs < 1 %',T.secs?(sm.slo>=99?'g':sm.slo>=90?'w':'b'):'');
+  setK('inst',`${run} + ${bt}`,`en service + en démarrage · souhaité ${S.desired}`);
+  setK('cpu',cpu===cpu?nf(cpu)+' %':'–',C.as==='none'?'moyenne des instances en service':C.as==='step'?`seuils ${C.low} % / ${C.high} %`:C.tmetric==='req'?`cible ${C.treq} req/s par instance`:`cible ${C.target} %`,cpu===cpu?(cpu<75?'g':cpu<90?'w':'b'):'');
+  setK('cost',nf(T.cost,2)+' $',`${nf(n?H.cost[n-1]:0,2)} $/h`);
+  setK('nrj',nf(sm.kwh,2)+' kWh',`${n?H.hosts[n-1]:0} hôte(s) actif(s) · ${nf(n?H.watt[n-1]:0)} W (PUE ${nf(PUE,1)})`);
+}
+function vmColor(u){const h=Math.round(130*(1-Math.min(1,u)));return`hsl(${h},${h>60?60:80}%,${h>60?38:46}%)`;}
+function renderDC(){
+  const zs=[...new Set(S.hosts.map(h=>h.z))];$('dc').style.setProperty('--z',zs.length);
+  $('dc').innerHTML=zs.map(z=>{
+    const hs=S.hosts.filter(h=>h.z===z),down=hs.every(h=>!h.alive);
+    return`<div class="zone${down?' down':''}"><h3>Zone ${z}<button class="btn sm ${down?'':'dng'}" type="button" data-zone="${z}">${down?'Rétablir':'Panne de zone'}</button></h3>`+
+    hs.map(h=>{const vs=S.vms.filter(v=>v.host===h),[c,r]=used(h),u=h.alive?Math.min(1,h.busy/h.cores):0;
+      return`<div class="host${h.alive?'':' down'}${vs.length?'':' idle'}"><div class="hh" data-host="${h.id}" title="Cliquer pour provoquer ou réparer une panne de cet hôte"><b>${h.id}</b><span>${c}/${h.cores*C.overcommit} vCPU · ${r}/${h.ram} Go</span></div>`+
+      `<div class="hb" title="Charge CPU physique ${nf(u*100)} %"><i style="width:${(u*100).toFixed(1)}%;background:${vmColor(u)}"></i></div><div class="vms">`+
+      vs.map(v=>{const cls=v.state==='run'?'':v.state;
+        const tip=`${v.name} · ${v.type}${v.spot?' · Spot':''} · ${{run:'en service',boot:'démarrage ('+v.boot+' s)',fail:'EN PANNE',drain:'drainage'}[v.state]}`+
+          (v.state==='run'||v.state==='drain'?` · CPU ${nf(v.util*100)} % · file ${nf(v.q)} req · latence ${nf(v.lat*1000)} ms`+(v.f<1?` · steal ${nf((1-v.f)*100)} %`:''):'')+(v.state==='run'?' — cliquer pour provoquer une panne':'');
+        return`<div class="vm ${cls}${v.spot?' spot':''}" data-vm="${v.id}" title="${tip}" style="width:${v.vcpu*8+18}px;background:${vmColor(v.util)}">${v.state==='fail'?'✖':v.id}</div>`;}).join('')+
+      `</div></div>`;}).join('')+`</div>`;}).join('');
+}
+function renderLog(){
+  const L=S.log,out=[];for(let i=L.length-1;i>=0&&out.length<600;i--)out.push(`<div class="${L[i].c}"><b>${fclock(L[i].t)}</b>${L[i].m.replace(/</g,'&lt;')}</div>`);
+  $('log').innerHTML=out.join('');S.logDirty=false;}
+
+/* ---------- courbes ---------- */
+const CH=[
+  {id:'ch1',t:'Trafic (requêtes / s)',s:[{k:'arr',c:'#2563eb',l:'Reçues'},{k:'ok',c:'#16a34a',l:'Servies'},{k:'err',c:'#dc2626',l:'Erreurs'}]},
+  {id:'ch2',t:'Latence (ms)',s:[{k:'lat',c:'#2563eb',l:'Moyenne'},{k:'p95',c:'#7c3aed',l:'p95'}],ref:()=>C.slo,rl:'objectif p95'},
+  {id:'ch3',t:'CPU moyen (%) et instances',fix:100,s:[{k:'cpu',c:'#ea580c',l:'CPU moyen (%)'},{k:'run',c:'#0f172a',l:'Instances en service (axe droit)',r:1},{k:'boot',c:'#94a3b8',l:'En démarrage (axe droit)',r:1}],
+    ref:()=>C.as==='step'?C.high:C.as==='target'&&C.tmetric==='cpu'?C.target:null,rl:'seuil / cible'},
+  {id:'ch4',t:'Coût ($/h) et hôtes physiques allumés',s:[{k:'cost',c:'#0f766e',l:'Coût horaire ($/h)'},{k:'hosts',c:'#a16207',l:'Hôtes actifs (axe droit)',r:1}]},
+];
+let VIEW='all';
+function buildCharts(){
+  $('charts').innerHTML=CH.map(c=>`<div class="chart"><h3 style="font-size:13px;margin:0 0 4px">${c.t}</h3><div class="lg">${c.s.map(s=>`<span><i style="background:${s.c}"></i>${s.l}</span>`).join('')}${c.ref?'<span><i style="background:repeating-linear-gradient(90deg,#64748b 0 4px,transparent 4px 7px)"></i>'+c.rl+'</span>':''}</div><canvas id="${c.id}"></canvas></div>`).join('');
+  for(const c of CH){const cv=$(c.id);cv.onmousemove=e=>{c.hx=e.offsetX;drawChart(c);};cv.onmouseleave=()=>{c.hx=null;drawChart(c);};}
+}
+/* maximum d'axe = 4 graduations « rondes » */
+function nice(m,intOnly){if(!(m>0))return intOnly?4:1;const s=m/4,p=Math.pow(10,Math.floor(Math.log10(s))),f=s/p;let st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;if(intOnly)st=Math.max(1,Math.ceil(st));return st*4;}
+function drawChart(c){
+  const cv=$(c.id),dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W||!Hh)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);
+  const hasR=c.s.some(s=>s.r),L=46,R=hasR?34:10,T=8,B=20,pw=W-L-R,ph=Hh-T-B,n=S.n;
+  const span=VIEW==='all'?Math.max(n,600):+VIEW,t0=Math.max(0,n-span),cols=Math.max(2,Math.floor(pw/2)),per=span/cols;
+  const data=c.s.map(s=>{const A=S.H[s.k],o=new Float64Array(cols).fill(NaN);
+    for(let x=0;x<cols;x++){const a=Math.floor(t0+x*per);if(a>=n)break;const b=Math.min(n,Math.max(a+1,Math.floor(t0+(x+1)*per)));let su=0,k=0;for(let i=a;i<b;i++){const v=A[i];if(v===v){su+=v;k++;}}if(k)o[x]=su/k;}return o;});
+  let ml=0,mr=0;data.forEach((d,j)=>{for(const v of d)if(v===v){if(c.s[j].r)mr=Math.max(mr,v);else ml=Math.max(ml,v);}});
+  const ref=c.ref?c.ref():null;if(ref!=null)ml=Math.max(ml,ref*1.1);
+  const yl=c.fix||nice(ml*1.05),yr=nice(Math.max(mr,1)*1.1,true);
+  g.font='11px system-ui,Segoe UI,Arial';g.fillStyle='#64748b';g.strokeStyle='#e5e9f0';g.lineWidth=1;g.textAlign='right';g.textBaseline='middle';
+  for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;g.beginPath();g.moveTo(L,y+.5);g.lineTo(L+pw,y+.5);g.stroke();
+    g.fillText(nf(yl*i/4,yl<4?1:0),L-5,y);if(hasR){g.textAlign='left';g.fillText(nf(yr*i/4,yr<4?1:0),L+pw+5,y);g.textAlign='right';}}
+  g.textAlign='center';g.textBaseline='top';
+  for(let i=0;i<=4;i++){const t=Math.round(t0+span*i/4),x=L+pw*i/4;g.fillText(fclock(t).slice(span>86400?0:3,span>3600?-3:undefined),Math.min(Math.max(x,L+24),L+pw-24),T+ph+5);}
+  const X=x=>L+(x+.5)*pw/cols;
+  if(ref!=null){g.save();g.setLineDash([5,4]);g.strokeStyle='#64748b';const y=T+ph-ph*Math.min(ref/yl,1);g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.restore();}
+  data.forEach((d,j)=>{const s=c.s[j],ym=s.r?yr:yl;g.strokeStyle=s.c;g.lineWidth=1.7;g.beginPath();let pen=false;
+    for(let x=0;x<cols;x++){const v=d[x];if(!(v===v)){pen=false;continue;}const y=T+ph-ph*Math.min(v/ym,1.02);if(pen)g.lineTo(X(x),y);else{g.moveTo(X(x),y);pen=true;}}g.stroke();});
+  if(c.hx!=null&&c.hx>=L&&c.hx<=L+pw){
+    const x=Math.min(cols-1,Math.max(0,Math.floor((c.hx-L)/pw*cols))),t=Math.floor(t0+x*per);if(t<n){
+      g.strokeStyle='#94a3b8';g.beginPath();g.moveTo(X(x),T);g.lineTo(X(x),T+ph);g.stroke();
+      const lines=[fclock(t)].concat(c.s.map((s,j)=>`${s.l.replace(' (axe droit)','')} : ${nf(data[j][x],data[j][x]<10?2:0)}`));
+      g.font='12px system-ui,Segoe UI,Arial';const bw=Math.max(...lines.map(l=>g.measureText(l).width))+14,bh=lines.length*16+8;
+      let bx=X(x)+10;if(bx+bw>W)bx=X(x)-10-bw;g.fillStyle='rgba(15,23,42,.88)';g.fillRect(bx,T+4,bw,bh);
+      g.textAlign='left';g.textBaseline='top';lines.forEach((l,i)=>{g.fillStyle=i?c.s[i-1].c==='#0f172a'?'#e2e8f0':c.s[i-1].c:'#fff';if(i)g.fillStyle=lighten(c.s[i-1].c);g.fillText(l,bx+7,T+8+i*16);});}}
+}
+function lighten(c){return{'#0f172a':'#e2e8f0','#2563eb':'#93c5fd','#16a34a':'#86efac','#dc2626':'#fca5a5','#7c3aed':'#c4b5fd','#ea580c':'#fdba74','#94a3b8':'#cbd5e1','#0f766e':'#5eead4','#a16207':'#fde68a'}[c]||'#fff';}
+
+let lastDC=0,lastCh=0,lastK=0;
+function render(force){
+  const now=performance.now();
+  $('clock').textContent=fclock(S.t);
+  if(force||now-lastK>120){renderKpis();lastK=now;}
+  if(force||now-lastDC>250){renderDC();lastDC=now;}
+  if(force||(S.dirty&&now-lastCh>180)){CH.forEach(drawChart);lastCh=now;S.dirty=false;}
+  if(S.logDirty)renderLog();
+}
+
+/* ---------- boucle ---------- */
+let acc=0,lastTs=0;
+function setRun(on){running=on;$('bPlay').textContent=on?'⏸ Pause':'▶ Lancer';}
+function frame(ts){
+  if(running){const dt=Math.min(0.25,(ts-lastTs)/1000);acc+=dt*(+$('speed').value);let k=Math.min(Math.floor(acc),6000);acc-=k;if(acc>5)acc=0;
+    while(k-->0)if(!tick())break;}
+  lastTs=ts;render(false);requestAnimationFrame(frame);}
+
+/* ---------- export ---------- */
+function bilan(){
+  const s=summary(),lb={rr:'tourniquet',wrr:'tourniquet pondéré',lc:'moins de connexions',random:'aléatoire'}[C.lb];
+  const as=C.as==='none'?'aucun':C.as==='step'?`seuils ${C.low}/${C.high} %, pas ${C.step}, refroidissement ${C.cooldown} s, min ${C.min}, max ${C.max}`:`suivi de cible ${C.tmetric==='req'?C.treq+' req/s par instance':C.target+' % CPU'}, refroidissement ${C.cooldown} s, min ${C.min}, max ${C.max}`;
+  const fleet={};for(const v of S.vms)if(v.state!=='dead')fleet[v.type]=(fleet[v.type]||0)+1;
+  return[`Simulateur cloud – bilan`,`Scénario : ${SCEN[SC].t}`,`Durée simulée : ${fdur(S.t)}`,``,
+   `Paramètres`,`  Trafic : ${C.profile}, base ${C.base} req/s, pointe ${C.peak} req/s, ${C.work} ms CPU / requête`,
+   `  Instances : ${C.unit==='vm'?'VM':'conteneurs'}, type ${C.type}, démarrage ${C.boot} s`,`  Répartiteur : ${lb}, détection des pannes ${C.detect} s, auto-réparation ${C.heal?'oui':'non'}`,
+   `  Auto-scaling : ${as}`,`  Placement : ${C.placement}, surallocation ${C.overcommit}, ${C.zones} zone(s) × ${C.hostsPerZone} hôtes × ${C.hostCores} cœurs`,
+   `  Tarification : ${C.reserved} réservée(s), Spot ${C.spot?'oui ('+C.spotRate+' %/h)':'non'}`,``,
+   `Résultats`,`  Requêtes reçues : ${nf(s.arr)}`,`  Servies : ${nf(s.ok)}   Erreurs : ${nf(s.err)}`,
+   `  Disponibilité : ${fpct(s.avail)} (objectif ${C.avail} %, budget d'erreur consommé ${nf(s.budget)} %)`,
+   `  Latence moyenne : ${nf(s.lat)} ms   p95 global : ${nf(s.p95)} ms (objectif ${C.slo} ms)`,
+   `  Conformité SLO : ${nf(s.slo,1)} % des secondes`,
+   `  Instances : max ${s.maxRun} en service, moyenne ${nf(s.avgRun,1)} ; flotte actuelle ${Object.entries(fleet).map(([k,v])=>v+' '+k).join(', ')||'vide'}`,
+   `  Coût total : ${nf(s.cost,2)} $`,
+   `  Énergie : ${nf(s.kwh,2)} kWh (PUE ${PUE})`].join('\n');}
+
+/* ---------- événements ---------- */
+$('bPlay').onclick=()=>{if(dirtyR)reset();setRun(!running);};
+$('bStep').onclick=()=>{if(dirtyR)reset();for(let i=0;i<60;i++)if(!tick())break;render(true);};
+$('bReset').onclick=()=>{setRun(false);reset();};
+$('scen').onchange=e=>{setRun(false);loadScen(e.target.value);};
+$('view').onchange=e=>{VIEW=e.target.value;CH.forEach(drawChart);};
+$('bAdd').onclick=()=>{const ty=$('addType').value;if(launch(ty,false)){S.desired++;if(C.as!=='none'&&S.desired>C.max)log(`Remarque : l'auto-scaling ramènera le groupe sous son maximum (${C.max}).`,'warn');}render(true);};
+$('bDel').onclick=()=>{if(S.desired>0){S.desired--;reconcile();}render(true);};
+$('bKill').onclick=()=>{failRandom();render(true);};
+$('dc').onclick=e=>{const z=e.target.closest('[data-zone]'),h=e.target.closest('[data-host]'),v=e.target.closest('[data-vm]');
+  if(z)toggleZone(z.dataset.zone);else if(h)toggleHost(S.hosts.find(x=>x.id===h.dataset.host));
+  else if(v){const vm=S.vms.find(x=>x.id===+v.dataset.vm);if(vm&&(vm.state==='run'||vm.state==='boot'))failVM(vm,'manuelle');}render(true);};
+$('bSum').onclick=()=>{$('sumTxt').value=bilan();$('copyMsg').textContent='';$('dlg').showModal();};
+$('bClose').onclick=()=>$('dlg').close();
+$('bCopy').onclick=async()=>{const ta=$('sumTxt');let ok=false;try{await navigator.clipboard.writeText(ta.value);ok=true;}catch(e){ta.select();try{ok=document.execCommand('copy');}catch(e2){}}$('copyMsg').textContent=ok?'Copié dans le presse-papiers.':'Sélectionnez le texte et copiez-le (Ctrl+C).';};
+window.addEventListener('resize',()=>CH.forEach(drawChart));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.code==='Space'){e.preventDefault();$('bPlay').click();}});
+
+/* API pour les tests automatiques */
+window.SIM={load:k=>loadScen(k),set:o=>{Object.assign(C,o);if('initial'in o||'type'in o)C.fleet=null;syncPanel();},reset,run:s=>{for(let i=0;i<s;i++)if(!tick())break;},
+  zone:toggleZone,host:id=>toggleHost(S.hosts.find(h=>h.id===id)),vm:id=>failVM(S.vms.find(v=>v.id===id),'test'),
+  firstVM:()=>S.vms.find(v=>v.state==='run'),summary,state:()=>S,cfg:()=>C,render:()=>render(true)};
+
+buildPanel();buildKpis();buildCharts();
+const q0=new URLSearchParams(location.search).get('scenario');
+loadScen(q0&&SCEN[q0]?q0:'libre');
+requestAnimationFrame(t=>{lastTs=t;requestAnimationFrame(frame);});
+</script>
+</body>
+</html>

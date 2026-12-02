@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP Simulation Cloud (basé sur le cours)</title>
+<style>
+:root{--ink:#152033;--mut:#5b677a;--line:#d5dce6;--acc:#2563eb;--teal:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:var(--ink);font:15.5px/1.55 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.page{max-width:900px;margin:24px auto;background:#fff;padding:44px 56px;border-radius:12px}
+header.doc{border-bottom:3px solid var(--acc);padding-bottom:14px;margin-bottom:20px}
+header.doc .k{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:28px;margin:4px 0 6px;line-height:1.2}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+h2{font-size:21px;margin:30px 0 8px;padding-top:6px;border-top:1px solid var(--line)}
+h2 .d{font-size:14px;font-weight:500;color:var(--mut);margin-left:8px}
+.obj{background:#eff6ff;border-left:4px solid var(--acc);padding:8px 14px;border-radius:6px;margin:8px 0}
+.manip{background:#f0fdfa;border-left:4px solid var(--teal);padding:8px 14px;border-radius:6px;margin:10px 0}
+.manip ol{margin:4px 0;padding-left:22px}
+.tip{background:#fff7ed;border-left:4px solid #ea580c;padding:8px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.q{margin:10px 0 4px;padding-left:46px;position:relative}
+.q b.n{position:absolute;left:0;top:0;color:var(--acc)}
+.ans{border:1px dashed #b8c3d4;border-radius:6px;min-height:50px;margin:4px 0 10px 46px}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#f1f5f9}
+td.e{height:30px;min-width:70px}
+td.g{background:#f8fafc;color:var(--mut)}
+.f{font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;text-align:center}
+.bar{position:sticky;top:0;z-index:3;background:#0f172a;color:#cbd5e1;font-size:13px;padding:7px 16px;display:flex;gap:14px}
+.bar a{color:#cbd5e1}.bar button{margin-left:auto;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 10px;cursor:pointer}
+@media (max-width:700px){.page{padding:24px 16px;margin:0;border-radius:0}.q{padding-left:36px}.ans{margin-left:36px}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;font-size:11pt}.bar{display:none}.page{margin:0;padding:0;max-width:none}h2{break-before:page;border-top:0}h2.nb{break-before:auto}table,.manip,.obj,.tip{break-inside:avoid}.obj,.manip,.tip,th,td.g{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ans{display:block;width:calc(100% - 46px);font:inherit;color:var(--ink);padding:8px 10px;resize:vertical;overflow:hidden;background:#fffef7}
+.ans:focus,td.e:focus,.who input:focus{outline:2px solid var(--acc);background:#fff}
+td.e{background:#fffef7}
+.who{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.who label{flex:1;min-width:220px;font-size:14px;color:var(--mut)}.who input{display:block;width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-top:2px}
+.bar .b2{margin-left:0}
+@media print{.ans{border:1px solid #b8c3d4;background:#fff;resize:none}td.e{background:#fff}.who input{border:0;border-bottom:1px solid #999;border-radius:0}}
+@media screen and (max-width:700px){table{display:block;overflow-x:auto}.bar{flex-wrap:wrap;row-gap:6px}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../../index.html">Accueil</a><a href="../../lectures/nosql/lecture4-cloudsim.html">Cours</a><a href="../../lectures/nosql/simulateur.html" target="_blank">Ouvrir le simulateur ↗</a><button type="button" id="dl">Enregistrer mes réponses</button><button type="button" id="rz" class="b2">Effacer</button><button type="button" onclick="print()" class="b2">Imprimer / PDF</button></div>
+<div class="page">
+<header class="doc">
+  <div class="k">Chapitre 3 · Traitement de données dans les systèmes clouds · TP</div>
+  <h1>Simuler une infrastructure cloud : performance, élasticité, pannes et coûts</h1>
+  <div class="meta"><span>L3 ISIL</span><span>Durée : 2 h 15</span><span>En binôme</span><span>Outil : <b>simulateur.html</b></span></div>
+</header>
+<div class="who"><label>Nom et prénom (étudiant 1)<input type="text"></label><label>Nom et prénom (étudiant 2)<input type="text"></label><label>Groupe<input type="text"></label></div>
+<p class="tip">Cliquez dans les cadres et les cases des tableaux pour écrire. Vos réponses sont sauvegardées automatiquement dans ce navigateur. Utilisez <b>Enregistrer mes réponses</b> pour télécharger votre fichier à rendre, ou <b>Imprimer / PDF</b>.</p>
+<div class="obj"><b>Objectifs.</b> Mettre en pratique les sections 1.6 à 1.11 du cours : virtualisation, centre de données, performance, auto-scaling, disponibilité, coûts et énergie. Les numéros de section indiqués dans chaque exercice renvoient au cours.</div>
+<p><b>À rendre</b> : un PDF par binôme avec les tableaux remplis et des réponses courtes (1 à 3 phrases). Les encadrés <b>Aide</b> reprennent la méthode du cours.</p>
+
+<h2 id="ex0" class="nb">0. Questions de cours <span class="d">10 min · section 1.6</span></h2>
+<div class="obj">Répondez sans le simulateur, avec la section 1.6 du cours (virtualisation).</div>
+<div class="q"><b class="n">Q0.1</b>Quel est le rôle de l'hyperviseur ? Quel type d'hyperviseur (1 ou 2) utilisent les fournisseurs cloud, et pourquoi ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q0.2</b>Qu'est-ce qu'un vCPU ? Combien de vCPU et de mémoire a une instance small du simulateur ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q0.3</b>Complétez le tableau (cours 1.6) :</div>
+<table>
+  <tr><th>Critère</th><th>Machine virtuelle</th><th>Conteneur</th></tr>
+  <tr><td>Démarrage</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>Isolation</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>Taille</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>Nombre par hôte</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q0.4</b>Pourquoi un conteneur absorbe-t-il mieux un pic soudain de trafic qu'une machine virtuelle ? (Dans le simulateur : VM = 60 s, conteneur = 5 s.)</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex1">1. Saturation d'un serveur <span class="d">20 min · section 1.8</span></h2>
+<div class="obj">Observer la latence quand un serveur approche de sa capacité.</div>
+<p>Rappel du cours : un vCPU traite au plus 20 req/s ; capacités : small 40, medium 80, large 160 req/s. Utilisation ρ = λ / capacité.</p>
+<div class="manip"><ol><li>Scénario <b>Exo 1 – Saturation d'un serveur</b> (1 instance small, trafic croissant).</li><li>Vitesse ×60, <b>Lancer</b>. Survolez les courbes <i>Latence</i> et <i>Trafic</i>.</li></ol></div>
+<div class="q"><b class="n">Q1.1</b>Relevez le débit où le p95 dépasse 300 ms, puis celui où les erreurs apparaissent. Comparez avec la valeur du cours (p95 &gt; 300 ms dès ρ ≈ 0,6, soit ≈ 24 req/s).</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q1.2</b>Vérifiez par le calcul la ligne λ = 20 du tableau, puis relevez les mesures dans le simulateur (scénario <b>Exploration libre</b>, 1 instance, 30 min par débit, voir le <b>Bilan</b>).</div>
+<div class="tip"><b>Aide.</b> Pour une small : P(attente) = 2ρ² / (1 + ρ) ; attente = P(attente) / (40 − λ) ; latence = 20 ms + 50 ms + attente. Exemple λ = 30 : ρ = 0,75, P ≈ 0,64, attente ≈ 64 ms, latence ≈ 134 ms.</div>
+<table>
+  <tr><th>λ (req/s)</th><th>ρ</th><th>Latence théorique (ms)</th><th>Latence moyenne mesurée (ms)</th><th>p95 global (ms)</th></tr>
+  <tr><td>10</td><td class="g">0,25</td><td class="g">73</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>20</td><td class="g">0,50</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>30</td><td class="g">0,75</td><td class="g">134</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>35</td><td class="g">0,875</td><td class="g">233</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q1.3</b>Que devient la latence quand ρ approche 1 ? Quelle marge d'utilisation le cours recommande-t-il ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex2">2. Vertical ou horizontal ? <span class="d">15 min · section 1.8</span></h2>
+<div class="obj">Comparer trois flottes de même prix (0,40 $/h) à 120 req/s.</div>
+<div class="manip"><ol><li>Scénario <b>Exo 2 – Vertical ou horizontal ?</b>.</li><li>Pour chaque flotte : <b>Type d'instance du groupe</b> et <b>Instances au départ</b>, <b>Réinitialiser</b>, simulez 20 min, ouvrez le <b>Bilan</b>.</li></ol></div>
+<table>
+  <tr><th>Flotte</th><th>Capacité totale (req/s)</th><th>ρ</th><th>Latence moyenne (ms)</th><th>p95 global (ms)</th></tr>
+  <tr><td>1 × large</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>2 × medium</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>4 × small</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q2.1</b>Quelle flotte a la meilleure latence à utilisation égale ? Expliquez avec la <b>mutualisation</b> (cours 1.8).</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q2.2</b>Calculez le prix par vCPU de chaque type (cours 1.8). Que constatez-vous ? Le choix de la flotte se fait-il alors sur le prix ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex3">3. Répartition de charge <span class="d">15 min · section 1.8</span></h2>
+<div class="obj">Effet de l'algorithme du répartiteur sur une flotte hétérogène : 2 small + 1 large, 170 req/s.</div>
+<div class="q"><b class="n">Q3.1</b>Avec le <b>tourniquet</b>, quel débit reçoit chaque instance ? Lesquelles dépassent leur capacité ? Et avec le <b>tourniquet pondéré</b> (poids 2 : 2 : 8 selon les vCPU) ?</div>
+<div class="tip"><b>Aide.</b> Tourniquet : 170 ÷ 3 par instance. Pondéré : 170 × (2 / 12), 170 × (2 / 12), 170 × (8 / 12). Comparez chaque résultat à la capacité (40 ou 160 req/s).</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="manip"><ol><li>Scénario <b>Exo 3 – Algorithmes de répartition</b>.</li><li>Pour chaque algorithme : <b>Réinitialiser</b>, simulez 20 min, ouvrez le Bilan, survolez les instances pour lire leur CPU.</li></ol></div>
+<table>
+  <tr><th>Algorithme</th><th>Disponibilité</th><th>p95 global (ms)</th><th>CPU small / large (%)</th></tr>
+  <tr><td>Tourniquet</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>Tourniquet pondéré</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>Moins de connexions</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q3.2</b>Expliquez les résultats à l'aide du tableau « point faible » de chaque algorithme (cours 1.8).</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex4">4. Auto-scaling face à un pic <span class="d">30 min · section 1.9</span></h2>
+<div class="obj">Mesurer le retard de l'auto-scaling et l'effet des paramètres.</div>
+<p>Scénario <b>Exo 4</b> : 100 req/s, puis 500 req/s. Règles de la référence : CPU &gt; 70 % → +2 instances ; CPU &lt; 30 % → −1 ; évaluation 10 s, fenêtre 60 s, refroidissement 120 s, VM démarrant en 60 s, min 3 / max 24 instances.</p>
+<div class="q"><b class="n">Q4.1</b>Combien d'instances small faut-il à 100 req/s et à 500 req/s pour rester sous 70 % de CPU ?</div>
+<div class="tip"><b>Aide.</b> Une small à 70 % traite 40 × 0,7 = 28 req/s. Instances = débit ÷ 28, arrondi au-dessus.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="manip"><b>Référence.</b> Chargez le scénario, vitesse ×60, simulez environ 40 min, ouvrez le Bilan. Observez la courbe « CPU et instances ».</div>
+<div class="q"><b class="n">Q4.2</b>Pourquoi des erreurs apparaissent-elles pendant la montée ? Citez les étapes qui retardent l'arrivée de la capacité (cours 1.9, « 1. Le retard »).</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="manip"><b>Variantes.</b> Rechargez Exo 4, modifiez <b>un seul</b> paramètre, <b>Réinitialiser</b>, simulez 40 min.</div>
+<table>
+  <tr><th>Variante</th><th>Disponibilité</th><th>Erreurs</th><th>Coût</th></tr>
+  <tr><td>Référence (VM)</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(a) Conteneurs (démarrage 5 s)</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(b) +4 instances par action</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(c) Sans auto-scaling, 18 instances fixes</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q4.3</b>Quelle variante donne la meilleure disponibilité ? Laquelle coûte le plus cher ? Que montre la comparaison avec une flotte fixe dimensionnée pour le pic ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex5">5. Pannes et zones de disponibilité <span class="d">25 min · sections 1.7 et 1.10</span></h2>
+<div class="obj">Mesurer le MTTR et le rayon d'impact d'une panne.</div>
+<div class="q"><b class="n">Q5.1</b>MTTR du simulateur = 30 s de détection + 60 s de démarrage = 90 s. À 120 req/s, estimez le nombre de requêtes perdues lors de la panne d'une instance pour <b>1 × large</b> puis <b>4 × small</b>.</div>
+<div class="tip"><b>Aide (cours 1.10).</b> 1 seule instance : tout le trafic est perdu pendant 90 s. 4 instances : un quart du trafic est perdu pendant 30 s, puis les 3 autres absorbent la charge.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="manip"><ol><li>Scénario <b>Exo 2</b>, flotte 1 × large, <b>Réinitialiser</b>, avancez de 10 min (10 × <b>+1 min</b>), cliquez sur l'instance n° 1 (panne), avancez encore de 10 min. Relevez les erreurs. Recommencez avec 4 × small.</li></ol></div>
+<table>
+  <tr><th>Flotte</th><th>Erreurs mesurées</th><th>Disponibilité sur 20 min</th></tr>
+  <tr><td>1 × large</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>4 × small</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="manip"><ol><li>Scénario <b>Exo 5</b> (9 instances small). Pour chaque <b>Placement</b> : <b>Réinitialiser</b>, avancez de 5 min, bouton <b>Panne de zone</b> (zone A), avancez jusqu'à 30 min.</li></ol></div>
+<table>
+  <tr><th>Placement</th><th>Instances perdues</th><th>Erreurs</th><th>Disponibilité (30 min)</th></tr>
+  <tr><td>First Fit</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>Équilibrage par zones</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q5.2</b>Expliquez l'écart entre les deux placements (« rayon d'impact », cours 1.10).</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q5.3</b>Pour supporter la perte d'une zone sur 3 à 200 req/s (CPU ≤ 70 %), combien d'instances small faut-il ? Utilisez la règle du cours (1,5 fois la capacité nécessaire).</div>
+<div class="tip"><b>Aide.</b> 200 ÷ 28 ≈ 7,1, soit 8 instances nécessaires. Multipliez par 1,5.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q5.4</b>SLO = 99,9 % : combien d'échecs sont permis sur 1 million de requêtes (budget d'erreur) ? Quelle part du budget le Bilan indique-t-il comme consommée dans votre simulation ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex6">6. Coût d'une journée <span class="d">20 min · section 1.11</span></h2>
+<div class="obj">Comparer à la demande, réservé et Spot. Rappel : réservé −40 % (payé en permanence), Spot −70 % (interruptible).</div>
+<div class="manip"><ol><li>Scénario <b>Exo 6</b> (charge variable sur 24 h, auto-scaling activé). Vitesse ×1200, lancez jusqu'à <b>J2 00:00</b>, ouvrez le Bilan.</li></ol></div>
+<div class="q"><b class="n">Q6.1</b>Relevez le coût de la journée. Comparez-le au coût d'une flotte fixe de 15 small pour le pic : 15 × 0,10 $/h × 24 h. Quelle économie apporte l'élasticité ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="manip">Modifiez <b>Instances réservées</b> (section Tarification), <b>Réinitialiser</b>, simulez 24 h à chaque fois.</div>
+<table>
+  <tr><th>Instances réservées</th><td>0</td><td>4</td><td>8</td><td>12</td></tr>
+  <tr><th>Coût / jour ($)</th><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q6.2</b>Quelle valeur coûte le moins ? Pourquoi réserver trop d'instances fait-il remonter le coût ? Appliquez la règle du cours : « réserver la base, payer les pics à la demande, Spot pour l'interruptible ».</div>
+<div class="tip"><b>Aide.</b> Une réservée coûte 0,06 $/h en permanence ; elle est rentable si l'instance tourne plus de 60 % du temps.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ex7">7. Placement et énergie <span class="d">15 min · sections 1.7 et 1.11</span></h2>
+<div class="obj">Relier le placement des instances à l'énergie consommée et à la résistance aux pannes.</div>
+<div class="manip">Scénario <b>Exo 7</b> (10 small, 150 req/s). Pour chaque placement : <b>Réinitialiser</b>, vitesse ×300, simulez 1 h.</div>
+<table>
+  <tr><th>Placement</th><th>Hôtes actifs</th><th>Énergie (kWh / h)</th><th>Latence moyenne (ms)</th></tr>
+  <tr><td>Équilibrage par zones</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>First Fit</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q7.1</b>Comparez avec les valeurs du cours (≈ 2,4 kWh/h étalées sur 10 hôtes, ≈ 0,7 kWh/h regroupées sur 2 hôtes). Quelle économie en % ? Quel est le prix de la consolidation ?</div>
+<div class="tip"><b>Aide.</b> Un hôte allumé mais inactif consomme déjà environ la moitié de sa puissance maximale (P = 150 W + 150 W × charge ; veille : 10 W). Pensez au nombre d'instances touchées par la panne d'un hôte.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q7.2</b>Avec First Fit, réglez la <b>Surallocation CPU</b> à 2 puis simulez à 350 req/s. Que constatez-vous sur la latence ? Définissez le « voisin bruyant » (cours 1.7) et dites quand la surallocation est acceptable.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="syn">Synthèse</h2>
+<div class="q"><b class="n">Q8</b>En 5 lignes, proposez une architecture pour une application à trafic variable qui doit rester disponible si une zone tombe : type et nombre d'instances, placement, auto-scaling, répartition réservé / à la demande / Spot.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ann" class="nb">Annexe : formules du cours</h2>
+<div class="f">ρ = λ / capacité &nbsp;·&nbsp; capacité = vCPU × 20 req/s &nbsp;·&nbsp; latence = 20 ms + 50 ms + attente</div>
+<p>Small : P(attente) = 2ρ² / (1 + ρ) ; attente = P(attente) / (40 − λ).</p>
+<div class="f">Disponibilité = MTBF / (MTBF + MTTR) &nbsp;·&nbsp; en parallèle : A = 1 − (1 − A₁)(1 − A₂)</div>
+<p>Budget d'erreur = 1 − SLO. PUE = énergie totale du site / énergie des serveurs (≈ 1,5). Puissance d'un hôte = 150 W + 150 W × charge ; hôte vide en veille : 10 W.</p>
+</div>
+<script>
+(function(){
+var K='tp-cloud-cours-v1',F=[].slice.call(document.querySelectorAll('textarea.ans,td.e,.who input'));
+function val(e){return e.tagName==='TD'?e.innerText:e.value}
+function grow(e){if(e.tagName==='TEXTAREA'){e.style.height='auto';e.style.height=Math.max(e.scrollHeight+2,70)+'px'}}
+function save(){try{localStorage.setItem(K,JSON.stringify(F.map(val)))}catch(x){}}
+try{var s=JSON.parse(localStorage.getItem(K)||'[]');F.forEach(function(e,i){if(s[i]){if(e.tagName==='TD')e.innerText=s[i];else e.value=s[i]}})}catch(x){}
+F.forEach(function(e){grow(e);e.addEventListener('input',function(){grow(e);save()})});
+window.addEventListener('beforeprint',function(){F.forEach(grow)});
+document.getElementById('rz').onclick=function(){if(confirm('Effacer toutes vos réponses ?')){F.forEach(function(e){if(e.tagName==='TD')e.innerText='';else e.value='';grow(e)});save()}};
+document.getElementById('dl').onclick=function(){
+var c=document.documentElement.cloneNode(true),o=[].slice.call(document.querySelectorAll('textarea.ans,.who input')),n=[].slice.call(c.querySelectorAll('textarea.ans,.who input'));
+n.forEach(function(e,i){if(e.tagName==='TEXTAREA')e.textContent=o[i].value;else e.setAttribute('value',o[i].value)});
+var h='<!doctype html>\n'+c.outerHTML,a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='TP_cloud_reponses.html';a.click()};
+})();
+</script>
+</body>
+</html>

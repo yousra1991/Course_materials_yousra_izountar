@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 2 Calculs cloud</title>
+<style>
+:root{--ink:#152033;--mut:#5b677a;--line:#d5dce6;--acc:#2563eb;--teal:#0f766e}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:var(--ink);font:15.5px/1.55 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.page{max-width:900px;margin:24px auto;background:#fff;padding:44px 56px;border-radius:12px}
+header.doc{border-bottom:3px solid var(--acc);padding-bottom:14px;margin-bottom:20px}
+header.doc .k{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:28px;margin:4px 0 6px;line-height:1.2}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+h2{font-size:21px;margin:30px 0 8px;padding-top:6px;border-top:1px solid var(--line)}
+h2 .d{font-size:14px;font-weight:500;color:var(--mut);margin-left:8px}
+.obj{background:#eff6ff;border-left:4px solid var(--acc);padding:8px 14px;border-radius:6px;margin:8px 0}
+.manip{background:#f0fdfa;border-left:4px solid var(--teal);padding:8px 14px;border-radius:6px;margin:10px 0}
+.manip ol{margin:4px 0;padding-left:22px}
+.tip{background:#fff7ed;border-left:4px solid #ea580c;padding:8px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.q{margin:10px 0 4px;padding-left:46px;position:relative}
+.q b.n{position:absolute;left:0;top:0;color:var(--acc)}
+.ans{border:1px dashed #b8c3d4;border-radius:6px;min-height:50px;margin:4px 0 10px 46px}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+th{background:#f1f5f9}
+td.e{height:30px;min-width:70px}
+td.g{background:#f8fafc;color:var(--mut)}
+.f{font-family:"Cambria Math","Times New Roman",serif;font-size:18px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;text-align:center}
+.bar{position:sticky;top:0;z-index:3;background:#0f172a;color:#cbd5e1;font-size:13px;padding:7px 16px;display:flex;gap:14px}
+.bar a{color:#cbd5e1}.bar button{margin-left:auto;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:6px;padding:3px 10px;cursor:pointer}
+@media (max-width:700px){.page{padding:24px 16px;margin:0;border-radius:0}.q{padding-left:36px}.ans{margin-left:36px}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;font-size:11pt}.bar{display:none}.page{margin:0;padding:0;max-width:none}h2{break-before:page;border-top:0}h2.nb{break-before:auto}table,.manip,.obj,.tip{break-inside:avoid}.obj,.manip,.tip,th,td.g{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ans{display:block;width:calc(100% - 46px);font:inherit;color:var(--ink);padding:8px 10px;resize:vertical;overflow:hidden;background:#fffef7}
+.ans:focus,td.e:focus,.who input:focus{outline:2px solid var(--acc);background:#fff}
+td.e{background:#fffef7}
+.who{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.who label{flex:1;min-width:220px;font-size:14px;color:var(--mut)}.who input{display:block;width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-top:2px}
+.bar .b2{margin-left:0}
+@media print{.ans{border:1px solid #b8c3d4;background:#fff;resize:none}td.e{background:#fff}.who input{border:0;border-bottom:1px solid #999;border-radius:0}}
+@media screen and (max-width:700px){table{display:block;overflow-x:auto}.bar{flex-wrap:wrap;row-gap:6px}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../../index.html">Accueil</a><a href="../../lectures/nosql/lecture4-cloudsim.html">Cours</a><button type="button" id="dl">Enregistrer mes réponses</button><button type="button" id="rz" class="b2">Effacer</button><button type="button" onclick="print()" class="b2">Imprimer / PDF</button></div>
+<div class="page">
+<header class="doc">
+  <div class="k">Chapitre 3 · Traitement de données dans les systèmes clouds · TP 2</div>
+  <h1>Calculer avant de déployer : capacité, disponibilité, pannes et auto-scaling</h1>
+  <div class="meta"><span>L3 ISIL</span><span>Durée : 1 h 30</span><span>Individuel ou en binôme</span><span>Sans simulateur : calculatrice</span></div>
+</header>
+<div class="who"><label>Nom et prénom (étudiant 1)<input type="text"></label><label>Nom et prénom (étudiant 2)<input type="text"></label><label>Groupe<input type="text"></label></div>
+<p class="tip">Cliquez dans les cadres et les cases des tableaux pour écrire. Vos réponses sont sauvegardées automatiquement dans ce navigateur. Utilisez <b>Enregistrer mes réponses</b> ou <b>Imprimer / PDF</b> pour rendre votre travail.</p>
+<div class="obj"><b>Objectifs.</b> Refaire à la main les calculs du TP 1 : dimensionner une flotte (cours 1.8), calculer une disponibilité en série et en parallèle (1.10), estimer les requêtes perdues lors d'une panne (1.10), mesurer le retard de l'auto-scaling (1.9) et comparer les modes de paiement (1.11). Donnez chaque résultat avec son calcul.</div>
+
+<h2 class="nb">Le scénario</h2>
+<p>L'université publie les <b>résultats des examens</b> sur un site hébergé dans le cloud. En temps normal, le site reçoit <b>300 req/s</b>. Le jour de la publication, le trafic passe d'un coup à <b>900 req/s</b> à 10:00 et y reste 2 h.</p>
+<table>
+  <tr><th>Type</th><th>vCPU</th><th>Prix à la demande</th><th>Capacité (req/s)</th><th>Capacité à 70 % de CPU</th></tr>
+  <tr><td>small</td><td>2</td><td>0,10 $/h</td><td>40</td><td class="g">28</td></tr>
+  <tr><td>medium</td><td>4</td><td>0,20 $/h</td><td>80</td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>large</td><td>8</td><td>0,40 $/h</td><td>160</td><td class="e" contenteditable="true"></td></tr>
+</table>
+<p>Règles du cours : une requête demande 50 ms de CPU (1 vCPU = 20 req/s) ; on garde le CPU sous <b>70 %</b> ; détection d'une panne <b>30 s</b> ; démarrage d'une VM <b>60 s</b> ; réservé <b>−40 %</b> ; Spot <b>−70 %</b>.</p>
+
+<h2 id="p1">Partie 1. Dimensionner la flotte <span class="d">15 min · cours 1.8</span></h2>
+<div class="q"><b class="n">Q1.1</b>Complétez la dernière colonne du tableau ci-dessus.</div>
+<div class="q"><b class="n">Q1.2</b>Pour 300 req/s sous 70 % de CPU, combien faut-il d'instances de chaque type ? Donnez le coût horaire et l'utilisation ρ = λ / capacité totale.</div>
+<table>
+  <tr><th>Flotte</th><th>Nombre d'instances</th><th>Coût ($/h)</th><th>Capacité totale (req/s)</th><th>ρ</th></tr>
+  <tr><td>small</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>medium</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>large</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q1.3</b>Le prix par vCPU est le même pour les trois types. Pourquoi la flotte small est-elle pourtant la moins chère ici ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q1.4</b>Une instance tombe en panne. Calculez la nouvelle utilisation ρ de chaque flotte avec les instances restantes. Quelle flotte devient dangereuse, et pourquoi ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="p2">Partie 2. Disponibilité en série et en parallèle <span class="d">20 min · cours 1.10</span></h2>
+<p>Une requête traverse : le <b>répartiteur</b> (99,99 %) → une <b>instance</b> → la <b>base de données</b> (99,95 %). Une instance tombe en panne en moyenne toutes les 99 h et sa réparation prend 1 h.</p>
+<div class="tip"><b>Aide.</b> Disponibilité = MTBF / (MTBF + MTTR). En série : A = A₁ × A₂ × … En parallèle : A = 1 − (1 − A₁)(1 − A₂)… Arrêt par an = (1 − A) × 8 760 h.</div>
+<div class="q"><b class="n">Q2.1</b>Calculez la disponibilité d'une instance.</div><textarea class="ans" rows="2" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q2.2</b>Complétez le tableau (gardez au moins 4 chiffres après la virgule pendant les calculs).</div>
+<table>
+  <tr><th>Architecture</th><th>Disponibilité des instances</th><th>Disponibilité totale</th><th>Arrêt par an</th></tr>
+  <tr><td>(a) Répartiteur → 1 instance → base</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(b) Répartiteur → 3 instances en parallèle → base</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(c) Comme (b), avec 2 bases de données en parallèle</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q2.3</b>Dans (b), quel élément limite la disponibilité ? Et dans (c) ? Citez la phrase du cours qui résume ce résultat.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="p3">Partie 3. Une zone ou trois zones ? <span class="d">10 min · cours 1.7 et 1.10</span></h2>
+<p>On place 6 instances small (99 % chacune). Une <b>zone</b> entière peut tomber (coupure électrique) : sa disponibilité est de 99,9 %. Si la zone tombe, toutes ses instances tombent.</p>
+<div class="q"><b class="n">Q3.1</b>Les 6 instances sont dans la <b>même zone</b>. Calculez la disponibilité (zone en série avec les 6 instances en parallèle).</div><textarea class="ans" rows="2" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q3.2</b>On met <b>2 instances par zone</b> sur 3 zones. Calculez d'abord la disponibilité d'une zone avec ses 2 instances, puis celle des 3 zones en parallèle.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q3.3</b>Même nombre d'instances, même prix : pourquoi un tel écart ?</div><textarea class="ans" rows="2" placeholder="Votre réponse…"></textarea>
+
+<h2 id="p4">Partie 4. Pannes et requêtes perdues <span class="d">15 min · cours 1.10</span></h2>
+<div class="tip"><b>Aide (cours 1.10).</b> Pendant la détection (30 s), les requêtes envoyées à une instance en panne échouent. Requêtes perdues ≈ (part du trafic envoyée à l'instance) × débit × temps de détection.</div>
+<div class="q"><b class="n">Q4.1</b>À 300 req/s, une instance tombe. Combien de requêtes sont perdues avec la flotte small de la partie 1 ? Avec la flotte large ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q4.2</b>On veut supporter la <b>perte d'une zone sur 3</b> en gardant le CPU sous 70 %. Combien d'instances small faut-il au total (même nombre dans chaque zone) ? Combien de medium ? Comparez les coûts.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q4.3</b>Combien de requêtes sont perdues quand une zone tombe ? Le SLO est de 99,9 % : quel est le budget d'erreur d'une journée à 300 req/s, et quelle part en consomme cette panne ? Même question avec une détection de 10 s.</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="p5">Partie 5. L'auto-scaling face au pic <span class="d">20 min · cours 1.9</span></h2>
+<p>À 10:00, le trafic passe de 300 à 900 req/s. Le groupe compte <b>11 small</b>. Règle : CPU &gt; 70 % → <b>+2 instances</b>. La première décision arrive <b>60 s</b> après le début du pic (fenêtre de mesure), puis une décision toutes les <b>120 s</b> (refroidissement). Chaque VM sert <b>60 s</b> après la décision.</p>
+<div class="tip"><b>Hypothèse simplifiée.</b> Une small sert au plus 40 req/s ; tout ce qui dépasse la capacité est perdu. Requêtes perdues par seconde = 900 − 40 × (instances en service).</div>
+<div class="q"><b class="n">Q5.1</b>Combien d'instances small faut-il pour servir 900 req/s sous 70 % de CPU ? Et pour simplement ne plus perdre de requêtes (CPU à 100 %) ?</div><textarea class="ans" rows="2" placeholder="Votre réponse…"></textarea>
+<div class="q"><b class="n">Q5.2</b>Complétez la chronologie jusqu'à ce que la flotte serve 900 req/s.</div>
+<table>
+  <tr><th>Intervalle (s)</th><th>Instances en service</th><th>Capacité (req/s)</th><th>Perdues par seconde</th><th>Perdues sur l'intervalle</th></tr>
+  <tr><td>0 – 120</td><td class="g">11</td><td class="g">440</td><td class="g">460</td><td class="g">55 200</td></tr>
+  <tr><td>120 – 240</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>240 – 360</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>360 – 480</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>480 – 600</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>600 – 720</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td><b>Total</b></td><td colspan="3"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q5.3</b>Refaites le calcul pour deux variantes : (a) <b>+6 instances par action</b> ; (b) <b>refroidissement de 30 s</b> (toujours +2). Laquelle perd le moins de requêtes ? Quel paramètre freinait le plus la référence (cours 1.9, « 1. Le retard ») ?</div>
+<table>
+  <tr><th>Variante</th><th>Instant où la flotte sert 900 req/s</th><th>Requêtes perdues</th></tr>
+  <tr><td>Référence (+2, refroidissement 120 s)</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(a) +6 par action</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(b) Refroidissement 30 s</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="p6">Partie 6. Le coût de la journée <span class="d">10 min · cours 1.11</span></h2>
+<p>Journée de publication : 300 req/s pendant 22 h, 900 req/s pendant 2 h. On utilise des small : 11 en temps normal, 33 pendant le pic (on néglige les transitions).</p>
+<table>
+  <tr><th>Stratégie</th><th>Calcul</th><th>Coût / jour ($)</th></tr>
+  <tr><td>(a) 33 small fixes, 24 h, à la demande</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(b) Auto-scaling, tout à la demande</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(c) 11 réservées + 22 à la demande pendant le pic</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+  <tr><td>(d) 11 réservées + 22 en Spot pendant le pic</td><td class="e" contenteditable="true"></td><td class="e" contenteditable="true"></td></tr>
+</table>
+<div class="q"><b class="n">Q6.1</b>Justifiez la stratégie (c) avec le seuil de rentabilité du réservé (60 % du temps). Quel risque prend la stratégie (d) le jour où tous les étudiants consultent leurs résultats ?</div><textarea class="ans" rows="3" placeholder="Votre réponse…"></textarea>
+
+<h2 id="ann" class="nb">Annexe : formules du cours</h2>
+<div class="f">capacité = vCPU × 20 req/s &nbsp;·&nbsp; ρ = λ / capacité &nbsp;·&nbsp; instances = ⌈ débit ÷ (capacité × 0,7) ⌉</div>
+<div class="f">A = MTBF / (MTBF + MTTR) &nbsp;·&nbsp; série : A₁ × A₂ &nbsp;·&nbsp; parallèle : 1 − (1 − A₁)(1 − A₂)</div>
+<p>Budget d'erreur = (1 − SLO) × nombre de requêtes. Perte d'une zone sur 3 : prévoir 1,5 fois la capacité nécessaire. Réservé = 60 % du prix (rentable au-delà de 60 % du temps) ; Spot = 30 % du prix, interruptible.</p>
+</div>
+<script>
+(function(){
+var K='tp2-cloud-calculs-v1',F=[].slice.call(document.querySelectorAll('textarea.ans,td.e,.who input'));
+function val(e){return e.tagName==='TD'?e.innerText:e.value}
+function grow(e){if(e.tagName==='TEXTAREA'){e.style.height='auto';e.style.height=Math.max(e.scrollHeight+2,70)+'px'}}
+function save(){try{localStorage.setItem(K,JSON.stringify(F.map(val)))}catch(x){}}
+try{var s=JSON.parse(localStorage.getItem(K)||'[]');F.forEach(function(e,i){if(s[i]){if(e.tagName==='TD')e.innerText=s[i];else e.value=s[i]}})}catch(x){}
+F.forEach(function(e){grow(e);e.addEventListener('input',function(){grow(e);save()})});
+window.addEventListener('beforeprint',function(){F.forEach(grow)});
+document.getElementById('rz').onclick=function(){if(confirm('Effacer toutes vos réponses ?')){F.forEach(function(e){if(e.tagName==='TD')e.innerText='';else e.value='';grow(e)});save()}};
+document.getElementById('dl').onclick=function(){
+var c=document.documentElement.cloneNode(true),o=[].slice.call(document.querySelectorAll('textarea.ans,.who input')),n=[].slice.call(c.querySelectorAll('textarea.ans,.who input'));
+n.forEach(function(e,i){if(e.tagName==='TEXTAREA')e.textContent=o[i].value;else e.setAttribute('value',o[i].value)});
+var h='<!doctype html>\n'+c.outerHTML,a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='TP2_calculs_reponses.html';a.click()};
+})();
+</script>
+</body>
+</html>
