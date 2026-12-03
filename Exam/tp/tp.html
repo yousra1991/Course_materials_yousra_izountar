@@ -49,6 +49,15 @@ body.offline .top{background:var(--bad)}
 .ov.on{display:flex}.ov .in{max-width:580px}.ov h2{font-size:26px}.ov p{font-size:17px;color:#d5e6dc}
 #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:90;display:none;max-width:90vw;text-align:center}
 .done li{margin:4px 0}
+#fb{border-top:2px solid var(--g2);margin-top:14px;padding-top:12px}#fb h3{color:var(--g)}
+.fq{border-top:1px solid var(--line);padding:8px 0}.fq p{margin:0 0 6px}.fo{display:flex;flex-wrap:wrap;gap:6px 16px}.fo label{font-size:14px;cursor:pointer}.fo small{color:var(--mut)}
+#fb textarea{width:100%;font:14px inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;-webkit-user-select:text;user-select:text}
+.qnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#bflag.on{background:var(--am2);border-color:var(--am);color:#7a5200}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.qgrid button{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:5px 0;font:700 13px inherit;color:var(--mut)}
+.qgrid button.d{background:var(--am2);border-color:var(--am);color:#7a5200}.qgrid button.s{background:var(--g);border-color:var(--g);color:#fff}.qgrid button.x{background:var(--bad);border-color:var(--bad);color:#fff}
+.qgrid button.f::after{content:'⚑';position:absolute;top:-7px;right:-4px;font-size:12px;color:var(--am);background:#fff;border-radius:50%;line-height:1}
+.qgrid button.c{outline:2.5px solid var(--ink);outline-offset:1px}
 #qcmBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 #qcmBox .qt{font-size:16px;margin:0 0 10px}#qcmBox .multi{display:inline-block;background:var(--am2);color:#7a5200;border-radius:8px;padding:2px 9px;font-size:13.5px;font-weight:700;margin-bottom:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:15px;color:var(--ink)}
@@ -68,12 +77,13 @@ body.offline .top{background:var(--bad)}
     <label>First name<input id="first" required></label>
     <label>Student ID (matricule)<input id="mat" required></label>
     <label>Group<select id="grp" required><option value="">—</option></select></label>
+    <label class="full">Your email address (optional: your provisional mark is sent there after the exam)<input id="email" type="email" autocomplete="email"></label>
     <label class="full">Access code (given by the teacher)<input id="code" required autocapitalize="characters"></label>
     <div class="full"><button class="btn" id="bid">Enter the waiting room</button><div class="msg" id="mid"></div></div>
   </form>
   <ul class="rules">
     <li><b id="rq">5 questions</b>, <b id="rmin">60</b> minutes counted by the server. You write Java Swing code, compile it and run it in this page.</li>
-    <li>Each question has a button <b>Submit this question</b>. You can submit again until the end: the last submission counts. Your code is also saved by itself.</li>
+    <li>When a question is finished, press the button under it. You can change your work until the end. Your work is kept on your computer, saved every few minutes, and handed in at the end: <b>do not close the page</b>.</li>
     <li>The exam is in <b>full screen</b>. Leaving full screen, changing tab or using another window is a <b>warning</b>. <span class="bad" id="rwarn">After 3 warnings, your exam is handed in automatically.</span></li>
     <li><b>Copy and paste are disabled.</b> Everything you type is recorded. Each student has his own values: copying the work of another student is detected.</li>
     <li>Use only one computer. Close the other programs and tabs before you start.</li>
@@ -96,14 +106,16 @@ body.offline .top{background:var(--bad)}
     <span class="timer" id="xtime">--:--</span><button class="btn red sm" id="bhand">Hand in my exam</button></div>
   <div id="netbar" hidden>Connection lost. Keep working: your code is kept on this computer and is sent when the network is back. The time keeps running.</div>
   <div class="main">
-    <section class="left"><div class="qtabs" id="qtabs"></div><div class="stmt" id="stmt"></div>
-      <div class="legend">Saved: <i style="background:#c9d0cc"></i>not started <i style="background:var(--am)"></i>draft <i style="background:var(--g)"></i>submitted <i style="background:var(--bad)"></i>submitted, does not compile</div></section>
+    <section class="left"><div class="qtabs" id="qtabs"></div><div class="stmt" id="stmt"></div></section>
     <section class="right">
       <div class="qhead"><b id="qname"></b><span class="pts" id="qpts"></span><span class="sp" style="flex:1"></span>
         <button class="btn gh sm" id="breset" title="Put back the starting code of this question">Starting code</button></div>
       <div id="ideBox"></div>
       <div id="qcmBox" hidden></div>
       <div class="sbar"><span class="st" id="sst">Not submitted yet.</span><button class="btn" id="bsub">Submit this question</button></div>
+      <div class="qnav"><button class="btn gh sm" id="bprev">← Previous</button><button class="btn gh sm" id="bflag">⚑ Check later</button><span style="flex:1"></span><button class="btn gh sm" id="bnext">Next →</button></div>
+      <div class="qgrid" id="qgrid"></div>
+      <div class="legend" style="border:0;padding:0 2px"><i style="background:#c9d0cc"></i>not started <i style="background:var(--am)"></i>started <i style="background:var(--g)"></i>done <i style="background:var(--bad)"></i>does not compile · ⚑ check later</div>
     </section>
   </div>
 </div>
@@ -111,7 +123,8 @@ body.offline .top{background:var(--bad)}
 <!-- 4. handed in -->
 <div class="screen" id="s-done"><div class="box">
   <h2>Your exam is handed in ✔</h2><div class="idc" id="didc"></div><p id="dtxt"></p><ul class="done" id="dlist"></ul>
-  <p class="sub">Your code is saved on the server. The marks are given by the teacher after the exam. You can close this page.</p>
+  <p class="sub">Your work is saved on the server. Your provisional mark is sent to your email address in about 15 minutes; the teacher checks the copies and can change it.</p>
+  <div id="fb"></div>
 </div></div>
 
 <div class="ov" id="ovfs"><div class="in"><h2>Go back to full screen</h2><p>You left full screen. This is a warning, and the teacher sees it.</p><p id="fsn"></p><button class="btn" id="bfs">Back to full screen</button></div></div>
@@ -151,15 +164,15 @@ async function boot(){
   $('rq').textContent=INFO.questions+' questions ('+INFO.points+' points)';$('rmin').textContent=INFO.minutes;
   if(INFO.maxWarnings>0)$('rwarn').textContent='After '+INFO.maxWarnings+' warnings, your exam is handed in automatically.';else $('rwarn').textContent='';
   (INFO.groups||[]).forEach(g=>{const o=document.createElement('option');o.textContent=g;$('grp').append(o)});
-  const p=ls('id')||{};$('last').value=p.last||'';$('first').value=p.first||'';$('mat').value=p.mat||'';$('grp').value=p.grp||'';
+  const p=ls('id')||{};$('last').value=p.last||'';$('first').value=p.first||'';$('mat').value=p.mat||'';$('grp').value=p.grp||'';$('email').value=p.email||'';
   EV=(TOKEN&&ls('ev.'+TOKEN))||[];
   if(TOKEN){const r=await api({action:'state'}).catch(()=>null);if(r&&r.ok){ME=r;route(r,true);return}if(r&&r.error==='session'){TOKEN='';ls('token',null)}}
   show('s-id');
 }
 $('fid').onsubmit=async e=>{e.preventDefault();const m=$('mid'),b=$('bid');
-  const id={last:$('last').value.trim(),first:$('first').value.trim(),mat:$('mat').value.trim(),grp:$('grp').value};
+  const id={last:$('last').value.trim(),first:$('first').value.trim(),mat:$('mat').value.trim(),grp:$('grp').value,email:$('email').value.trim()};
   b.disabled=true;m.className='msg';m.textContent='Checking…';
-  try{const r=await api({action:'join',name:id.last.toUpperCase()+' '+id.first,matricule:id.mat,group:id.grp,code:$('code').value.trim(),device:device()});
+  try{const r=await api({action:'join',name:id.last.toUpperCase()+' '+id.first,matricule:id.mat,group:id.grp,email:id.email,code:$('code').value.trim(),device:device()});
     if(!r.ok)throw new Error(r.error);TOKEN=r.token;ls('token',TOKEN);ls('id',id);
     const s=await api({action:'state'});if(!s.ok)throw new Error(s.error);ME=s;route(s,true)}
   catch(x){m.className='msg bad';m.textContent=x.name==='AbortError'||x.message==='Failed to fetch'?'The server does not answer: check your connection.':x.message}
@@ -204,17 +217,20 @@ function mergeWork(server){
     let code=q.starter,t=0,dirty=false;
     if(sCode){code=sCode;t=sAt}
     if(l&&l.code&&Number(l.t||0)>t){code=l.code;t=l.t;dirty=true}
-    W[q.id]={code,t,dirty,typed:Math.max(Number(s.typed||0),Number(l&&l.typed||0)),submittedAt:s.submittedAt||'',submits:Number(s.submits||0),compile:s.compile||'',starter:q.starter,lastSent:s.submitted||''};
+    W[q.id]={code,t,dirty,typed:Math.max(Number(s.typed||0),Number(l&&l.typed||0)),submittedAt:s.submittedAt||'',submits:Number(s.submits||0),compile:s.compile||'',starter:q.starter,lastSent:s.submitted||'',done:!!(l&&l.done),doneCode:l&&l.doneCode,comp:l&&l.comp,flag:!!(l&&l.flag)};
   });
   saveLocal();
 }
-function saveLocal(){const o={};Object.keys(W).forEach(k=>o[k]={code:W[k].code,t:W[k].t,typed:W[k].typed});ls('work.'+TOKEN,o)}
+function saveLocal(){const o={};Object.keys(W).forEach(k=>o[k]={code:W[k].code,t:W[k].t,typed:W[k].typed,done:W[k].done,doneCode:W[k].doneCode,comp:W[k].comp,flag:W[k].flag});ls('work.'+TOKEN,o)}
 
 function startExam(){
   if(started)return;started=true;show('exam');
   $('xwho').textContent=ME.name+' · '+ME.matricule+' · '+ME.group;
-  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+PAPER.questions.map(q=>`<button data-q="${q.id}">${q.id}<i></i></button>`).join('');
-  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():go(b.dataset.q));
+  /* left: the instructions and the interface; under the question: the numbers of all the questions */
+  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+'<button data-q="stmt">Question</button>';
+  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():go(cur));
+  $('qgrid').innerHTML=PAPER.questions.map((q,i)=>`<button data-q="${q.id}" title="${esc(q.id+' · '+q.title)}">${i+1}</button>`).join('');
+  $('qgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.q));
   PAPER.questions.forEach(q=>mark(q.id));
   go(PAPER.questions[0].id);showIntro();
   ev('start','Exam page opened ('+(document.fullscreenElement?'full screen':'not full screen')+')');fsCheck();
@@ -224,23 +240,30 @@ function showIntro(){$('qtabs').querySelectorAll('button').forEach(b=>b.classLis
   $('stmt').querySelectorAll('a[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.q)})}
 const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return q&&q.type==='qcm'};
 function syncCode(){if(cur&&W[cur]&&!isQ(cur)&&ide)W[cur].code=ide.getCode()}
-function showCase(){$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q==='case'||b.dataset.q===cur&&isQ(cur)));$('stmt').innerHTML=PAPER.caseHtml;}
+const tabOn=k=>$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===k));
+function showCase(){tabOn('case');$('stmt').innerHTML=PAPER.caseHtml;}
 function go(qid){
   syncCode();
-  cur=qid;const q=Qof(qid),qc=q.type==='qcm';
-  $('qname').textContent=q.id+' · '+q.title;$('qpts').textContent=q.points+(q.points>1?' points':' point');
+  cur=qid;const q=Qof(qid),qc=q.type==='qcm',i=PAPER.questions.indexOf(q);
+  $('qname').textContent=(i+1)+'. '+q.title;$('qpts').textContent=q.points+(q.points>1?' points':' point');
   $('ideBox').hidden=qc;$('breset').hidden=qc;$('qcmBox').hidden=!qc;
+  $('qtabs').querySelector('button[data-q=stmt]').hidden=qc;          /* a QCM shows its text on the right */
   if(qc){
-    if(PAPER.caseHtml)showCase();else $('stmt').innerHTML='';                      /* the interface stays on the left */
-    $('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===qid||(PAPER.caseHtml&&b.dataset.q==='case')));
+    if(PAPER.caseHtml)showCase();else $('stmt').innerHTML='';          /* the interface stays on the left */
     drawQcm();
   }else{
-    $('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===qid));
-    $('stmt').innerHTML=`<h3>${q.id} · ${esc(q.title)} <span class="pts">${q.points} pts</span></h3>`+q.text;
+    tabOn('stmt');
+    $('stmt').innerHTML=`<h3>${i+1}. ${esc(q.title)} <span class="pts">${q.points} pts</span></h3>`+q.text;
     ide.setCode(W[qid].code);
   }
+  $('bprev').disabled=i===0;$('bnext').disabled=i===PAPER.questions.length-1;$('bflag').classList.toggle('on',!!W[qid].flag);
+  PAPER.questions.forEach(x=>mark(x.id));
+  document.querySelector('.right').scrollTop=0;
   submitState();
 }
+$('bprev').onclick=()=>{const i=PAPER.questions.findIndex(x=>x.id===cur);if(i>0)go(PAPER.questions[i-1].id)};
+$('bnext').onclick=()=>{const i=PAPER.questions.findIndex(x=>x.id===cur);if(i<PAPER.questions.length-1)go(PAPER.questions[i+1].id)};
+$('bflag').onclick=()=>{W[cur].flag=!W[cur].flag;saveLocal();mark(cur);$('bflag').classList.toggle('on',W[cur].flag)};
 /* a QCM answer is kept as the list of the positions chosen on the screen, e.g. "[0,2]" */
 function chosen(qid){try{const a=JSON.parse(W[qid].code||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function drawQcm(){const q=Qof(cur),ch=chosen(cur);
@@ -250,15 +273,26 @@ function drawQcm(){const q=Qof(cur),ch=chosen(cur);
 function pick(i){const q=Qof(cur);let ch=chosen(cur);
   if(q.multi){ch=ch.includes(i)?ch.filter(x=>x!==i):ch.concat(i).sort((a,b)=>a-b)}else ch=[i];
   Object.assign(W[cur],{code:JSON.stringify(ch),dirty:true,t:Date.now()});saveLocal();mark(cur);drawQcm();submitState()}
-function mark(qid){const b=$('qtabs').querySelector(`button[data-q="${qid}"] i`);if(!b)return;const w=W[qid];
+/* the number of the question in the grid: colour = state, ⚑ = check later, outline = current question */
+function mark(qid){const b=$('qgrid').querySelector(`button[data-q="${qid}"]`);if(!b)return;const w=W[qid];
   const started=isQ(qid)?chosen(qid).length>0:w.code!==w.starter;
-  b.className=w.submittedAt?(w.compile==='no'?'x':'s'):(started?'d':'')}
+  const st=END()?(w.done?(w.comp&&!w.comp.ok?'x':'s'):(started?'d':'')):(w.submittedAt?(w.compile==='no'?'x':'s'):(started?'d':''));
+  b.className=st+(w.flag?' f':'')+(qid===cur?' c':'')}
 function hhmm(t){return t?new Date(Number(t)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}
+/* mode "end": the button only marks the question as done on this computer; everything is sent once, at the hand-in */
+const END=()=>((ME&&ME.submitMode)||(INFO&&INFO.submitMode))==='end';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function submitState(){const w=W[cur],s=$('sst'),qc=isQ(cur),what=qc?'answer':'code';
-  if(!w.submittedAt){s.className='st';s.textContent='Not submitted yet. Your '+what+' is saved as a draft.';$('bsub').textContent='Submit '+cur;return}
+  if(END()){
+    $('bsub').textContent=(w.done&&w.doneCode===w.code?'Mark question '+(PAPER.questions.findIndex(x=>x.id===cur)+1)+' as done again':'Mark question '+(PAPER.questions.findIndex(x=>x.id===cur)+1)+' as done ✔');
+    if(!w.done){s.className='st';s.textContent='Not marked as done yet. Your '+what+' is kept on this computer and saved every few minutes; everything is sent when you hand in.';return}
+    if(w.doneCode!==w.code){s.className='st bad';s.textContent='You changed your '+what+' after marking it as done: mark it again (your last version is sent anyway).';return}
+    s.className='st '+(!qc&&w.comp&&!w.comp.ok?'bad':'ok');
+    s.textContent='Marked as done ✔'+(qc?'':w.comp?(w.comp.ok?' (it compiles)':' (it does not compile: '+w.comp.errorCount+' error(s))'):'')+'. It is sent when you hand in.';return}
+  if(!w.submittedAt){s.className='st';s.textContent='Not submitted yet. Your '+what+' is saved as a draft.';$('bsub').textContent='Submit question '+(PAPER.questions.findIndex(x=>x.id===cur)+1);return}
   s.className='st '+(!qc&&w.compile==='no'?'bad':'ok');
   s.textContent='Submitted at '+hhmm(w.submittedAt)+(qc?' ✔':w.compile==='yes'?' ✔ (it compiles)':w.compile==='no'?' (it does not compile: fix it and submit again)':'')+(w.code!==w.lastSent?' · you changed your '+what+' since: submit again to keep it.':'');
-  $('bsub').textContent='Submit '+cur+' again'}
+  $('bsub').textContent='Submit question '+(PAPER.questions.findIndex(x=>x.id===cur)+1)+' again'}
 
 /* ---------- submit one question ---------- */
 $('bsub').onclick=async()=>{
@@ -268,6 +302,10 @@ $('bsub').onclick=async()=>{
   else{s.className='st';s.textContent='Compiling…';
   try{const r=await Promise.race([ide.compile(),new Promise(res=>setTimeout(()=>res(null),60000))]);
     if(r&&!r.failed)comp={ok:!!r.ok,errorCount:r.errorCount,errors:(r.errors||[]).slice(0,4).map(e=>({line:e.line,message:e.message}))}}catch(e){}}
+  if(END()){                                                   /* nothing is sent now: lighter for the server */
+    Object.assign(W[qid],{done:true,doneCode:W[qid].code,comp});saveLocal();mark(qid);if(cur===qid)submitState();
+    toast(comp&&!comp.ok?qid+' marked as done, but it does not compile ('+comp.errorCount+' error(s)).':qid+' marked as done ✔ (sent when you hand in)',3000,comp&&!comp.ok?'var(--am)':'var(--g)');
+    b.disabled=false;submitting=false;return}
   s.textContent='Sending…';
   try{const r=await api({action:'submit',qid,code:W[qid].code,typed:W[qid].typed,compile:comp});
     if(!r.ok){if(r.error==='session')return location.reload();throw new Error(r.error)}
@@ -281,43 +319,86 @@ $('brno').onclick=()=>$('ovreset').classList.remove('on');
 $('bryes').onclick=()=>{$('ovreset').classList.remove('on');if(isQ(cur))return;W[cur].code=W[cur].starter;W[cur].dirty=true;W[cur].t=Date.now();ide.setCode(W[cur].code);saveLocal();mark(cur);ev('reset_code',cur)};
 
 /* ---------- hand in ---------- */
-$('bhand').onclick=()=>{const not=PAPER.questions.filter(q=>!W[q.id].submittedAt).map(q=>q.id);
-  $('handtxt').textContent=(not.length?'Not submitted: '+not.join(', ')+'. For these questions, your last saved code is used. ':'All the questions are submitted. ')+'After handing in, you cannot change anything.';
+$('bhand').onclick=()=>{syncCode();const num=q=>PAPER.questions.indexOf(q)+1;
+  const not=PAPER.questions.filter(q=>END()?!W[q.id].done:!W[q.id].submittedAt).map(num),fl=PAPER.questions.filter(q=>W[q.id].flag).map(num);
+  $('handtxt').textContent=(fl.length?'⚑ To check later: '+fl.join(', ')+'. ':'')+(END()?(not.length?'Not marked as done: '+not.join(', ')+'. Your current work on them is sent anyway. ':'All the questions are marked as done. ')+'After handing in, you cannot change anything.'
+    :(not.length?'Not submitted: '+not.join(', ')+'. For these questions, your last saved code is used. ':'All the questions are submitted. ')+'After handing in, you cannot change anything.');
   $('ovhand').classList.add('on')};
 $('bno').onclick=()=>$('ovhand').classList.remove('on');
 $('byes').onclick=()=>finish('handed in by the student');
 function draftsPayload(all){const d={};Object.keys(W).forEach(k=>{if(all||W[k].dirty)d[k]={code:W[k].code,typed:W[k].typed}});return d}
-async function finish(reason){
-  if(ending)return;ending=true;$('ovhand').classList.remove('on');syncCode();
-  for(let i=0;i<5;i++){try{const r=await api({action:'finish',reason,drafts:draftsPayload(true)});if(r.ok){ME=r;ls('work.'+TOKEN,null);return showDone()}if(r.error==='session')break}catch(e){}
-    $('sst').textContent='Handing in… no connection, trying again.';await new Promise(r=>setTimeout(r,4000))}
-  ending=false;toast('The exam could not be handed in: no connection. Your code is kept; it is sent when the network is back.',8000)}
+/* the copy is sent once; at the end of the time the 80 computers do not all send in the same second
+   (random wait 0-20 s), and each one tries again, more and more slowly, for 6 minutes */
+async function finish(reason,auto){
+  if(ending)return;ending=true;$('ovhand').classList.remove('on');syncCode();saveLocal();
+  toast('Sending your exam… do not close this page.',600000,'var(--am)');
+  if(auto)await sleep(Math.random()*20000);
+  const comp={};Object.keys(W).forEach(k=>{if(W[k].done&&W[k].doneCode===W[k].code&&W[k].comp)comp[k]=W[k].comp});
+  const body={action:'finish',reason,drafts:draftsPayload(true),final:END(),compile:comp};
+  const t0=Date.now();let wait=4000;
+  while(Date.now()-t0<6*60000){
+    try{const r=await api(body);if(r.ok){ME=r;if(r.saved!==false)ls('work.'+TOKEN,null);$('toast').style.display='none';return showDone()}if(r.error==='session')break}catch(e){}
+    $('sst').textContent='Sending your exam… the server is busy or the network is down: trying again.';
+    await sleep(wait+Math.random()*4000);wait=Math.min(wait*1.5,20000)}
+  ending=false;toast('Your exam is NOT handed in yet (no connection). Do not close this page: press “Hand in my exam” again when the network is back.',15000)}
 function showDone(){started=false;show('s-done');document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   $('didc').innerHTML=idCard();$('dtxt').textContent=ME.reason?'('+ME.reason+')':'';
-  $('dlist').innerHTML=PAPER?PAPER.questions.map(q=>{const w=W[q.id]||{},qc=q.type==='qcm';return `<li><b>${q.id}</b> · ${w.submittedAt?'submitted at '+hhmm(w.submittedAt)+(qc?'':w.compile==='yes'?', it compiles':w.compile==='no'?', it does not compile':''):'not submitted: your last saved '+(qc?'answer':'code')+' is used'}</li>`}).join(''):''}
+  if(ME.feedback&&ME.feedback.url)$('fb').innerHTML=`<h3>Your opinion on this exam (3 minutes)</h3><p class="sub">It helps to improve the exam site before the real exam. Your answers do not change your mark.</p><p><a class="btn" href="${esc(ME.feedback.url)}" target="_blank" rel="noopener">Give your opinion (Google Form)</a></p>`;
+  else if(ME.feedback)drawFeedback(ME.feedback);else $('fb').innerHTML='<p class="sub">You can close this page.</p>';
+  if(ME.saved===false)$('dtxt').innerHTML='<b style="color:var(--bad)">Your last answers arrived after the end of the time and were not saved: your last saved copy is used. Tell the teacher.</b>';
+  $('dlist').innerHTML=!PAPER?'':END()?PAPER.questions.map(q=>{const w=W[q.id]||{};return `<li><b>${q.id}</b> · sent${w.done?' (marked as done)':''}</li>`}).join(''):PAPER.questions.map(q=>{const w=W[q.id]||{},qc=q.type==='qcm';return `<li><b>${q.id}</b> · ${w.submittedAt?'submitted at '+hhmm(w.submittedAt)+(qc?'':w.compile==='yes'?', it compiles':w.compile==='no'?', it does not compile':''):'not submitted: your last saved '+(qc?'answer':'code')+' is used'}</li>`}).join('')}
+
+/* ---------- opinion questionnaire, after the hand-in ---------- */
+function drawFeedback(defs){
+  const A={},box=$('fb'),LAB=['Strongly disagree','Disagree','Neutral','Agree','Strongly agree'];
+  const vis=q=>!q.if||Object.keys(q.if).every(k=>q.if[k].includes(A[k]));
+  function draw(){
+    box.innerHTML='<h3>Your opinion on this exam (3 minutes)</h3><p class="sub">It helps to improve the exam site before the real exam. Your answers do not change your mark.</p>'+
+      defs.filter(vis).map(q=>`<div class="fq" data-id="${q.id}"><p><b>${esc(q.t)}</b></p>`+(
+        q.type==='scale'?`<div class="fo">${[1,2,3,4,5].map(k=>`<label><input type="radio" name="f_${q.id}" value="${k}"${A[q.id]===String(k)?' checked':''}> ${k} <small>${LAB[k-1]}</small></label>`).join('')}</div>`:
+        q.type==='one'?`<div class="fo">${q.o.map(o=>`<label><input type="radio" name="f_${q.id}" value="${esc(o)}"${A[q.id]===o?' checked':''}> ${esc(o)}</label>`).join('')}</div>`:
+        q.type==='many'?`<div class="fo">${q.o.map(o=>`<label><input type="checkbox" value="${esc(o)}"${(A[q.id]||[]).includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</div>`:
+        `<textarea rows="3" maxlength="1000">${esc(A[q.id]||'')}</textarea>`)+'</div>').join('')+
+      '<p><button class="btn" id="fbgo">Send my opinion</button> <span class="msg" id="fbm"></span></p>';
+    box.querySelectorAll('.fq').forEach(d=>{const id=d.dataset.id;
+      d.querySelectorAll('input[type=radio]').forEach(i=>i.onchange=()=>{A[id]=i.value;if(defs.some(q=>q.if&&q.if[id]))draw()});
+      d.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{A[id]=[...d.querySelectorAll('input:checked')].map(x=>x.value)});
+      const ta=d.querySelector('textarea');if(ta)ta.oninput=()=>{A[id]=ta.value}});
+    $('fbgo').onclick=async()=>{const m=$('fbm');$('fbgo').disabled=true;m.className='msg';m.textContent='Sending…';
+      const ans={};defs.filter(vis).forEach(q=>{if(A[q.id]!==undefined)ans[q.id]=A[q.id]});
+      try{const r=await api({action:'feedback',answers:ans});if(!r.ok)throw new Error(r.error);box.innerHTML='<p class="msg ok">Thank you! Your opinion is saved. You can close this page.</p>'}
+      catch(x){m.className='msg bad';m.textContent=x.message==='Failed to fetch'?'No connection: try again.':x.message;$('fbgo').disabled=false}};
+  }
+  draw();
+}
 
 /* ---------- time, presence, autosave ---------- */
 function setRemain(ms){remain=ms;remAt=Date.now()}
 setInterval(()=>{if(!started)return;const r=Math.max(0,remain-(Date.now()-remAt)),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
   $('xtime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('xtime').className='timer'+(r<60000?' end':r<300000?' warn':'');
-  if(r<=0&&!ending&&!offSince)finish('time is over')},250);
+  if(r<=0&&!ending&&!offSince)finish('time is over',true)},250);
+let lastDraft=Date.now();
 async function beat(){
-  if(!TOKEN||!ME||ME.status==='done')return;
+  if(!TOKEN||!ME||(ME.status==='done'&&!started))return;
   if(started)syncCode();
-  const evs=EV.slice(),drafts=started?draftsPayload(false):{};
+  const due=Date.now()-lastDraft>=((ME&&ME.draftSeconds)||180)*1000;   /* safety copy only every few minutes */
+  const evs=EV.slice(),drafts=started&&due?draftsPayload(false):{};
   try{const r=await api({action:'beat',events:evs,drafts,fs:!!document.fullscreenElement,q:cur});
     if(offSince){ev('net_back',Math.round((Date.now()-offSince)/1000)+' s');setNet(true)}fails=0;offSince=0;
     if(!r.ok){if(r.error==='session'){toast('Your session was closed on the server. Call the teacher.',10000)}return}
     EV.splice(0,evs.length);ls('ev.'+TOKEN,EV);Object.keys(drafts).forEach(k=>{if(W[k].code===drafts[k].code)W[k].dirty=false});
+    if(started&&due)lastDraft=Date.now();
+    ME=Object.assign(ME,{submitMode:r.submitMode,beatSeconds:r.beatSeconds,draftSeconds:r.draftSeconds});
     setRemain(r.remaining);
     const wb=$('xwarn');wb.textContent='Warnings '+r.warnings+(r.maxWarnings?' / '+r.maxWarnings:'');wb.className='chip'+(r.warnings?r.maxWarnings&&r.warnings>=r.maxWarnings-1?' bad':' warn':'');
-    if(r.status==='done'&&started){ME=r;showDone();return}
+    if(r.status==='done'&&started&&!ending){ME=Object.assign(ME,r);finish(r.reason||'collected by the teacher',true);return}   /* collected: the final copy is still sent */
     if(!started)route(r);
   }catch(e){fails++;if(fails>=2&&!offSince){offSince=Date.now();ev('net_lost','');setNet(false)}}
 }
 function setNet(on){$('xnet').classList.toggle('off',!on);$('xnet').querySelector('span').textContent=on?'Connected':'OFFLINE';$('netbar').hidden=on;document.body.classList.toggle('offline',!on)}
-setInterval(beat,10000);
+/* heartbeat: every 10 s in the waiting room (to start on time), then every "beatSeconds" (30 s) during the exam */
+(function loopBeat(){beat().finally(()=>setTimeout(loopBeat,(started?Math.max(10,(ME&&ME.beatSeconds)||30):10)*1000))})();
 window.addEventListener('offline',()=>{if(started&&!offSince){offSince=Date.now();ev('net_lost','network card');setNet(false)}});
 
 /* ---------- anti-cheat ---------- */
