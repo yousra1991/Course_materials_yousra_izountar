@@ -109,7 +109,7 @@ async function load(first){if(busy)return;busy=true;
   try{const r=await api({action:'t_state'});
     if(!r.ok){if(first)$('lm').textContent=r.error==='key'?'Wrong key (or the key in Code.gs is still CHANGE-THIS-KEY).':r.error;busy=false;return}
     try{sessionStorage.setItem('tpkey',KEY)}catch(e){}$('login').hidden=true;$('app').hidden=false;setD(r)}
-  catch(e){if(first)$('lm').textContent='The server does not answer. Check the address in tp-config.js.'}busy=false}
+  catch(e){if(first)$('lm').textContent='The server does not answer.'}busy=false}
 $('lf').onsubmit=e=>{e.preventDefault();KEY=$('key').value.trim();$('lm').textContent='Checking…';load(true)};
 function setD(r){D=r;D.recv=Date.now();render();if(r.message)msg(r.message,true)}
 async function act(o,confirmText){if(confirmText&&!confirm(confirmText))return;
