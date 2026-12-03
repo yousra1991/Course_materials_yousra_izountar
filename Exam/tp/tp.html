@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Java Swing practical exam</title>
+<style>
+:root{--bg:#f2f5f1;--ink:#14231c;--mut:#4f6158;--g:#1f7a4d;--g2:#dcebe1;--am:#c98a12;--am2:#fbefd2;--card:#fff;--line:#c9d8cf;--bad:#b3261e;--bad2:#fbe3e0;--dk:#0f1d16}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+input,select,.swi-ta{-webkit-user-select:text;user-select:text}
+h1,h2,h3{margin:0 0 8px;line-height:1.2}code{font:13.5px Consolas,"Courier New",monospace;background:var(--g2);padding:1px 5px;border-radius:5px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700}.btn:disabled{opacity:.45;cursor:default}
+.btn.gh{background:transparent;color:var(--g);border:1.5px solid var(--g)}.btn.red{background:var(--bad)}.btn.sm{padding:5px 11px;font-size:13.5px;border-radius:8px}
+.screen{display:none}.screen.on{display:block}
+.box{max-width:640px;margin:6vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(20,35,28,.08)}
+.sub{color:var(--mut);margin:0 0 16px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form label{display:flex;flex-direction:column;font-weight:600;font-size:14px;color:var(--mut);gap:5px}
+.form .full{grid-column:1/-1}.form input,.form select{font:16px inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.rules{background:var(--g2);border-radius:12px;padding:12px 16px 12px 32px;margin:16px 0 0;font-size:14.5px}.rules li{margin:3px 0}.rules .bad{color:var(--bad)}
+.msg{min-height:22px;margin-top:10px;font-weight:600}.msg.bad{color:var(--bad)}.msg.ok{color:var(--g)}
+.idc{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;background:var(--bg);border-radius:12px;padding:10px 14px;margin:12px 0}.idc b{color:var(--mut);font-weight:600}
+.pulse{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--am);margin-right:8px;animation:p 1.4s infinite}@keyframes p{50%{opacity:.25}}
+.java{font-size:13.5px;color:var(--mut);margin-top:8px}
+/* exam */
+#exam.on{display:flex;flex-direction:column;height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:7px 14px;background:var(--dk);color:#e6f2ea;flex-wrap:wrap}
+.top .t{font-weight:700}.top .who{color:#b9d3c3;font-size:13.5px}.top .sp{flex:1}
+.chip{background:#ffffff1a;border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}.chip.warn{background:var(--am);color:#111}.chip.bad{background:var(--bad);color:#fff}
+.timer{font:800 22px Consolas,monospace;background:#ffffff1a;border-radius:10px;padding:1px 11px}.timer.warn{background:var(--am);color:#111}.timer.end{background:var(--bad);color:#fff}
+.net i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ccf7d;margin-right:6px}.net.off i{background:#ff6b5b}
+#netbar{background:var(--bad);color:#fff;padding:6px 14px;font-weight:700;text-align:center}
+body.offline .top{background:var(--bad)}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);min-height:0}
+.left{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--card)}
+.qtabs{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.qtabs button{border:1px solid var(--line);border-bottom:0;background:var(--bg);padding:6px 11px;border-radius:9px 9px 0 0;font-weight:700;color:var(--mut);font-size:14px}
+.qtabs button.on{background:var(--g2);color:var(--g)}
+.qtabs i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:#c9d0cc;vertical-align:middle}
+.qtabs i.d{background:var(--am)}.qtabs i.s{background:var(--g)}.qtabs i.x{background:var(--bad)}
+.stmt{flex:1;overflow:auto;padding:14px 18px;font-size:15px}.stmt h3{font-size:17px}.stmt li{margin:4px 0}
+.stmt .pts{display:inline-block;background:var(--g2);color:var(--g);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;margin-left:6px}
+.legend{padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px}
+.right{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:10px 12px;gap:8px}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qhead b{font-size:16px}
+.sbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.sbar .st{flex:1;font-size:14px;color:var(--mut)}.sbar .st.ok{color:var(--g);font-weight:600}.sbar .st.bad{color:var(--bad);font-weight:600}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(15,29,22,.93);color:#fff;display:none;align-items:center;justify-content:center;z-index:80;text-align:center;padding:20px}
+.ov.on{display:flex}.ov .in{max-width:580px}.ov h2{font-size:26px}.ov p{font-size:17px;color:#d5e6dc}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:90;display:none;max-width:90vw;text-align:center}
+.done li{margin:4px 0}
+#qcmBox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+#qcmBox .qt{font-size:16px;margin:0 0 10px}#qcmBox .multi{display:inline-block;background:var(--am2);color:#7a5200;border-radius:8px;padding:2px 9px;font-size:13.5px;font-weight:700;margin-bottom:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:15px;color:var(--ink)}
+.opt:hover{border-color:var(--g)}.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--mut)}
+.opt.m .l{border-radius:7px}.opt.sel{border-color:var(--g);background:var(--g2)}.opt.sel .l{background:var(--g);border-color:var(--g);color:#fff}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.left{max-height:42vh}}
+</style>
+<script src="tp-config.js?v=1"></script>
+<script src="../swing/swing-ide.js"></script>
+</head><body>
+
+<!-- 1. identity -->
+<div class="screen" id="s-id"><div class="box">
+  <h2 id="ttl">Java Swing practical exam</h2><p class="sub" id="sub">Write your identity, then wait until the teacher accepts you.</p>
+  <form class="form" id="fid" autocomplete="off">
+    <label>Last name<input id="last" required></label>
+    <label>First name<input id="first" required></label>
+    <label>Student ID (matricule)<input id="mat" required></label>
+    <label>Group<select id="grp" required><option value="">—</option></select></label>
+    <label class="full">Access code (given by the teacher)<input id="code" required autocapitalize="characters"></label>
+    <div class="full"><button class="btn" id="bid">Enter the waiting room</button><div class="msg" id="mid"></div></div>
+  </form>
+  <ul class="rules">
+    <li><b id="rq">5 questions</b>, <b id="rmin">60</b> minutes counted by the server. You write Java Swing code, compile it and run it in this page.</li>
+    <li>Each question has a button <b>Submit this question</b>. You can submit again until the end: the last submission counts. Your code is also saved by itself.</li>
+    <li>The exam is in <b>full screen</b>. Leaving full screen, changing tab or using another window is a <b>warning</b>. <span class="bad" id="rwarn">After 3 warnings, your exam is handed in automatically.</span></li>
+    <li><b>Copy and paste are disabled.</b> Everything you type is recorded. Each student has his own values: copying the work of another student is detected.</li>
+    <li>Use only one computer. Close the other programs and tabs before you start.</li>
+  </ul>
+</div></div>
+
+<!-- 2. waiting room -->
+<div class="screen" id="s-wait"><div class="box">
+  <h2>Waiting room</h2><div class="idc" id="widc"></div>
+  <p id="wtxt"><span class="pulse"></span><b>Waiting for the teacher to accept you…</b> Do not close this page.</p>
+  <button class="btn" id="bstart" hidden>Start the exam in full screen</button>
+  <div class="msg" id="mwait"></div>
+  <p class="java" id="wjava">Java is being prepared in this page, so that your first compilation is fast…</p>
+</div></div>
+
+<!-- 3. exam -->
+<div class="screen" id="exam">
+  <div class="top"><span class="t" id="xttl">Java Swing exam</span><span class="who" id="xwho"></span><span class="sp"></span>
+    <span class="chip" id="xwarn">Warnings 0</span><span class="chip net" id="xnet"><i></i><span>Connected</span></span>
+    <span class="timer" id="xtime">--:--</span><button class="btn red sm" id="bhand">Hand in my exam</button></div>
+  <div id="netbar" hidden>Connection lost. Keep working: your code is kept on this computer and is sent when the network is back. The time keeps running.</div>
+  <div class="main">
+    <section class="left"><div class="qtabs" id="qtabs"></div><div class="stmt" id="stmt"></div>
+      <div class="legend">Saved: <i style="background:#c9d0cc"></i>not started <i style="background:var(--am)"></i>draft <i style="background:var(--g)"></i>submitted <i style="background:var(--bad)"></i>submitted, does not compile</div></section>
+    <section class="right">
+      <div class="qhead"><b id="qname"></b><span class="pts" id="qpts"></span><span class="sp" style="flex:1"></span>
+        <button class="btn gh sm" id="breset" title="Put back the starting code of this question">Starting code</button></div>
+      <div id="ideBox"></div>
+      <div id="qcmBox" hidden></div>
+      <div class="sbar"><span class="st" id="sst">Not submitted yet.</span><button class="btn" id="bsub">Submit this question</button></div>
+    </section>
+  </div>
+</div>
+
+<!-- 4. handed in -->
+<div class="screen" id="s-done"><div class="box">
+  <h2>Your exam is handed in ✔</h2><div class="idc" id="didc"></div><p id="dtxt"></p><ul class="done" id="dlist"></ul>
+  <p class="sub">Your code is saved on the server. The marks are given by the teacher after the exam. You can close this page.</p>
+</div></div>
+
+<div class="ov" id="ovfs"><div class="in"><h2>Go back to full screen</h2><p>You left full screen. This is a warning, and the teacher sees it.</p><p id="fsn"></p><button class="btn" id="bfs">Back to full screen</button></div></div>
+<div class="ov" id="ovhand"><div class="in"><h2>Hand in your exam?</h2><p id="handtxt"></p><button class="btn gh" id="bno" style="color:#fff;border-color:#fff">Continue the exam</button> <button class="btn red" id="byes">Yes, hand in</button></div></div>
+<div class="ov" id="ovreset"><div class="in"><h2>Put back the starting code?</h2><p>Your code of this question is replaced by the starting code. Your last submission is not changed.</p><button class="btn gh" id="brno" style="color:#fff;border-color:#fff">No</button> <button class="btn red" id="bryes">Yes</button></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const API=window.TP_API||'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS='tp.';
+const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(LS+k);return x==null?null:JSON.parse(x)}if(v===null)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){return null}};
+
+let INFO=null,TOKEN=ls('token')||'',ME=null,PAPER=null,W={},cur=null,ide=null,EV=[],started=false,ending=false,remain=0,remAt=0,offSince=0,fails=0,lastWarn=0,submitting=false;
+
+/* ---------- server ---------- */
+async function api(o){
+  o=Object.assign({token:TOKEN},o);
+  if(window.TP_MOCK)return JSON.parse(JSON.stringify(await window.TP_MOCK(o)));
+  if(!API)throw new Error('The address of the exam server is missing (tp-config.js).');
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(o),signal:ctl.signal,cache:'no-store'});return await r.json()}
+  finally{clearTimeout(tm)}
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function device(){return [navigator.userAgent.replace(/\s+/g,' ').slice(0,120),screen.width+'x'+screen.height,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language].join(' | ')}
+function idCard(){return `<b>Name</b><span>${esc(ME.name)}</span><b>Student ID</b><span>${esc(ME.matricule)}</span><b>Group</b><span>${esc(ME.group)}</span>`}
+function ev(type,detail){EV.push({type,detail:String(detail||''),at:Date.now()});ls('ev.'+TOKEN,EV)}
+function toast(t,ms,color){const e=$('toast');e.textContent=t;e.style.background=color||'var(--bad)';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||4000)}
+
+/* ---------- 1. identity ---------- */
+async function boot(){
+  try{INFO=await api({action:'info'})}catch(e){$('mid').className='msg bad';$('mid').textContent='The exam server does not answer. Check your connection and reload the page.';show('s-id');return}
+  document.title=INFO.title;$('ttl').textContent=INFO.title;$('xttl').textContent=INFO.title;$('sub').textContent=(INFO.module?INFO.module+' · ':'')+'Write your identity, then wait until the teacher accepts you.';
+  $('rq').textContent=INFO.questions+' questions ('+INFO.points+' points)';$('rmin').textContent=INFO.minutes;
+  if(INFO.maxWarnings>0)$('rwarn').textContent='After '+INFO.maxWarnings+' warnings, your exam is handed in automatically.';else $('rwarn').textContent='';
+  (INFO.groups||[]).forEach(g=>{const o=document.createElement('option');o.textContent=g;$('grp').append(o)});
+  const p=ls('id')||{};$('last').value=p.last||'';$('first').value=p.first||'';$('mat').value=p.mat||'';$('grp').value=p.grp||'';
+  EV=(TOKEN&&ls('ev.'+TOKEN))||[];
+  if(TOKEN){const r=await api({action:'state'}).catch(()=>null);if(r&&r.ok){ME=r;route(r,true);return}if(r&&r.error==='session'){TOKEN='';ls('token',null)}}
+  show('s-id');
+}
+$('fid').onsubmit=async e=>{e.preventDefault();const m=$('mid'),b=$('bid');
+  const id={last:$('last').value.trim(),first:$('first').value.trim(),mat:$('mat').value.trim(),grp:$('grp').value};
+  b.disabled=true;m.className='msg';m.textContent='Checking…';
+  try{const r=await api({action:'join',name:id.last.toUpperCase()+' '+id.first,matricule:id.mat,group:id.grp,code:$('code').value.trim(),device:device()});
+    if(!r.ok)throw new Error(r.error);TOKEN=r.token;ls('token',TOKEN);ls('id',id);
+    const s=await api({action:'state'});if(!s.ok)throw new Error(s.error);ME=s;route(s,true)}
+  catch(x){m.className='msg bad';m.textContent=x.name==='AbortError'||x.message==='Failed to fetch'?'The server does not answer: check your connection.':x.message}
+  b.disabled=false};
+
+/* ---------- state machine ---------- */
+function route(s,first){
+  ME=s;
+  if(s.status==='done')return showDone();
+  if(s.status==='refused'){show('s-wait');$('widc').innerHTML=idCard();$('wtxt').innerHTML='<b style="color:var(--bad)">The teacher did not accept this connection.</b> Call the teacher.';return}
+  if(!started){
+    show('s-wait');$('widc').innerHTML=idCard();warmJava();
+    if(s.status==='pending')$('wtxt').innerHTML='<span class="pulse"></span><b>Waiting for the teacher to accept you…</b> Do not close this page.';
+    else if(s.status==='accepted')$('wtxt').innerHTML='<span class="pulse"></span><b>You are accepted.</b> The exam starts when the teacher starts it. Do not close this page.';
+    else if(s.status==='running'){$('wtxt').innerHTML='<b>The exam has started.</b> The time is running: click to begin in full screen.';$('bstart').hidden=false}
+  }
+}
+function warmJava(){
+  if(!INFO.hasCode){$('wjava').hidden=true;return}
+  if(ide||!window.SwingIDE)return;
+  /* created at once in its place in the exam screen (hidden for now): moving it later would restart Java */
+  /* the window area is tall enough for the RoomBook windows (up to 480 px); the editor takes the rest */
+  const winH=500,edH=Math.max(230,window.screen.height-300-winH);
+  ide=SwingIDE.create($('ideBox'),{code:'public class RoomBook {\n}\n',height:edH,windowHeight:winH,
+    onStatus:s=>{if(!started)$('wjava').textContent=s==='ready'||s==='compiled'?'Java is ready ✔':s==='failed'?'Java could not start. Reload the page; if it fails again, call the teacher.':'Java is being prepared in this page, so that your first compilation is fast…'},
+    onChange:c=>{if(started&&cur&&W[cur]){W[cur].code=c;W[cur].dirty=true;W[cur].t=Date.now();saveLocal();mark(cur)}}});
+  protectEditor();
+}
+$('bstart').onclick=async()=>{
+  $('bstart').disabled=true;$('mwait').className='msg';$('mwait').textContent='Loading the subject…';
+  if(INFO.requireFullscreen){try{await document.documentElement.requestFullscreen()}catch(e){}}
+  try{const r=await api({action:'state',want:'paper'});if(!r.ok)throw new Error(r.error);if(r.status!=='running'){route(r);return}
+    PAPER=r.paper;ME=r;mergeWork(r.work||{});setRemain(r.remaining);startExam()}
+  catch(x){$('mwait').className='msg bad';$('mwait').textContent=x.message==='Failed to fetch'?'The server does not answer: try again.':x.message;$('bstart').disabled=false}};
+
+/* local copy + server copy: the most recent one wins, nothing is lost after a reload */
+function mergeWork(server){
+  const local=ls('work.'+TOKEN)||{};
+  PAPER.questions.forEach(q=>{
+    const s=server[q.id]||{},l=local[q.id];
+    const sCode=s.draft||s.submitted||'',sAt=Number(s.draftAt||s.submittedAt||0);
+    let code=q.starter,t=0,dirty=false;
+    if(sCode){code=sCode;t=sAt}
+    if(l&&l.code&&Number(l.t||0)>t){code=l.code;t=l.t;dirty=true}
+    W[q.id]={code,t,dirty,typed:Math.max(Number(s.typed||0),Number(l&&l.typed||0)),submittedAt:s.submittedAt||'',submits:Number(s.submits||0),compile:s.compile||'',starter:q.starter,lastSent:s.submitted||''};
+  });
+  saveLocal();
+}
+function saveLocal(){const o={};Object.keys(W).forEach(k=>o[k]={code:W[k].code,t:W[k].t,typed:W[k].typed});ls('work.'+TOKEN,o)}
+
+function startExam(){
+  if(started)return;started=true;show('exam');
+  $('xwho').textContent=ME.name+' · '+ME.matricule+' · '+ME.group;
+  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+PAPER.questions.map(q=>`<button data-q="${q.id}">${q.id}<i></i></button>`).join('');
+  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():go(b.dataset.q));
+  PAPER.questions.forEach(q=>mark(q.id));
+  go(PAPER.questions[0].id);showIntro();
+  ev('start','Exam page opened ('+(document.fullscreenElement?'full screen':'not full screen')+')');fsCheck();
+}
+function showIntro(){$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q==='intro'));
+  $('stmt').innerHTML='<h3>'+esc(PAPER.title)+'</h3>'+PAPER.intro+'<p><b>Questions:</b></p><ul>'+PAPER.questions.map(q=>`<li><a href="#" data-q="${q.id}">${q.id} · ${esc(q.title)}</a> <span class="pts">${q.points} pts · about ${q.minutes} min</span></li>`).join('')+'</ul>';
+  $('stmt').querySelectorAll('a[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.q)})}
+const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return q&&q.type==='qcm'};
+function syncCode(){if(cur&&W[cur]&&!isQ(cur)&&ide)W[cur].code=ide.getCode()}
+function showCase(){$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q==='case'||b.dataset.q===cur&&isQ(cur)));$('stmt').innerHTML=PAPER.caseHtml;}
+function go(qid){
+  syncCode();
+  cur=qid;const q=Qof(qid),qc=q.type==='qcm';
+  $('qname').textContent=q.id+' · '+q.title;$('qpts').textContent=q.points+(q.points>1?' points':' point');
+  $('ideBox').hidden=qc;$('breset').hidden=qc;$('qcmBox').hidden=!qc;
+  if(qc){
+    if(PAPER.caseHtml)showCase();else $('stmt').innerHTML='';                      /* the interface stays on the left */
+    $('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===qid||(PAPER.caseHtml&&b.dataset.q==='case')));
+    drawQcm();
+  }else{
+    $('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===qid));
+    $('stmt').innerHTML=`<h3>${q.id} · ${esc(q.title)} <span class="pts">${q.points} pts</span></h3>`+q.text;
+    ide.setCode(W[qid].code);
+  }
+  submitState();
+}
+/* a QCM answer is kept as the list of the positions chosen on the screen, e.g. "[0,2]" */
+function chosen(qid){try{const a=JSON.parse(W[qid].code||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function drawQcm(){const q=Qof(cur),ch=chosen(cur);
+  $('qcmBox').innerHTML=`<div class="qt">${q.text}</div>${q.multi?'<span class="multi">Several answers are correct: tick all of them.</span>':''}`+
+    q.options.map((o,i)=>`<button class="opt${q.multi?' m':''}${ch.includes(i)?' sel':''}" data-i="${i}"><span class="l">${q.multi&&ch.includes(i)?'✔':'ABCDEFGH'[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $('qcmBox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i))}
+function pick(i){const q=Qof(cur);let ch=chosen(cur);
+  if(q.multi){ch=ch.includes(i)?ch.filter(x=>x!==i):ch.concat(i).sort((a,b)=>a-b)}else ch=[i];
+  Object.assign(W[cur],{code:JSON.stringify(ch),dirty:true,t:Date.now()});saveLocal();mark(cur);drawQcm();submitState()}
+function mark(qid){const b=$('qtabs').querySelector(`button[data-q="${qid}"] i`);if(!b)return;const w=W[qid];
+  const started=isQ(qid)?chosen(qid).length>0:w.code!==w.starter;
+  b.className=w.submittedAt?(w.compile==='no'?'x':'s'):(started?'d':'')}
+function hhmm(t){return t?new Date(Number(t)).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}
+function submitState(){const w=W[cur],s=$('sst'),qc=isQ(cur),what=qc?'answer':'code';
+  if(!w.submittedAt){s.className='st';s.textContent='Not submitted yet. Your '+what+' is saved as a draft.';$('bsub').textContent='Submit '+cur;return}
+  s.className='st '+(!qc&&w.compile==='no'?'bad':'ok');
+  s.textContent='Submitted at '+hhmm(w.submittedAt)+(qc?' ✔':w.compile==='yes'?' ✔ (it compiles)':w.compile==='no'?' (it does not compile: fix it and submit again)':'')+(w.code!==w.lastSent?' · you changed your '+what+' since: submit again to keep it.':'');
+  $('bsub').textContent='Submit '+cur+' again'}
+
+/* ---------- submit one question ---------- */
+$('bsub').onclick=async()=>{
+  if(submitting||!cur)return;submitting=true;const qid=cur,b=$('bsub'),s=$('sst'),qc=isQ(qid);b.disabled=true;
+  syncCode();let comp=null;
+  if(qc){if(!chosen(qid).length){s.className='st bad';s.textContent='Choose an answer first.';b.disabled=false;submitting=false;return}}
+  else{s.className='st';s.textContent='Compiling…';
+  try{const r=await Promise.race([ide.compile(),new Promise(res=>setTimeout(()=>res(null),60000))]);
+    if(r&&!r.failed)comp={ok:!!r.ok,errorCount:r.errorCount,errors:(r.errors||[]).slice(0,4).map(e=>({line:e.line,message:e.message}))}}catch(e){}}
+  s.textContent='Sending…';
+  try{const r=await api({action:'submit',qid,code:W[qid].code,typed:W[qid].typed,compile:comp});
+    if(!r.ok){if(r.error==='session')return location.reload();throw new Error(r.error)}
+    Object.assign(W[qid],{submittedAt:r.submittedAt,submits:r.submits,compile:r.compile,lastSent:W[qid].code,dirty:false});
+    mark(qid);if(cur===qid)submitState();
+    toast(comp&&!comp.ok?qid+' submitted, but it does not compile ('+comp.errorCount+' error(s)). You can fix it and submit again.':qid+' submitted ✔',3500,comp&&!comp.ok?'var(--am)':'var(--g)');
+  }catch(x){s.className='st bad';s.textContent='Not sent: '+(x.message==='Failed to fetch'||x.name==='AbortError'?'no connection. Your code is kept; press Submit again when the network is back.':x.message)}
+  finally{b.disabled=false;submitting=false}};
+$('breset').onclick=()=>$('ovreset').classList.add('on');
+$('brno').onclick=()=>$('ovreset').classList.remove('on');
+$('bryes').onclick=()=>{$('ovreset').classList.remove('on');if(isQ(cur))return;W[cur].code=W[cur].starter;W[cur].dirty=true;W[cur].t=Date.now();ide.setCode(W[cur].code);saveLocal();mark(cur);ev('reset_code',cur)};
+
+/* ---------- hand in ---------- */
+$('bhand').onclick=()=>{const not=PAPER.questions.filter(q=>!W[q.id].submittedAt).map(q=>q.id);
+  $('handtxt').textContent=(not.length?'Not submitted: '+not.join(', ')+'. For these questions, your last saved code is used. ':'All the questions are submitted. ')+'After handing in, you cannot change anything.';
+  $('ovhand').classList.add('on')};
+$('bno').onclick=()=>$('ovhand').classList.remove('on');
+$('byes').onclick=()=>finish('handed in by the student');
+function draftsPayload(all){const d={};Object.keys(W).forEach(k=>{if(all||W[k].dirty)d[k]={code:W[k].code,typed:W[k].typed}});return d}
+async function finish(reason){
+  if(ending)return;ending=true;$('ovhand').classList.remove('on');syncCode();
+  for(let i=0;i<5;i++){try{const r=await api({action:'finish',reason,drafts:draftsPayload(true)});if(r.ok){ME=r;ls('work.'+TOKEN,null);return showDone()}if(r.error==='session')break}catch(e){}
+    $('sst').textContent='Handing in… no connection, trying again.';await new Promise(r=>setTimeout(r,4000))}
+  ending=false;toast('The exam could not be handed in: no connection. Your code is kept; it is sent when the network is back.',8000)}
+function showDone(){started=false;show('s-done');document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  $('didc').innerHTML=idCard();$('dtxt').textContent=ME.reason?'('+ME.reason+')':'';
+  $('dlist').innerHTML=PAPER?PAPER.questions.map(q=>{const w=W[q.id]||{},qc=q.type==='qcm';return `<li><b>${q.id}</b> · ${w.submittedAt?'submitted at '+hhmm(w.submittedAt)+(qc?'':w.compile==='yes'?', it compiles':w.compile==='no'?', it does not compile':''):'not submitted: your last saved '+(qc?'answer':'code')+' is used'}</li>`}).join(''):''}
+
+/* ---------- time, presence, autosave ---------- */
+function setRemain(ms){remain=ms;remAt=Date.now()}
+setInterval(()=>{if(!started)return;const r=Math.max(0,remain-(Date.now()-remAt)),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
+  $('xtime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('xtime').className='timer'+(r<60000?' end':r<300000?' warn':'');
+  if(r<=0&&!ending&&!offSince)finish('time is over')},250);
+async function beat(){
+  if(!TOKEN||!ME||ME.status==='done')return;
+  if(started)syncCode();
+  const evs=EV.slice(),drafts=started?draftsPayload(false):{};
+  try{const r=await api({action:'beat',events:evs,drafts,fs:!!document.fullscreenElement,q:cur});
+    if(offSince){ev('net_back',Math.round((Date.now()-offSince)/1000)+' s');setNet(true)}fails=0;offSince=0;
+    if(!r.ok){if(r.error==='session'){toast('Your session was closed on the server. Call the teacher.',10000)}return}
+    EV.splice(0,evs.length);ls('ev.'+TOKEN,EV);Object.keys(drafts).forEach(k=>{if(W[k].code===drafts[k].code)W[k].dirty=false});
+    setRemain(r.remaining);
+    const wb=$('xwarn');wb.textContent='Warnings '+r.warnings+(r.maxWarnings?' / '+r.maxWarnings:'');wb.className='chip'+(r.warnings?r.maxWarnings&&r.warnings>=r.maxWarnings-1?' bad':' warn':'');
+    if(r.status==='done'&&started){ME=r;showDone();return}
+    if(!started)route(r);
+  }catch(e){fails++;if(fails>=2&&!offSince){offSince=Date.now();ev('net_lost','');setNet(false)}}
+}
+function setNet(on){$('xnet').classList.toggle('off',!on);$('xnet').querySelector('span').textContent=on?'Connected':'OFFLINE';$('netbar').hidden=on;document.body.classList.toggle('offline',!on)}
+setInterval(beat,10000);
+window.addEventListener('offline',()=>{if(started&&!offSince){offSince=Date.now();ev('net_lost','network card');setNet(false)}});
+
+/* ---------- anti-cheat ---------- */
+function warn(type,text){
+  if(!started||ending)return;
+  const t=Date.now();if(t-lastWarn<3000)return;lastWarn=t;          /* one gesture = one warning */
+  ev(type,text);toast('Warning: '+text+'. The teacher sees it.',5000);beat();
+}
+function fsCheck(){$('ovfs').classList.toggle('on',started&&!ending&&INFO.requireFullscreen&&!document.fullscreenElement)}
+let wasFs=false;
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)wasFs=true;else if(started&&wasFs&&!ending){wasFs=false;warn('fs_exit','you left full screen')}fsCheck()});
+$('bfs').onclick=()=>document.documentElement.requestFullscreen().catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)warn('tab','you changed tab or application')});
+let blurT=0;
+window.addEventListener('blur',()=>{if(!started)return;clearTimeout(blurT);
+  blurT=setTimeout(()=>{if(!document.hasFocus()&&!(window.SwingIDE&&SwingIDE.ownsFocus())&&!document.hidden)warn('blur','another window was active')},1500)});
+window.addEventListener('focus',()=>clearTimeout(blurT));
+/* copy / cut / paste / drag / right click: blocked everywhere, the code editor included */
+['copy','cut','paste','contextmenu','dragstart','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();e.stopPropagation();if(started)ev('copy',t+' blocked');if(started&&t==='paste')toast('Paste is disabled. Type your code.',2500)},true));
+document.addEventListener('keydown',e=>{
+  const k=(e.key||'').toLowerCase(),c=e.ctrlKey||e.metaKey,inEd=e.target&&e.target.classList&&e.target.classList.contains('swi-ta');
+  const bad=(c&&['c','x','v','s','p','u','f','g','h','j','o'].includes(k))||(c&&k==='a'&&!inEd)||(c&&e.shiftKey&&['i','j','c','k'].includes(k))||k==='f12'||(e.shiftKey&&k==='insert')||(c&&k==='insert');
+  if(bad){e.preventDefault();e.stopPropagation();if(started)ev('copy','key '+(c?'Ctrl+':'')+(e.shiftKey?'Shift+':'')+e.key)}
+},true);
+window.addEventListener('beforeprint',()=>{if(started)ev('copy','print')});
+window.addEventListener('beforeunload',e=>{if(started&&!ending){saveLocal();e.preventDefault();e.returnValue=''}});
+/* the editor: no paste or drop of any kind; keys typed are counted (code that grows without typing is flagged) */
+function protectEditor(){
+  const ta=ide.el.querySelector('.swi-ta');
+  ta.addEventListener('beforeinput',e=>{if(/^insertFrom(Paste|Drop|Yank|PasteAsQuotation)$|^insertReplacementText$/.test(e.inputType||'')){e.preventDefault();if(started)ev('copy','paste into the code ('+e.inputType+')')}});
+  ta.addEventListener('keydown',e=>{if(!started||!cur||!W[cur])return;if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.length===1||e.key==='Enter'||e.key==='Tab'){W[cur].typed++}});
+  ta.setAttribute('autocomplete','off');ta.setAttribute('autocorrect','off');ta.setAttribute('spellcheck','false');
+}
+boot();
+</script></body></html>
