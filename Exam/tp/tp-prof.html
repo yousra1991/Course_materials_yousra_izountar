@@ -57,11 +57,11 @@ pre.code{margin:0;font:12.5px/1.4 Consolas,monospace;background:#f3f6f2;border-r
     <button class="btn gh" id="bplus">+5 min for all</button>
     <button class="btn red" id="bstop">3 · Stop and collect</button>
     <span style="flex:1"></span>
-    <button class="btn am" id="bana">Analyse the copies</button><button class="btn gh" id="bcsv">⬇ Results CSV</button><button class="btn gh" id="bpdf">PDF copies in Drive</button>
+    <button class="btn am" id="bana">Analyse the copies</button><button class="btn gh" id="bmail" title="Marks the handed-in copies and emails each student his provisional mark (done by itself every 5 min, 10 min after the hand-in)">Mark &amp; email now</button><button class="btn gh" id="bcsv">⬇ Results CSV</button><button class="btn gh" id="bpdf">PDF copies in Drive</button>
     <button class="btn gh" id="breset">New session…</button><span class="msg" id="gmsg"></span>
   </div>
   <div class="tiles" id="tiles"></div>
-  <div class="tabsx"><button data-t="stu" class="on">Students</button><button data-t="res">Results</button><button data-t="ev">Live log</button><button data-t="sub">Subject &amp; answers</button><button data-t="set">Settings</button></div>
+  <div class="tabsx"><button data-t="stu" class="on">Students</button><button data-t="res">Results</button><button data-t="ev">Live log</button><button data-t="sub">Subject &amp; answers</button><button data-t="fbk">Students' opinion</button><button data-t="set">Settings</button></div>
   <div class="card" id="t-stu">
     <div class="flt"><select id="fg"><option value="">All groups</option></select><input id="fs" placeholder="Search name or ID"><label><input type="checkbox" id="fa"> Alerts only</label><span id="cnt" class="n0"></span></div>
     <div class="scroll"><table><thead><tr><th>Student</th><th>ID</th><th>Group</th><th>Ver.</th><th>Status</th><th>Questions (D draft · ✔ submitted · ✘ does not compile)</th><th>Warn.</th><th>Seen</th><th>Left</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -73,6 +73,7 @@ pre.code{margin:0;font:12.5px/1.4 Consolas,monospace;background:#f3f6f2;border-r
   </div>
   <div class="card" id="t-ev" hidden><div class="flt"><input id="es" placeholder="Filter (name, ID, type)"><label><input type="checkbox" id="ea" checked> Alerts only</label></div><div class="scroll" id="evl"></div></div>
   <div class="card" id="t-sub" hidden><div class="flt">Version <select id="sv"></select><span class="n0">The statement each student sees, the starting code, the model answer and the marking scheme (teacher only).</span></div><div class="stmt" id="subj"></div></div>
+  <div class="card" id="t-fbk" hidden><div class="flt"><button class="btn sm" id="fbr">Refresh</button><span class="n0" id="fbn">Answers to the questionnaire shown to the students after the hand-in (tab Feedback of the Sheet).</span></div><div class="stmt" id="fbl"></div></div>
   <div class="card" id="t-set" hidden>
     <form id="sf" class="setg" autocomplete="off">
       <label>Subject<select id="s_Subject"></select><small>Change it only when no student is registered (else: New session first). Title and minutes follow the subject.</small></label>
@@ -83,6 +84,12 @@ pre.code{margin:0;font:12.5px/1.4 Consolas,monospace;background:#f3f6f2;border-r
       <label>Full screen required<select id="s_RequireFullscreen"><option>yes</option><option>no</option></select></label>
       <label>Grace after the end (s)<input id="s_GraceSeconds" type="number" min="0" max="900"><small>Last saves still accepted (slow networks).</small></label>
       <label>Similarity: shared rare lines to flag<input id="s_SimilarLines" type="number" min="2" max="30"></label>
+      <label>Email the provisional mark<select id="s_MailMarks"><option value="yes">yes</option><option value="no">no</option></select><small>Done by itself every 5 min. Gmail: 100 emails a day at most.</small></label>
+      <label>Minutes after the hand-in<input id="s_MailDelayMin" type="number" min="1" max="600"><small>Never before the end of the grace.</small></label>
+      <label>Opinion questionnaire after the hand-in<select id="s_Feedback"><option value="yes">yes</option><option value="no">no</option></select><small>Results: tab “Students' opinion”.</small></label>
+      <label>Sending the answers<select id="s_SubmitMode"><option value="end">At the end (one send per student: light, for many students)</option><option value="question">At each question (Submit button)</option></select></label>
+      <label>Heartbeat (s)<input id="s_BeatSeconds" type="number" min="10" max="120"><small>30 for 80 students. Presence, time and warnings.</small></label>
+      <label>Safety copy every (s)<input id="s_DraftSeconds" type="number" min="30" max="900"><small>180 = a crashed computer loses at most 3 minutes.</small></label>
       <div style="grid-column:1/-1"><button class="btn">Save the settings</button><span class="msg" id="smsg"></span></div>
     </form>
   </div>
@@ -109,7 +116,7 @@ async function load(first){if(busy)return;busy=true;
   try{const r=await api({action:'t_state'});
     if(!r.ok){if(first)$('lm').textContent=r.error==='key'?'Wrong key (or the key in Code.gs is still CHANGE-THIS-KEY).':r.error;busy=false;return}
     try{sessionStorage.setItem('tpkey',KEY)}catch(e){}$('login').hidden=true;$('app').hidden=false;setD(r)}
-  catch(e){if(first)$('lm').textContent='The server does not answer.'}busy=false}
+  catch(e){if(first)$('lm').textContent='The server does not answer. Check the address in tp-config.js.'}busy=false}
 $('lf').onsubmit=e=>{e.preventDefault();KEY=$('key').value.trim();$('lm').textContent='Checking…';load(true)};
 function setD(r){D=r;D.recv=Date.now();render();if(r.message)msg(r.message,true)}
 async function act(o,confirmText){if(confirmText&&!confirm(confirmText))return;
@@ -163,11 +170,11 @@ function rowAct(a,m){
 
 /* ---------- results ---------- */
 function renderRes(){const fl=$('rf').checked;
-  $('rh').innerHTML='<tr><th>Student</th><th>ID</th><th>Group</th><th>Ver.</th><th>Status</th>'+D.questions.map(q=>`<th>${q.id} /${q.points}</th>`).join('')+`<th>Total /${D.points}</th><th>Warn.</th><th>To check</th><th></th></tr>`;
+  $('rh').innerHTML='<tr><th>Student</th><th>ID</th><th>Group</th><th>Ver.</th><th>Status</th>'+D.questions.map(q=>`<th>${q.id} /${q.points}</th>`).join('')+`<th>Total /${D.points}</th><th>Email</th><th>Warn.</th><th>To check</th><th></th></tr>`;
   const L=D.students.filter(s=>s.Status!=='pending'&&s.Status!=='refused'&&(!fl||s.Flags)).sort((a,b)=>(a.Group+a.Name).localeCompare(b.Group+b.Name));
   $('rb').innerHTML=L.map(s=>`<tr class="${s.Flags?'flag':''}" data-m="${esc(s.Matricule)}"><td><b>${esc(s.Name)}</b></td><td>${esc(s.Matricule)}</td><td>${esc(s.Group)}</td><td>${esc(s.Variant)}</td><td><span class="pill p-${s.Status}">${s.Status}</span></td>`+
     D.questions.map(q=>{const w=s.work[q.id]||{},man=w.Manual!==''&&w.Manual!=null;return `<td><input class="mk${man?' man':''}" data-q="${q.id}" value="${man?w.Manual:(w.Auto===''||w.Auto==null?'':w.Auto)}" title="${man?'your mark (automatic: '+esc(w.Auto)+')':'automatic mark'}"></td>`}).join('')+
-    `<td><b>${s.Total===''||s.Total==null?'—':s.Total}</b></td><td>${Number(s.Warnings)||''}</td><td class="flags">${esc(s.Flags)}</td><td><button class="btn sm" data-a="copy">Copy</button></td></tr>`).join('')||'<tr><td colspan="12" style="padding:20px;color:var(--mut)">No copy yet.</td></tr>';
+    `<td><b>${s.Total===''||s.Total==null?'—':s.Total}+''}</td><td class="flags">${esc(s.Flags)}</td><td><button class="btn sm" data-a="copy">Copy</button></td></tr>`).join('')||'<tr><td colspan="12" style="padding:20px;color:var(--mut)">No copy yet.</td></tr>';
   $('rb').querySelectorAll('input.mk').forEach(i=>{i.onfocus=()=>editing=true;i.onblur=()=>{editing=false};
     i.onchange=()=>{const m=i.closest('tr').dataset.m,v=i.value.trim().replace(',','.');editing=false;act({action:'t_mark',matricule:m,qid:i.dataset.q,points:v===''?'':Number(v)})}});
   $('rb').querySelectorAll('button[data-a=copy]').forEach(b=>b.onclick=()=>openCopy(b.closest('tr').dataset.m))}
@@ -226,18 +233,29 @@ $('bstart').onclick=()=>{const n=D.students.filter(s=>s.Status==='accepted').len
 $('bplus').onclick=()=>act({action:'t_time',minutes:5});
 $('bstop').onclick=()=>act({action:'t_stop'},'Stop the exam and collect EVERY copy now?');
 $('bana').onclick=async()=>{$('bana').disabled=true;msg('Analysing…',true);await act({action:'t_analyse'});$('bana').disabled=false;tabGo('res')};
-$('bcsv').onclick=async()=>{const r=await api({action:'t_export'});if(!r.ok)return msg(r.error);
+$('bmail').onclick=async()=>{if(!confirm('Mark the handed-in copies and email each student his provisional mark now?\nDo it only once every copy has arrived (a few minutes after the end).'))return;
+  $('bmail').disabled=true;try{for(let i=0;i<10;i++){const r=await act({action:'t_mailnow'});if(!r||!r.left||/quota|not authorised/.test(r.message||''))break}}finally{$('bmail').disabled=false}};$('bcsv').onclick=async()=>{const r=await api({action:'t_export'});if(!r.ok)return msg(r.error);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.csv],{type:'text/csv;charset=utf-8'}));a.download='tp-results.csv';a.click()};
 $('bpdf').onclick=async()=>{let from=0,url='';$('bpdf').disabled=true;
   try{while(from!==null){msg('PDF copies… '+from,true);const r=await api({action:'t_pdf',from});if(!r.ok){msg(r.error);break}url=r.url;from=r.next}
     if(url){msg('PDF copies ready',true);window.open(url,'_blank')}}finally{$('bpdf').disabled=false}};
 $('breset').onclick=()=>{const t=prompt('New session: the students, their work and the log are copied into Archive tabs, then emptied.\nWrite RESET to confirm.');if(t==='RESET')act({action:'t_reset',confirm:'RESET'})};
-function fillSet(){const S=D.settings;$('s_Subject').innerHTML=(D.subjects||[]).map(x=>`<option value="${esc(x.key)}">${esc(x.title)} (${x.minutes} min)</option>`).join('');$('s_Subject').value=S.Subject;['Title','Module','Minutes','Groups','MaxWarnings','RequireFullscreen','GraceSeconds','SimilarLines'].forEach(k=>$('s_'+k).value=S[k])}
-$('sf').onsubmit=async e=>{e.preventDefault();const s={Subject:$('s_Subject').value};if(s.Subject!==D.settings.Subject){$('s_Title').value='';}['Title','Module','Minutes','Groups','MaxWarnings','RequireFullscreen','GraceSeconds','SimilarLines'].forEach(k=>s[k]=$('s_'+k).value.trim());
+function fillSet(){const S=D.settings;$('s_Subject').innerHTML=(D.subjects||[]).map(x=>`<option value="${esc(x.key)}">${esc(x.title)} (${x.minutes} min)</option>`).join('');$('s_Subject').value=S.Subject;['Title','Module','Minutes','Groups','MaxWarnings','RequireFullscreen','GraceSeconds','SimilarLines','SubmitMode','BeatSeconds','DraftSeconds','Feedback','MailMarks','MailDelayMin'].forEach(k=>$('s_'+k).value=S[k])}
+$('sf').onsubmit=async e=>{e.preventDefault();const s={Subject:$('s_Subject').value};if(s.Subject!==D.settings.Subject){$('s_Title').value='';}['Title','Module','Minutes','Groups','MaxWarnings','RequireFullscreen','GraceSeconds','SimilarLines','SubmitMode','BeatSeconds','DraftSeconds','Feedback','MailMarks','MailDelayMin'].forEach(k=>s[k]=$('s_'+k).value.trim());
   if(s.Subject!==D.settings.Subject){delete s.Title;delete s.Minutes}
   const r=await act({action:'t_settings',settings:s});if(r){fillSet();$('sv').innerHTML='';$('smsg').className='msg ok';$('smsg').textContent='✔ Saved'}};
-function tabGo(t){tab=t;document.querySelectorAll('.tabsx button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['stu','res','ev','sub','set'].forEach(x=>$('t-'+x).hidden=x!==t);
-  if(t==='res')renderRes();if(t==='ev')renderEv();if(t==='sub')loadSubject();if(t==='set')fillSet()}
+/* ---------- students' opinion ---------- */
+async function loadFeedback(){const r=await api({action:'t_feedback'}).catch(()=>null);if(!r||!r.ok){$('fbl').textContent=(r&&r.error)||'Error';return}
+  const gf=D.settings.FeedbackFormUrl;
+  $('fbn').innerHTML=gf?`The students answer the <a href="${esc(gf)}" target="_blank">Google Form</a>: its answers are in the tab “Form Responses” of the Sheet (and in the form, tab Responses).`:esc(r.answers+' answer(s). Raw answers: tab Feedback of the Sheet.');
+  const bar=(n,tot,lab,good)=>`<div class="op${good?' ok':''}"><span></span><span>${esc(lab)}</span><span class="bar"><i style="width:${tot?Math.round(n/tot*100):0}%"></i></span><b style="margin-left:6px">${n}</b></div>`;
+  $('fbl').innerHTML=r.questions.map(q=>`<div class="qq"><h3>${esc(q.t)} <span class="n0" style="font-weight:400">(${q.n} answer${q.n>1?'s':''})</span></h3>`+(
+    q.type==='scale'?`<p>Average: <b style="font-size:18px;color:${q.avg==null?'#9aa9a1':q.avg<2.5?'var(--bad)':q.avg<3.5?'var(--am)':'var(--g)'}">${q.avg==null?'—':String(q.avg).replace('.',',')} / 5</b></p><div class="ops">${q.counts.map((n,i)=>bar(n,q.n,(i+1)+' '+['strongly disagree','disagree','neutral','agree','strongly agree'][i])).join('')}</div>`:
+    q.type==='text'?(q.texts.length?q.texts.map(x=>`<p style="margin:4px 0;padding:5px 9px;background:var(--bg);border-radius:8px">“${esc(x.text)}” <span class="n0">— ${esc(x.who)}</span></p>`).join(''):'<p class="n0">No answer.</p>'):
+    `<div class="ops">${q.o.map((o,i)=>bar(q.counts[i],q.n,o)).join('')}</div>`)+'</div>').join('')}
+$('fbr').onclick=loadFeedback;
+function tabGo(t){tab=t;document.querySelectorAll('.tabsx button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['stu','res','ev','sub','fbk','set'].forEach(x=>$('t-'+x).hidden=x!==t);
+  if(t==='res')renderRes();if(t==='ev')renderEv();if(t==='sub')loadSubject();if(t==='fbk')loadFeedback();if(t==='set')fillSet()}
 document.querySelectorAll('.tabsx button').forEach(b=>b.onclick=()=>tabGo(b.dataset.t));
 ['fg','fs','fa'].forEach(i=>$(i).addEventListener('input',()=>D&&renderStu()));
 setInterval(()=>{if(KEY&&D&&!document.hidden&&!editing&&!$('md').classList.contains('on'))load()},8000);
