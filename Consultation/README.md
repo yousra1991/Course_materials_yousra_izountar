@@ -9,7 +9,6 @@ la copie papier (et le second scan s'il existe) et sa feuille du test en ligne d
 | --- | --- |
 | `consultation.html` | la page des étudiants |
 | `consultation-config.js` | l'adresse du serveur (`window.CONSULT_API`) |
-| `backend/Code.gs` | le code à coller dans Apps Script |
 
 Lien étudiants : `https://yousra1991.github.io/Course_materials_yousra_izountar/Consultation/consultation.html`
 
@@ -39,7 +38,8 @@ Lien étudiants : `https://yousra1991.github.io/Course_materials_yousra_izountar
 ## Mise en place (une seule fois)
 
 1. Ouvrez <https://script.google.com> → **Nouveau projet**. Nommez-le « Consultation CC IHM ».
-2. Effacez le contenu de `Code.gs` et collez tout le fichier `backend/Code.gs`. Enregistrez (Ctrl+S).
+2. Collez le code du serveur dans `Code.gs` et enregistrez (Ctrl+S). Ce code n'est pas sur GitHub :
+   il reste seulement dans votre projet Apps Script (gardez-en une copie dans votre Drive).
 3. En haut, choisissez la fonction **`setup`** → **Exécuter**. Acceptez l'autorisation
    (Paramètres avancés → Accéder au projet → Autoriser).
    Le journal affiche l'adresse du dossier privé.
