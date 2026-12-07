@@ -36,7 +36,7 @@ td.k{background:#f8fafc;font-weight:600}
 <button class="pb" onclick="window.print()">Print / save as PDF</button>
 <script>
 (function(){
-  var KEY='lab5_answer_sheet_ensia_v1';
+  var KEY='lab5_answer_sheet_ensia_v2';
   function load(){ try{ var d=localStorage.getItem(KEY); if(d){ var a=JSON.parse(d); document.querySelectorAll('[contenteditable]').forEach(function(e,i){ if(a[i]!=null) e.innerHTML=a[i]; }); } }catch(e){} }
   function save(){ try{ var a=[]; document.querySelectorAll('[contenteditable]').forEach(function(e){ a.push(e.innerHTML); }); localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', load); else load();
@@ -71,92 +71,69 @@ td.k{background:#f8fafc;font-weight:600}
 <li>Work in groups of 3&ndash;4 to encourage collaborative reflection and richer findings, and stimulate creativity.</li>
 </ul></div>
 
-<!-- ================= INTRODUCTION ================= -->
-<h2>1. Introduction to Usability: Testing / Evaluation [15 mins Discussion]</h2>
-
-<h3>A. Usability Overview &mdash; Why usability test? (Figure 1)</h3>
-<table>
-<tr><th style="width:26%">Reason</th><th style="width:37%">In your own words</th><th>An example from an app or website you use</th></tr>
-<tr><td class="k">Uncover problems in the design</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Discover opportunities to improve the design</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Learn about users' behavior and preferences</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<h3>Usability Goals (Figure 2): what should the product offer to the user?</h3>
-<table>
-<tr><th style="width:20%">Goal</th><th style="width:40%">What it means</th><th>How could we measure it in a test?</th></tr>
-<tr><td class="k">(1) Effectiveness</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">(2) Efficiency</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">(3) Safety</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">(4) Utility</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">(5) Learnability</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">(6) Memorability</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<h3>B. Usability Tests</h3>
-<table>
-<tr><th style="width:22%">Test</th><th style="width:28%">What it measures</th><th style="width:28%">The question it answers about our UI</th><th>Other name in the tools</th></tr>
-<tr><td class="k">1. Five-Second Test</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">2. Click Testing</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">3. Heatmaps</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">4. A/B Testing</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">5. Surveys and Questionnaires</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-<p class="hint">Heuristic evaluation (previous lab) vs. usability testing: who does it, and what does each one bring?</p>
-<table>
-<tr><th style="width:22%"></th><th style="width:39%">Heuristic evaluation</th><th>Usability testing</th></tr>
-<tr><td class="k">Done by</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">What it brings</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">How they complement each other</td><td colspan="2" contenteditable="true">&nbsp;</td></tr>
-</table>
-
 <h2>Lab Work</h2>
-<div class="task">Group work, with an open discussion with the whole class after each test. You may also use other websites, mobile apps, or your own Figma prototypes: the most important is to understand <b>what we expect from the user</b> and <b>what we want to learn</b> from each test.</div>
+<div class="task"><b>Lab Work:</b> This lab should be conducted in groups and will conclude with an open discussion with the whole class after each test. Students are encouraged to go beyond the provided UI and experiment with other websites, mobile apps, or even their own prototypes. In particular, they are invited to connect Figma prototypes to usability testing tools, exploring how these platforms can support real-world evaluation.<br>
+Creativity is strongly encouraged: try unconventional interfaces, explore diverse digital products, and share your insights on how different designs affect the usability outcomes. You are free to use other UIs beside those provided in this Lab, the most important is to use the tests and understand what are the expected outcome from the user and what we want to learn out of it.</div>
 
 <!-- ================= ACTIVITY 1 ================= -->
-<h2>2. Activity 1: Exploring Usability Websites [15 mins]</h2>
-
-<h3>A. Create a profile on the following websites and explore them.</h3>
+<h2>1. Activity 1: Exploring Usability Websites [15 mins]</h2>
+<h3>A. Create a profile on the following websites and explore them:</h3>
 <table>
-<tr><th style="width:18%">Website</th><th style="width:13%">Profile created?</th><th style="width:37%">Tests available with the free plan</th><th>Can it test a Figma prototype?</th></tr>
-<tr><td class="k">UsabilityHub</td><td contenteditable="true">yes / no</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">UXtweak</td><td contenteditable="true">yes / no</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Maze</td><td contenteditable="true">yes / no</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:20%">Website</th><th style="width:16%">Profile created</th><th>What we explored</th></tr>
+<tr><td class="k">UsabilityHub</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">UXtweak</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Maze</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
 <h3>B. Walk through their dashboards. Discuss your experience. Which interface looks easier?</h3>
 <table>
-<tr><th style="width:18%">Website</th><th style="width:33%">What was easy</th><th style="width:33%">What was confusing</th><th>Ease /5</th></tr>
-<tr><td class="k">UsabilityHub</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">UXtweak</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Maze</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:20%">Website</th><th>Our experience with the dashboard</th></tr>
+<tr><td class="k">UsabilityHub</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">UXtweak</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Maze</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-<p class="hint">The easiest interface for us, and why:</p>
+<p class="hint">Which interface looks easier? Why?</p>
 <div class="box" contenteditable="true">&nbsp;</div>
 
 <!-- ================= ACTIVITY 2 ================= -->
-<h2>3. Activity 2: Five-Sec Test [30 mins]</h2>
-<div class="task">Task given to the participants: <i>&ldquo;After viewing the page, please indicate where you would click to find the &hellip; Choose the area of the screen where you think it is located, like: Top Left; Center; Bottom of the page; &hellip;&rdquo;</i></div>
-
-<h3>A, B, C. Run the Five-Second Test on the three UIs from the shared folder.</h3>
+<h2>2. Activity 2: Five-Sec Test [30 mins]</h2>
+<h3>A. Visit the <b>Elsevier Computer Science Journals</b> homepage.</h3>
+<div class="task">&bull; Conduct a <b>Five-Second Test</b> using one of the usability websites. Use the provided UI (Elsevier) in the shared folder and ask participants to do the following task:<br><i>&rdquo;After viewing the page, please indicate where you would click to find the &rsquo;Publish With Us&rsquo; button. Choose the area of the screen where you think it is located, like: Top Left; Center; Bottom of the page; . . . &rdquo;</i></div>
 <table>
-<tr><th style="width:17%">UI</th><th style="width:13%">Element to find</th><th style="width:12%">Tool used</th><th style="width:8%">Partici&shy;pants</th><th style="width:13%">Where it really is</th><th style="width:13%">Area most chosen</th><th style="width:9%">Correct answers</th><th>What participants remembered</th></tr>
-<tr><td class="k">A. Elsevier Computer Science Journals</td><td>&lsquo;Publish With Us&rsquo;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">B. Ling&rsquo;s Cars</td><td>&lsquo;Email Me&rsquo;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">C. Yale School of Art</td><td>&lsquo;Log In&rsquo;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Usability website used</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Number of participants</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Area chosen by each participant</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Where the element really is</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-<p class="hint">Paste a screenshot of the results of each test here (the answers chart from the tool).</p>
+<p class="hint">Paste the results of the test here.</p>
 <div class="box tall" contenteditable="true">&nbsp;</div>
-
-<h3>D. Analysis of Results</h3>
+<h3>B. Visit the <b>Ling&rsquo;s Cars</b> homepage.</h3>
+<div class="task">&bull; Conduct a <b>Five-Second Test</b> using one of the usability websites. Use the provided UI (Ling&rsquo;sCars) in the shared folder and ask participants to do the following task:<br><i>&rdquo;After viewing the page, please indicate where you would click to find the &rsquo;Email Me&rsquo; . Choose the area of the screen where you think it is located, like: Top Left; Center;. . . &rdquo;</i></div>
+<table>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Usability website used</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Number of participants</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Area chosen by each participant</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Where the element really is</td><td contenteditable="true">&nbsp;</td></tr>
+</table>
+<p class="hint">Paste the results of the test here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<h3>C. Visit the <b>Yale School of Art</b> homepage.</h3>
+<div class="task">&bull; Conduct a <b>Five-Second Test</b> using one of the usability websites. Use the provided UI (YaleArt) in the shared folder and ask participants to do the following task:<br><i>&rdquo;After viewing the page, please indicate where you would click to find the &rsquo;Log In&rsquo; . Choose the area of the screen where you think it is located, like: Top Left; Center;. . . &rdquo;</i></div>
+<table>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Usability website used</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Number of participants</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Area chosen by each participant</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Where the element really is</td><td contenteditable="true">&nbsp;</td></tr>
+</table>
+<p class="hint">Paste the results of the test here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<h3>D. Analysis of Results: After completing the Five-Second Tests, each group should carefully analyze the responses of their participants. The goal is to reflect on what these answers reveal about the (UX).</h3>
 <h3>1. Was the primary action (e.g., call-to-action button) easy to locate within 5 seconds?</h3>
 <table>
-<tr><th style="width:24%">UI</th><th style="width:16%">Easy?</th><th>Why (what helped or what got in the way)</th></tr>
-<tr><td class="k">Elsevier</td><td contenteditable="true">yes / partly / no</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Ling&rsquo;s Cars</td><td contenteditable="true">yes / partly / no</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Yale School of Art</td><td contenteditable="true">yes / partly / no</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:24%">UI</th><th>Answer</th></tr>
+<tr><td class="k">Elsevier</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Ling&rsquo;s Cars</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Yale School of Art</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
 <h3>2. What role did visual hierarchy, layout, and contrast play in shaping first impressions?</h3>
 <table>
 <tr><th style="width:19%"></th><th style="width:27%">Elsevier</th><th style="width:27%">Ling&rsquo;s Cars</th><th>Yale School of Art</th></tr>
@@ -164,228 +141,180 @@ td.k{background:#f8fafc;font-weight:600}
 <tr><td class="k">Layout</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
 <tr><td class="k">Contrast</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
 <h3>3. What do these results suggest about the overall UX of the tested interface?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
 <h3>4. If you could redesign one element of the interface to improve first impressions, what would it be and why?</h3>
 <table>
-<tr><th style="width:20%">UI</th><th style="width:30%">Element we redesign</th><th>How, and why it improves the first impression</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="width:30%;background:#f8fafc;font-weight:600">Element we would redesign</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Why</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
-<h3>5. Could AI-based tools (e.g., eye-tracking prediction,&hellip;) provide supplementary insights?</h3>
+<h3>5. Could AI-based tools (e.g., eye-tracking prediction,. . . ) provide supplementary insights?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
 
 <!-- ================= ACTIVITY 3 ================= -->
-<h2>4. Activity 3: Click Testing and Heatmaps [30 mins]</h2>
-<div class="task">Run a Click and Heatmaps Test with the UIs in the shared folder. For each task, note where the participants clicked first.</div>
-
+<h2>3. Activity 3: Click Testing and Heatmaps [30 mins]</h2>
+<h3>A. Example 1: Airbnb &ndash; Roam West Lodge Twin Room</h3>
+<div class="task">Conduct a Click and Heatmaps Test in one of the given websites, using the UI in the shared folder (AirBnB). Ask participants to:</div>
 <table>
-<tr><th style="width:15%">Example</th><th style="width:22%">Task</th><th style="width:8%">Partici&shy;pants</th><th style="width:10%">Correct first clicks</th><th style="width:10%">Average time</th><th>Where the mis-clicks went</th></tr>
-<tr class="grp"><td colspan="6">A. Example 1: Airbnb &ndash; Roam West Lodge Twin Room</td></tr>
-<tr><td class="k">Airbnb</td><td>Find and click on the <b>Price per night</b> information.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Airbnb</td><td>Find and click on the <b>&ldquo;Put your Home on Airbnb&rdquo;</b> button.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr class="grp"><td colspan="6">B. Example 2: Ling&rsquo;s Cars</td></tr>
-<tr><td class="k">Ling&rsquo;s Cars</td><td>Find and click on the <b>Car Leasing</b> section.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Ling&rsquo;s Cars</td><td>Identify where to put your <b>rating</b>.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr class="grp"><td colspan="6">C. Example 3: Elsevier Computer Science Journals</td></tr>
-<tr><td class="k">Elsevier</td><td>Locate and click on the <b>&ldquo;Publish With Us&rdquo;</b> button.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Elsevier</td><td>Find the navigation to <b>&ldquo;about&rdquo;</b>.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr class="grp"><td colspan="6">D. Example 4: A mobile Figma prototype (yours)</td></tr>
-<tr><td class="k">Our prototype</td><td>Find and click on the main <b>&ldquo;Sign Up&rdquo;</b> button.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Our prototype</td><td>Locate the <b>navigation menu</b> or <b>search</b> function.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Our prototype</td><td contenteditable="true">Our own question: </td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:34%">Task</th><th style="width:30%">Where participants clicked</th><th>Correct clicks / participants</th></tr>
+<tr><td class="k">Find and click on the <b>Price per night</b> information.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+<tr><td class="k">Find and click on the <b>&ldquo;Put your Home on Airbnb&rdquo;</b> button.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
 </table>
-<table>
-<tr><td style="width:30%;background:#f8fafc;font-weight:600">Tool used</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td style="background:#f8fafc;font-weight:600">Link to our Figma prototype</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-<p class="hint">Paste your heatmaps and click maps here (one per example).</p>
+<p class="hint">Paste the heatmap / click map here.</p>
 <div class="box tall" contenteditable="true">&nbsp;</div>
-
-<h3>E. Analysis of Results</h3>
+<h3>B. Example 2: Ling&rsquo;s Cars. Ask participants to:</h3>
+<table>
+<tr><th style="width:34%">Task</th><th style="width:30%">Where participants clicked</th><th>Correct clicks / participants</th></tr>
+<tr><td class="k">Find and click on the <b>Car Leasing</b> section.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+<tr><td class="k">Identify where to put your rating.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+</table>
+<p class="hint">Paste the heatmap / click map here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<h3>C. Example 3: Elsevier Computer Science Journals. Ask participants to:</h3>
+<table>
+<tr><th style="width:34%">Task</th><th style="width:30%">Where participants clicked</th><th>Correct clicks / participants</th></tr>
+<tr><td class="k">Locate and click on the <b>&ldquo;Publish With Us&rdquo;</b> button.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+<tr><td class="k">Find the navigation to <b>&rdquo;about&rdquo;</b>.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+</table>
+<p class="hint">Paste the heatmap / click map here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<h3>D. Example 4: A mobile Figma prototype. Use your previous prototypes, and ask participants to:</h3>
+<table>
+<tr><th style="width:34%">Task</th><th style="width:30%">Where participants clicked</th><th>Correct clicks / participants</th></tr>
+<tr><td class="k">Find and click on the main <b>&rdquo;Sign Up&rdquo;</b> button.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+<tr><td class="k">Locate the navigation menu or search function.</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+<tr><td contenteditable="true">Other question: </td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td></tr>
+</table>
+<p class="hint">Paste the heatmap / click map of your prototype here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<table>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Link to our Figma prototype</td><td contenteditable="true">&nbsp;</td></tr>
+</table>
+<h3>E. Analysis of Results: After collecting the heatmaps and click data, each group should analyze participant behavior using the following guiding questions:</h3>
 <h3>1. Did participants click on the expected target area, or were there frequent mis-clicks?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
 <h3>2. How concentrated or spread were the clicks in the heatmap?</h3>
-<table>
-<tr><th style="width:20%">Example</th><th style="width:22%">Concentrated / spread</th><th>What it tells us</th></tr>
-<tr><td class="k">Airbnb</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Ling&rsquo;s Cars</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Elsevier</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Our prototype</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
+<div class="box" contenteditable="true">&nbsp;</div>
 <h3>3. Did the visual hierarchy and layout guide participants effectively to the correct element?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
 <h3>4. Did participants express frustration or uncertainty during the test?</h3>
-<table>
-<tr><th style="width:30%">What they said or did</th><th style="width:20%">On which task</th><th>What caused it</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
+<div class="box" contenteditable="true">&nbsp;</div>
 <h3>5. Were there differences between good and bad designs in terms of the accuracy of clicks?</h3>
-<table>
-<tr><th style="width:20%"></th><th style="width:30%">Which UIs</th><th>Accuracy of the clicks, and why</th></tr>
-<tr><td class="k">Good design</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Bad design</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<h3>6. How could AI-based analytics (e.g., attention prediction models, automated heatmaps,&hellip;) complement or replace traditional click and heatmap testing in this context?</h3>
-<table>
-<tr><th style="width:50%">AI can complement / replace</th><th>AI cannot replace (we still need real users)</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<!-- ================= ACTIVITY 5 ================= -->
-<h2>5. Activity 5: A/B Testing Ben&rsquo;s Product Page Change [20 mins]</h2>
-<div class="task"><b>Ben</b> is a budget-friendly mobile service provider in the <b>Netherlands</b>. A small change to its product page gave a <b>17.63% increase</b> in the number of visitors who made a purchase (Conversion Rate).</div>
-
-<h3>1. Replicate Ben&rsquo;s A/B test: on the product page, ask the user which phone color palette is prominently visible, (A) or (B).</h3>
-<table>
-<tr><th style="width:14%">Version</th><th style="width:40%">What is different on this version</th><th style="width:16%">Participants who chose it</th><th>Average time to identify the colors</th></tr>
-<tr><td class="k">A</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">B</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;/&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-<table>
-<tr><td style="width:30%;background:#f8fafc;font-weight:600">Tool used</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<h3>2. Note if one version allows users to identify the color palette faster than the other. Compare answers across the class. Did one version consistently perform better?</h3>
-<table>
-<tr><th style="width:25%">Group</th><th style="width:20%">Version that won</th><th>Remark</th></tr>
-<tr><td contenteditable="true">Our group</td><td contenteditable="true">A / B</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-<p class="hint">Our conclusion across the class:</p>
+<div class="box" contenteditable="true">&nbsp;</div>
+<h3>6. How could AI-based analytics (e.g., attention prediction models, automated heatmaps,. . . ) complement or replace traditional click and heatmap testing in this context?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
 
-<h3>3. Explain why a small change in UI could result in a large increase in conversions.</h3>
+<!-- ================= ACTIVITY 5 ================= -->
+<h2>4. Activity 5: A/B Testing Ben&rsquo;s Product Page Change [20 mins]</h2>
+<div class="task">A. <b>Ben</b> is a budget-friendly mobile service provider in the <b>Netherlands</b> that competes in the telecommunications market.<br>
+B. A small alteration to <b>Ben</b>&rsquo;s product page resulted in a 17.63% increase in the number of visitors who made a purchase (Conversion Rate).</div>
+<h3>1. In this exercise, we will replicate the A/B testing experiment conducted by <b>Ben</b>. By the mean of the given websites, use the UIs provided in the folder and ask the user, on the product page, which phone color palette is prominently visible (A), or (B).</h3>
 <table>
-<tr><th style="width:24%">Regarding</th><th>Explanation, applied to Ben&rsquo;s page</th></tr>
-<tr><td class="k">Psychological impact</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Cognitive load</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Emotional triggers</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">Other: </td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:20%">Version</th><th>Number of participants who chose it</th></tr>
+<tr><td class="k">(A)</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">(B)</td><td contenteditable="true">&nbsp;</td></tr>
+</table>
+<table>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Usability website used</td><td contenteditable="true">&nbsp;</td></tr>
+</table>
+<p class="hint">Paste the results of the test here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<h3>2. Note if one version allows users to identify the color palette faster than the other. Compare answers across the class. Did one version consistently perform better?</h3>
+<table>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Faster version in our group</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Answers of the other groups</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Did one version consistently perform better?</td><td contenteditable="true">&nbsp;</td></tr>
+</table>
+<h3>3. Explain why a small change in UI could result in a large increase in conversions? (Regarding: Psychological Impact; Cognitive Load; Emotional Triggers;. . . )</h3>
+<table>
+<tr><th style="width:24%">Regarding</th><th>Explanation</th></tr>
+<tr><td class="k">Psychological Impact</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Cognitive Load</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Emotional Triggers</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Other</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
 
 <!-- ================= ACTIVITY 4 ================= -->
-<h2>6. Activity 4: Surveys and Questionnaires: Google Maps Mobile App [50 mins]</h2>
-
-<h3>A. Navigate the route from &ldquo;P&ocirc;le Technologique Sidi Abdellah&rdquo; to &ldquo;Universit&eacute; USTHB&rdquo; using the Google Maps mobile app.</h3>
+<h2>5. Activity 4: Surveys and Questionnaires: Google Maps Mobile App [50 mins]</h2>
+<h3>A. Navigate the route from &rdquo;P&ocirc;le Technologique Sidi Abdellah&rdquo; to &rdquo;Universit&eacute; USTHB&rdquo; using the Google Maps mobile app.</h3>
+<div class="task">&bull; <b>Step 1 (Survey):</b> Complete the questionnaire (Make sure to give your feedback in (5. Additional Feedback, and 4. User Experience)).<br>&bull; <b>Step 2 (Responses Review):</b> Take a look at the collective responses.<br>&bull; Discuss the patterns, usability strengths, and recurring pain points.</div>
 <table>
-<tr><td style="width:36%;background:#f8fafc;font-weight:600">Transport mode chosen</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td style="background:#f8fafc;font-weight:600">Time and distance proposed by the app</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td style="background:#f8fafc;font-weight:600">Step 1: questionnaire completed (with sections 4 and 5 filled)</td><td contenteditable="true">yes / no</td></tr>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Questionnaire completed (Step 1)</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Patterns</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Usability strengths</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="background:#f8fafc;font-weight:600">Recurring pain points</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-<p class="hint">Step 2 (Responses Review): take a look at the collective responses, then discuss the patterns, usability strengths, and recurring pain points.</p>
-<table>
-<tr><th style="width:22%"></th><th style="width:52%">What we found in the responses</th><th>How many responses say it</th></tr>
-<tr><td class="k">Patterns</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Usability strengths</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Recurring pain points</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<h3>B. Developer vs Participant Reflection</h3>
+<h3>B. Developer vs Participant Reflection: You should reflect on the usability experience from two perspectives:</h3>
 <table>
 <tr class="grp"><td colspan="2">As a Developer</td></tr>
-<tr><td class="k" style="width:38%">Is the interface design intuitive and logically structured?</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">How well does the app integrate AI (e.g., traffic prediction, rerouting)?</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">What improvements would you suggest for better clarity or efficiency?</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k" style="width:40%">Is the interface design intuitive and logically structured?</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k" style="width:40%">How well does the app integrate AI (e.g., traffic prediction, rerouting)?</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k" style="width:40%">What improvements would you suggest for better clarity or efficiency?</td><td contenteditable="true">&nbsp;</td></tr>
 <tr class="grp"><td colspan="2">As a Participant (End User)</td></tr>
 <tr><td class="k">Was the navigation task easy to perform without instructions?</td><td contenteditable="true">&nbsp;</td></tr>
 <tr><td class="k">Did you feel confident in the information provided by the app?</td><td contenteditable="true">&nbsp;</td></tr>
 <tr><td class="k">Were there any frustrating or confusing moments during the task?</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
-<h3>C. AI Tools: explore how AI tools could enrich survey analysis (sentiment analysis, Voyant Tools).</h3>
+<h3>C. AI Tools: Explore how AI tools could enrich survey analysis. Suggested free tools include:</h3>
+<div class="task">&bull; <b>Sentiment Analysis:</b> Free NLP sentiment demos: Free sentiment analysis demo. In addition to, ChatGPT and Gemini.<br>&bull; <b>Automatic Clustering:</b> Voyant Tools is a free, browser-based text analysis for grouping words/phrases.</div>
+<h3>Discussion Questions:</h3>
 <h3>1. Run the survey responses (5. Additional Feedback, and 4. User Experience) through at least one sentiment analysis tool.</h3>
 <table>
-<tr><th style="width:22%">Tool</th><th style="width:22%">Section analysed</th><th style="width:12%">Positive</th><th style="width:12%">Neutral</th><th style="width:12%">Negative</th><th>Remark</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:26%">Tool</th><th>Result (positive / neutral / negative)</th></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
-<h3>2. Compare the results: did different tools give consistent or contradictory outputs?</h3>
-<table>
-<tr><td style="width:30%;background:#f8fafc;font-weight:600">Consistent / contradictory</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td style="background:#f8fafc;font-weight:600">One answer the tools did not classify the same way, and why</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
+<h3>2. Compare the results: Did different tools give consistent or contradictory outputs?</h3>
+<div class="box" contenteditable="true">&nbsp;</div>
 <h3>3. Use Voyant Tools to identify recurring words/phrases in open-ended responses.</h3>
 <table>
-<tr><th style="width:30%">Word or phrase</th><th style="width:14%">Frequency</th><th>What it says about the user experience</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:40%">Recurring word / phrase</th><th>Frequency</th></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-<p class="hint">Paste a screenshot of the Voyant word cloud (Cirrus) here.</p>
+<p class="hint">Paste the Voyant Tools result here.</p>
 <div class="box tall" contenteditable="true">&nbsp;</div>
-
-<h3>4. From a user perspective: what patterns or frustrations are visible in the responses?</h3>
+<h3>4. From a <b>user perspective</b>: What patterns or frustrations are visible in the responses?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
-<h3>5. From a developer perspective: how can these insights improve usability or design decisions?</h3>
-<table>
-<tr><th style="width:40%">Insight from the responses</th><th>Design decision it leads to</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
-<h3>6. Summarize findings: what does the sentiment analysis reveal about user satisfaction?</h3>
+<h3>5. From a <b>developer perspective</b>: How can these insights improve usability or design decisions?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
-<h3>7. Reflect on limitations: are AI tools capturing hints, or missing context?</h3>
+<h3>6. <b>Summarize findings</b>: What does the sentiment analysis reveal about user satisfaction?</h3>
+<div class="box" contenteditable="true">&nbsp;</div>
+<h3>7. <b>Reflect on limitations</b>: Are AI tools capturing hints, or missing context?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
 
 <!-- ================= ACTIVITY 6 ================= -->
-<h2>7. Activity 6: AI &amp; Creativity for Usability [20 mins]</h2>
-
-<h3>A. AI-powered tools: after using the AI tools in this lab and exploring the article:</h3>
+<h2>6. Activity 6: AI &amp; Creativity for Usability [20 mins]</h2>
+<h3>A. AI-powered tools: Explore the following article. After using the AI tools in this lab and exploring the previous article. Contemplate on the following questions:</h3>
 <h3>1. In which areas do you think AI tools can truly enhance UX research (e.g., speed, scale, insights), and where do they risk oversimplifying or misrepresenting user needs?</h3>
 <table>
-<tr><th style="width:50%">AI truly enhances UX research in&hellip;</th><th>AI risks oversimplifying or misrepresenting&hellip;</th></tr>
+<tr><th style="width:50%">AI can truly enhance UX research</th><th>AI risks oversimplifying or misrepresenting user needs</th></tr>
 <tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
 <h3>2. How can UX researchers and designers combine human creativity and empathy with AI&rsquo;s analytical power to create better solutions than either could achieve alone?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
-<h3>B. Figma Plugins Exploration: apply the plugins to a prototype you already designed.</h3>
+<h3>B. Figma Plugins Exploration</h3>
+<div class="task">You are invited to apply the following plugins to any prototype they have already or designed. After testing, you should discuss the results in groups and share insights with the class.<br>&bull; Visual Usability Checker<br>&bull; Velocity: AI User Testing for Prototypes</div>
 <table>
-<tr><td style="width:30%;background:#f8fafc;font-weight:600">Prototype tested (name and link)</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td style="width:32%;background:#f8fafc;font-weight:600">Prototype tested (link)</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-
+<p class="hint">Paste the results of the plugins here.</p>
+<div class="box tall" contenteditable="true">&nbsp;</div>
+<h3>Guiding Questions for Exploration:</h3>
 <h3>1. What usability issues or accessibility concerns did the plugin highlight in your prototype?</h3>
 <table>
-<tr><th style="width:20%">Plugin</th><th style="width:40%">Issue found</th><th style="width:16%">Usability or accessibility?</th><th>Screen</th></tr>
-<tr><td class="k">Visual Usability Checker</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Visual Usability Checker</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Velocity</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td class="k">Velocity</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><th style="width:26%">Plugin</th><th>Issues / concerns highlighted</th></tr>
+<tr><td class="k">Visual Usability Checker</td><td contenteditable="true">&nbsp;</td></tr>
+<tr><td class="k">Velocity</td><td contenteditable="true">&nbsp;</td></tr>
 </table>
-<p class="hint">Paste a screenshot of the plugins' results here.</p>
-<div class="box tall" contenteditable="true">&nbsp;</div>
-
 <h3>2. How do the AI-generated insights (e.g., user testing simulation in Velocity) compare with real user feedback you have collected in the previous activities of this lab?</h3>
-<table>
-<tr><th style="width:33%">AI-generated insight</th><th style="width:33%">Real user feedback on the same point</th><th>Same / different / missed</th></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-<tr><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td><td contenteditable="true">&nbsp;</td></tr>
-</table>
-
+<div class="box" contenteditable="true">&nbsp;</div>
 <h3>3. Did the tool provide clear, actionable recommendations for improvement, or were the results too general/vague?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
-
-<h3>4. From a creative perspective: how might using such plugins during early design stages change the way you iterate and innovate on your designs?</h3>
+<h3>4. <b>From a creative perspective</b>: how might using such plugins during early design stages change the way you iterate and innovate on your designs?</h3>
 <div class="box" contenteditable="true">&nbsp;</div>
 
 <div class="ft"><span>Human Computer Interaction: Lab 5</span><span>Answer Sheet</span><span>Semester 7, 2026/2027</span></div>
