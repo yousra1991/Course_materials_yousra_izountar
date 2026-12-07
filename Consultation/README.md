@@ -65,6 +65,20 @@ Lien étudiants : `https://yousra1991.github.io/Course_materials_yousra_izountar
 - **Qui a consulté** : Apps Script → **Exécutions** : chaque consultation affiche
   `Consultation <matricule> -> <nom>, <n> file(s)`.
 
+## Réclamations
+
+Sous ses copies, l'étudiant voit « A problem with the correction? » : il choisit la copie
+(ou *Other*), le numéro de question s'il le connaît, et explique le problème (10 à 1000 caractères).
+
+- Chaque réclamation ajoute une ligne à **`reclamation.csv`**, dans le même dossier privé
+  (le fichier est créé à la première réclamation). Colonnes : `date, matricule, nom, copie, question, message`.
+- Ouvrez-le avec Google Sheets (clic droit → Ouvrir avec → Google Sheets) pour le lire et le trier.
+  Ne le modifiez pas pendant que la consultation est ouverte : le script écrit à la suite du fichier.
+- Au plus **3 réclamations par étudiant** (`MAX_CLAIMS`), comptées par matricule (forme longue ou courte).
+- Ce fichier n'est jamais renvoyé aux étudiants.
+- **Fermer seulement les réclamations** : `const CLAIMS_OPEN = false;` puis nouvelle version du déploiement.
+  Les étudiants voient toujours leur copie, mais plus le formulaire.
+
 ## Protection
 
 - Seul le matricule exact (ou ses 8 derniers chiffres) donne accès à une copie.

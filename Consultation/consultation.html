@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
 h1,h2{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
-button,input{font:inherit}
+button,input,select,textarea{font:inherit}
 .top{background:linear-gradient(155deg,#0B4F72 0%,#083a54 60%,#066A5F 100%);color:#fff;padding:22px 16px 26px}
 .top .in{max-width:900px;margin:0 auto}
 .uni{font-size:13px;opacity:.85;letter-spacing:.04em}
@@ -25,8 +25,15 @@ button,input{font:inherit}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
 .narrow{max-width:520px;margin-left:auto;margin-right:auto}
 label{display:block;font-weight:700;font-size:15px;color:var(--muted);margin:0 0 6px}
+select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+textarea{min-height:130px;resize:vertical}
+select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+.claim h2{font-size:20px}
+.claim label{margin-top:14px}
+.msg.good{background:var(--green-soft);color:var(--green)}
 input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);
   font:700 24px/1.2 'Atkinson Hyperlegible',monospace;letter-spacing:.08em;text-align:center}
+input.small{font:inherit;letter-spacing:0;text-align:left}
 input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
 .hint{font-size:14px;color:var(--muted);margin:6px 0 0}
 .btn{width:100%;margin-top:16px;background:var(--blue);color:var(--surface);border:0;border-radius:12px;padding:15px 20px;font-weight:700;font-size:18px;cursor:pointer}
@@ -73,10 +80,27 @@ input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
       <button class="again" id="again" type="button">Another ID</button>
     </div>
     <div id="copies"></div>
+
+    <form class="card claim" id="claim" hidden autocomplete="off" novalidate>
+      <h2>A problem with the correction?</h2>
+      <p class="hint">Look at your copy carefully first. If you think there is a mistake in the correction,
+        write it here. Your teacher will read it. <span id="cLeft"></span></p>
+      <div id="cFields">
+        <label for="cCopy">Which copy?</label>
+        <select id="cCopy"></select>
+        <label for="cQ">Question number (if you know it)</label>
+        <input id="cQ" class="small" maxlength="60" placeholder="e.g. Q12, Q20">
+        <label for="cMsg">Explain the problem</label>
+        <textarea id="cMsg" maxlength="1000" placeholder="e.g. Q12: I chose B, the key says B, but it is marked wrong."></textarea>
+        <p class="hint"><span id="cCount">0</span> / 1000 characters</p>
+        <button class="btn" id="cSend" type="submit">Send my claim</button>
+      </div>
+      <div class="msg" id="cMsgOut" role="status" hidden></div>
+    </form>
   </section>
 </main>
 
-<script src="consultation-config.js?v=2"></script>
+<script src="consultation-config.js?v=3"></script>
 <script>
 var API = window.CONSULT_API || '';
 var urls = [];
@@ -88,8 +112,11 @@ var TEXT = {
   none: 'No copy found for this ID. Check the number and try again. If it is correct, talk to your teacher.',
   busy: 'Too many tries. Please wait 10 minutes and try again.',
   closed: 'The consultation is closed.',
-  network: 'Network error. Check your internet connection and try again.'
+  network: 'Network error. Check your internet connection and try again.',
+  short: 'Explain the problem in a few words (at least 10 characters).',
+  limit: 'You have already sent the maximum number of claims.'
 };
+var CUR = '';
 
 function say(kind, text){
   var m = $('msg'); m.hidden = false; m.className = 'msg ' + kind; m.textContent = text;
@@ -109,7 +136,7 @@ $('form').addEventListener('submit', function(e){
     .then(function(r){
       $('go').disabled = false;
       if (!r || !r.ok) { say('bad', TEXT[r && r.error] || TEXT.network); return; }
-      show(r);
+      CUR = id; show(r);
     })
     .catch(function(){ $('go').disabled = false; say('bad', TEXT.network); });
 });
@@ -153,13 +180,47 @@ function show(r){
     }
     $('copies').appendChild(card);
   });
+  setupClaim(r);
   $('msg').hidden = true;
   $('form').hidden = true; $('result').hidden = false;
   window.scrollTo(0, 0);
 }
 
+function claimSay(kind, text){ var m = $('cMsgOut'); m.hidden = false; m.className = 'msg ' + kind; m.textContent = text; }
+function setLeft(n){
+  $('cLeft').textContent = n > 0 ? 'You can send ' + n + (n > 1 ? ' more claims.' : ' more claim.') : '';
+  $('cFields').hidden = n <= 0;
+  if (n <= 0) claimSay('wait', TEXT.limit);
+}
+function setupClaim(r){
+  $('claim').hidden = !r.claims;
+  $('cMsgOut').hidden = true; $('cMsg').value = ''; $('cQ').value = ''; $('cCount').textContent = '0';
+  var sel = $('cCopy'); sel.innerHTML = '';
+  r.items.map(function(it){ return it.title; }).concat(['Other']).forEach(function(t){
+    var o = document.createElement('option'); o.value = o.textContent = t; sel.appendChild(o);
+  });
+  setLeft(r.claimsLeft == null ? 3 : r.claimsLeft);
+}
+$('cMsg').addEventListener('input', function(){ $('cCount').textContent = this.value.length; });
+$('claim').addEventListener('submit', function(e){
+  e.preventDefault();
+  var msg = $('cMsg').value.trim();
+  if (msg.length < 10) { claimSay('bad', TEXT.short); $('cMsg').focus(); return; }
+  $('cSend').disabled = true; claimSay('wait', 'Sending…');
+  fetch(API, {method: 'POST', body: JSON.stringify({action: 'claim', id: CUR, copy: $('cCopy').value, question: $('cQ').value.trim(), message: msg})})
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      $('cSend').disabled = false;
+      if (!r || !r.ok) { claimSay('bad', TEXT[r && r.error] || TEXT.network); return; }
+      $('cMsg').value = ''; $('cQ').value = ''; $('cCount').textContent = '0';
+      setLeft(r.claimsLeft);
+      claimSay('good', 'Your claim was sent. Your teacher will read it.' + (r.claimsLeft > 0 ? '' : ' You cannot send more claims.'));
+    })
+    .catch(function(){ $('cSend').disabled = false; claimSay('bad', TEXT.network); });
+});
+
 $('again').addEventListener('click', function(){
-  clearCopies(); $('sid').value = ''; $('msg').hidden = true;
+  clearCopies(); CUR = ''; $('claim').hidden = true; $('sid').value = ''; $('msg').hidden = true;
   $('result').hidden = true; $('form').hidden = false; $('sid').focus();
 });
 </script>
