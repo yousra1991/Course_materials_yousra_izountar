@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark my attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EAF0F3;--surface:#fff;--surface2:#F3F7F9;--ink:#0E1D2A;--muted:#44586A;--line:#C8D4DC;
+  --blue:#0B4F72;--blue-soft:#D6E7F1;--coral:#B8341F;--coral-soft:#F9D9D2;--green:#1B7544;--green-soft:#D3EEDD}
+@media (prefers-color-scheme:dark){:root{--paper:#0B1620;--surface:#12212E;--surface2:#182B3A;--ink:#E7EEF3;--muted:#A3B5C3;
+  --line:#2A3F50;--blue:#78BDE6;--blue-soft:#12354A;--coral:#FF8A74;--coral-soft:#4A211B;--green:#6AD79A;--green-soft:#153D28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+h1,h2{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit}
+.top{background:linear-gradient(155deg,#0B4F72 0%,#083a54 60%,#066A5F 100%);color:#fff;padding:22px 16px 26px}
+.top .in{max-width:520px;margin:0 auto}
+.uni{font-size:13px;opacity:.85;letter-spacing:.04em}
+.top h1{font-size:clamp(26px,6vw,34px);margin-top:6px;line-height:1.15}
+.main{max-width:520px;margin:0 auto;padding:0 16px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.open{display:flex;align-items:center;gap:10px;background:var(--green-soft);color:var(--green);font-weight:700;border-radius:12px;padding:10px 14px;margin-bottom:4px}
+.open i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.none{background:var(--surface2);color:var(--muted)}
+.none i{animation:none}
+label{display:block;font-weight:700;font-size:15px;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+input:focus,select:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+#code{font:700 34px/1 'Atkinson Hyperlegible',monospace;letter-spacing:.3em;text-transform:uppercase;text-align:center;padding:14px 10px}
+.hint{font-size:14px;color:var(--muted);margin-top:6px}
+.btn{width:100%;margin-top:18px;background:var(--blue);color:var(--surface);border:0;border-radius:12px;padding:15px 20px;font-weight:700;font-size:18px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.msg{min-height:24px;margin-top:12px;font-weight:700}.msg.bad{color:var(--coral)}
+.done{text-align:center;padding:30px 20px}
+.tick{width:84px;height:84px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 14px;font-size:46px;font-weight:800}
+.done h2{font-size:28px;color:var(--green)}
+.done .who{font-size:20px;font-weight:700;margin-top:10px}
+.done .ses{color:var(--muted);margin-top:4px}
+.done .when{font:800 30px 'Bricolage Grotesque',sans-serif;margin-top:12px}
+.again{margin-top:18px;background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="uni">Prof. Izountar Yousra</div>
+  <h1 id="title">Attendance</h1>
+</div></header>
+
+<main class="main">
+  <div class="card" id="closedCard" hidden>
+    <h2 style="font-size:22px">The attendance page is not open yet</h2>
+    <p class="hint">Come back when the teacher gives the session code.</p>
+  </div>
+
+  <form class="card" id="form" hidden autocomplete="off">
+    <div class="open none" id="state"><i></i><span>Looking for an open session…</span></div>
+
+    <label for="name">Full name (first name and last name)</label>
+    <input id="name" maxlength="80" placeholder="e.g. Sara Benali" autocomplete="name">
+
+    <label for="group">Group</label>
+    <select id="group"><option value="">Choose your group</option></select>
+
+    <label for="code">Session code</label>
+    <input id="code" maxlength="8" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="····">
+    <p class="hint">The code is on the screen in the classroom.</p>
+
+    <button class="btn" id="send" type="submit">Mark me present</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+
+  <div class="card done" id="done" hidden>
+    <div class="tick">✓</div>
+    <h2 id="dTitle">You are marked present</h2>
+    <div class="who" id="dWho"></div>
+    <div class="ses" id="dSes"></div>
+    <div class="when" id="dWhen"></div>
+    <p class="hint">Show this screen to the teacher if asked.</p>
+    <button class="again" id="again" type="button">Another session</button>
+  </div>
+</main>
+
+<script src="attendance-config.js?v=1"></script>
+<script>
+var API = window.ATT_API || '';
+function $(id){ return document.getElementById(id); }
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch(e){ return ''; } }
+function call(action, data){
+  return fetch(API, {method:'POST', body: JSON.stringify(Object.assign({action: action}, data || {}))})
+    .then(function(r){ return r.json(); });
+}
+function hhmm(t){ var d = new Date(t); return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2); }
+
+/* one random id per phone or computer, kept on the device */
+var DEV = store('att:device');
+if (!DEV) { DEV = 'D' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store('att:device', DEV); }
+
+if (!API) { $('closedCard').hidden = false; }
+else {
+  $('form').hidden = false;
+  $('name').value = store('att:name');
+  refresh();
+  setInterval(refresh, 20000);
+}
+
+function refresh(){
+  call('info').then(function(r){
+    if (!r.ok) return;
+    $('title').textContent = r.title || 'Attendance';
+    document.title = r.title || 'Mark my attendance';
+    var sel = $('group'), keep = sel.value || store('att:group');
+    if (sel.options.length <= 1) {
+      r.groups.forEach(function(g){ var o = document.createElement('option'); o.value = o.textContent = g; sel.appendChild(o); });
+    }
+    if (keep) sel.value = keep;
+    var st = $('state');
+    if (r.open.length) {
+      st.className = 'open';
+      st.querySelector('span').textContent = 'Open now: ' + r.open.map(function(s){ return s.label; }).join(' · ');
+    } else {
+      st.className = 'open none';
+      st.querySelector('span').textContent = 'No session is open right now.';
+    }
+  }).catch(function(){});
+}
+
+$('code').addEventListener('input', function(){
+  var p = this.selectionStart; this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); try { this.setSelectionRange(p, p); } catch(e){}
+});
+
+$('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = $('name').value.trim(), group = $('group').value, code = $('code').value.trim(), m = $('msg');
+  m.className = 'msg bad';
+  if (name.split(/\s+/).length < 2) { m.textContent = 'Write your full name: first name and last name.'; $('name').focus(); return; }
+  if (!group) { m.textContent = 'Choose your group.'; $('group').focus(); return; }
+  if (!code) { m.textContent = 'Type the code shown on the screen.'; $('code').focus(); return; }
+  store('att:name', name); store('att:group', group);
+  $('send').disabled = true; m.className = 'msg'; m.textContent = 'Sending…';
+  call('mark', {name: name, group: group, code: code, device: DEV}).then(function(r){
+    $('send').disabled = false;
+    if (!r.ok) { m.className = 'msg bad'; m.textContent = r.error || 'Something went wrong. Try again.'; return; }
+    m.textContent = '';
+    $('dTitle').textContent = r.already ? 'You were already marked present' : 'You are marked present';
+    $('dWho').textContent = r.name + ' · ' + r.group;
+    $('dSes').textContent = r.session;
+    $('dWhen').textContent = hhmm(r.time);
+    $('form').hidden = true; $('done').hidden = false;
+  }).catch(function(){
+    $('send').disabled = false; m.className = 'msg bad'; m.textContent = 'No connection to the server. Check your internet and try again.';
+  });
+});
+
+$('again').addEventListener('click', function(){ $('code').value = ''; $('done').hidden = true; $('form').hidden = false; refresh(); });
+</script>
+</body>
+</html>

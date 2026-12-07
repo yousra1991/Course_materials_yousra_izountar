@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Attendance · teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#EAF0F3;--surface:#fff;--surface2:#F3F7F9;--ink:#0E1D2A;--muted:#44586A;--line:#C8D4DC;
+  --blue:#0B4F72;--blue-soft:#D6E7F1;--coral:#B8341F;--coral-soft:#F9D9D2;--green:#1B7544;--green-soft:#D3EEDD;--amber:#8A5A00;--amber-soft:#FBECC8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit}
+.top{background:linear-gradient(155deg,#0B4F72 0%,#083a54 60%,#066A5F 100%);color:#fff;padding:16px 0 18px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:26px}.uni{font-size:13px;opacity:.85}
+.top .sp{flex:1}
+.top button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+.card h2{font-size:20px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:700;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.gh{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.red{background:var(--coral)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:20px;margin-top:8px;font-weight:700;font-size:14px}.msg.bad{color:var(--coral)}.msg.ok{color:var(--green)}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchips label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px;color:var(--ink);cursor:pointer}
+.gchips input{width:auto;margin:0}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.live{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.code{font:700 64px/1 'Atkinson Hyperlegible',monospace;letter-spacing:.14em;color:var(--blue)}
+.stat b{display:block;font:800 34px/1 'Bricolage Grotesque',sans-serif}.stat span{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.pill.on{background:var(--green-soft);color:var(--green)}.pill.off{background:var(--surface2);color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted)}
+td.n{color:var(--muted);width:40px}
+td .x{border:0;background:transparent;color:var(--coral);cursor:pointer;font-weight:700}
+.bygroup{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.bygroup button{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}
+.bygroup button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.login{max-width:420px;margin:8vh auto}
+details summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+/* projector view, light */
+#proj{position:fixed;inset:0;background:#fff;color:#0E1D2A;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 4vw}
+#proj .lab{font:700 clamp(22px,3.4vw,44px) 'Bricolage Grotesque',sans-serif;color:#44586A}
+#proj .big{font:700 clamp(90px,19vw,260px)/1 'Atkinson Hyperlegible',monospace;letter-spacing:.12em;color:#0B4F72;margin:2vh 0}
+#proj .how{font-size:clamp(18px,2.2vw,30px)}
+#proj .url{font:700 clamp(18px,2.2vw,30px) 'Atkinson Hyperlegible',sans-serif;color:#0B4F72;word-break:break-all}
+#proj .foot{display:flex;gap:5vw;align-items:center;justify-content:center;margin-top:3vh;flex-wrap:wrap}
+#proj .num b{display:block;font:800 clamp(40px,6vw,80px)/1 'Bricolage Grotesque',sans-serif}
+#proj .num span{font-size:clamp(14px,1.6vw,20px);color:#44586A}
+#qr{background:#fff;padding:8px;border:1px solid #C8D4DC;border-radius:10px}
+#qr img,#qr canvas{display:block;width:clamp(120px,16vw,220px)!important;height:auto!important}
+#proj .close{position:absolute;top:14px;right:14px;border:1px solid #C8D4DC;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:#44586A}
+#proj.ended .big{color:#9aa8b4;text-decoration:line-through}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><div class="uni">Prof. Izountar Yousra · teacher</div><h1>Attendance</h1></div>
+  <div class="sp"></div>
+  <button id="out" hidden>Sign out</button>
+</div></header>
+
+<main class="wrap">
+  <div class="card login" id="noApi" hidden>
+    <h2>The server is not connected yet</h2>
+    <p class="hint">Paste the /exec link of the Apps Script web app in <code>attendance-config.js</code>. The README says how.</p>
+  </div>
+
+  <form class="card login" id="loginF" hidden>
+    <h2>Teacher key</h2>
+    <input id="key" type="password" autocomplete="current-password" placeholder="Your teacher key">
+    <button class="btn" style="margin-top:12px;width:100%">Open the dashboard</button>
+    <p class="msg" id="lmsg"></p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="grid">
+      <div>
+        <form class="card" id="openF">
+          <h2>Open a session</h2>
+          <label for="label">Name of the session</label>
+          <input id="label" placeholder="e.g. HCI Lab 5 - G1" maxlength="80">
+          <label>Groups allowed <span class="hint">(none ticked = any group)</span></label>
+          <div class="gchips" id="gchips"></div>
+          <label for="minutes">Open for (minutes)</label>
+          <input id="minutes" type="number" min="1" max="600" value="15">
+          <label for="mycode">Code <span class="hint">(leave empty for a random code)</span></label>
+          <input id="mycode" maxlength="8" style="text-transform:uppercase">
+          <button class="btn" style="margin-top:12px;width:100%">Open and show the code</button>
+          <p class="msg" id="omsg"></p>
+        </form>
+
+        <div class="card">
+          <h2>Sessions</h2>
+          <select id="sesSel"></select>
+          <p class="hint">Choose a session to see its list.</p>
+        </div>
+
+        <details class="card">
+          <summary>Settings</summary>
+          <label for="sTitle">Title shown to the students</label><input id="sTitle">
+          <label for="sGroups">Groups (separated by commas)</label><input id="sGroups">
+          <label for="sLen">Code length (4 to 8)</label><input id="sLen" type="number" min="4" max="8">
+          <label for="sMin">Default minutes</label><input id="sMin" type="number" min="1" max="600">
+          <button class="btn gh" id="saveS" type="button" style="margin-top:12px">Save the settings</button>
+          <p class="msg" id="smsg"></p>
+        </details>
+      </div>
+
+      <div>
+        <div class="card" id="cur">
+          <div class="row" style="justify-content:space-between">
+            <h2 id="cLabel">No session yet</h2><span class="pill off" id="cState">—</span>
+          </div>
+          <div class="live" id="cLive" hidden>
+            <div class="code" id="cCode">----</div>
+            <div class="stat"><b id="cLeft">--:--</b><span>left</span></div>
+            <div class="stat"><b id="cCount">0</b><span>present</span></div>
+          </div>
+          <div class="row" id="cBtns" style="margin-top:12px" hidden>
+            <button class="btn" id="bProj" type="button">Show the code on the datashow</button>
+            <button class="btn gh sm" id="bNew" type="button">New code</button>
+            <button class="btn gh sm" id="bPlus" type="button">+5 min</button>
+            <button class="btn red sm" id="bClose" type="button">Close</button>
+          </div>
+          <p class="msg" id="cmsg"></p>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h2>Present students <span id="lCount" class="hint"></span></h2>
+            <button class="btn gh sm" id="bCsv" type="button">Export CSV</button>
+          </div>
+          <div class="bygroup" id="byg"></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Time</th><th>Name</th><th>Group</th><th>Device</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+          <form class="row" id="addF" style="margin-top:12px">
+            <input id="aName" placeholder="Add a student by hand: full name" style="flex:2;min-width:180px">
+            <select id="aGroup" style="flex:1;min-width:100px"></select>
+            <button class="btn gh sm">Add</button>
+          </form>
+          <p class="msg" id="amsg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="proj" hidden>
+  <button class="close" id="pClose" type="button">Close (Esc)</button>
+  <div class="lab" id="pLabel"></div>
+  <div class="how">Open <span class="url" id="pUrl"></span> and type the code:</div>
+  <div class="big" id="pCode">----</div>
+  <div class="foot">
+    <div id="qr"></div>
+    <div class="num"><b id="pLeft">--:--</b><span>left</span></div>
+    <div class="num"><b id="pCount">0</b><span>present</span></div>
+  </div>
+</div>
+
+<script src="attendance-config.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var API = window.ATT_API || '', KEY = '', SKEY = 'att:tkey';
+var S = null, SEL = '', OFF = 0, GF = '', busy = false;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function call(action, data){
+  return fetch(API, {method:'POST', body: JSON.stringify(Object.assign({action: action, key: KEY}, data || {}))})
+    .then(function(r){ return r.json(); }).then(function(r){ if (r.now) OFF = r.now - Date.now(); return r; });
+}
+function now(){ return Date.now() + OFF; }
+function hhmm(t){ var d = new Date(t); return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2); }
+function day(t){ var d = new Date(t); return ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2); }
+function left(t){ var s = Math.max(0, Math.round((t - now())/1000)); return Math.floor(s/60) + ':' + ('0'+(s%60)).slice(-2); }
+function msg(id, t, ok){ var m = $(id); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+var STUDENT_URL = location.href.split('#')[0].split('?')[0].replace(/attendance-prof\.html$/, 'attendance.html');
+
+if (!API) $('noApi').hidden = false;
+else {
+  try { KEY = sessionStorage.getItem(SKEY) || ''; } catch(e){}
+  if (KEY) start(); else $('loginF').hidden = false;
+}
+
+$('loginF').addEventListener('submit', function(e){
+  e.preventDefault(); KEY = $('key').value.trim(); if (!KEY) return;
+  msg('lmsg', 'Checking…', true);
+  call('tstate').then(function(r){
+    if (!r.ok) { msg('lmsg', r.error); return; }
+    try { sessionStorage.setItem(SKEY, KEY); } catch(e){}
+    start(r);
+  }).catch(function(){ msg('lmsg', 'No connection to the server.'); });
+});
+$('out').onclick = function(){ try { sessionStorage.removeItem(SKEY); } catch(e){} location.reload(); };
+
+function start(first){
+  $('loginF').hidden = true; $('app').hidden = false; $('out').hidden = false;
+  if (first) draw(first); else load();
+  setInterval(function(){ if (!document.hidden) load(); }, 4000);
+  setInterval(tick, 1000);
+}
+function load(){
+  if (busy) return; busy = true;
+  return call('tstate', {id: SEL}).then(function(r){
+    busy = false;
+    if (!r.ok) { if (/key/i.test(r.error)) { try { sessionStorage.removeItem(SKEY); } catch(e){} location.reload(); } return; }
+    draw(r);
+  }).catch(function(){ busy = false; });
+}
+
+function draw(r){
+  var first = !S; S = r; SEL = r.id;
+  var groups = (r.settings.Groups || '').split(',').map(function(g){ return g.trim(); }).filter(String);
+  if (first) {
+    $('gchips').innerHTML = groups.map(function(g){ return '<label><input type="checkbox" value="' + esc(g) + '">' + esc(g) + '</label>'; }).join('');
+    $('aGroup').innerHTML = groups.map(function(g){ return '<option>' + esc(g) + '</option>'; }).join('');
+    $('minutes').value = r.settings.Minutes || 15;
+    $('sTitle').value = r.settings.Title; $('sGroups').value = r.settings.Groups; $('sLen').value = r.settings.CodeLength; $('sMin').value = r.settings.Minutes;
+  }
+  var sel = $('sesSel');
+  sel.innerHTML = r.sessions.length ? r.sessions.map(function(s){
+    return '<option value="' + esc(s.id) + '"' + (s.id === r.id ? ' selected' : '') + '>' + (s.open ? '● ' : '') + esc(s.label) + ' · ' + day(s.opened) + ' ' + hhmm(s.opened) + ' · ' + s.count + '</option>';
+  }).join('') : '<option>No session yet</option>';
+  var s = cur();
+  $('cLabel').textContent = s ? s.label : 'No session yet';
+  $('cLive').hidden = $('cBtns').hidden = !s;
+  if (s) {
+    $('cState').className = 'pill ' + (s.open ? 'on' : 'off');
+    $('cState').textContent = s.open ? 'Open' : 'Closed · ' + day(s.opened) + ' ' + hhmm(s.opened);
+    $('cCode').textContent = s.code;
+    $('bClose').hidden = $('bNew').hidden = !s.open;
+    $('bPlus').textContent = s.open ? '+5 min' : 'Reopen 5 min';
+    $('pLabel').textContent = s.label;
+    if ($('pCode').textContent !== s.code) $('pCode').textContent = s.code;
+  }
+  $('cCount').textContent = $('pCount').textContent = r.list.length;
+  list();
+  tick();
+}
+function cur(){ return S && S.sessions.filter(function(s){ return s.id === S.id; })[0]; }
+
+function list(){
+  var L = S.list, gs = {};
+  L.forEach(function(x){ gs[x.group] = (gs[x.group] || 0) + 1; });
+  var keys = Object.keys(gs).sort(function(a, b){ return a.localeCompare(b, undefined, {numeric: true}); });
+  if (GF && !gs[GF]) GF = '';
+  $('byg').innerHTML = keys.length > 1 ? '<button data-g=""' + (GF ? '' : ' class="on"') + '>All ' + L.length + '</button>' +
+    keys.map(function(g){ return '<button data-g="' + esc(g) + '"' + (GF === g ? ' class="on"' : '') + '>' + esc(g) + ' · ' + gs[g] + '</button>'; }).join('') : '';
+  var V = L.filter(function(x){ return !GF || x.group === GF; });
+  $('lCount').textContent = '(' + V.length + ')';
+  $('tb').innerHTML = V.length ? V.map(function(x, i){
+    return '<tr><td class="n">' + (i+1) + '</td><td>' + hhmm(x.time) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.group) +
+      '</td><td class="hint">' + esc(x.device) + '</td><td><button class="x" data-row="' + x.row + '" data-name="' + esc(x.name) + '" title="Remove">✕</button></td></tr>';
+  }).join('') : '<tr><td colspan="6" class="hint">Nobody yet.</td></tr>';
+}
+$('byg').onclick = function(e){ var b = e.target.closest('[data-g]'); if (!b) return; GF = b.dataset.g; list(); };
+
+function tick(){
+  var s = cur(); if (!s) return;
+  var open = s.open && s.closesAt > now();
+  var t = open ? left(s.closesAt) : 'closed';
+  $('cLeft').textContent = $('pLeft').textContent = t;
+  $('proj').classList.toggle('ended', !open);
+  if (s.open && !open) load();
+}
+
+$('sesSel').onchange = function(){ SEL = this.value; GF = ''; load(); };
+
+$('openF').addEventListener('submit', function(e){
+  e.preventDefault();
+  var groups = [].slice.call(document.querySelectorAll('#gchips input:checked')).map(function(x){ return x.value; });
+  msg('omsg', 'Opening…', true);
+  call('topen', {label: $('label').value, minutes: $('minutes').value, groups: groups.join(','), code: $('mycode').value}).then(function(r){
+    if (!r.ok) { msg('omsg', r.error); return; }
+    msg('omsg', ''); $('mycode').value = ''; SEL = r.id; GF = '';
+    load().then(function(){ proj(true); });
+  }).catch(function(){ msg('omsg', 'No connection to the server.'); });
+});
+
+function act(a, extra, okText){
+  var s = cur(); if (!s) return;
+  msg('cmsg', '…', true);
+  call(a, Object.assign({id: s.id}, extra || {})).then(function(r){ msg('cmsg', r.ok ? okText : r.error, r.ok); load(); })
+    .catch(function(){ msg('cmsg', 'No connection to the server.'); });
+}
+$('bNew').onclick = function(){ if (confirm('Make a new code? The old one stops working. Students already marked stay marked.')) act('tnewcode', null, 'New code ready.'); };
+$('bPlus').onclick = function(){ act('textend', {minutes: 5}, '5 minutes added.'); };
+$('bClose').onclick = function(){ if (confirm('Close this session now? Nobody can mark after that.')) act('tclose', null, 'Session closed.'); };
+
+$('tb').onclick = function(e){
+  var b = e.target.closest('[data-row]'); if (!b) return;
+  if (!confirm('Remove ' + b.dataset.name + ' from this session?')) return;
+  call('tremove', {id: S.id, row: b.dataset.row, name: b.dataset.name}).then(function(r){ msg('amsg', r.ok ? 'Removed.' : r.error, r.ok); load(); });
+};
+$('addF').addEventListener('submit', function(e){
+  e.preventDefault(); var n = $('aName').value.trim(); if (!n || !S.id) return;
+  call('tadd', {id: S.id, name: n, group: $('aGroup').value}).then(function(r){
+    msg('amsg', r.ok ? n + ' added.' : r.error, r.ok); if (r.ok) $('aName').value = ''; load();
+  });
+});
+$('saveS').onclick = function(){
+  call('tsettings', {Title: $('sTitle').value, Groups: $('sGroups').value, CodeLength: $('sLen').value, Minutes: $('sMin').value}).then(function(r){
+    msg('smsg', r.ok ? 'Saved. Reload the page to see new groups.' : r.error, r.ok);
+  });
+};
+
+$('bCsv').onclick = function(){
+  var s = cur(); if (!s) return;
+  var q = function(v){ v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var lines = [['Session', 'Date', 'Time', 'Name', 'Group'].join(',')].concat(S.list.map(function(x){
+    return [s.label, day(x.time) + '/' + new Date(x.time).getFullYear(), hhmm(x.time), x.name, x.group].map(q).join(',');
+  }));
+  var blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'attendance-' + s.label.replace(/[^\w-]+/g, '_') + '-' + day(s.opened).replace('/', '-') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* projector view */
+var qrDone = false;
+function proj(on){
+  $('proj').hidden = !on;
+  if (on) {
+    $('pUrl').textContent = STUDENT_URL.replace(/^https?:\/\//, '');
+    if (!qrDone && window.QRCode) { try { new QRCode($('qr'), {text: STUDENT_URL, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M}); qrDone = true; } catch(e){} }
+    if (!window.QRCode) $('qr').hidden = true;
+    try { if (!document.fullscreenElement) { var fp = document.documentElement.requestFullscreen(); if (fp && fp.catch) fp.catch(function(){}); } } catch(e){}
+  } else {
+    try { if (document.fullscreenElement) { var fx = document.exitFullscreen(); if (fx && fx.catch) fx.catch(function(){}); } } catch(e){}
+  }
+}
+$('bProj').onclick = function(){ proj(true); };
+$('pClose').onclick = function(){ proj(false); };
+addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('proj').hidden) proj(false); });
+document.addEventListener('fullscreenchange', function(){ if (!document.fullscreenElement && !$('proj').hidden) $('proj').hidden = true; });
+</script>
+</body>
+</html>
