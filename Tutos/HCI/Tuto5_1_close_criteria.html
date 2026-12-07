@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCI Tutorial 5.1 - Close criteria: how to choose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* DATASHOW version: fixed 1280x720 stage scaled to the screen, light theme only */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b1f4b;--mut:#4a5577;--band:#0b1f4b;--panel:#f2f4f9;--line:#d5dbe8;--acc:#d10f58;--ok:#0f7a3d;--ko:#c2410c;--room:#e6eaf2;
+--g1:#2563eb;--g2:#c2710a;--g3:#7c3aed;--g4:#0f8a7a;--g5:#dc2626;--g6:#b01fbf;--g7:#4d7c0f;--g8:#8b5e34}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--room);color:var(--ink);font:16px/1.45 "Red Hat Text",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{display:flex;align-items:center;gap:12px;padding:6px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.bar.bot{border-bottom:0;border-top:1px solid var(--line)}
+.brand{font:700 15px "Red Hat Display",sans-serif;white-space:nowrap}
+.brand span{color:var(--mut);font-weight:500}
+.sp{flex:1}
+select,.tbtn{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:34px}
+select{max-width:260px}
+.tbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.nav{min-width:44px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700}
+.prog{flex:1;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.count{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut);white-space:nowrap}
+.keys{font-size:13px;color:var(--mut);white-space:nowrap}
+.view{flex:1;position:relative;overflow:hidden}
+.deck{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);box-shadow:0 6px 30px rgba(11,31,75,.18);font-size:19px;line-height:1.4;overflow:hidden}
+.deck:focus{outline:none}
+:root:fullscreen .bar{display:none}
+:root:fullscreen body{background:#fff}
+:root:fullscreen .deck{box-shadow:none}
+.slide{position:absolute;inset:0;display:none;padding:34px 52px 40px;overflow:hidden}
+.slide.cur{display:block}
+.slide::before{content:"";position:absolute;left:0;top:0;right:0;height:7px;background:linear-gradient(90deg,var(--band) 0 72%,var(--acc) 72%)}
+.foot{position:absolute;left:52px;right:52px;bottom:12px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:15px;font-weight:700;color:var(--acc);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+h2{font-size:40px;margin-bottom:12px}
+.lead{font-size:19px;color:var(--mut);max-width:78ch;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:15px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 40%,#fff);white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+/* cover */
+.cover h1{font-size:60px;margin:2px 0 8px}
+.cover .lead{margin-bottom:6px}
+.map{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:14px}
+.mcol{border-top:6px solid var(--c);background:var(--panel);border-radius:4px 4px 10px 10px;padding:8px 6px 10px}
+.mcol h3{font-size:15px;margin-bottom:4px;color:var(--ink)}
+.mcol h3 b{display:block;font-size:26px;color:var(--c);line-height:1}
+.el{display:block;width:100%;text-align:left;padding:6px 7px;margin-top:5px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14.5px;line-height:1.2}
+.el:hover,.el.on{background:var(--c);border-color:var(--c);color:#fff}
+.def{margin-top:12px;min-height:80px;background:var(--panel);border-left:6px solid var(--c,var(--acc));border-radius:10px;padding:10px 18px;font-size:18px}
+.def b{font-family:"Red Hat Display";font-size:20px}
+.def small{display:block;color:var(--mut);margin-top:2px;font-size:14px}
+.meta{margin-top:10px;font-size:13px;color:var(--mut)}
+/* Q1 */
+.cards8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.c8{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:10px 12px;background:#fff}
+.c8 h3{font-size:19px;margin-bottom:4px;color:var(--c)}
+.c8 p{margin:5px 0 0;font-size:15.5px;line-height:1.35}
+.c8 .v{font-weight:700}
+.yes{color:var(--ok)}.no{color:var(--ko)}
+.mark{margin-top:12px;font-size:16px}
+/* Q2 tiles */
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tile{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;min-height:118px;display:flex;flex-direction:column;gap:4px}
+.tile:hover{border-color:var(--acc)}
+.tile .n{font:800 26px "Red Hat Display";color:var(--mut)}
+.tile .s{font-size:15px;line-height:1.3}
+.tile .r{margin-top:auto;font-size:14px;font-weight:700}
+.tile.done{border-left:6px solid var(--c)}
+/* decision slide */
+.case{font:700 30px/1.25 "Red Hat Display";margin:4px 0 16px;padding-left:16px;border-left:6px solid var(--acc)}
+.q{font-size:16px;font-weight:700;color:var(--mut);margin:14px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;min-height:44px;font-size:17px;font-weight:500}
+.opt.pick{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rev .opt[data-ok],.all .opt[data-ok]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,#fff)}
+.rev .opt.pick:not([data-ok]){border-color:var(--ko);text-decoration:line-through}
+.rbtn{margin-top:18px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:18px;min-height:48px}
+.rev .rbtn,.all .rbtn{background:var(--panel);color:var(--mut)}
+.ans{display:none}
+.rev .ans,.all .ans{display:block;animation:in .35s ease}
+.wait{border:2px dashed var(--line);border-radius:14px;padding:40px 28px;color:var(--mut);text-align:center;font-size:19px}
+.rev .wait,.all .wait{display:none}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.verd{display:inline-block;font-weight:800;font-size:17px;padding:4px 12px;border-radius:8px;margin-top:4px}
+.verd.y{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,#fff)}
+.verd.n{color:var(--ko);background:color-mix(in srgb,var(--ko) 14%,#fff)}
+.ans h3{font-size:16px;margin:12px 0 3px;color:var(--mut)}
+.ans p{margin:0;font-size:18px}
+.path{font:700 22px "Red Hat Display";margin-bottom:4px}
+.trap{margin-top:14px;border:1px solid color-mix(in srgb,var(--acc) 45%,#fff);background:color-mix(in srgb,var(--acc) 6%,#fff);border-radius:12px;padding:10px 14px;font-size:16.5px}
+.trap b.t{display:block;color:var(--acc);margin-bottom:3px}
+.src{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+/* Q3 form */
+.win{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;color:#222;box-shadow:0 2px 0 var(--line);font-family:Arial,sans-serif}
+.win .tb{background:#dfe3ea;padding:6px 12px;font-size:15px;display:flex;justify-content:space-between}
+.win .bd{padding:12px 16px;display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:34px 190px minmax(0,1fr);align-items:center;gap:8px;font-size:16px}
+.fr input{border:1px solid #9aa3b5;border-radius:4px;padding:5px 8px;font-size:16px;width:100%;background:#fff;color:#222}
+.mk{width:30px;height:30px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:15px}
+.mk.on{outline:3px solid var(--ink);outline-offset:2px}
+.mk.seen{background:#6b7280}
+.mk.seen.on{background:var(--acc)}
+.fbtn{border:0;border-radius:5px;padding:6px 12px;color:#fff;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-family:"Red Hat Display";font-size:15px;color:var(--mut)}
+td.nb{font:800 22px "Red Hat Display";color:var(--acc)}
+td small{font-size:13px;color:var(--mut)}
+/* Q4 */
+.sev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sv{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.sv h3{font-size:21px}
+.seg{display:flex;align-items:center;gap:8px;font-size:16px}
+.seg span{width:100px;flex:none;color:var(--mut)}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;padding:6px 4px;border-radius:7px;font-size:15px;min-height:38px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:10px;margin-top:4px;font-size:20px}
+.big b{font:800 58px "Red Hat Display";color:var(--acc);line-height:1}
+.sv p{margin:0;font-size:16px}
+.scale{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px;font-size:16px}
+.scale span{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+/* Q5 */
+.hb{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;align-items:center;gap:10px;margin:8px 0;font-size:18px}
+.hb i{display:block;height:28px;border-radius:4px;background:var(--acc)}
+.hb i.l{background:var(--mut)}
+.hb b{font-variant-numeric:tabular-nums}
+ul.tight{margin:6px 0;padding-left:22px}ul.tight li{margin:7px 0;font-size:18px}
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:7px 14px;background:#fff}
+.rule h3{font-size:19px;margin-bottom:4px}
+.rule p{margin:3px 0;font-size:16px}
+.rule .ar{color:var(--mut);font-size:15px}
+.cause{margin-top:12px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--acc) 6%,#fff);border-left:6px solid var(--acc);font-size:17px}
+/* explorer */
+.ex{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{position:relative;height:460px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 15px "Red Hat Text",sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;cursor:pointer}
+.fig .nd{cursor:pointer}
+.fig path{fill:none;stroke:var(--line);stroke-width:1.8;cursor:pointer}
+.fig path.on{stroke:var(--acc);stroke-width:3.4}
+.fig path.sel{stroke-width:6}
+.fig text.on{font-weight:700}
+.plist{display:grid;gap:8px;max-height:448px;overflow-y:auto;padding-right:4px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left;background:#fff;font-size:15.5px}
+.pc.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pc .h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;font-weight:700}
+/* quiz css */
+.quiz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qz{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.qz p.s{margin:0 0 8px;font-weight:500;font-size:17px}
+.qz .opts .opt{padding:7px 12px;min-height:42px;font-size:16px}
+.qz .ex2{display:none;margin:8px 0 0;font-size:15px;color:var(--mut)}
+.qz.done .ex2,.all .qz .ex2{display:block}
+.qz.done .opt[data-ok],.all .qz .opt[data-ok]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,#fff)}
+.qz.done .opt.pick:not([data-ok]){border-color:var(--ko);text-decoration:line-through}
+.score{font:800 26px "Red Hat Display";color:var(--acc);margin-left:10px}
+.take{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px}
+.take div{border-top:5px solid var(--acc);padding-top:12px;font-size:21px}
+.take b{display:block;font:700 26px "Red Hat Display";margin-bottom:6px}
+@media(max-width:700px){.brand span,.keys{display:none}select{max-width:140px}}
+@media(prefers-reduced-motion:reduce){.rev .ans,.all .ans{animation:none}.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar top">
+  <div class="brand">Tutorial 5.1 <span>· close criteria</span></div>
+  <div class="sp"></div>
+  <select id="jump" aria-label="Go to slide"></select>
+  <button class="tbtn" id="all" aria-pressed="false">Show all answers</button>
+  <button class="tbtn" id="fs">⛶ Full screen</button>
+</div>
+<div class="view" id="view"><main class="deck" id="deck" tabindex="0"></main></div>
+<div class="bar bot">
+  <button class="nav" id="prev" aria-label="Previous slide">←</button>
+  <div class="prog"><i id="pg"></i></div>
+  <span class="count" id="cnt">1 / 1</span><span class="keys">← → to move · F full screen</span>
+  <button class="nav" id="next" aria-label="Next slide">→</button>
+</div>
+
+<script>
+{
+const CR={
+G1:{n:`Prompting`,g:1,path:`Guidance › Prompting`,d:`Means that lead users to specific actions: they show the possible alternatives, the current state of the system (status) and where help is.`,p:`10`},
+G2a:{n:`Grouping · location`,g:1,path:`Guidance › Grouping/distinction › by location`,d:`Relative positioning of items, to show whether they belong to the same class or not.`,p:`14`},
+G2b:{n:`Grouping · format`,g:1,path:`Guidance › Grouping/distinction › by format`,d:`Graphical features (format, colour, frame) that show classes of items and the distinctions between them.`,p:`15`},
+G3:{n:`Immediate feedback`,g:1,path:`Guidance › Immediate feedback`,d:`A fast, appropriate response of the system to every user action, with information on the transaction and its result.`,p:`16`},
+G4:{n:`Legibility`,g:1,path:`Guidance › Legibility`,d:`Lexical characteristics (brightness, contrast, font size, spacing, line length) that help or hinder reading. It does not cover feedback or error messages.`,p:`18`},
+W1a:{n:`Concision`,g:2,path:`Workload › Brevity › Concision`,d:`Perceptual and cognitive load of each individual input or output. It does not cover feedback or error messages.`,p:`22`},
+W1b:{n:`Minimal actions`,g:2,path:`Workload › Brevity › Minimal actions`,d:`The number of actions needed to reach a goal: limit the steps users must go through.`,p:`23`},
+W2:{n:`Information density`,g:2,path:`Workload › Information density`,d:`Load caused by the whole set of information shown at once, not by each item.`,p:`25`},
+E1:{n:`Explicit user action`,g:3,path:`Explicit control › Explicit user action`,d:`The computer processes only the actions the user requested, and only when requested.`,p:`27`},
+E2:{n:`User control`,g:3,path:`Explicit control › User control`,d:`Users always control the processing: interrupt, cancel, pause, continue, set the pace.`,p:`28`},
+A1:{n:`Flexibility`,g:4,path:`Adaptability › Flexibility`,d:`Means to customise the interface and several ways to reach the same goal.`,p:`30`},
+A2:{n:`User experience`,g:4,path:`Adaptability › User experience`,d:`Means to take the level of experience into account (novice and expert).`,p:`32`},
+M1:{n:`Error protection`,g:5,path:`Error management › Error protection`,d:`Means to detect and prevent entry errors, command errors and actions with destructive consequences.`,p:`35`},
+M2:{n:`Quality of error messages`,g:5,path:`Error management › Quality of error messages`,d:`Phrasing and content of error messages: relevance, readability, precision about the error and the actions to correct it.`,p:`36`},
+M3:{n:`Error correction`,g:5,path:`Error management › Error correction`,d:`Means available to users to correct their errors.`,p:`37`},
+C:{n:`Consistency`,g:6,path:`Consistency`,d:`Design choices (codes, names, formats, procedures) are kept the same in similar contexts, and different in different contexts.`,p:`38`},
+S:{n:`Significance of codes`,g:7,path:`Significance of codes`,d:`The link between a term or sign and what it refers to: codes are meaningful when this semantic link is strong.`,p:`39`},
+P:{n:`Compatibility`,g:8,path:`Compatibility`,d:`Match between the users (memory, habits, language, expectations) and their tasks on one side, and the organisation of inputs, outputs and dialogue on the other. Also coherence between applications and environments.`,p:`40`}};
+const GR=[[`Guidance`,[`G1`,`G2a`,`G2b`,`G3`,`G4`]],[`Workload`,[`W1a`,`W1b`,`W2`]],[`Explicit control`,[`E1`,`E2`]],[`Adaptability`,[`A1`,`A2`]],[`Error management`,[`M1`,`M2`,`M3`]],[`Consistency`,[`C`]],[`Significance of codes`,[`S`]],[`Compatibility`,[`P`]]];
+const chip=id=>`<span class="chip" style="--c:var(--g${CR[id].g})">${CR[id].n}</span>`;
+const pg=s=>s?`Bastien &amp; Scapin (1993), v2.1, p. ${s}`:`Course rule (not a comment of the report)`;
+
+const PAIRS=[
+[`G1`,`G2b`,`Prompting suggests the possible actions directly. A format that marks the probable action (bold border on the default button) is Grouping/distinction by format.`,`10, 15`],
+[`G1`,`G3`,`About the previous action → Immediate feedback. Guiding the next action → Prompting. One message can be both.`,`11, 16`],
+[`G1`,`G4`,`The lexical side of prompts (font size, type of font) is Legibility.`,`11, 19`],
+[`G1`,`W1a`,`A prompt that is too long is a Concision problem; so is making users type units the prompt could carry.`,`11, 22`],
+[`G1`,`M1`,`Type and format given before entry → Prompting. Automatic check after entry → Error protection. They can coexist.`,`11, 35`],
+[`G1`,`M2`,`An error message that explains how to correct is Quality of error messages. Prompting only covers error‑free situations.`,`11, 36`],
+[`G1`,`C`,`As soon as several transactions or screens are compared, prompts included, it is Consistency.`,`11, 38`],
+[`G1`,`P`,`When the wording of prompts differs from the users' language, it is Compatibility.`,`12, 40`],
+[`G2a`,`G2b`,`Location = topology (where items are). Format = added graphics (colour, frame, separator line).`,`14, 15`],
+[`G3`,`G4`,`Unsatisfactory feedback, even from a lexical point of view, is Immediate feedback, not Legibility.`,`16, 18`],
+[`G4`,`M2`,`Unsatisfactory error messages, even lexically, are Quality of error messages, not Legibility.`,`19, 36`],
+[`G4`,`S`,`Legibility does not concern meaning or relevance: that is Significance of codes.`,`19, 39`],
+[`G4`,`P`,`When the meaning is related to the task, it is Compatibility.`,`19, 40`],
+[`W1a`,`W1b`,`Procedures and steps → Minimal actions. Length of items or entries → Concision.`,`22, 23`],
+[`W1a`,`W2`,`An item relevant but not concise → Concision. Items superfluous → Information density.`,`22, 25`],
+[`W1a`,`M2`,`Concision does not apply to error messages: a long error message is Quality of error messages.`,`22, 36`],
+[`W1b`,`A2`,`Minimal actions: length of procedures whatever the experience. No shortcuts for experts → User experience.`,`23, 32`],
+[`W1b`,`A1`,`Flexibility: several procedures for one task, short or not, and means to adapt the interface.`,`23, 30`],
+[`W1b`,`M3`,`Fewer steps to correct an error → Error correction. Minimal actions is for steps not related to errors.`,`23, 37`],
+[`W1b`,`P`,`A task/dialogue mismatch that adds steps → Compatibility, the cause, not Minimal actions, the consequence.`,`24, 41`],
+[`E1`,`E2`,`Explicit user action: the system acts only when asked. User control: the user can interrupt, cancel, pause the processing.`,`27, 28`],
+[`A1`,`A2`,`As soon as levels of experience are invoked, it is User experience.`,`30, 33`],
+[`A1`,`P`,`A form that does not follow the paper document is Compatibility, whether users can reorder it (Flexibility) or not.`,`31, 41`],
+[`C`,`P`,`Consistency applies within one application. Agreement with paper forms, other applications or environments is Compatibility.`,`38, 41`],
+[`M1`,`M3`,`Before the error → protection. After it, to repair → correction.`,``],
+[`E2`,`M3`,`Cancel or Back to steer the process → User control. Edit a wrong value → Error correction.`,``]];
+
+const QZ=[
+[`The error message "Wrong date" is written in 9 px light grey.`,[`Legibility`,`Quality of error messages`],1,`Legibility never applies to error messages, even for lexical problems (p. 18–19).`],
+[`The "OK" button has a thick border because it is the default choice.`,[`Prompting`,`Grouping · format`],1,`The action is not made explicit, only highlighted by a format (p. 10, 15).`],
+[`"Enter the amount: ____ DA", and the user must also type "DA".`,[`Prompting`,`Concision`],1,`Making users type units is a Concision problem; put the unit in the label (p. 11, 22).`],
+[`Experienced users must go through the same 6‑step wizard as beginners, with no shortcut.`,[`Minimal actions`,`User experience`],1,`Length inadequate for one user group → User experience (p. 23, 32).`],
+[`The online form follows another order than the paper form students copy from, so they jump back and forth.`,[`Minimal actions`,`Compatibility`],1,`Invoke the cause (mismatch with the source document), not the consequence (extra actions) (p. 24, 31).`],
+[`The help icon is a "?" on the home page and an "i" on the results page.`,[`Significance of codes`,`Consistency`],1,`Two screens of the same site are compared → Consistency (p. 38).`],
+[`Moving the cursor onto a menu line already runs the command.`,[`User control`,`Explicit user action`],1,`The system acts before an explicit request (p. 27).`],
+[`A long export starts and there is no way to stop it.`,[`Explicit user action`,`User control`],1,`The user cannot interrupt the ongoing processing (p. 28).`],
+[`After clicking Save: "Saved ✓. Now choose your group."`,[`Immediate feedback`,`Prompting`,`Both`],2,`"Saved" informs about the previous action, "choose your group" guides the next one (p. 11).`],
+[`In a list of 12 useful links, one says "Click here in order to be able to download your certificate".`,[`Information density`,`Concision`],1,`The item is useful but not concise → Concision. Superfluous items would be density (p. 22).`],
+[`Dates appear as 12/05/2025 meaning December 5th, for Algerian students.`,[`Consistency`,`Compatibility`],1,`Calendar formats should follow the users' customs (p. 40).`]];
+
+/* ---------- slides ---------- */
+const S=[];
+const add=(title,html,cls='')=>S.push({title,html,cls});
+add(`The 18 criteria`,`<div class="wrap cover"><span class="tag">L3 ISIL · Human‑Computer Interaction · University of Algiers 1 · 2026/2027 · Tutorial 5.1</span>
+<h1>Close criteria: how to choose</h1><p class="lead">Some problems seem to fit two criteria of Bastien &amp; Scapin. These slides give the rule for each pair. First, the 8 main criteria and 18 elementary criteria: click one to see its definition.</p>
+<div class="map">${GR.map((g,i)=>`<div class="mcol" style="--c:var(--g${i+1})"><h3><b>${i+1}</b>${g[0]}</h3>${g[1].map(id=>`<button class="el" data-def="${id}">${CR[id].n}</button>`).join('')}</div>`).join('')}</div>
+<div class="def" id="def"><b>Prompting</b><br>${CR.G1.d}<small>${pg(CR.G1.p)}</small></div>
+<p class="meta">The comparisons between close criteria come from the "Comments" of: J.M.C. Bastien &amp; D.L. Scapin (1993), Ergonomic criteria for the evaluation of human‑computer interfaces, INRIA technical report 156, version 2.1.</p></div>`);
+
+add(`Close criteria · How to choose`,`<div class="wrap"><span class="tag">Close criteria · From the report's comments</span><h2>When two criteria fit: ask these questions</h2>
+<div class="rules">
+<div class="rule"><h3>1. Is it about an error?</h3><p>Before it → ${chip('M1')} · the message → ${chip('M2')} · repairing it → ${chip('M3')}</p><p class="ar">An error message stays ${CR.M2.n}, even if it is too long or hard to read.</p></div>
+<div class="rule"><h3>2. A response to the last action?</h3><p>Informs on what was done → ${chip('G3')} · guides what to do next → ${chip('G1')}</p><p class="ar">One message can be both.</p></div>
+<div class="rule"><h3>3. About reading?</h3><p>Size, contrast, spacing, case → ${chip('G4')}</p><p class="ar">Except feedback and error messages, which keep their own criterion.</p></div>
+<div class="rule"><h3>4. About meaning?</h3><p>Code ↔ what it stands for → ${chip('S')} · users' language, habits, task → ${chip('P')}</p></div>
+<div class="rule"><h3>5. About effort?</h3><p>Number of steps → ${chip('W1b')} · length of one item → ${chip('W1a')} · too many items → ${chip('W2')}</p></div>
+<div class="rule"><h3>6. Compared with what?</h3><p>Other screens of the same application → ${chip('C')} · paper, other applications, culture → ${chip('P')}</p></div>
+<div class="rule"><h3>7. Who decides?</h3><p>The system acts unasked → ${chip('E1')} · the user cannot stop, cancel, set the pace → ${chip('E2')}</p></div>
+<div class="rule"><h3>8. Which users?</h3><p>Level of experience mentioned → ${chip('A2')} · other ways, customising → ${chip('A1')}</p></div>
+</div>
+<div class="cause"><b>Cause before consequence.</b> "A lack of compatibility may increase the number of actions … the criterion Compatibility must be invoked, not Minimal Actions, which is the consequence of the problem rather than the cause." (p. 24)</div></div>`);
+
+add(`Close criteria · Map of pairs`,`<div class="wrap"><span class="tag">Close criteria · 26 pairs</span><h2>Which criteria get confused, and the rule for each</h2>
+<p class="lead" style="margin-bottom:8px">Click a criterion on the circle (or a line) to see its neighbours. Prompting has the most: eight.</p>
+<div class="ex"><div class="fig" id="fig"></div><div class="plist" id="plist"></div></div></div>`);
+
+const qzs=(a,b,part)=>add(`Close criteria · Quiz ${part}`,`<div class="wrap"><span class="tag">Close criteria · Check yourself · ${part} of 2</span><h2>Which one? <span class="score">0 / ${QZ.length}</span></h2>
+<div class="quiz">${QZ.slice(a,b).map((q,k)=>{const i=a+k;return `<div class="qz" data-q="${i}"><p class="s">${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt"${j==q[2]?' data-ok':''}>${o}</button>`).join('')}</div><p class="ex2">${q[3]}</p></div>`}).join('')}</div></div>`);
+qzs(0,6,1);qzs(6,11,2);
+
+/* ---------- render ---------- */
+const deck=document.getElementById('deck');
+deck.innerHTML=S.map((s,i)=>`<section class="slide" id="s${i+1}" aria-label="${s.title}">${s.html}<div class="foot"><span>Tutorial 5.1 · Close criteria · Bastien &amp; Scapin (1993)</span><span>${i+1} / ${S.length}</span></div></section>`).join('');
+const slides=[...deck.children],N=slides.length;
+const jump=document.getElementById('jump');
+jump.innerHTML=S.map((s,i)=>`<option value="${i}">${i+1}. ${s.title}</option>`).join('');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(N-1,i));slides[cur].classList.remove('cur');cur=i;slides[i].classList.add('cur');jump.value=i;
+document.getElementById('cnt').textContent=`${i+1} / ${N}`;document.getElementById('pg').style.width=`${(i+1)/N*100}%`;
+try{history.replaceState(null,'','#s'+(i+1))}catch(e){}};
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+jump.onchange=()=>{go(+jump.value);deck.focus()};
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.getElementById('fs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+if(['ArrowRight','PageDown','ArrowDown'].includes(e.key)){e.preventDefault();go(cur+1)}
+else if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(N-1)}
+else if(e.key==='f'||e.key==='F'){fs()}});
+const view=document.getElementById('view');
+const fit=()=>{const w=view.clientWidth,h=view.clientHeight,k=Math.min(w/1280,h/720);deck.style.transform=`translate(${((w-1280*k)/2).toFixed(1)}px,${((h-720*k)/2).toFixed(1)}px) scale(${k})`};
+new ResizeObserver(fit).observe(view);fit();
+
+/* show all */
+const allB=document.getElementById('all');
+allB.onclick=()=>{const on=document.body.classList.toggle('all');allB.setAttribute('aria-pressed',on);allB.textContent=on?'Hide all answers':'Show all answers'};
+
+/* cover definitions */
+const def=document.getElementById('def');
+deck.querySelectorAll('[data-def]').forEach(b=>b.onclick=()=>{const c=CR[b.dataset.def];deck.querySelectorAll('.el.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+def.style.setProperty('--c',`var(--g${c.g})`);def.innerHTML=`<b>${c.path}</b><br>${c.d}<small>${pg(c.p)}</small>`;});
+deck.querySelector('[data-def=G1]').classList.add('on');def.style.setProperty('--c','var(--g1)');
+
+/* explorer */
+const ORD=[`G1`,`G2a`,`G2b`,`G3`,`G4`,`W1a`,`W1b`,`W2`,`E1`,`E2`,`A1`,`A2`,`M1`,`M2`,`M3`,`C`,`S`,`P`];
+const SH={G2a:`Group. location`,G2b:`Group. format`,G3:`Feedback`,W2:`Info. density`,E1:`Explicit action`,M2:`Error messages`,S:`Significance`};
+const SH2={G2a:`Grp. loc.`,G2b:`Grp. format`,G3:`Feedback`,W1b:`Min. actions`,W2:`Density`,E1:`Explicit act.`,E2:`User ctrl`,A2:`User exp.`,M1:`Err. protect.`,M2:`Err. msg`,M3:`Err. correct.`,S:`Signif.`,P:`Compatib.`,A1:`Flexibility`};
+let sel=`G1`,selE=-1;
+const fig=document.getElementById('fig'),pl=document.getElementById('plist');
+function drawEx(){const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;const nar=W<560,mx=nar?78:136;
+const R=Math.max(70,Math.min(W/2-mx,H/2-24)),cx=W/2,cy=H/2;
+const pos={};ORD.forEach((id,i)=>{const a=-Math.PI/2+i*2*Math.PI/ORD.length;pos[id]=[cx+R*Math.cos(a),cy+R*Math.sin(a),a]});
+let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of close criteria">`;
+PAIRS.forEach((p,k)=>{const a=pos[p[0]],b=pos[p[1]],on=p[0]===sel||p[1]===sel,qx=cx+((a[0]+b[0])/2-cx)*.25,qy=cy+((a[1]+b[1])/2-cy)*.25;
+h+=`<path data-e="${k}" class="${on?'on':''}${k===selE?' sel':''}" d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}"${p[3]?'':' stroke-dasharray="6 5"'}/>`});
+ORD.forEach(id=>{const [x,y,a]=pos[id],c=Math.cos(a),lx=x+c*14,ly=y+Math.sin(a)*14+5,anc=Math.abs(c)<.2?'middle':c>0?'start':'end',lab=nar?(SH2[id]||CR[id].n):(SH[id]&&W<760?SH[id]:CR[id].n);
+const hasE=PAIRS.some(p=>(p[0]===sel&&p[1]===id)||(p[1]===sel&&p[0]===id))||id===sel;
+h+=`<g class="nd" data-n="${id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${id===sel?11:8}" fill="var(--g${CR[id].g})" stroke="var(--bg)" stroke-width="3"/><text class="${hasE?'on':''}" x="${lx.toFixed(1)}" y="${(Math.abs(c)<.2?(Math.sin(a)<0?y-16:y+26):ly).toFixed(1)}" text-anchor="${anc}" data-n="${id}">${lab}</text></g>`});
+fig.innerHTML=h+`</svg>`;}
+function listEx(){const L=PAIRS.map((p,k)=>[p,k]).filter(([p])=>p[0]===sel||p[1]===sel);
+pl.innerHTML=`<div><b style="font-family:'Red Hat Display';font-size:20px">${CR[sel].n}</b> · ${L.length} close criteria</div>`+L.map(([p,k])=>`<button class="pc${k===selE?' sel':''}" data-k="${k}"><span class="h">${chip(p[0])} vs ${chip(p[1])}</span>${p[2]}<span class="src">${pg(p[3])}</span></button>`).join('');}
+fig.addEventListener('click',e=>{const n=e.target.closest('[data-n]'),ed=e.target.closest('[data-e]');
+if(n){sel=n.dataset.n;selE=-1}else if(ed){selE=+ed.dataset.e;const p=PAIRS[selE];if(p[0]!==sel&&p[1]!==sel)sel=p[0]}else return;drawEx();listEx()});
+pl.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;selE=+b.dataset.k;drawEx();listEx()});
+const fro=new ResizeObserver(drawEx);fro.observe(fig);listEx();
+
+/* quiz */
+deck.querySelectorAll('.quiz').forEach(qz=>qz.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;const c=o.closest('.qz');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');if(o.hasAttribute('data-ok'))c.dataset.good=1;
+const g=deck.querySelectorAll('.qz[data-good]').length,d=deck.querySelectorAll('.qz.done').length;deck.querySelectorAll('.score').forEach(x=>x.textContent=`${g} / ${QZ.length}${d<QZ.length?'':' · done'}`);}));
+
+/* start */
+const m=/^#s(\d+)$/.exec(location.hash);
+go(m?+m[1]-1:0);
+}
+</script>
+</body>
+</html>
