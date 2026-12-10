@@ -64,17 +64,17 @@ Finger extended: dist(wrist, tip) > 1.1 × dist(wrist, PIP). These rules work un
 | Latency | capture timestamp → mouse event | < 80 ms |
 | False clicks | 60 s of pointing without pinching | 0 |
 
-## Starting the project (first session checklist)
+## Starting the project (first session checklist, done in step 2)
 1. Read `README.md`, `docs/architecture.html` and `step1_finger_tracking.py`. The prototype uses the old `mp.solutions` API, which MediaPipe 1.x has removed.
 2. Create the package `hand_board/` with the modules above, porting the logic of step 1 to the **Tasks API** (`vision.HandLandmarker`, `RunningMode.VIDEO`). The model downloads once into `~/.cache/hand_board/`.
 3. Write `synth.py` and port `tests/test_step1_logic.py` to the new modules.
 4. `python -m hand_board --demo` must run without a camera (synthetic hand), and `--camera 0` with one.
-5. Keep `step1_finger_tracking.py` until the package replaces it, then delete it.
+5. Keep `step1_finger_tracking.py` until the package replaces it, then delete it (deleted in step 2).
 6. Update the roadmap checkboxes in the README.
 
 ## Roadmap
 1. done: single-file prototype (white wall, clicked-corner calibration)
-2. `hand_board/` package on the Tasks API, config.json, capture thread, synthetic tests
+2. done: `hand_board/` package on the Tasks API, config.json, capture thread, synthetic tests
 3. ArUco auto-calibration with a reprojection error check
 4. Precision pack: ROI tracking, click freeze, pinch hysteresis, clutch, `tools/evaluate.py`
 5. Overlay ring (PyQt), dominant-hand choice, two-hand pinch zoom

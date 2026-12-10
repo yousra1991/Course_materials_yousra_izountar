@@ -1,5 +1,5 @@
 opencv-python>=4.8
 numpy
-mediapipe==0.10.21
+mediapipe>=0.10.14   # Tasks API (vision.HandLandmarker); 1.x works
 pynput>=1.7
 pytest>=7

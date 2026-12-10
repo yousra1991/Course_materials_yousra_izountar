@@ -1,0 +1,56 @@
+{
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 60,
+    "mirror": true
+  },
+  "screen": null,
+  "calibration_file": "~/.config/hand_board/calib.json",
+  "model": {
+    "url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+    "cache_dir": "~/.cache/hand_board",
+    "num_hands": 1,
+    "min_detection_confidence": 0.6,
+    "min_presence_confidence": 0.5,
+    "min_tracking_confidence": 0.5
+  },
+  "dominant_hand": "any",
+  "filter": {
+    "min_cutoff": 1.0,
+    "beta": 0.015,
+    "d_cutoff": 1.0,
+    "dead_zone_px": 2.0,
+    "history_s": 0.5
+  },
+  "gestures": {
+    "pinch_ratio": 0.35,
+    "extended_ratio": 1.1,
+    "thumb_ratio": 1.05,
+    "stable_frames": 3
+  },
+  "interaction": {
+    "click_min_ms": 60,
+    "click_max_ms": 600,
+    "drag_min_px": 15,
+    "double_click_ms": 400,
+    "scroll_px_per_notch": 40,
+    "swipe_speed": 1.8,
+    "swipe_cooldown_s": 0.8,
+    "swipe_window": 8,
+    "toggle_hold_s": 1.5,
+    "toggle_still_px": 40
+  },
+  "actions": {
+    "move": "move",
+    "click": "left_click",
+    "drag_start": "mouse_down",
+    "drag": "move",
+    "drag_end": "mouse_up",
+    "scroll": "scroll",
+    "swipe_right": "key:right",
+    "swipe_left": "key:left",
+    "toggle_control": "toggle_control"
+  }
+}
