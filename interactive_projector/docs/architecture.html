@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive Projector Architecture</title>
+<meta name="claude:search" content="An illustrated architecture of a camera-based interactive projector system that turns a projected image into a touch surface using an ordinary webcam and hand tracking. Shows the physical setup, the processing pipeline, the interaction state machine, the gesture dictionary and the threading model. Arabic explainer with technical diagrams, like a system design poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, technical, teacher-friendly; an engineer's poster.
+   IDEA: a precision instrument's spec sheet — aluminium plate, orange pointer marking the live path.
+   PICTURE: the physical scene (projector, camera, wall, hand) large first; then pipeline, state machine, gestures, threads.
+   COLOUR and TYPE: aluminium #e9eaec, black ink, orange #ff4f00 for the active path; night #141517. Plex Sans Arabic + Geist for labels.
+   LAYOUT: one centred column up to 1100px, each figure full width with an Arabic caption; stacks naturally on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0e0f11,#e8e9eb);--soft:light-dark(#5b5e66,#9a9da5);--card:light-dark(#f7f7f8,#1c1d20);--line:light-dark(#c9cbd0,#33353a);--or:#ff4f00;--wall:light-dark(#dfe0e3,#202125);--skin:light-dark(#d4ad92,#b8927a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic","Geist",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.15;margin:0 0 10px;text-wrap:balance;font-weight:600}
+h2{font-size:24px;margin:0 0 6px;font-weight:600}
+.lead{color:var(--soft);max-width:64ch;margin:0}
+figure{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,24px)}
+figure svg{direction:ltr;unicode-bidi:isolate;display:block;width:100%;height:auto;font-family:Geist,system-ui,sans-serif;color:var(--ink)}
+figcaption{color:var(--soft);font-size:15px;margin-top:12px}
+.sec{margin-top:clamp(40px,6vw,72px)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toc a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;min-height:40px}
+.toc a:hover,.toc a:focus-visible{border-color:var(--or);outline:none}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gc{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg)}
+.gc svg{width:90px;margin:0 auto}
+.gc b{display:block;font-family:Geist;font-size:14px;letter-spacing:.02em}
+.gc span{display:block;font-size:15px}
+.ring{transform-origin:700px 168px;animation:p 1.8s ease-out infinite}
+@keyframes p{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none;opacity:.5}}
+footer{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>بنية نظام البروجكتور التفاعلي بكاميرا عادية</h1>
+<p class="lead">الكاميرا ترى اليد، البرنامج يفهم الحركة، الحاسوب ينفّذ، والبروجكتور يعرض النتيجة. المسار البرتقالي في كل رسم هو طريق المعلومة.</p>
+<nav class="toc"><a href="#setup">التركيب</a><a href="#pipeline">مسار المعالجة</a><a href="#states">آلة الحالات</a><a href="#gestures">قاموس الحركات</a><a href="#threads">التنفيذ المتوازي</a></nav>
+
+<section id="setup" class="sec">
+<h2>١. التركيب الفيزيائي</h2>
+<figure>
+<svg viewBox="0 0 900 400" dir="ltr" role="img" aria-label="Projector and camera mounted together, both facing the wall; the hand points at the projected image and the laptop links to both by HDMI and USB">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<line x1="20" y1="370" x2="880" y2="370" stroke="var(--line)" stroke-width="2"/>
+<rect x="540" y="24" width="330" height="346" fill="var(--wall)"/>
+<text x="855" y="360" font-size="12" text-anchor="end" fill="var(--soft)">wall</text>
+<polygon points="182,88 560,64 560,292 182,104" fill="var(--or)" opacity=".13"/>
+<rect x="560" y="64" width="280" height="228" rx="4" fill="var(--card)" stroke="var(--or)" stroke-width="2"/>
+<rect x="580" y="84" width="150" height="14" rx="3" fill="currentColor" opacity=".75"/>
+<rect x="580" y="112" width="230" height="8" rx="3" fill="currentColor" opacity=".25"/>
+<rect x="580" y="128" width="200" height="8" rx="3" fill="currentColor" opacity=".25"/>
+<rect x="596" y="152" width="120" height="32" rx="6" fill="var(--or)" opacity=".9"/>
+<text x="638" y="173" font-size="12" text-anchor="middle" fill="#fff">button</text>
+<rect x="580" y="210" width="110" height="60" rx="4" fill="currentColor" opacity=".12"/>
+<rect x="705" y="210" width="115" height="60" rx="4" fill="currentColor" opacity=".12"/>
+<line x1="172" y1="51" x2="548" y2="40" stroke="currentColor" stroke-dasharray="5 5" opacity=".55"/>
+<line x1="172" y1="51" x2="548" y2="314" stroke="currentColor" stroke-dasharray="5 5" opacity=".55"/>
+<text x="360" y="150" font-size="13" fill="var(--soft)" text-anchor="middle">camera field of view</text>
+<text x="360" y="88" font-size="13" fill="var(--or)" text-anchor="middle">projected light</text>
+<rect x="70" y="78" width="104" height="40" rx="8" fill="currentColor"/>
+<circle cx="176" cy="96" r="9" fill="var(--or)"/>
+<rect x="110" y="40" width="54" height="24" rx="6" fill="currentColor"/>
+<circle cx="168" cy="52" r="7" fill="var(--card)" stroke="currentColor" stroke-width="3"/>
+<line x1="122" y1="24" x2="122" y2="40" stroke="currentColor" stroke-width="3"/>
+<line x1="60" y1="24" x2="190" y2="24" stroke="currentColor" stroke-width="3"/>
+<text x="40" y="58" font-size="13" text-anchor="start">camera</text>
+<text x="70" y="140" font-size="13">projector</text>
+<g>
+<line x1="738" y1="262" x2="790" y2="368" stroke="var(--skin)" stroke-width="30" stroke-linecap="round"/>
+<ellipse cx="726" cy="238" rx="26" ry="30" fill="var(--skin)"/>
+<line x1="712" y1="214" x2="700" y2="172" stroke="var(--skin)" stroke-width="13" stroke-linecap="round"/>
+<line x1="706" y1="240" x2="690" y2="220" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/>
+<circle class="ring" cx="700" cy="168" r="14" fill="none" stroke="var(--or)" stroke-width="3"/>
+<circle cx="700" cy="168" r="4" fill="var(--or)"/>
+</g>
+<text x="752" y="200" font-size="13">fingertip = cursor</text>
+<path d="M90 330 L190 330 L200 345 L80 345Z" fill="currentColor"/>
+<rect x="96" y="270" width="88" height="58" rx="4" fill="none" stroke="currentColor" stroke-width="4"/>
+<text x="140" y="364" font-size="13" text-anchor="middle">PC</text>
+<path d="M100 270 C60 220 60 140 90 118" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a1)"/>
+<text x="36" y="200" font-size="12">HDMI</text>
+<path d="M150 64 C230 120 230 230 180 274" fill="none" stroke="var(--or)" stroke-width="2" marker-end="url(#a1)"/>
+<text x="226" y="200" font-size="12" fill="var(--or)">USB frames</text>
+</svg>
+<figcaption>الكاميرا مثبتة فوق البروجكتور وتنظر إلى نفس المساحة. رأس السبابة يصبح الكورسور. الكاميرا ترسل الصور إلى الحاسوب عبر USB، والحاسوب يرسل الصورة إلى البروجكتور عبر HDMI.</figcaption>
+</figure>
+</section>
+
+<section id="pipeline" class="sec">
+<h2>٢. مسار المعالجة: من الصورة إلى النقرة</h2>
+<figure>
+<svg viewBox="0 0 960 330" dir="ltr" role="img" aria-label="Seven-stage loop: capture, calibration, hand tracking, mapping, then gesture recognition, state machine, action executor and feedback overlay, which the camera sees again">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker></defs>
+<g id="nodes"></g>
+</svg>
+<figcaption>الصف الأعلى يحوّل الصورة إلى إحداثية على الشاشة، والصف الأسفل يحوّل الإحداثية والحركة إلى فعل حقيقي. المعايرة (الإطار المتقطع) تتم مرة واحدة عند التشغيل، ونتيجتها المصفوفة H تُحفظ في config.json.</figcaption>
+</figure>
+</section>
+
+<section id="states" class="sec">
+<h2>٣. آلة الحالات: قلب التفاعل</h2>
+<figure>
+<svg viewBox="0 0 900 300" dir="ltr" role="img" aria-label="States IDLE, HOVER, PRESSED and DRAGGING; pinch enters PRESSED, a quick release is a click, moving more than 15 pixels starts a drag">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="a3o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker></defs>
+<g font-size="15" font-weight="600" text-anchor="middle">
+<rect x="30" y="125" width="120" height="50" rx="25" fill="none" stroke="currentColor" stroke-width="2"/><text x="90" y="155">IDLE</text>
+<rect x="270" y="125" width="120" height="50" rx="25" fill="none" stroke="currentColor" stroke-width="2"/><text x="330" y="155">HOVER</text>
+<rect x="510" y="125" width="120" height="50" rx="25" fill="var(--or)"/><text x="570" y="155" fill="#fff">PRESSED</text>
+<rect x="745" y="125" width="130" height="50" rx="25" fill="none" stroke="currentColor" stroke-width="2"/><text x="810" y="155">DRAGGING</text>
+</g>
+<g fill="none" stroke-width="2">
+<path d="M120 125 C170 85 230 85 280 125" stroke="currentColor" marker-end="url(#a3)"/>
+<path d="M280 175 C230 215 170 215 120 175" stroke="currentColor" marker-end="url(#a3)"/>
+<path d="M360 125 C410 85 470 85 520 125" stroke="var(--or)" marker-end="url(#a3o)"/>
+<path d="M520 175 C470 215 410 215 360 175" stroke="var(--or)" marker-end="url(#a3o)"/>
+<path d="M630 150 L740 150" stroke="var(--or)" marker-end="url(#a3o)"/>
+<path d="M810 175 C780 280 400 290 340 180" stroke="currentColor" stroke-dasharray="6 5" marker-end="url(#a3)"/>
+<path d="M300 125 C270 60 390 60 360 125" stroke="currentColor" marker-end="url(#a3)"/>
+</g>
+<g font-size="13" text-anchor="middle">
+<text x="200" y="82">hand seen</text>
+<text x="200" y="228">hand lost</text>
+<text x="440" y="82" fill="var(--or)">pinch</text>
+<text x="440" y="212" fill="var(--or)">release &lt;300ms = click</text>
+<text x="685" y="140" fill="var(--or)">move &gt;15px</text>
+<text x="600" y="278">release = mouse up</text>
+<text x="330" y="44">two fingers = scroll · swipe = slide</text>
+</g>
+</svg>
+<figcaption>بدون آلة حالات، كل إطار فيه Pinch يصبح نقرة، أي 30 نقرة في الثانية. الآلة تحوّل تسلسل الإطارات إلى حدث واحد صحيح: نقرة، أو سحب، أو سكرول.</figcaption>
+</figure>
+</section>
+
+<section id="gestures" class="sec">
+<h2>٤. قاموس الحركات</h2>
+<figure>
+<div class="g" id="gest"></div>
+<figcaption>كل حركة تُعرّف بقواعد هندسية على نقاط MediaPipe الـ21: أي الأصابع ممدودة، والمسافة بين الإبهام والسبابة، وسرعة اليد. ويمكن تغيير هذا القاموس من config.json.</figcaption>
+</figure>
+</section>
+
+<section id="threads" class="sec">
+<h2>٥. التنفيذ المتوازي: لماذا لا يتراكم التأخير</h2>
+<figure>
+<svg viewBox="0 0 900 250" dir="ltr" role="img" aria-label="Capture thread produces frames continuously; processing takes only the latest frame and older ones are dropped; overlay updates after each result" id="thr"></svg>
+<figcaption>خيط الالتقاط يُنتج الصور باستمرار، وخيط المعالجة يأخذ <b>آخر صورة فقط</b> (Queue بحجم 1)، والصور الرمادية تُترك. هكذا يتبع الكورسور اليد الآن، لا اليد قبل ثانية.</figcaption>
+</figure>
+</section>
+</div></header>
+<footer class="band"><div class="wrap">Stack: Python · OpenCV · MediaPipe Hands · pynput · PyQt5 · كاميرا ويب 720p بسرعة 30 fps أو أكثر</div></footer>
+
+<script>
+{
+const N=[
+ [20,40,"1","Capture","OpenCV VideoCapture",0],[260,40,"2","Calibration","ArUco + Homography",1],
+ [500,40,"3","Hand tracking","MediaPipe · 21 points",0],[740,40,"4","Mapping","cam → screen + filter",0],
+ [740,210,"5","Gestures","pinch · swipe · point",0],[500,210,"6","State machine","idle · click · drag",0],
+ [260,210,"7","Action","pynput mouse / keys",0],[20,210,"8","Overlay","cursor ring on screen",0]];
+let s="";
+for(const[x,y,n,t,d,dash]of N){
+ s+=`<rect x="${x}" y="${y}" width="200" height="76" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="1.5" ${dash?'stroke-dasharray="6 5"':''}/>
+ <circle cx="${x+26}" cy="${y+38}" r="14" fill="var(--or)"/><text x="${x+26}" y="${y+43}" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">${n}</text>
+ <text x="${x+50}" y="${y+34}" font-size="15" font-weight="600">${t}</text><text x="${x+50}" y="${y+56}" font-size="12" fill="var(--soft)">${d}</text>`}
+const A=[["M220 78H256","frame",238,30],["M460 78H496","H 3×3",478,30],["M700 78H736","landmarks",718,30],
+ ["M840 116V206","(X,Y)",870,166],["M740 248H704","gesture",722,200],["M500 248H464","event",482,200],["M260 248H224","click",242,200]];
+for(const[d,l,x,y]of A)s+=`<path d="${d}" stroke="var(--or)" stroke-width="2.5" fill="none" marker-end="url(#a2)"/><text x="${x}" y="${y}" font-size="12" text-anchor="middle" fill="var(--or)">${l}</text>`;
+s+=`<path d="M120 210V120" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" fill="none" marker-end="url(#a2b)"/><text x="128" y="170" font-size="12" fill="var(--soft)">projected, seen again</text>`;
+s+=`<defs><marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+s+=`<text x="480" y="318" font-size="12" text-anchor="middle" fill="var(--soft)">config.json · gestures, thresholds, H matrix</text>`;
+document.getElementById("nodes").innerHTML=s;
+
+const B={i:[36,56],m:[48,54],r:[60,56],p:[71,60]},T={i:14,m:8,r:14,p:26};
+function hand(f,ex){
+ let o=`<rect x="28" y="52" width="50" height="44" rx="14" fill="var(--skin)"/>`;
+ for(const k of["i","m","r","p"]){const[x,y]=B[k];if(ex.pinch&&k=="i")continue;
+  o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${f.includes(k)?T[k]:y-6}" stroke="var(--skin)" stroke-width="10" stroke-linecap="round"/>`}
+ if(ex.pinch)o+=`<path d="M36 56 Q30 34 20 40" stroke="var(--skin)" stroke-width="10" fill="none" stroke-linecap="round"/><line x1="32" y1="80" x2="18" y2="46" stroke="var(--skin)" stroke-width="10" stroke-linecap="round"/><circle cx="19" cy="42" r="7" fill="none" stroke="var(--or)" stroke-width="2.5"/>`;
+ else o+=`<line x1="32" y1="82" x2="${f.includes("t")?12:26}" y2="${f.includes("t")?62:70}" stroke="var(--skin)" stroke-width="10" stroke-linecap="round"/>`;
+ if(f.includes("i")&&!ex.pinch)o+=`<circle cx="36" cy="14" r="${ex.dwell?11:5}" fill="${ex.dwell?"none":"var(--or)"}" stroke="var(--or)" stroke-width="2.5" ${ex.dwell?'stroke-dasharray="40 30"':''}/>`;
+ if(ex.arr)o+=`<path d="${ex.arr}" stroke="var(--or)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return `<svg viewBox="0 0 100 112" dir="ltr" aria-hidden="true">${o}</svg>`}
+const G=[["POINT","تحريك الكورسور",["i"],{}],["PINCH","نقرة",[],{pinch:1}],
+ ["PINCH + MOVE","سحب أو كتابة",[],{pinch:1,arr:"M60 106H92M84 100L92 106L84 112"}],
+ ["TWO FINGERS","سكرول",["i","m"],{arr:"M90 20V60M84 26L90 20L96 26M84 54L90 60L96 54"}],
+ ["OPEN","توقف أو إخفاء الكورسور",["t","i","m","r","p"],{}],
+ ["SWIPE","الشريحة التالية أو السابقة",["t","i","m","r","p"],{arr:"M20 106H92M84 100L92 106L84 112M28 100L20 106L28 112"}],
+ ["DWELL 1s","نقرة بديلة",["i"],{dwell:1}]];
+document.getElementById("gest").innerHTML=G.map(([n,a,f,e])=>`<div class="gc">${hand(f,e)}<b dir="ltr">${n}</b><span>${a}</span></div>`).join("");
+
+let t=`<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--or)"/></marker></defs>`;
+const L=[["Thread 1 · Capture",40],["Thread 2 · Processing",120],["Thread 3 · Overlay",200]];
+for(const[l,y]of L)t+=`<text x="10" y="${y+22}" font-size="13" font-weight="600">${l}</text><line x1="190" y1="${y+36}" x2="890" y2="${y+36}" stroke="var(--line)"/>`;
+const used=new Set();const P=[];
+for(let k=0;k<6;k++){const st=200+k*115;const fi=Math.max(0,Math.floor((st-200)/58));used.add(fi);P.push([st,fi])}
+for(let i=0;i<12;i++){const x=200+i*58;t+=`<rect x="${x}" y="44" width="44" height="26" rx="4" fill="${used.has(i)?"var(--or)":"currentColor"}" opacity="${used.has(i)?1:.2}"/><text x="${x+22}" y="62" font-size="11" text-anchor="middle" fill="${used.has(i)?"#fff":"currentColor"}">f${i+1}</text>`}
+for(const[st,fi]of P){const fx=200+fi*58+22;
+ t+=`<path d="M${fx} 72L${st+10} 122" stroke="var(--or)" stroke-width="1.5" fill="none" marker-end="url(#a4)"/><rect x="${st}" y="124" width="100" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="${st+50}" y="142" font-size="11" text-anchor="middle">process</text><circle cx="${st+100}" cy="217" r="6" fill="var(--or)"/>`}
+t+=`<text x="890" y="246" font-size="12" text-anchor="end" fill="var(--soft)">grey frames: dropped, keep latest only</text>`;
+document.getElementById("thr").innerHTML=t;
+}
+</script>
+</body>
+</html>

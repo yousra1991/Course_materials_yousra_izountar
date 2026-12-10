@@ -1,34 +1,51 @@
-# البروجكتور التفاعلي، الخطوة 1: تتبع الإصبع على حائط أبيض
+# Hand Board
 
-اختبار بدون بروجكتور: الكاميرا تنظر إلى حائط أبيض أو ورقة كبيرة، والبرنامج يترجم مكان الإصبع إلى إحداثيات الشاشة ويتعرف على الحركات.
+Turn any projected image into an interactive board with an ordinary webcam and
+**hand gestures only**. Hand tracking uses MediaPipe Hand Landmarker (21 points): no body,
+no head, no face. The index fingertip is the cursor; gestures click, drag, scroll and change slides.
+It works with any application, because it drives the real mouse and keyboard.
 
-## التثبيت
+Project rules, architecture and roadmap: [`.claude/skills/hand-board/SKILL.md`](.claude/skills/hand-board/SKILL.md).
+Illustrated architecture: [`docs/architecture.html`](docs/architecture.html).
+
+## Gestures
+| Gesture | Action |
+|---|---|
+| POINT (index up) | move the cursor |
+| short PINCH | click |
+| PINCH + move | drag |
+| two PINCHes | double click |
+| TWO fingers + move up/down | scroll |
+| OPEN hand + fast swipe | next / previous slide |
+| FIST | clutch: freeze the cursor |
+| OPEN held 1.5 s | control on / off |
+
+## Precision
+ROI tracking on the hand crop, ArUco calibration (< 3 px error), One-Euro filter, a dead zone,
+click-position freeze, pinch hysteresis. Targets: jitter < 3 px, median click error < 10 px,
+latency < 80 ms, no false clicks.
+
+## Current prototype (step 1)
 ```bash
-pip install -r requirements.txt      # Python 3.9 إلى 3.12
+pip install -r requirements.txt   # Python 3.9–3.12 (mediapipe 0.10.21, old API)
 python step1_finger_tracking.py
 ```
+Click the 4 corners of the white area, then move your hand. Keys: **M** mouse on/off,
+**C** recalibrate, **Q** quit.
 
-## الخطوات
-1. ثبّتي الكاميرا أمام الحائط الأبيض، وحددي المساحة بشريط لاصق في الزوايا.
-2. عند التشغيل الأول، انقري بالفأرة على الزوايا الأربع في صورة الكاميرا بالترتيب: أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار. تُحفظ المعايرة في `calib.json`.
-3. حركي يدك فوق المساحة البيضاء، وراقبي نافذتين:
-   - **Camera**: اليد ونقاطها، والحركة المكتشفة، والحالة.
-   - **Virtual screen**: أين سيكون الكورسور على الشاشة الحقيقية.
-4. الطرفية (terminal) تطبع في كل إطار: `x, y, gesture, state, events`.
-5. عندما تكون النتيجة جيدة، اضغطي **M** لتفعيل التحكم في الفأرة الحقيقية.
+## Tests
+```bash
+pytest
+```
+The tests use synthetic hand points, so no camera is needed.
 
-## الحركات
-| الحركة | الفعل |
-|---|---|
-| POINT (السبابة ممدودة) | تحريك الكورسور |
-| PINCH قصير (أقل من 0.6 ثانية) | نقرة |
-| PINCH مع التحريك | سحب (drag) |
-| TWO (إصبعان) مع التحريك للأعلى أو الأسفل | سكرول |
-| OPEN مع حركة سريعة يمينًا أو يسارًا | الشريحة التالية أو السابقة (السهم يمين/يسار) |
-| FIST | لا شيء (راحة) |
+## Roadmap
+- [x] 1. Single-file prototype (white wall)
+- [ ] 2. `hand_board/` package on the MediaPipe Tasks API, config.json, capture thread, tests
+- [ ] 3. ArUco auto-calibration with an error check
+- [ ] 4. Precision pack: ROI tracking, click freeze, hysteresis, clutch, evaluation tool
+- [ ] 5. Overlay ring, dominant hand, two-hand zoom
+- [ ] 6. Optional: touch detection via the finger's shadow
 
-## المفاتيح
-`C` إعادة المعايرة · `M` تشغيل/إيقاف التحكم بالفأرة · `Q` خروج
-
-## الضبط (أعلى الملف)
-`CAM_ID` رقم الكاميرا · `PINCH_RATIO` حساسية الـ Pinch · `STABLE_FRAMES` ثبات الحركة · `SWIPE_SPEED` سرعة الـ Swipe
+`demo/make_board_demo.py` renders the concept video of the earlier Pose + Hand design.
+That design is no longer used; the project is now hand-only.

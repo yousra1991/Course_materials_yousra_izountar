@@ -2,3 +2,4 @@ opencv-python>=4.8
 numpy
 mediapipe==0.10.21
 pynput>=1.7
+pytest>=7
