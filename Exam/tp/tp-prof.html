@@ -42,12 +42,12 @@ pre.code{margin:0;font:12.5px/1.4 Consolas,monospace;background:#f3f6f2;border-r
 .msg{font-weight:700;margin-left:8px}.msg.ok{color:var(--g)}.msg.bad{color:var(--bad)}
 .legend{color:var(--mut);font-size:12.5px;padding:7px 12px;border-top:1px solid var(--line)}
 </style>
-<script src="tp-config.js?v=1"></script>
+<script src="tp-config.js?v=2"></script>
 </head><body>
 <div id="login"><h2>TP exam · teacher</h2><p style="color:var(--mut)">Write the key written at the top of <code>Code.gs</code>.</p>
-  <form id="lf"><input id="key" type="password" placeholder="Teacher key" autofocus autocomplete="current-password"><button class="btn">Enter</button></form><p id="lm" style="color:var(--bad);font-weight:700"></p></div>
+  <form id="lf"><select id="srv1" title="Session"></select><input id="key" type="password" placeholder="Teacher key" autofocus autocomplete="current-password"><button class="btn">Enter</button></form><p id="lm" style="color:var(--bad);font-weight:700"></p></div>
 <div id="app" hidden>
-<header><h1 id="ttl">TP exam</h1><span class="ph" id="ph"></span><span class="sp"></span>
+<header><h1 id="ttl">TP exam</h1><select id="srv2" title="Session" style="font-weight:700;border-radius:8px;padding:4px 6px"></select><span class="ph" id="ph"></span><span class="sp"></span>
   <span class="acc">Access code: <b id="acc">—</b></span><span class="acc">Students: <b style="font-size:13px" id="link"></b></span><span class="clock" id="clock">--:--</span></header>
 <div class="wrap">
   <div class="ctl">
@@ -65,7 +65,7 @@ pre.code{margin:0;font:12.5px/1.4 Consolas,monospace;background:#f3f6f2;border-r
   <div class="card" id="t-stu">
     <div class="flt"><select id="fg"><option value="">All groups</option></select><input id="fs" placeholder="Search name or ID"><label><input type="checkbox" id="fa"> Alerts only</label><span id="cnt" class="n0"></span></div>
     <div class="scroll"><table><thead><tr><th>Student</th><th>ID</th><th>Group</th><th>Ver.</th><th>Status</th><th>Questions (D draft · ✔ submitted · ✘ does not compile)</th><th>Warn.</th><th>Seen</th><th>Left</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
-    <div class="legend">Red line: offline now (no signal for 30 s) or 1 warning before the automatic hand-in. Each student has his own version (V1…V4): values copied from another version are flagged by the analysis.</div>
+    <div class="legend">Red line: offline now (no signal for 45 s) or 1 warning before the automatic hand-in. Each student has his own version (V1…V4): values copied from another version are flagged by the analysis.</div>
   </div>
   <div class="card" id="t-res" hidden>
     <div class="flt"><span class="n0">Press <b>Analyse the copies</b> after the exam (you can do it again: your own marks are kept). Click a mark to change it; empty = back to the automatic mark.</span><label><input type="checkbox" id="rf"> Flagged only</label></div>
@@ -97,7 +97,15 @@ pre.code{margin:0;font:12.5px/1.4 Consolas,monospace;background:#f3f6f2;border-r
 <div class="modal" id="md"><div class="in" id="mdi"></div></div>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),API=window.TP_API||'';
+const $=id=>document.getElementById(id);
+/* which exam server: tp-prof.html?s=2 → session 2; the same teacher key works on every copy of Code.gs */
+const SERVERS=window.TP_SERVERS||{},SKEYS=Object.keys(SERVERS).filter(k=>SERVERS[k]),MULTI=SKEYS.length>1;
+let SRV=MULTI?String(new URLSearchParams(location.search).get('s')||'').trim():'';
+if(MULTI&&!SERVERS[SRV])SRV=SKEYS[0];
+const API=MULTI?SERVERS[SRV]:(SERVERS[SKEYS[0]]||window.TP_API||'');
+function srvPicker(id){const e=$(id);if(!MULTI){e.hidden=true;return}
+  e.innerHTML=SKEYS.map(k=>`<option value="${k}"${k===SRV?' selected':''}>Session ${k}</option>`).join('');
+  e.onchange=()=>{location.search='?s='+encodeURIComponent(e.value)}}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let KEY='',D=null,tab='stu',busy=false,editing=false;
 try{KEY=sessionStorage.getItem('tpkey')||''}catch(e){}
@@ -124,11 +132,11 @@ async function act(o,confirmText){if(confirmText&&!confirm(confirmText))return;
 
 function render(){const S=D.settings;
   $('ttl').textContent=S.Title;$('ph').textContent=PH[S.Phase]||S.Phase;$('ph').className='ph '+S.Phase;$('acc').textContent=S.AccessCode||'—';
-  $('link').textContent=location.href.replace(/tp-prof\.html.*$/,'tp.html');
+  $('link').textContent=location.href.replace(/tp-prof\.html.*$/,'tp.html')+(SRV?'?s='+SRV:'');
   $('bopen').disabled=S.Phase==='running';$('bstart').disabled=S.Phase!=='waiting';$('bplus').disabled=S.Phase!=='running';$('bstop').disabled=S.Phase!=='running'&&S.Phase!=='waiting';
   const G=[...new Set(D.students.map(s=>s.Group).concat(String(S.Groups).split(',').map(x=>x.trim())).filter(Boolean))];
   if($('fg').options.length-1!==G.length){const v=$('fg').value;$('fg').innerHTML='<option value="">All groups</option>'+G.map(g=>`<option>${esc(g)}</option>`).join('');$('fg').value=v}
-  const L=D.students,c=s=>L.filter(s).length,online=s=>s.LastSeen&&Date.now()-Number(s.LastSeen)<30000;
+  const L=D.students,c=s=>L.filter(s).length,online=s=>s.LastSeen&&Date.now()-Number(s.LastSeen)<45000;
   $('tiles').innerHTML=[[L.length,'joined'],[c(s=>s.Status==='pending'),'waiting for you',c(s=>s.Status==='pending')>0],[c(s=>s.Status==='accepted'),'accepted'],[c(s=>s.Status==='running'),'working'],
     [c(s=>s.Status==='done'),'handed in'],[c(s=>s.Status==='running'&&!online(s)),'offline now',c(s=>s.Status==='running'&&!online(s))>0],[c(s=>Number(s.Warnings)>0),'with warnings',c(s=>Number(s.Warnings)>0)>0],[c(s=>s.Flags),'flagged by the analysis',c(s=>s.Flags)>0]]
     .map(t=>`<div class="tile${t[2]?' warn':''}"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
@@ -142,7 +150,7 @@ function qcell(s,q){const w=s.work[q.id]||{};
   if(w.DraftAt)return `<span class="q d" title="draft ${w.DraftLen} characters, saved ${hm(w.DraftAt)}">${q.id} D</span>`;
   return `<span class="q">${q.id}</span>`}
 function renderStu(){const g=$('fg').value,f=$('fs').value.trim().toLowerCase(),al=$('fa').checked,max=Number(D.settings.MaxWarnings);
-  const online=s=>s.LastSeen&&Date.now()-Number(s.LastSeen)<30000;
+  const online=s=>s.LastSeen&&Date.now()-Number(s.LastSeen)<45000;
   const bad=s=>(s.Status==='running'&&!online(s))||(max&&Number(s.Warnings)>=max-1&&s.Status==='running');
   let L=D.students.filter(s=>(!g||s.Group===g)&&(!f||(s.Name+' '+s.Matricule).toLowerCase().includes(f)));
   if(al)L=L.filter(s=>bad(s)||Number(s.Warnings)>0||s.Flags);
@@ -258,6 +266,7 @@ function tabGo(t){tab=t;document.querySelectorAll('.tabsx button').forEach(x=>x.
   if(t==='res')renderRes();if(t==='ev')renderEv();if(t==='sub')loadSubject();if(t==='fbk')loadFeedback();if(t==='set')fillSet()}
 document.querySelectorAll('.tabsx button').forEach(b=>b.onclick=()=>tabGo(b.dataset.t));
 ['fg','fs','fa'].forEach(i=>$(i).addEventListener('input',()=>D&&renderStu()));
-setInterval(()=>{if(KEY&&D&&!document.hidden&&!editing&&!$('md').classList.contains('on'))load()},8000);
+setInterval(()=>{if(KEY&&D&&!document.hidden&&!editing&&!$('md').classList.contains('on'))load()},10000);
+srvPicker('srv1');srvPicker('srv2');
 if(KEY)load(true);
 </script></body></html>

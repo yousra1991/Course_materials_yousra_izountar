@@ -65,9 +65,15 @@ body.offline .top{background:var(--bad)}
 .opt.m .l{border-radius:7px}.opt.sel{border-color:var(--g);background:var(--g2)}.opt.sel .l{background:var(--g);border-color:var(--g);color:#fff}
 @media(max-width:1000px){.main{grid-template-columns:1fr}.left{max-height:42vh}}
 </style>
-<script src="tp-config.js?v=1"></script>
+<script src="tp-config.js?v=2"></script>
 <script src="../swing/swing-ide.js"></script>
 </head><body>
+
+<!-- 0. choose the session (only when several servers are set and the link has no ?s=) -->
+<div class="screen" id="s-pick"><div class="box">
+  <h2>Choose your session</h2><p class="sub">The teacher tells you your session number. Press it.</p>
+  <div id="pickb"></div>
+</div></div>
 
 <!-- 1. identity -->
 <div class="screen" id="s-id"><div class="box">
@@ -135,9 +141,17 @@ body.offline .top{background:var(--bad)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const API=window.TP_API||'';
+/* which exam server: tp.html?s=2 → session 2 (one Apps Script per group of about 30 students) */
+const SERVERS=window.TP_SERVERS||{},SKEYS=Object.keys(SERVERS).filter(k=>SERVERS[k]),MULTI=SKEYS.length>1;
+const QS=new URLSearchParams(location.search);
+let SRV=MULTI?String(QS.get('s')||'').trim():'';
+if(MULTI&&!SERVERS[SRV]&&!QS.has('s')){try{const x=localStorage.getItem('tp.server');if(x&&SERVERS[x])SRV=x}catch(e){}}
+if(!SERVERS[SRV])SRV='';
+const NEED_PICK=MULTI&&!SRV;
+const API=MULTI?(SRV?SERVERS[SRV]:''):(SERVERS[SKEYS[0]]||window.TP_API||'');
+if(SRV){try{localStorage.setItem('tp.server',SRV)}catch(e){}}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LS='tp.';
+const LS=SRV?'tp.s'+SRV+'.':'tp.';   /* each session keeps its own token: a token is never sent to another server */
 const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(LS+k);return x==null?null:JSON.parse(x)}if(v===null)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){return null}};
 
 let INFO=null,TOKEN=ls('token')||'',ME=null,PAPER=null,W={},cur=null,ide=null,EV=[],started=false,ending=false,remain=0,remAt=0,offSince=0,fails=0,lastWarn=0,submitting=false;
@@ -159,8 +173,9 @@ function toast(t,ms,color){const e=$('toast');e.textContent=t;e.style.background
 
 /* ---------- 1. identity ---------- */
 async function boot(){
+  if(NEED_PICK){$('pickb').innerHTML=SKEYS.map(k=>`<button class="btn" data-s="${esc(k)}">Session ${esc(k)}</button>`).join(' ');show('s-pick');return}
   try{INFO=await api({action:'info'})}catch(e){$('mid').className='msg bad';$('mid').textContent='The exam server does not answer. Check your connection and reload the page.';show('s-id');return}
-  document.title=INFO.title;$('ttl').textContent=INFO.title;$('xttl').textContent=INFO.title;$('sub').textContent=(INFO.module?INFO.module+' · ':'')+'Write your identity, then wait until the teacher accepts you.';
+  const SN=SRV?' · Session '+SRV:'';document.title=INFO.title+SN;$('ttl').textContent=INFO.title+SN;$('xttl').textContent=INFO.title+SN;$('sub').textContent=(INFO.module?INFO.module+' · ':'')+'Write your identity, then wait until the teacher accepts you.';
   $('rq').textContent=INFO.questions+' questions ('+INFO.points+' points)';$('rmin').textContent=INFO.minutes;
   if(INFO.maxWarnings>0)$('rwarn').textContent='After '+INFO.maxWarnings+' warnings, your exam is handed in automatically.';else $('rwarn').textContent='';
   (INFO.groups||[]).forEach(g=>{const o=document.createElement('option');o.textContent=g;$('grp').append(o)});
@@ -397,8 +412,11 @@ async function beat(){
   }catch(e){fails++;if(fails>=2&&!offSince){offSince=Date.now();ev('net_lost','');setNet(false)}}
 }
 function setNet(on){$('xnet').classList.toggle('off',!on);$('xnet').querySelector('span').textContent=on?'Connected':'OFFLINE';$('netbar').hidden=on;document.body.classList.toggle('offline',!on)}
-/* heartbeat: every 10 s in the waiting room (to start on time), then every "beatSeconds" (30 s) during the exam */
-(function loopBeat(){beat().finally(()=>setTimeout(loopBeat,(started?Math.max(10,(ME&&ME.beatSeconds)||30):10)*1000))})();
+/* heartbeat: every 15 to 25 s in the waiting room (a random part, so that 30 phones do not call at the same second),
+   then every "beatSeconds" (30 s) during the exam */
+function loopBeat(){beat().finally(()=>setTimeout(loopBeat,(started?Math.max(10,(ME&&ME.beatSeconds)||30):15+Math.random()*10)*1000))}
+if(!NEED_PICK)setTimeout(loopBeat,Math.random()*5000);
+$('pickb').onclick=e=>{const b=e.target.closest('[data-s]');if(b)location.search='?s='+encodeURIComponent(b.dataset.s)};
 window.addEventListener('offline',()=>{if(started&&!offSince){offSince=Date.now();ev('net_lost','network card');setNet(false)}});
 
 /* ---------- anti-cheat ---------- */
