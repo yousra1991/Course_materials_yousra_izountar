@@ -47,5 +47,6 @@ The tests use synthetic hand points, so no camera is needed.
 - [ ] 5. Overlay ring, dominant hand, two-hand zoom
 - [ ] 6. Optional: touch detection via the finger's shadow
 
+`demo/make_hand_demo.py` renders the hand-only concept video (`python make_hand_demo.py out.mp4`).
 `demo/make_board_demo.py` renders the concept video of the earlier Pose + Hand design.
 That design is no longer used; the project is now hand-only.
