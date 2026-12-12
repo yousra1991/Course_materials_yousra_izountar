@@ -329,3 +329,71 @@ test('calculator: a pinch clicks buttons, an OK sign does not', () => {
   const ev = events(fr).filter((x) => x.type !== 'calc' || x.key === '=');
   assert.deepEqual(ev.map((x) => x.type + (x.key || '')), ['uiDown', 'uiClick', 'calc=']);
 });
+
+test('Mode Mur index pen: a line started while moving is not shifted behind the finger', () => {
+  const e = wallEngine();
+  // the hand is already moving at 450 px/s when the index goes out
+  const fr = run(e, [
+    { pose: 'OPEN', from: [300, 400], ms: 400 },
+    { pose: 'OPEN', from: [300, 400], to: [390, 400], ms: 200 },
+    { pose: 'POINT', from: [390, 400], to: [1290, 400], ms: 2000 },
+    { pose: 'OPEN', from: [1290, 400], ms: 300 },
+  ], { noise: 0.6, seed: 8 });
+  const start = events(fr).find((x) => x.type === 'strokeStart');
+  assert.ok(start, 'stroke started');
+  // the line starts where the index went out (the first POINT frame), not 3 frames later
+  const firstPoint = fr.find((f) => f.seg.pose === 'POINT');
+  const tip0 = map(firstPoint.out.active.m.indexTip);
+  assert.ok(Math.hypot(start.x - tip0[0], start.y - tip0[1]) < 12, `start ${start.x},${start.y} vs ${tip0}`);
+  // and every point of the line is on the finger (filter lag only, no constant offset)
+  const gaps = [];
+  for (const f of fr) {
+    if (!f.out.active) continue;
+    const tip = map(f.out.active.m.indexTip);
+    for (const ev of f.out.events) if (ev.type === 'strokeMove' && !ev.end && ev.t === f.t) gaps.push(Math.hypot(ev.x - tip[0], ev.y - tip[1]));
+  }
+  const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+  assert.ok(gaps.length > 40 && mean < 10, `mean gap ${mean.toFixed(1)} px over ${gaps.length} points`);
+});
+
+test('stroke tip prediction: ahead along the motion, capped, none when still, never in the saved line', () => {
+  const e = wallEngine();
+  e.o.predictMs = 60;
+  const fr = run(e, [
+    { pose: 'OPEN', from: [300, 400], ms: 400 },
+    { pose: 'POINT', from: [300, 400], ms: 300 },
+    { pose: 'POINT', from: [300, 400], to: [1100, 400], ms: 1600 },
+    { pose: 'POINT', from: [1100, 400], ms: 700 },
+    { pose: 'OPEN', from: [1100, 400], ms: 300 },
+  ], { noise: 0.6, seed: 2 });
+  const moving = fr.filter((f) => f.seg.to && f.out.cursor.state === 'draw' && f.t > 1000);
+  const ahead = moving.map((f) => f.out.cursor.tip[0] - f.out.cursor.x);
+  const meanAhead = ahead.reduce((a, b) => a + b, 0) / ahead.length;
+  // 500 px/s x 60 ms = 30 px
+  assert.ok(meanAhead > 15 && meanAhead < 40, `ahead ${meanAhead.toFixed(1)} px`);
+  assert.ok(ahead.every((d) => d <= e.o.predictMaxPx + 1e-9));
+  const still = fr.filter((f) => !f.seg.to && f.seg.pose === 'POINT' && f.out.cursor.state === 'draw').slice(-8);
+  assert.ok(still.length && still.every((f) => Math.hypot(f.out.cursor.tip[0] - f.out.cursor.x, f.out.cursor.tip[1] - f.out.cursor.y) < 3), 'no lead when still');
+  const xs = events(fr).filter((x) => x.type === 'strokeMove').map((x) => x.x);
+  assert.ok(Math.max(...xs) < 1100 + 8, 'the saved line does not overshoot');
+  assert.ok(fr.filter((f) => f.out.cursor.state !== 'draw').every((f) => !f.out.cursor.tip), 'no tip outside a stroke');
+});
+
+test('stroke tip prediction: a corner taken at full speed overshoots for 100 ms at most, within the cap', () => {
+  const e = wallEngine();
+  e.o.predictMs = 60;
+  const fr = run(e, [
+    { pose: 'OPEN', from: [400, 300], ms: 400 },
+    { pose: 'POINT', from: [400, 300], ms: 300 },
+    { pose: 'POINT', from: [400, 300], to: [700, 650], ms: 450 },
+    { pose: 'POINT', from: [700, 650], to: [1000, 300], ms: 450 },
+    { pose: 'OPEN', from: [1000, 300], ms: 300 },
+  ], { noise: 0.6, seed: 5 });
+  const draw = fr.filter((f) => f.out.cursor.state === 'draw');
+  const lowest = Math.max(...draw.map((f) => map(f.out.active.m.indexTip)[1])); // the finger's corner
+  const over = draw.map((f) => f.out.cursor.tip[1] - lowest);
+  assert.ok(Math.max(...over) <= e.o.predictMaxPx, `overshoot ${Math.max(...over).toFixed(0)} px`);
+  // (real handwriting slows down at corners, which shrinks the lead)
+  assert.ok(over.filter((d) => d > 10).length <= 3, `frames past the corner: ${over.filter((d) => d > 10).length}`);
+  assert.ok(draw.slice(-4).every((f) => f.out.cursor.tip[1] < lowest), 'back on the line after the corner');
+});

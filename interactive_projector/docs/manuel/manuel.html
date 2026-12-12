@@ -832,7 +832,7 @@ table.keys td.k { width: 1%; }
       <ul>
         <li>Une pièce éclairée, la lumière <b>sur la main</b>.</li>
         <li>Pas de fenêtre ni de soleil <b>derrière vous</b> (contre-jour)&nbsp;: la main devient une ombre.</li>
-        <li>Mode Mur&nbsp;: une lumière un peu baissée rend l’image projetée plus nette pour la calibration.</li>
+        <li>Mode Mur&nbsp;: baissez la lumière <b>pendant la calibration</b> seulement, puis rallumez&nbsp;: dans le noir, la webcam ralentit et le trait prend du retard.</li>
       </ul>
     </div>
     <div class="box ok">
@@ -865,7 +865,7 @@ table.keys td.k { width: 1%; }
   <div class="side wide">
     <div class="box tip" style="margin-top:0">
       <h4><span class="emo">⚡</span> Fluidité</h4>
-      Le tableau suit la main jusqu’à 30 fois par seconde. Si le curseur est saccadé&nbsp;: branchez le portable sur le secteur (les PC ralentissent sur batterie), fermez les autres programmes (visioconférence, jeux) et essayez <b>Qualité vidéo → 480p</b>. Le réglage <b>Calcul de la main</b> montre le temps de calcul par image&nbsp;: en dessous de 30&nbsp;ms, tout va bien.
+      Le tableau suit la main jusqu’à 30 fois par seconde. Une webcam garde toujours un petit retard (environ 0,1 à 0,2&nbsp;s)&nbsp;; en Mode Mur, le bout du trait est dessiné un peu en avant du doigt pour le compenser. Pour réduire le retard, activez le mode <b>« Jeu »</b> ou <b>« faible latence »</b> du projecteur s’il en a un. Si le curseur est saccadé&nbsp;: branchez le portable sur le secteur (les PC ralentissent sur batterie), fermez les autres programmes (visioconférence, jeux) et essayez <b>Qualité vidéo → 480p</b>. Le réglage <b>Calcul de la main</b> montre le temps de calcul par image (en dessous de 30&nbsp;ms, tout va bien), les images par seconde de la webcam et le retard de la caméra au trait.
     </div>
     <figure style="margin-top:0"><img src="img/apercu-camera.jpg" alt="Aperçu caméra"><figcaption>L’aperçu caméra (<span class="nowrap">touche <kbd>V</kbd>)</span>, en haut à droite, montre d’un coup d’œil si la main est bien vue.</figcaption></figure>
   </div>
@@ -889,6 +889,7 @@ table.keys td.k { width: 1%; }
       <tr><td class="k">Le curseur tremble</td><td><b>Curseur → Très stable</b>, plus de lumière sur la main, webcam bien fixée.</td></tr>
       <tr><td class="k">Le curseur n’atteint pas les bords (Mode Air)</td><td>Choisissez une zone plus <b>petite</b>, ou <b>Définir avec la main</b> à l’endroit où vous êtes.</td></tr>
       <tr><td class="k">Rien ne s’écrit</td><td>Pincez franchement (pouce contre index)&nbsp;; en Mode Mur, tendez l’index, les autres doigts pliés. Vérifiez l’outil&nbsp;: la gomme ou le laser n’écrivent pas. Fermez la calculatrice ou un menu ouvert.</td></tr>
+      <tr><td class="k">Le trait est en retard sur le doigt</td><td>Allumez la salle ou éclairez la main (la webcam ralentit dans le noir)&nbsp;; mode <b>« Jeu »</b> du projecteur&nbsp;; branchez le portable sur le secteur. <b>Réglages → Calcul de la main</b> affiche le retard mesuré.</td></tr>
       <tr><td class="k">Un trait part tout seul</td><td>Ouvrez bien la main entre deux traits&nbsp;; une seule main dans l’image&nbsp;; évitez un fond couleur peau derrière la main.</td></tr>
       <tr><td class="k">Mode Mur&nbsp;: la main ne fait rien</td><td>Le statut dit « Calibration nécessaire »&nbsp;: cliquez <b>Calibrer maintenant</b> dans le bandeau jaune (à refaire si la webcam a changé). Tenez-vous sur le côté de l’image.</td></tr>
       <tr><td class="k">La calibration (Mode Mur) échoue</td><td>La webcam doit voir toute l’image, sans bouger, personne devant. Baissez la lumière, puis <b>Réessayer</b>&nbsp;; sinon <b>4 coins à la souris</b>.</td></tr>

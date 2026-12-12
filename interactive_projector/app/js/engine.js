@@ -43,6 +43,11 @@ export const DEFAULTS = {
   stroke: { minCutoff: 2.2, beta: 0.02, deadZone: 0 },
   strokeEndMs: 110, // the stroke ends where the hand was just before the fingers opened
   offsetFadeMs: 120, // Mode Air: the start offset of a stroke fades with this time constant
+  // Stroke-tip prediction: the camera, the processing and the projector are ~100-200 ms behind the
+  // finger. While writing, the end of the line is drawn ahead along the hand's motion (display
+  // only, never saved). Less on turns, none when the hand stops; at most predictMaxPx.
+  predictMs: 0,
+  predictMaxPx: 70,
 };
 
 // One-hand symbols of the calculator.
@@ -101,6 +106,7 @@ export class Engine {
     this.pointDown = false; // pen down by the index alone (pointWrites)
     this.pointFrames = 0;
     this.notPointFrames = 0;
+    this.pointSince = null; // time of the first frame of the current POINT run
     this.penBy = null; // 'pinch' | 'point' for the current stroke or press
     this.cursor = null;
     this.hover = new PointFilter(this.o.hover);
@@ -206,6 +212,7 @@ export class Engine {
     if (this.pinch && this.openFrames >= this.o.pinchOffFrames) this.pinch = false;
     // Mode Mur option: the index alone is the pen (seen from behind, a pinch is hard to see)
     if (this.pointWrites && this.mode === 'board' && m.pose === 'POINT') {
+      if (this.pointFrames === 0) this.pointSince = t;
       this.pointFrames++;
       this.notPointFrames = 0;
     } else {
@@ -264,8 +271,9 @@ export class Engine {
 
     const state = this.stroke ? 'draw' : this.press ? 'press' : paused ? 'pause' : progress !== null ? 'hold' : 'hover';
     this.state = state;
+    const tip = this.stroke ? this.predictTip() : null;
     return {
-      cursor: { x: this.cursor[0], y: this.cursor[1], visible: true, state, progress, holdAction, pose: this.pose, count: m.count },
+      cursor: { x: this.cursor[0], y: this.cursor[1], visible: true, state, progress, holdAction, pose: this.pose, count: m.count, tip },
       events: this.events,
       hands: visible,
       active,
@@ -313,18 +321,15 @@ export class Engine {
       this.events.push({ type: 'zonePinch', cam: this.lastCam, t });
       return;
     }
+    // index pen (Mode Mur): the writing began with the first POINT frame, a few frames ago.
+    // Start there and replay the path since, so the line is neither late nor shifted.
+    if (by === 'point') return this.pointStart(t, raw);
     // the cursor from just before the pinch (the pinch pulls the finger tip)
     const p0 = this.screenHist.at(t - this.o.freezeMs) || this.cursor;
     const target = this.hitTest(p0[0], p0[1]);
     this.hold = null;
     if (target) {
       this.events.push({ type: 'uiDown', target, x: p0[0], y: p0[1] });
-      if (by === 'point') {
-        // a finger on a projected button: click at once (the camera cannot see it leave the wall)
-        this.events.push({ type: 'uiClick', target, x: p0[0], y: p0[1] });
-        this.press = { target, t0: t, p0, done: true };
-        return;
-      }
       this.press = { target, t0: t, p0 };
       return;
     }
@@ -334,6 +339,34 @@ export class Engine {
     this.strokeRaw.clear();
     this.cursor = p0;
     this.events.push({ type: 'strokeStart', x: p0[0], y: p0[1], t });
+  }
+
+  pointStart(t, raw) {
+    const its = this.rawHist.items.filter((it) => it.t >= (this.pointSince ?? t));
+    const first = its.length ? its[0] : { t, p: raw };
+    const p0 = first.p;
+    const target = this.hitTest(p0[0], p0[1]);
+    this.hold = null;
+    if (target) {
+      // a finger on a projected button: click at once (the camera cannot see it leave the wall)
+      this.events.push({ type: 'uiDown', target, x: p0[0], y: p0[1] });
+      this.events.push({ type: 'uiClick', target, x: p0[0], y: p0[1] });
+      this.press = { target, t0: t, p0, done: true };
+      return;
+    }
+    if (this.mode !== 'board') return;
+    this.stroke = { p0, off: [0, 0], tLast: t };
+    this.strokeF.reset(p0, first.t);
+    this.strokeRaw.clear();
+    this.strokeRaw.push(first.t, p0);
+    this.events.push({ type: 'strokeStart', x: p0[0], y: p0[1], t: first.t });
+    let q = p0;
+    for (const it of its.slice(1)) {
+      q = this.strokeF.filter(it.p, it.t);
+      this.strokeRaw.push(it.t, it.p);
+      this.events.push({ type: 'strokeMove', x: q[0], y: q[1], t: it.t });
+    }
+    this.cursor = q;
   }
 
   pinchEnd(t) {
@@ -359,6 +392,35 @@ export class Engine {
       this.events.push({ type: ok ? 'uiClick' : 'uiCancel', target, x: p0[0], y: p0[1] });
       this.press = null;
     }
+  }
+
+  // Where the stroke will be in predictMs: the filtered cursor moved on by its recent velocity.
+  // The velocity is cut down when the hand turns (the two last 60 ms steps point different ways)
+  // or slows down, so a corner or a stop does not throw the line past the finger.
+  predictTip() {
+    const P = this.o.predictMs;
+    const it = this.screenHist.items;
+    if (!P || it.length < 3) return null;
+    const c = it[it.length - 1];
+    const back = (ms) => {
+      for (let i = it.length - 2; i >= 0; i--) if (c.t - it[i].t >= ms) return it[i];
+      return null;
+    };
+    const a = back(55);
+    const b = a && back(110 + (c.t - a.t - 55));
+    if (!a || !b || a.t <= b.t) return null;
+    const v1 = [(c.p[0] - a.p[0]) / (c.t - a.t), (c.p[1] - a.p[1]) / (c.t - a.t)];
+    const v0 = [(a.p[0] - b.p[0]) / (a.t - b.t), (a.p[1] - b.p[1]) / (a.t - b.t)];
+    const n1 = Math.hypot(v1[0], v1[1]);
+    const n0 = Math.hypot(v0[0], v0[1]);
+    if (n1 < 0.05) return [c.p[0], c.p[1]]; // < 50 px/s: still
+    const cos = n0 > 1e-6 ? (v1[0] * v0[0] + v1[1] * v0[1]) / (n1 * n0) : 1;
+    const turn = Math.min(1, Math.max(0, (cos - 0.2) / 0.7));
+    const slow = n0 > n1 ? n1 / n0 : 1;
+    let d = [v1[0] * P * turn * slow, v1[1] * P * turn * slow];
+    const len = Math.hypot(d[0], d[1]);
+    if (len > this.o.predictMaxPx) d = [(d[0] * this.o.predictMaxPx) / len, (d[1] * this.o.predictMaxPx) / len];
+    return [c.p[0] + d[0], c.p[1] + d[1]];
   }
 
   boardHolds(t, camSpeed) {

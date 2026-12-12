@@ -302,7 +302,9 @@ export class BoardView {
     this.liveDirty = true;
     const page = this.model.page;
     if (this.live && this.live.kind === 'stroke' && this.live.pts.length) {
-      drawObject(ctx, { type: 'stroke', tool: this.live.tool, color: this.live.color, width: this.live.width, pts: this.live.pts }, page.bg);
+      // the predicted end of the line (Mode Mur), drawn but never saved
+      const pts = this.liveTip ? this.live.pts.concat([this.liveTip]) : this.live.pts;
+      drawObject(ctx, { type: 'stroke', tool: this.live.tool, color: this.live.color, width: this.live.width, pts }, page.bg);
     } else if (this.live && this.live.kind === 'shape') {
       const c = this.live.color === 'ink' ? (isDark(page.bg) ? '#f8fafc' : '#111827') : this.live.color;
       drawShape(ctx, this.live.shape, this.live.a, this.live.b, c, this.live.width);
@@ -341,7 +343,13 @@ export class BoardView {
   }
 
   // ---------------------------------------------------------------- input (screen px)
+  // Predicted end of the stroke in progress (screen px), or null.
+  setTip(p) {
+    this.liveTip = p && this.live && this.live.kind === 'stroke' ? this.toBoard(p[0], p[1]) : null;
+  }
+
   begin(x, y, t = performance.now()) {
+    this.liveTip = null;
     const p = this.toBoard(x, y);
     const tool = this.tool;
     if (tool === 'pen' || tool === 'highlighter') {
@@ -375,6 +383,7 @@ export class BoardView {
   }
 
   end() {
+    this.liveTip = null;
     const a = this.active;
     this.active = null;
     if ((a === 'pen' || a === 'highlighter') && this.live) {

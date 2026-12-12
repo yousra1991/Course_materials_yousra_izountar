@@ -94,6 +94,7 @@ function setMapping() {
     const { fw, fh } = app;
     if (S.mode === 'wall') {
       engine.anchor = 'indexTip';
+      engine.o.predictMs = 60; // the line is drawn on the finger: draw its end a little ahead
       const w = S.wall;
       if (w && Math.abs(w.frame.w / w.frame.h - fw / fh) < 0.02) {
         const s = w.frame.w / fw; // a calibration made at another resolution still works
@@ -104,6 +105,7 @@ function setMapping() {
       } else tracker.setRegion(null);
     } else {
       engine.anchor = 'knuckles';
+      engine.o.predictMs = 0;
       app.zone = S.zoneSize === 'custom' && S.zone
         ? zoneFromRel(S.zone, fw, fh)
         : defaultZone(fw, fh, S.zoneSize === 'custom' ? 'medium' : S.zoneSize, innerWidth / innerHeight);
@@ -186,6 +188,7 @@ function processHands(t, hands) {
   app.lastOut = out;
   app.cursor = out.cursor;
   for (const ev of out.events) handleEvent(ev);
+  board.setTip(out.cursor && out.cursor.state === 'draw' && out.cursor.tip ? out.cursor.tip : null);
   updateHover(out.cursor);
   if (app.calcOpen) ui.renderCalcSee(out.calc, { handsVisible: out.hands.length > 0 });
   if (!$('#wheel').classList.contains('hidden')) wheelWatch(out.cursor, t);
@@ -228,11 +231,12 @@ function handleEvent(ev) {
   }
 }
 
-function onVideoFrame() {
+function onVideoFrame(md) {
   const t = performance.now();
   const det = tracker.detect(video, t);
   app.lastDet = det;
   processHands(t, det.hands);
+  cameraTiming(md, t);
   if (app.previewOpen) drawPreview();
   checkPerformance(det);
 }
@@ -242,12 +246,12 @@ function startLoop() {
   if (loopOn) return;
   loopOn = true;
   let lastTime = -1;
-  const step = () => {
+  const step = (now, md) => {
     if (!loopOn) return;
     schedule();
     if (!app.camOn || app.calibrating || !tracker.landmarker) return;
     try {
-      onVideoFrame();
+      onVideoFrame(md);
     } catch (e) {
       console.warn(e);
     }
@@ -264,6 +268,29 @@ function startLoop() {
     }
   };
   schedule();
+}
+
+// Webcam frame rate and delay (capture -> line drawn), from the video frame metadata when the
+// browser gives it. A webcam in a dark room slows to 15 images/s or less: the line lags.
+function cameraTiming(md, t) {
+  const c = app.camTiming || (app.camTiming = { t0: t, n0: md && md.presentedFrames, fps: 0, delay: 0 });
+  if (md && typeof md.captureTime === 'number' && md.captureTime > 0) {
+    const d = performance.now() - md.captureTime;
+    if (d > 0 && d < 2000) c.delay = c.delay ? c.delay * 0.9 + d * 0.1 : d;
+  }
+  if (t - c.t0 >= 1000) {
+    if (md && typeof md.presentedFrames === 'number' && typeof c.n0 === 'number') c.fps = ((md.presentedFrames - c.n0) * 1000) / (t - c.t0);
+    else c.fps = tracker.fps;
+    c.t0 = t;
+    c.n0 = md && md.presentedFrames;
+    c.seconds = (c.seconds || 0) + 1;
+    if (c.fps > 0 && c.fps < 20) c.slow = (c.slow || 0) + 1;
+    else c.slow = 0;
+    if (c.slow >= 4 && !app.darkWarned) {
+      app.darkWarned = true;
+      ui.toast(`La webcam ne donne que ${Math.round(c.fps)} images par seconde : le trait sera en retard. Éclairez la salle ou votre main (dans le noir, la webcam ralentit).`, { emo: '💡', ms: 9000 });
+    }
+  }
 }
 
 // GPU or CPU: some PCs have a slow graphics chip; keep the faster one.
@@ -329,6 +356,7 @@ async function startCam() {
   if (app.camOn) return true;
   if (app.starting) return false;
   app.starting = true;
+  app.camTiming = null;
   ui.setStatus({ dot: 'warn', text: 'Démarrage de la caméra…', mode: modeBadge() });
   showLoading('Démarrage de la caméra…');
   try {
@@ -419,12 +447,17 @@ async function togglePreview() {
   openPreview();
 }
 
+const delayText = () => {
+  const c = app.camTiming;
+  return c && c.delay ? ` · retard ≈ ${Math.round(c.delay)} ms` : '';
+};
+
 function drawPreview() {
   const det = app.lastDet || {};
   preview.draw(video, { hands: det.hands || [], window: det.window, zone: app.zone, quad: app.quad, activeId: engine.activeId, tracked: engine.tracked });
   if (app.frames % 10 === 0) {
     const d = tracker.delegate === 'GPU' ? 'Carte graphique' : 'Processeur';
-    $('#previewInfo').innerHTML = `<span>${d} · ${Math.round(tracker.ms)} ms · ${Math.round(tracker.fps)} i/s</span><span>${app.fw}×${app.fh}</span>`;
+    $('#previewInfo').innerHTML = `<span>${d} · ${Math.round(tracker.ms)} ms · ${Math.round(tracker.fps)} i/s${delayText()}</span><span>${app.fw}×${app.fh}</span>`;
   }
 }
 
@@ -936,7 +969,7 @@ function openSettings() {
 }
 
 function renderSettingsNow() {
-  ui.renderSettings(S, { cameras: app.cameras, cameraOn: app.camOn, delegate: tracker.delegate, ms: tracker.ms, fps: tracker.fps });
+  ui.renderSettings(S, { cameras: app.cameras, cameraOn: app.camOn, delegate: tracker.delegate, ms: tracker.ms, fps: tracker.fps, camFps: app.camTiming && app.camTiming.fps, delay: app.camTiming && app.camTiming.delay });
 }
 
 async function changeSetting(key, raw) {
@@ -1283,7 +1316,9 @@ function renderLoop(now) {
   board.renderLive(now);
   const sz = board.size;
   const s = board.view ? board.view.s : 1;
-  cursorView.draw(app.cursor, {
+  const c = app.cursor;
+  // while writing, the ring sits on the predicted end of the line
+  cursorView.draw(c && c.state === 'draw' && c.tip ? { ...c, x: c.tip[0], y: c.tip[1] } : c, {
     tool: board.tool,
     color: board.displayColor(),
     penPx: (board.tool === 'highlighter' ? sz.highlighter : sz.pen) * s,

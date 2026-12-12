@@ -213,7 +213,8 @@ export function renderSettings(s, info) {
   const wall = s.wall
     ? `Calibré le ${new Date(s.wall.date).toLocaleDateString('fr-FR')} — précision ≈ ${Math.max(1, Math.round(s.wall.rms * innerWidth))} px (${s.wall.used} points)`
     : 'Pas encore calibré : sans calibration, la main est ignorée.';
-  const engine = info.delegate ? `${info.delegate === 'GPU' ? 'carte graphique' : 'processeur'} · ${Math.round(info.ms)} ms par image · ${Math.round(info.fps)} images/s` : 'non démarré';
+  const timing = (info.camFps ? ` · webcam ${Math.round(info.camFps)} images/s` : '') + (info.delay ? ` · retard caméra → trait ≈ ${Math.round(info.delay)} ms` : '');
+  const engine = info.delegate ? `${info.delegate === 'GPU' ? 'carte graphique' : 'processeur'} · ${Math.round(info.ms)} ms par image · ${Math.round(info.fps)} images/s${timing}` : 'non démarré';
   $('#settingsBody').innerHTML = `
     <div class="set"><label>Mode</label>${seg('mode', s.mode, [['air', '🖐️ Mode Air'], ['wall', '🧱 Mode Mur'], ['mouse', '🖱️ Sans caméra']])}
       <div class="hint">Air : la webcam vous regarde, vous écrivez dans l’air. Mur : la webcam regarde l’image projetée.</div></div>

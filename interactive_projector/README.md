@@ -33,7 +33,7 @@ address: the board is saved per browser and per address. No camera frame is stor
 |---|---|
 | any pose | move the cursor (Mode Air: middle of the hand; Mode Mur: index fingertip) |
 | 🤏 pinch | write with the current tool; a short pinch on a button clicks it |
-| ☝️ index alone (Mode Mur, setting *Écrire avec → Index*, default) | writes; OPEN hand lifts the pen; pointing at a button clicks it once |
+| ☝️ index alone (Mode Mur, setting *Écrire avec → Index*, default) | writes; OPEN hand lifts the pen; pointing at a button clicks it once. The end of the line is drawn ~60 ms ahead of the camera to hide its delay |
 | ✊ fist | pause: reposition the hand without moving the cursor |
 | 👎 held 0.8 s | undo (repeats every 0.65 s while held) |
 | 👍 held 0.8 s | redo |

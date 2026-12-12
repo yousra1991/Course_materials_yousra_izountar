@@ -103,6 +103,12 @@ and a row in the manual (`docs/manuel/manuel.html`, chapters 6–7) followed by 
    itself moves the finger); the stroke ends where the hand was 110 ms before the fingers opened;
    in Mode Air the start offset fades in 120 ms.
 6. **Lost-hand grace** 350 ms: a missing frame does not break a stroke.
+6b. **Latency (Mode Mur)**: the index pen starts its line at the first POINT frame and replays the
+   path since (no back-dated offset: a line started while moving is not shifted). `predictMs` 60:
+   the live end of the line and the ring are drawn ahead along the motion (cut on turns and
+   slow-downs, capped at `predictMaxPx` 70, never saved). `cameraTiming()` reads the video-frame
+   metadata (`captureTime`, `presentedFrames`): webcam fps and capture → line delay are shown in
+   Settings and the preview; below 20 fps for 4 s a toast says to light the room.
 7. **Mode Mur**: without a usable calibration (none, or the camera aspect changed) the engine is
    disabled and `wallBanner()` shows a yellow banner with **Calibrer maintenant**. Homography with outlier rejection, the RMS error is shown in px ("précision ≈");
    recalibrate when the camera or the projector moves; the preview draws the screen quad (violet).
