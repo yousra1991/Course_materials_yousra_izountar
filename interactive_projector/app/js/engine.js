@@ -10,6 +10,8 @@
 //   held poses (ring fills) .. 👎 undo, 👍 redo, ✌️ eraser <-> pen, 3 fingers colours, 🤙 calculator
 // Calculator mode
 //   fingers 0-9 (one or two hands, held) type a digit; 👍 + 👎 − 🤘 × 🤙 ÷ 👌 =; both hands open C
+// Zone mode (Mode Air setup)
+//   each pinch reports the hand position in the camera picture (event zonePinch)
 
 import { analyze, d2 } from './hands.js';
 import { PointFilter, History } from './filters.js';
@@ -196,11 +198,12 @@ export class Engine {
 
     // cursor
     const a = this.anchorPoint(m);
+    this.lastCam = a;
     const raw = this.map(a);
     this.rawHist.push(t, raw);
     this.camHist.push(t, m.palm);
     const camSpeed = this.camHist.speed(200) / Math.max(1, m.size2); // hand sizes per second
-    const paused = this.mode === 'board' && this.pose === 'FIST' && !this.stroke && !this.press;
+    const paused = this.mode !== 'calc' && this.pose === 'FIST' && !this.stroke && !this.press;
 
     if (!paused) {
       if (this.stroke) {
@@ -234,7 +237,7 @@ export class Engine {
     if (this.mode === 'board') {
       ({ progress, holdAction } = this.boardHolds(t, camSpeed));
       this.swipes(t);
-    } else {
+    } else if (this.mode === 'calc') {
       ({ progress, holdAction } = this.calcSymbols(t, visible.filter((h) => !h.lost).map((h) => h.m)));
     }
 
@@ -281,6 +284,11 @@ export class Engine {
   }
 
   pinchStart(t, raw) {
+    // zone mode (Mode Air setup): a pinch only reports where the hand is in the camera picture
+    if (this.mode === 'zone') {
+      this.events.push({ type: 'zonePinch', cam: this.lastCam, t });
+      return;
+    }
     // the cursor from just before the pinch (the pinch pulls the finger tip)
     const p0 = this.screenHist.at(t - this.o.freezeMs) || this.cursor;
     const target = this.hitTest(p0[0], p0[1]);

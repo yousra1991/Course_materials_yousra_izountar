@@ -1,0 +1,1345 @@
+// main.js — Hand Board: wires the board, the webcam, the hand tracker and the gesture engine.
+//
+//   webcam frame -> Tracker (MediaPipe, smart crop) -> hands in camera px
+//   -> Engine (poses, pinch, holds, calculator symbols) -> cursor + events
+//   -> board strokes, button clicks, actions, calculator keys
+//
+// URL options (tests and launchers): ?test=1 (test hook, no welcome, fresh board),
+// &mode=air|wall|mouse, &delegate=CPU|GPU, &fresh=1 (do not reopen the saved board),
+// &keep=1 (tests: save and reopen the board as usual), &camera=1 (tests: start the webcam).
+
+import { BoardModel, H, makeText, newPage } from './boardmodel.js';
+import { BoardView } from './board.js';
+import { Engine } from './engine.js';
+import { PointFilter } from './filters.js';
+import { Calculator, OPS, EQUALS_COLOR } from './calc.js';
+import { Tracker, startCamera, stopCamera, listCameras, cameraError } from './tracker.js';
+import {
+  defaultZone, airMapper, wallMapper, screenQuad, quadRegion, autoCalibrateWall,
+  zoneFromCorners, zoneToRel, zoneFromRel,
+} from './calibration.js';
+import { homography, mul3, isConvexQuad } from './homography.js';
+import { loadSettings, saveSettings, DEFAULT_SETTINGS, loadDoc, AutoSave, pruneImages, imageIds } from './store.js';
+import { play, setSound, unlockOnFirstGesture } from './sound.js';
+import { ImageCache, importFile, exportPNG, exportPDF } from './files.js';
+import * as ui from './ui.js';
+
+const { $, $$ } = ui;
+const params = new URLSearchParams(location.search);
+const TEST = params.has('test');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+// cursor smoothing presets (One-Euro filter on screen pixels)
+const SMOOTHING = {
+  fast: { minCutoff: 1.6, beta: 0.012, deadZone: 0.8 },
+  normal: { minCutoff: 1.1, beta: 0.008, deadZone: 1.2 },
+  steady: { minCutoff: 0.7, beta: 0.006, deadZone: 2.0 },
+};
+
+// ------------------------------------------------------------------ state
+const S = loadSettings();
+if (params.get('mode')) S.mode = params.get('mode');
+if (params.get('delegate')) S.delegate = params.get('delegate');
+setSound(S.sound && !TEST);
+
+const model = new BoardModel();
+const board = new BoardView(model, { board: $('#board'), bg: $('#bgCanvas'), ink: $('#inkCanvas'), live: $('#liveCanvas') });
+const cache = new ImageCache(board);
+const engine = new Engine({ hover: SMOOTHING[S.smoothing] || SMOOTHING.normal });
+const calc = new Calculator();
+const tracker = new Tracker();
+const video = $('#video');
+const cursorView = new ui.CursorView($('#cursor'));
+const preview = new ui.PreviewView($('#previewCanvas'));
+const autosave = new AutoSave(model);
+if (TEST && !params.has('keep')) autosave.enabled = false;
+
+const app = {
+  camOn: false,
+  starting: false,
+  calibrating: false,
+  fw: 0,
+  fh: 0,
+  zone: null, // Mode Air writing zone (camera px)
+  quad: null, // Mode Mur projected screen (camera px)
+  mapper: null,
+  calcOpen: false,
+  previewOpen: false,
+  cursor: null,
+  lastOut: null,
+  lastDet: null,
+  hoverEl: null,
+  pressEl: null,
+  zoneSetup: null,
+  lastDrawTool: 'pen',
+  frames: 0,
+  perf: [],
+  perfChecked: false,
+  handHintShown: false,
+  statusAt: 0,
+  cameras: [],
+  newAsked: 0,
+  handClick: false,
+  wheelFar: 0,
+};
+
+// ------------------------------------------------------------------ mapping camera -> screen
+function setMapping() {
+  engine.screen = { w: innerWidth, h: innerHeight };
+  app.zone = null;
+  app.quad = null;
+  app.mapper = null;
+  if (app.camOn && app.fw) {
+    const { fw, fh } = app;
+    if (S.mode === 'wall') {
+      engine.anchor = 'indexTip';
+      const w = S.wall;
+      if (w && Math.abs(w.frame.w / w.frame.h - fw / fh) < 0.02) {
+        const s = w.frame.w / fw; // a calibration made at another resolution still works
+        const Hm = Math.abs(s - 1) < 1e-9 ? w.H : mul3(w.H, [[s, 0, 0], [0, s, 0], [0, 0, 1]]);
+        app.mapper = wallMapper(Hm);
+        app.quad = screenQuad(Hm);
+        tracker.setRegion(app.quad ? quadRegion(app.quad, fw, fh) : null);
+      } else tracker.setRegion(null);
+    } else {
+      engine.anchor = 'knuckles';
+      app.zone = S.zoneSize === 'custom' && S.zone
+        ? zoneFromRel(S.zone, fw, fh)
+        : defaultZone(fw, fh, S.zoneSize === 'custom' ? 'medium' : S.zoneSize, innerWidth / innerHeight);
+      app.mapper = airMapper(app.zone, S.mirror);
+      tracker.setRegion(null);
+    }
+  }
+  const m = app.mapper;
+  engine.enabled = !!m;
+  engine.map = (p) => {
+    if (!m) return [p[0], p[1]];
+    const uv = m(p);
+    return [clamp(uv[0], -0.02, 1.02) * innerWidth, clamp(uv[1], -0.02, 1.02) * innerHeight];
+  };
+  $('#preview').classList.toggle('mirror', S.mode !== 'wall' && S.mirror);
+}
+
+function applySmoothing() {
+  engine.o.hover = { ...engine.o.hover, ...(SMOOTHING[S.smoothing] || SMOOTHING.normal) };
+  engine.hover = new PointFilter(engine.o.hover);
+}
+
+// ------------------------------------------------------------------ what the hand points at
+// Returns the button under (x, y), another interface element (no stroke there), or null (board).
+function hitTarget(x, y) {
+  if (x < 0 || y < 0 || x > innerWidth - 1 || y > innerHeight - 1) return null;
+  const el = document.elementFromPoint(x, y);
+  if (!el || el === document.body || el === document.documentElement || el.id === 'stage') return null;
+  if (el.closest('#board')) return null;
+  const btn = el.closest('button, [data-hand]');
+  if (btn && !btn.disabled) return btn;
+  return el;
+}
+engine.hitTest = hitTarget;
+
+function activate(el) {
+  if (!el || !el.isConnected) return;
+  if (el.classList.contains('modal')) {
+    if (el.id !== 'welcome') ui.closeModal(el.id);
+    return;
+  }
+  const btn = el.closest('button, [data-hand]');
+  if (!btn || btn.disabled) return;
+  if (!btn.closest('.flyout') && !btn.matches('[data-action="backgrounds"], [data-action="file"], #shapeBtn')) ui.closeFlyouts();
+  if (!btn.closest('#calcKeys')) play('click');
+  app.handClick = true;
+  try {
+    btn.click();
+  } finally {
+    app.handClick = false;
+  }
+}
+
+function updateHover(c) {
+  let el = null;
+  if (c && c.visible && c.state !== 'draw') {
+    const t = hitTarget(c.x, c.y);
+    el = t && t.closest ? t.closest('button, [data-hand]') : null;
+    if (el && el.disabled) el = null;
+  }
+  if (el !== app.hoverEl) {
+    if (app.hoverEl) app.hoverEl.classList.remove('hand-hover');
+    if (el) el.classList.add('hand-hover');
+    app.hoverEl = el;
+  }
+}
+
+function setPress(el) {
+  const btn = el && el.closest ? el.closest('button') : null;
+  if (app.pressEl && app.pressEl !== btn) app.pressEl.classList.remove('hand-press');
+  if (btn) btn.classList.add('hand-press');
+  app.pressEl = btn;
+}
+
+// ------------------------------------------------------------------ one camera frame
+function processHands(t, hands) {
+  const out = engine.update(t, hands);
+  app.lastOut = out;
+  app.cursor = out.cursor;
+  for (const ev of out.events) handleEvent(ev);
+  updateHover(out.cursor);
+  if (app.calcOpen) ui.renderCalcSee(out.calc, { handsVisible: out.hands.length > 0 });
+  if (!$('#wheel').classList.contains('hidden')) wheelWatch(out.cursor, t);
+  updateStatus(out, t);
+  return out;
+}
+
+function handleEvent(ev) {
+  switch (ev.type) {
+    case 'strokeStart':
+      ui.closeFlyouts();
+      board.begin(ev.x, ev.y, ev.t);
+      break;
+    case 'strokeMove':
+      board.move(ev.x, ev.y, ev.t);
+      break;
+    case 'strokeEnd':
+      board.end();
+      break;
+    case 'uiDown':
+      setPress(ev.target);
+      break;
+    case 'uiClick':
+      setPress(null);
+      activate(ev.target);
+      break;
+    case 'uiCancel':
+      setPress(null);
+      break;
+    case 'action':
+      doAction(ev.name, { gesture: true, repeat: !!ev.repeat });
+      break;
+    case 'calc':
+      calcKey(ev.key);
+      break;
+    case 'zonePinch':
+      zonePinch(ev.cam);
+      break;
+    default:
+  }
+}
+
+function onVideoFrame() {
+  const t = performance.now();
+  const det = tracker.detect(video, t);
+  app.lastDet = det;
+  processHands(t, det.hands);
+  if (app.previewOpen) drawPreview();
+  checkPerformance(det);
+}
+
+let loopOn = false;
+function startLoop() {
+  if (loopOn) return;
+  loopOn = true;
+  let lastTime = -1;
+  const step = () => {
+    if (!loopOn) return;
+    schedule();
+    if (!app.camOn || app.calibrating || !tracker.landmarker) return;
+    try {
+      onVideoFrame();
+    } catch (e) {
+      console.warn(e);
+    }
+  };
+  const schedule = () => {
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
+    else {
+      requestAnimationFrame(() => {
+        if (video.currentTime !== lastTime) {
+          lastTime = video.currentTime;
+          step();
+        } else schedule();
+      });
+    }
+  };
+  schedule();
+}
+
+// GPU or CPU: some PCs have a slow graphics chip; keep the faster one.
+function checkPerformance(det) {
+  app.frames++;
+  if (!app.perfChecked && app.frames > 5 && app.frames <= 30) app.perf.push(det.ms);
+  if (!app.perfChecked && app.frames === 30) {
+    app.perfChecked = true;
+    const s = app.perf.slice().sort((a, b) => a - b);
+    const med = s[s.length >> 1] || 0;
+    if (tracker.delegate === 'GPU' && S.delegate === 'auto' && med > 45) {
+      tracker.fallbackToCpu().then((ok) => {
+        if (ok) ui.toast('Suivi de la main sur le processeur (plus rapide sur ce PC)', { emo: '⚙️' });
+      });
+    }
+  }
+  if (app.frames % 450 === 0 && tracker.fps > 0 && tracker.fps < 12 && !app.slowWarned) {
+    app.slowWarned = true;
+    ui.toast('Le suivi est lent sur ce PC : Réglages → Qualité vidéo 480p, et fermez les autres applications.', { emo: '🐢', ms: 8000 });
+  }
+}
+
+// ------------------------------------------------------------------ status chip
+const modeBadge = () => (app.calcOpen ? 'Calcul' : S.mode === 'air' ? 'Air' : S.mode === 'wall' ? 'Mur' : 'Souris');
+
+function updateStatus(out, t) {
+  if (t - app.statusAt < 150) return;
+  app.statusAt = t;
+  const n = out.hands.length;
+  if (S.mode === 'wall' && !app.mapper) {
+    ui.setStatus({ dot: 'warn', text: 'Calibration nécessaire', pose: null, mode: modeBadge() });
+    return;
+  }
+  if (!n) {
+    ui.setStatus({ dot: 'on', text: app.zoneSetup ? 'Montrez la main pour définir la zone' : 'Montrez la main ✋', pose: null, mode: modeBadge() });
+    return;
+  }
+  const m = out.active ? out.active.m : null;
+  let text = app.calcOpen ? (n > 1 ? '2 mains' : '1 main') : 'Main détectée';
+  let dot = 'hand';
+  if (m && m.size2 < 26) {
+    text = 'Main trop petite : approchez-vous';
+    dot = 'warn';
+  }
+  ui.setStatus({ dot, text, pose: out.cursor && out.cursor.pose, mode: modeBadge() });
+  if (!app.handHintShown && !TEST) {
+    app.handHintShown = true;
+    ui.toast('Main détectée — pincez le pouce et l’index pour écrire', { emo: '🤏', ms: 3500 });
+  }
+}
+
+// ------------------------------------------------------------------ camera
+function showLoading(text) {
+  $('#loadingText').textContent = text;
+  $('#loading').classList.remove('hidden');
+}
+function hideLoading() {
+  $('#loading').classList.add('hidden');
+}
+
+async function startCam() {
+  if (app.camOn) return true;
+  if (app.starting) return false;
+  app.starting = true;
+  ui.setStatus({ dot: 'warn', text: 'Démarrage de la caméra…', mode: modeBadge() });
+  showLoading('Démarrage de la caméra…');
+  try {
+    await startCamera(video, { deviceId: S.cameraId, height: S.resolution });
+    app.fw = video.videoWidth;
+    app.fh = video.videoHeight;
+    if (!tracker.landmarker) await tracker.init(S.delegate === 'auto' ? 'auto' : S.delegate, showLoading);
+    app.camOn = true;
+    setMapping();
+    engine.reset();
+    startLoop();
+    ui.setStatus({ dot: 'on', text: 'Montrez la main ✋', mode: modeBadge() });
+    listCameras().then((c) => (app.cameras = c));
+    return true;
+  } catch (e) {
+    console.warn(e);
+    stopCamera(video);
+    app.camOn = false;
+    const msg = e && e.name && /Error$/.test(e.name) && e.name !== 'Error' ? cameraError(e) : 'Le suivi de la main n’a pas pu démarrer : ' + ((e && e.message) || e);
+    ui.toast(msg, { emo: '📷', kind: 'bad', ms: 10000 });
+    ui.setStatus({ dot: 'off', text: 'Caméra éteinte', pose: null, mode: modeBadge() });
+    return false;
+  } finally {
+    hideLoading();
+    app.starting = false;
+  }
+}
+
+function stopCam() {
+  loopOn = false;
+  stopCamera(video);
+  app.camOn = false;
+  engine.reset();
+  app.cursor = null;
+  updateHover(null);
+  setMapping();
+  closePreview();
+  ui.setStatus({ dot: 'off', text: 'Caméra éteinte', pose: null, mode: modeBadge() });
+}
+
+async function restartCam() {
+  if (!app.camOn) return startCam();
+  stopCam();
+  return startCam();
+}
+
+async function restartTracker() {
+  if (tracker.landmarker) {
+    tracker.landmarker.close();
+    tracker.landmarker = null;
+  }
+  if (!app.camOn) return;
+  showLoading('Redémarrage du suivi de la main…');
+  try {
+    await tracker.init(S.delegate === 'auto' ? 'auto' : S.delegate, showLoading);
+    app.frames = 0;
+    app.perf = [];
+    app.perfChecked = false;
+  } catch (e) {
+    ui.toast('Le suivi de la main n’a pas pu redémarrer : ' + e.message, { kind: 'bad', emo: '⚠️' });
+  } finally {
+    hideLoading();
+  }
+}
+
+// ------------------------------------------------------------------ preview
+function openPreview() {
+  app.previewOpen = true;
+  $('#preview').classList.remove('hidden');
+  refreshUI();
+}
+function closePreview() {
+  app.previewOpen = false;
+  $('#preview').classList.add('hidden');
+  refreshUI();
+}
+async function togglePreview() {
+  if (app.previewOpen) {
+    closePreview();
+    return;
+  }
+  if (!app.camOn && S.mode === 'mouse') {
+    ui.toast('Choisissez d’abord le Mode Air ou le Mode Mur (Réglages)', { emo: '📷' });
+    openSettings();
+    return;
+  }
+  if (!app.camOn && !(await startCam())) return;
+  openPreview();
+}
+
+function drawPreview() {
+  const det = app.lastDet || {};
+  preview.draw(video, { hands: det.hands || [], window: det.window, zone: app.zone, quad: app.quad, activeId: engine.activeId, tracked: engine.tracked });
+  if (app.frames % 10 === 0) {
+    const d = tracker.delegate === 'GPU' ? 'Carte graphique' : 'Processeur';
+    $('#previewInfo').innerHTML = `<span>${d} · ${Math.round(tracker.ms)} ms · ${Math.round(tracker.fps)} i/s</span><span>${app.fw}×${app.fh}</span>`;
+  }
+}
+
+// ------------------------------------------------------------------ tools, colours, pages
+function setTool(tool) {
+  if (tool !== 'eraser') app.lastDrawTool = tool;
+  board.tool = tool;
+  ui.updateToolbar(board);
+}
+
+function setColor(i) {
+  board.colorIndex = i;
+  if (board.tool === 'eraser' || board.tool === 'laser') setTool(app.lastDrawTool === 'laser' ? 'pen' : app.lastDrawTool);
+  ui.updateToolbar(board);
+}
+
+function nextPage() {
+  if (model.current < model.pages.length - 1) {
+    model.next();
+    ui.toast(`Page ${model.current + 1} / ${model.pages.length}`, { emo: '📄', key: 'page', ms: 1100 });
+  } else {
+    model.addPage();
+    ui.toast(`Nouvelle page ${model.current + 1}`, { emo: '📄', key: 'page', ms: 1300 });
+  }
+  play('page');
+}
+
+function prevPage() {
+  if (model.prev()) {
+    play('page');
+    ui.toast(`Page ${model.current + 1} / ${model.pages.length}`, { emo: '📄', key: 'page', ms: 1100 });
+  } else ui.toast('Vous êtes sur la première page', { emo: '📄', key: 'page', ms: 1300 });
+}
+
+let refreshQueued = false;
+function refreshUI() {
+  if (refreshQueued) return;
+  refreshQueued = true;
+  queueMicrotask(() => {
+    refreshQueued = false;
+    ui.updateBar(model, { calcOpen: app.calcOpen, previewOpen: app.previewOpen });
+    ui.updateToolbar(board);
+  });
+}
+
+function doAction(name, { gesture = false, repeat = false } = {}) {
+  // a hand gesture never acts on the board behind an open window
+  if (gesture && ui.anyModalOpen()) return;
+  switch (name) {
+    case 'undo':
+      if (model.undo()) {
+        play('undo');
+        if (gesture) ui.toast('Annulé', { emo: '👎', key: 'undo', ms: 900 });
+      } else if (!repeat) ui.toast('Rien à annuler', { emo: '👎', key: 'undo', ms: 1200 });
+      break;
+    case 'redo':
+      if (model.redo()) {
+        play('redo');
+        if (gesture) ui.toast('Rétabli', { emo: '👍', key: 'undo', ms: 900 });
+      } else if (!repeat) ui.toast('Rien à rétablir', { emo: '👍', key: 'undo', ms: 1200 });
+      break;
+    case 'toggleEraser':
+      setTool(board.tool === 'eraser' ? app.lastDrawTool : 'eraser');
+      play('done');
+      ui.toast(board.tool === 'eraser' ? 'Gomme : pincez pour effacer' : 'Stylo', { emo: board.tool === 'eraser' ? '🧽' : '✏️', key: 'tool', ms: 1400 });
+      break;
+    case 'colorWheel':
+      openWheel();
+      play('done');
+      break;
+    case 'calculator':
+      toggleCalc();
+      break;
+    case 'nextPage':
+      nextPage();
+      break;
+    case 'prevPage':
+      prevPage();
+      break;
+    case 'addPage':
+      model.addPage();
+      play('page');
+      ui.toast(`Nouvelle page ${model.current + 1}`, { emo: '📄', key: 'page', ms: 1300 });
+      break;
+    case 'clearPage':
+      if (model.clearPage()) ui.toast('Page effacée — 👎 ou Ctrl+Z pour annuler', { emo: '🧹', ms: 2800 });
+      break;
+    case 'backgrounds':
+      ui.toggleFlyout($('#bgMenu'), $('[data-action="backgrounds"]'));
+      break;
+    case 'file':
+      ui.toggleFlyout($('#fileMenu'), $('[data-action="file"]'));
+      break;
+    case 'camera':
+      togglePreview();
+      break;
+    case 'help':
+      openHelp();
+      break;
+    case 'settings':
+      openSettings();
+      break;
+    case 'fullscreen':
+      toggleFullscreen();
+      break;
+    default:
+  }
+  refreshUI();
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+  const p = document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject();
+  p.catch(() => ui.toast('Appuyez sur la touche F11 (ou F) pour le plein écran', { emo: '🖥️', ms: 3500 }));
+}
+
+// ------------------------------------------------------------------ colour wheel
+function openWheel() {
+  const c = app.cursor && app.cursor.visible ? app.cursor : { x: innerWidth / 2, y: innerHeight / 2 };
+  ui.openWheel(c.x, c.y, board, (i) => {
+    setColor(i);
+    play('done');
+    ui.toast('Couleur choisie', { emo: '🎨', key: 'tool', ms: 1000 });
+  });
+  app.wheelFar = 0;
+}
+
+// The wheel closes when the hand goes far away from it, or after 12 s.
+function wheelWatch(c, t) {
+  const w = $('#wheel');
+  if (performance.now() - w._opened > 12000) {
+    ui.closeWheel();
+    return;
+  }
+  if (!c || !c.visible) return;
+  const d = Math.hypot(c.x - w._center[0], c.y - w._center[1]);
+  if (d > 240) {
+    if (!app.wheelFar) app.wheelFar = t;
+    else if (t - app.wheelFar > 700) ui.closeWheel();
+  } else app.wheelFar = 0;
+}
+
+// ------------------------------------------------------------------ calculator
+function openCalc() {
+  if (app.calcOpen) return;
+  app.calcOpen = true;
+  ui.closeFlyouts();
+  $('#calc').classList.remove('hidden');
+  if (!app.zoneSetup) engine.setMode('calc');
+  tracker.setNumHands(2).catch(() => {});
+  ui.renderCalc(calc);
+  ui.renderCalcSee(null, { handsVisible: !!(app.lastOut && app.lastOut.hands.length) });
+  play('done');
+  refreshUI();
+}
+
+function closeCalc() {
+  if (!app.calcOpen) return;
+  app.calcOpen = false;
+  $('#calc').classList.add('hidden');
+  if (!app.zoneSetup) engine.setMode('board');
+  tracker.setNumHands(1).catch(() => {});
+  refreshUI();
+}
+
+function toggleCalc() {
+  if (app.calcOpen) closeCalc();
+  else openCalc();
+}
+
+function calcKey(key) {
+  const changed = calc.input(key);
+  ui.flashKey(key);
+  if (calc.error) play('error');
+  else if (key === '=') play(changed ? 'equals' : 'click');
+  else if (key === 'C') play('clear');
+  else if (/^[0-9]$/.test(key)) play('digit', Number(key));
+  else if (OPS[key]) play('op');
+  else play('click');
+  ui.renderCalc(calc);
+}
+
+// Writes the calculation on the board, in colour: numbers in ink, signs in their colour.
+function writeCalcToBoard() {
+  let tokens = calc.tokens;
+  let result = null;
+  if (calc.done && calc.result) result = calc.result.text;
+  else if (!tokens.length && calc.history.length) {
+    tokens = calc.history[0].tokens;
+    result = calc.history[0].text;
+  } else {
+    const p = calc.preview();
+    if (p !== null) result = p;
+  }
+  if (!tokens.length) {
+    ui.toast('Rien à écrire : faites d’abord un calcul', { emo: '🧮' });
+    return;
+  }
+  const runs = tokens.map((t) => (t.type === 'op' ? { text: ` ${t.op} `, color: OPS[t.op].color } : { text: t.text, color: 'ink' }));
+  if (result !== null) runs.push({ text: ' = ', color: EQUALS_COLOR }, { text: result, color: EQUALS_COLOR });
+  const size = 64;
+  const ys = model.page.objects.filter((o) => o.calc).map((o) => o.y);
+  let y = ys.length ? Math.max(...ys) + size * 1.45 : 120;
+  if (y > H - 30) {
+    model.addPage();
+    y = 120;
+  }
+  const x = model.page.bg.type === 'seyes' ? 190 : 70;
+  model.add({ ...makeText(x, y, runs, { size }), calc: true });
+  play('done');
+  ui.toast('Calcul écrit au tableau', { emo: '📝', kind: 'good' });
+}
+
+// ------------------------------------------------------------------ Mode Air: writing zone set by hand
+function banner(text, cancel = false) {
+  const b = $('#banner');
+  if (!text) {
+    b.classList.add('hidden');
+    return;
+  }
+  $('#bannerText').textContent = text;
+  $('#bannerCancel').classList.toggle('hidden', !cancel);
+  b.classList.remove('hidden');
+}
+
+async function startZoneSetup() {
+  if (S.mode !== 'air') {
+    S.mode = 'air';
+    saveSettings(S);
+  }
+  if (!app.camOn && !(await startCam())) return;
+  setMapping();
+  app.zoneSetup = { pts: [], t0: performance.now() };
+  engine.setMode('zone');
+  openPreview();
+  banner('✋ Mettez la main en HAUT À GAUCHE de la zone où vous voulez écrire, puis pincez (pouce + index).', true);
+}
+
+function zonePinch(cam) {
+  const z = app.zoneSetup;
+  if (!z || !cam) return;
+  z.pts.push(cam);
+  play('tick');
+  if (z.pts.length === 1) {
+    banner('👍 Maintenant en BAS À DROITE de la zone, puis pincez.', true);
+    return;
+  }
+  const zone = zoneFromCorners(z.pts[0], z.pts[1], app.fw, app.fh, innerWidth / innerHeight);
+  if (!zone) {
+    z.pts = [];
+    play('error');
+    banner('Zone trop petite : recommencez en écartant plus les mains. HAUT À GAUCHE, puis pincez.', true);
+    return;
+  }
+  S.zone = zoneToRel(zone, app.fw, app.fh);
+  S.zoneSize = 'custom';
+  saveSettings(S);
+  endZoneSetup();
+  setMapping();
+  play('equals');
+  ui.toast('Zone d’écriture enregistrée', { emo: '✅', kind: 'good', ms: 3000 });
+}
+
+function endZoneSetup() {
+  if (!app.zoneSetup) return;
+  app.zoneSetup = null;
+  engine.setMode(app.calcOpen ? 'calc' : 'board');
+  banner(null);
+}
+
+// ------------------------------------------------------------------ Mode Mur: calibration
+const CALIB_REASONS = {
+  'pas assez de points': 'la webcam n’a pas vu assez de points',
+  'calcul impossible': 'les points vus ne vont pas ensemble',
+  'image projetée mal vue': 'l’image projetée est mal vue',
+  'points imprécis': 'les points vus sont imprécis',
+};
+
+function closeAllModals() {
+  for (const m of $$('.modal')) m.classList.add('hidden');
+  ui.closeFlyouts();
+  ui.closeWheel();
+}
+
+async function prepareWall() {
+  if (S.mode !== 'wall') {
+    S.mode = 'wall';
+    saveSettings(S);
+  }
+  if (!app.camOn && !(await startCam())) return false;
+  closeAllModals();
+  setMapping();
+  return true;
+}
+
+async function calibrateWall() {
+  if (!(await prepareWall())) return;
+  const el = $('#calib');
+  el.classList.remove('hidden');
+  $('#calibButtons').innerHTML = '';
+  $('#calibMsg').textContent = '';
+  app.calibrating = true;
+  engine.reset();
+  app.cursor = null;
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    try {
+      await document.documentElement.requestFullscreen();
+      await wait(600);
+    } catch {
+      /* not from a real click: the window size is used as it is */
+    }
+  }
+  let res;
+  try {
+    res = await autoCalibrateWall(video, { canvas: $('#calibCanvas'), say: (t) => ($('#calibMsg').textContent = t) });
+  } catch (e) {
+    res = { ok: false, reason: (e && e.message) || String(e), pairs: [] };
+  }
+  app.calibrating = false;
+  if (res.ok) {
+    S.wall = { H: res.H, quad: res.quad, frame: res.frame, rms: res.rms, used: res.used, date: Date.now() };
+    saveSettings(S);
+    setMapping();
+    el.classList.add('hidden');
+    play('equals');
+    ui.toast(`Calibration réussie — précision ≈ ${Math.max(1, Math.round(res.rms * innerWidth))} px`, { emo: '🎯', kind: 'good', ms: 4500 });
+  } else {
+    play('error');
+    const seen = res.pairs ? ` (${res.pairs.length} points vus sur 9)` : '';
+    calibFailure(`La calibration n’a pas réussi : ${CALIB_REASONS[res.reason] || res.reason}${seen}.`);
+  }
+}
+
+function calibFailure(text) {
+  $('#calib').classList.remove('hidden');
+  $('#calibMsg').innerHTML = `${text}<br><small>Vérifiez que la webcam voit toute l’image projetée, qu’elle ne bouge pas et que personne ne passe devant. Baissez la lumière si l’image est pâle.</small>`;
+  $('#calibButtons').innerHTML = '<button class="primary" data-c="retry">Réessayer</button><button data-c="corners">4 coins à la souris</button><button data-c="cancel">Annuler</button>';
+}
+
+$('#calibButtons').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-c]');
+  if (!b) return;
+  const c = b.dataset.c;
+  if (c === 'retry') calibrateWall();
+  else if (c === 'corners') manualCorners();
+  else if (c === 'cancel') {
+    if (app.cornersStop) app.cornersStop();
+    $('#calib').classList.add('hidden');
+    app.calibrating = false;
+  }
+});
+
+// Manual calibration: the 4 corners of the screen get coloured marks; click them in the camera picture.
+async function manualCorners() {
+  if (!(await prepareWall())) return;
+  const el = $('#calib');
+  el.classList.remove('hidden');
+  app.calibrating = true;
+  engine.reset();
+  app.cursor = null;
+  const cv = $('#calibCanvas');
+  const ctx = cv.getContext('2d');
+  const MARK = 0.045;
+  const marks = [[MARK, MARK], [1 - MARK, MARK], [1 - MARK, 1 - MARK], [MARK, 1 - MARK]];
+  const colors = ['#ef4444', '#22c55e', '#3b82f6', '#eab308'];
+  const pts = [];
+  let box = null;
+  let raf = 0;
+  const say = () => {
+    $('#calibMsg').innerHTML = pts.length < 4
+      ? `Dans l’image de la caméra, cliquez sur la marque <b style="color:${colors[pts.length]}">${pts.length + 1}</b> (${['en haut à gauche', 'en haut à droite', 'en bas à droite', 'en bas à gauche'][pts.length]}).`
+      : '';
+  };
+  $('#calibButtons').innerHTML = '<button data-c="restart">Recommencer</button><button data-c="cancel">Annuler</button>';
+  const draw = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const Wd = innerWidth;
+    const Hd = innerHeight;
+    if (cv.width !== Math.round(Wd * dpr)) {
+      cv.width = Math.round(Wd * dpr);
+      cv.height = Math.round(Hd * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, Wd, Hd);
+    const r = Math.max(16, 0.03 * Math.min(Wd, Hd));
+    marks.forEach((m, i) => {
+      ctx.fillStyle = colors[i];
+      ctx.beginPath();
+      ctx.arc(m[0] * Wd, m[1] * Hd, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.font = `800 ${Math.round(r * 1.2)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), m[0] * Wd, m[1] * Hd + 1);
+    });
+    // the camera picture in the middle
+    const fw = video.videoWidth;
+    const fh = video.videoHeight;
+    const k = Math.min((Wd * 0.62) / fw, (Hd * 0.62) / fh);
+    box = { x: (Wd - fw * k) / 2, y: (Hd - fh * k) / 2 - Hd * 0.04, k };
+    ctx.drawImage(video, box.x, box.y, fw * k, fh * k);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(box.x, box.y, fw * k, fh * k);
+    pts.forEach((p, i) => {
+      const x = box.x + p[0] * k;
+      const y = box.y + p[1] * k;
+      ctx.strokeStyle = colors[i];
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.moveTo(x - 14, y);
+      ctx.lineTo(x + 14, y);
+      ctx.moveTo(x, y - 14);
+      ctx.lineTo(x, y + 14);
+      ctx.stroke();
+    });
+    raf = requestAnimationFrame(draw);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    cv.onclick = null;
+    $('#calibButtons').onclick = null;
+    app.cornersStop = null;
+    app.calibrating = false;
+  };
+  app.cornersStop = stop;
+  cv.onclick = (e) => {
+    if (!box || pts.length >= 4) return;
+    const x = (e.clientX - box.x) / box.k;
+    const y = (e.clientY - box.y) / box.k;
+    if (x < 0 || y < 0 || x > video.videoWidth || y > video.videoHeight) return;
+    pts.push([x, y]);
+    play('tick');
+    say();
+    if (pts.length === 4) {
+      if (!isConvexQuad(pts)) {
+        play('error');
+        $('#calibMsg').textContent = 'Les points se croisent : cliquez les marques dans l’ordre 1, 2, 3, 4. Recommencez.';
+        pts.length = 0;
+        setTimeout(say, 2500);
+        return;
+      }
+      const Hm = homography(pts, marks);
+      S.wall = { H: Hm, quad: screenQuad(Hm), frame: { w: video.videoWidth, h: video.videoHeight }, rms: 0.004, used: 4, date: Date.now(), manual: true };
+      saveSettings(S);
+      stop();
+      setMapping();
+      $('#calib').classList.add('hidden');
+      play('equals');
+      ui.toast('Calibration enregistrée', { emo: '🎯', kind: 'good', ms: 3500 });
+    }
+  };
+  $('#calibButtons').onclick = (e) => {
+    const b = e.target.closest('[data-c]');
+    if (b && b.dataset.c === 'restart') {
+      pts.length = 0;
+      say();
+    }
+  };
+  say();
+  draw();
+}
+
+// ------------------------------------------------------------------ help, settings, welcome
+function openHelp(tab = 'board') {
+  ui.renderHelp(tab);
+  ui.openModal('help');
+}
+
+function openSettings() {
+  renderSettingsNow();
+  ui.openModal('settings');
+  listCameras().then((c) => {
+    if (c.length !== app.cameras.length) {
+      app.cameras = c;
+      if (ui.isOpen('settings')) renderSettingsNow();
+    }
+  });
+}
+
+function renderSettingsNow() {
+  ui.renderSettings(S, { cameras: app.cameras, cameraOn: app.camOn, delegate: tracker.delegate, ms: tracker.ms, fps: tracker.fps });
+}
+
+async function changeSetting(key, raw) {
+  const v = raw === 'true' ? true : raw === 'false' ? false : key === 'resolution' ? Number(raw) : raw;
+  if (S[key] === v) return;
+  S[key] = v;
+  saveSettings(S);
+  switch (key) {
+    case 'mode':
+      if (v === 'mouse') stopCam();
+      else {
+        if (!app.camOn) await startCam();
+        setMapping();
+        if (v === 'wall' && !S.wall) ui.toast('Mode Mur : lancez la calibration automatique', { emo: '🎯', ms: 4000 });
+      }
+      ui.setStatus({ mode: modeBadge() });
+      break;
+    case 'cameraId':
+    case 'resolution':
+      if (app.camOn) await restartCam();
+      break;
+    case 'zoneSize':
+    case 'mirror':
+      setMapping();
+      if (app.camOn && !app.previewOpen) openPreview();
+      break;
+    case 'smoothing':
+      applySmoothing();
+      break;
+    case 'delegate':
+      await restartTracker();
+      break;
+    case 'sound':
+      setSound(v);
+      play('done');
+      break;
+    default:
+  }
+}
+
+$('#settingsBody').addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.set) {
+    await changeSetting(b.dataset.set, b.dataset.val);
+    if (ui.isOpen('settings')) renderSettingsNow();
+    return;
+  }
+  const d = b.dataset.do;
+  if (d === 'cameraStart') {
+    if (S.mode === 'mouse') {
+      S.mode = 'air';
+      saveSettings(S);
+    }
+    await startCam();
+  } else if (d === 'cameraStop') stopCam();
+  else if (d === 'zone') {
+    ui.closeModal('settings');
+    startZoneSetup();
+    return;
+  } else if (d === 'calibrate') {
+    ui.closeModal('settings');
+    calibrateWall();
+    return;
+  } else if (d === 'corners') {
+    ui.closeModal('settings');
+    manualCorners();
+    return;
+  } else if (d === 'resetSettings') {
+    const keep = { mode: S.mode, wall: S.wall };
+    Object.assign(S, DEFAULT_SETTINGS, keep);
+    saveSettings(S);
+    setSound(S.sound);
+    applySmoothing();
+    setMapping();
+    ui.toast('Réglages par défaut', { emo: '↺' });
+  }
+  if (ui.isOpen('settings')) renderSettingsNow();
+});
+
+$('#welcome').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-mode]');
+  if (!b) return;
+  S.mode = b.dataset.mode;
+  saveSettings(S);
+  ui.closeModal('welcome');
+  ui.setStatus({ mode: modeBadge() });
+  if (S.mode === 'mouse') {
+    ui.toast('Écrivez à la souris, au stylet ou au doigt sur écran tactile. Réglages → Mode pour la caméra.', { emo: '🖱️', ms: 5000 });
+    return;
+  }
+  if (!(await startCam())) return;
+  if (S.mode === 'wall') {
+    if (!S.wall) {
+      openPreview();
+      ui.toast('Placez la webcam face à l’image projetée, puis Réglages → Calibration automatique', { emo: '🎯', ms: 7000 });
+    }
+  } else {
+    openPreview();
+    ui.toast('Le rectangle bleu de l’aperçu est votre zone d’écriture', { emo: '🖐️', ms: 5000 });
+  }
+});
+
+// ------------------------------------------------------------------ files
+async function importFlow(file) {
+  if (!file) return;
+  showLoading('Ouverture du fichier…');
+  try {
+    const r = await importFile(file, cache, (i, n) => showLoading(`Import du PDF : page ${i} / ${n}`));
+    model.insertPages(r.pages);
+    await cache.ensure(model.pages, model.current);
+    board.renderAll();
+    const msg = r.total > r.kept ? `${r.kept} pages importées (sur ${r.total})` : r.pages.length > 1 ? `${r.pages.length} pages importées` : 'Page importée';
+    ui.toast(msg + ' — écrivez dessus !', { emo: '📄', kind: 'good', ms: 3500 });
+  } catch (e) {
+    console.warn(e);
+    ui.toast('Impossible d’ouvrir ce fichier : ' + ((e && e.message) || e), { emo: '⚠️', kind: 'bad', ms: 6000 });
+  } finally {
+    hideLoading();
+  }
+}
+
+async function newBoard() {
+  model.load({ version: 1, current: 0, pages: [newPage('white')] });
+  for (const id of [...board.images.keys()]) {
+    const b = board.images.get(id);
+    if (b && b.close) b.close();
+    board.images.delete(id);
+  }
+  cache.order = [];
+  await autosave.flush();
+  pruneImages([]).catch(() => {});
+  ui.toast('Nouveau tableau', { emo: '✨' });
+}
+
+$('#fileMenu').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-file]');
+  if (!b) return;
+  ui.closeFlyouts();
+  const f = b.dataset.file;
+  if (f === 'import') {
+    if (app.handClick) ui.toast('Pour choisir un fichier, cliquez avec la souris (ou glissez le fichier sur le tableau)', { emo: '🖱️', ms: 4500 });
+    $('#fileInput').click();
+  } else if (f === 'png') {
+    try {
+      await exportPNG(model, cache);
+      ui.toast('Page enregistrée en PNG (dossier Téléchargements)', { emo: '💾', kind: 'good', ms: 3500 });
+    } catch (err) {
+      ui.toast('Enregistrement impossible : ' + err.message, { emo: '⚠️', kind: 'bad' });
+    }
+  } else if (f === 'pdf') {
+    showLoading('Création du PDF…');
+    try {
+      await exportPDF(model, cache, (i, n) => showLoading(`Création du PDF : page ${i} / ${n}`));
+      ui.toast('Tableau enregistré en PDF (dossier Téléchargements)', { emo: '💾', kind: 'good', ms: 3500 });
+    } catch (err) {
+      ui.toast('Enregistrement impossible : ' + err.message, { emo: '⚠️', kind: 'bad' });
+    } finally {
+      hideLoading();
+    }
+  } else if (f === 'new') {
+    const now = performance.now();
+    if (app.newAsked && now - app.newAsked < 5000) {
+      app.newAsked = 0;
+      newBoard();
+    } else {
+      app.newAsked = now;
+      ui.toast('Tout le tableau sera effacé. Choisissez encore « Nouveau tableau » pour confirmer.', { emo: '⚠️', ms: 5000 });
+    }
+  }
+});
+
+$('#fileInput').addEventListener('change', () => {
+  const f = $('#fileInput').files[0];
+  $('#fileInput').value = '';
+  importFlow(f);
+});
+
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (f) importFlow(f);
+});
+
+// ------------------------------------------------------------------ toolbar and bar
+$('#tools').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tool]');
+  if (!b) return;
+  const tool = b.dataset.tool;
+  setTool(tool);
+  if (tool === 'shape') ui.toggleFlyout($('#shapeMenu'), b);
+  else ui.closeFlyouts();
+});
+$('#sizeBtn').addEventListener('click', () => {
+  board.sizeIndex = (board.sizeIndex + 1) % 3;
+  ui.updateToolbar(board);
+  ui.toast('Épaisseur : ' + board.size.name, { key: 'tool', ms: 1000 });
+});
+$('#shapeMenu').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-shape]');
+  if (!b) return;
+  board.shapeKind = b.dataset.shape;
+  setTool('shape');
+  ui.closeFlyouts();
+});
+$('#bgMenu').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bg]');
+  if (!b) return;
+  model.setBackground(b.dataset.bg);
+  ui.closeFlyouts();
+  refreshUI();
+});
+$('#bar').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-action]');
+  if (b) doAction(b.dataset.action);
+});
+$('#status').addEventListener('click', () => togglePreview());
+$('#bannerCancel').addEventListener('click', () => endZoneSetup());
+
+for (const b of $$('.modal [data-close]')) b.addEventListener('click', () => ui.closeModal(b.closest('.modal').id));
+for (const m of $$('.modal')) {
+  m.addEventListener('click', (e) => {
+    if (e.target === m && m.id !== 'welcome') ui.closeModal(m.id);
+  });
+}
+$('#help .tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]');
+  if (b) ui.renderHelp(b.dataset.tab);
+});
+
+ui.buildSwatches((i) => setColor(i));
+ui.buildCalcPanel((k) => calcKey(k));
+$('[data-calc-close]').addEventListener('click', () => closeCalc());
+$('#calcWrite').addEventListener('click', () => writeCalcToBoard());
+
+// text tool
+board.onText = (p) => {
+  app.textAt = p;
+  $('#textInput').value = '';
+  ui.openModal('textBox');
+  setTimeout(() => $('#textInput').focus(), 60);
+};
+function placeText() {
+  const t = $('#textInput').value;
+  ui.closeModal('textBox');
+  if (t.trim() && app.textAt) board.addText(app.textAt, t);
+}
+$('#textOk').addEventListener('click', placeText);
+$('#textInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') placeText();
+});
+
+// ------------------------------------------------------------------ keyboard
+const CALC_KEYS = { Enter: '=', '=': '=', Backspace: '⌫', Delete: 'C', c: 'C', C: 'C', '+': '+', '-': '−', '*': '×', x: '×', '/': '÷', ',': ',', '.': ',' };
+
+function escape() {
+  if (app.zoneSetup) return endZoneSetup();
+  if (!$('#calib').classList.contains('hidden') && !app.calibrating) {
+    $('#calib').classList.add('hidden');
+    return undefined;
+  }
+  const open = $$('.modal').filter((m) => !m.classList.contains('hidden') && m.id !== 'welcome');
+  if (open.length) return open.forEach((m) => m.classList.add('hidden'));
+  if (!$('#wheel').classList.contains('hidden')) return ui.closeWheel();
+  if ($$('.flyout').some((f) => !f.classList.contains('hidden'))) return ui.closeFlyouts();
+  if (app.calcOpen) return closeCalc();
+  return undefined;
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.matches && e.target.matches('input, textarea, select')) {
+    if (e.key === 'Escape') escape();
+    return;
+  }
+  const k = e.key;
+  if (k === 'Escape') {
+    escape();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey) {
+    const l = k.toLowerCase();
+    if (l === 'z') doAction(e.shiftKey ? 'redo' : 'undo');
+    else if (l === 'y') doAction('redo');
+    else if (l === 's') $('[data-file="pdf"]').click();
+    else return;
+    e.preventDefault();
+    return;
+  }
+  if (app.calcOpen) {
+    if (/^[0-9]$/.test(k)) return calcKey(k);
+    if (k in CALC_KEYS) {
+      e.preventDefault();
+      return calcKey(CALC_KEYS[k]);
+    }
+  }
+  if (ui.anyModalOpen()) return undefined;
+  switch (k.toLowerCase()) {
+    case 'p': return setTool('pen');
+    case 'h': return setTool('highlighter');
+    case 'e': return setTool('eraser');
+    case 's': return setTool('shape');
+    case 't': return setTool('text');
+    case 'l': return setTool('laser');
+    case 'w': return $('#sizeBtn').click();
+    case 'arrowright': case 'pagedown': return nextPage();
+    case 'arrowleft': case 'pageup': return prevPage();
+    case 'n': return doAction('addPage');
+    case 'c': return toggleCalc();
+    case 'v': return togglePreview();
+    case 'f': return toggleFullscreen();
+    case '?': case 'f1':
+      e.preventDefault();
+      return openHelp();
+    default:
+      if (/^[1-8]$/.test(k)) return setColor(Number(k) - 1);
+  }
+  return undefined;
+});
+
+// ------------------------------------------------------------------ board events, layout, render loop
+model.on((ev) => {
+  if (ev.kind === 'page' || ev.kind === 'pages' || ev.kind === 'bg') {
+    cache.ensure(model.pages, model.current).then((loaded) => {
+      if (loaded) board.renderAll();
+    });
+  }
+  refreshUI();
+});
+
+window.addEventListener('resize', () => {
+  board.layout();
+  cursorView.resize();
+  setMapping();
+});
+document.addEventListener('fullscreenchange', () => ui.updateFullscreenButton());
+
+function renderLoop(now) {
+  board.renderLive(now);
+  const sz = board.size;
+  const s = board.view ? board.view.s : 1;
+  cursorView.draw(app.cursor, {
+    tool: board.tool,
+    color: board.displayColor(),
+    penPx: (board.tool === 'highlighter' ? sz.highlighter : sz.pen) * s,
+    eraserPx: sz.eraser * s,
+    calcOpen: app.calcOpen,
+  });
+  requestAnimationFrame(renderLoop);
+}
+
+// ------------------------------------------------------------------ start
+async function restore() {
+  try {
+    const doc = await loadDoc();
+    if (doc && model.load(doc)) {
+      await cache.ensure(model.pages, model.current);
+      board.renderAll();
+      pruneImages(imageIds(model.toJSON())).catch(() => {});
+    }
+  } catch (e) {
+    console.warn('restore', e);
+  }
+}
+
+async function start() {
+  ui.fillIcons();
+  board.layout();
+  setTool('pen');
+  setMapping();
+  unlockOnFirstGesture();
+  ui.updateFullscreenButton();
+  refreshUI();
+  requestAnimationFrame(renderLoop);
+  ui.setStatus({ dot: 'off', text: 'Caméra éteinte', mode: S.mode ? modeBadge() : '' });
+  if ((!TEST || params.has('keep')) && !params.has('fresh')) await restore();
+  if (TEST) {
+    exposeTestHook();
+    if (!params.has('camera')) return;
+  }
+  if (!S.mode) ui.openModal('welcome');
+  else if (S.mode !== 'mouse') {
+    const ok = await startCam();
+    if (ok && S.mode === 'wall' && !app.mapper) ui.toast('Mode Mur : Réglages → Calibration automatique', { emo: '🎯', ms: 6000 });
+  }
+}
+
+// ------------------------------------------------------------------ test hook (?test=1)
+function snapshot() {
+  return {
+    cursor: app.cursor,
+    tool: board.tool,
+    colorIndex: board.colorIndex,
+    page: model.current,
+    pages: model.pages.length,
+    objects: model.page.objects.map((o) => ({ type: o.type, n: o.pts ? o.pts.length : 0, box: o.box, color: o.color, runs: o.runs })),
+    calc: { expr: calc.expression(), result: calc.result ? calc.result.text : null, error: calc.error },
+    calcOpen: app.calcOpen,
+    wheelOpen: !$('#wheel').classList.contains('hidden'),
+    modal: ui.anyModalOpen(),
+    status: $('#statusText').textContent,
+    camOn: app.camOn,
+    delegate: tracker.delegate,
+    zone: app.zone,
+  };
+}
+
+function exposeTestHook() {
+  window.handboard = {
+    model, board, engine, calc, tracker, settings: S, app,
+    feed(t, hands) {
+      processHands(t, hands);
+      return snapshot();
+    },
+    // simulated camera of fw x fh pixels (gesture tests without a webcam)
+    fakeCamera(fw, fh, mode = 'air') {
+      app.camOn = true;
+      app.fw = fw;
+      app.fh = fh;
+      S.mode = mode;
+      setMapping();
+      return app.zone;
+    },
+    doAction, openCalc, closeCalc, calcKey, setTool, setColor, writeCalcToBoard, openHelp, openSettings,
+    startCam, stopCam, togglePreview, snapshot, calibrateWall, manualCorners, startZoneSetup, endZoneSetup, openWheel,
+    hit: (x, y) => {
+      const t = hitTarget(x, y);
+      return t ? (t.id || t.dataset.action || t.dataset.tool || t.dataset.key || t.className || t.tagName) : null;
+    },
+  };
+}
+
+start();

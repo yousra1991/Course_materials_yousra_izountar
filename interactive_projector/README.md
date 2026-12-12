@@ -1,14 +1,143 @@
 # Hand Board
 
-Turn any projected image into an interactive board with an ordinary webcam and
-**hand gestures only**. Hand tracking uses MediaPipe Hand Landmarker (21 points): no body,
-no head, no face. The index fingertip is the cursor; gestures click, drag, scroll and change slides.
-It works with any application, because it drives the real mouse and keyboard.
+An interactive board driven by **hand gestures only**, with nothing but a webcam and a PC.
+Hand tracking uses MediaPipe Hand Landmarker (21 points): no body, no head, no face.
 
+The project has two parts:
+
+- **The board (`app/`)**: a web app that runs offline in Edge or Chrome. Teachers write, draw,
+  annotate PDFs and calculate with gestures, on the PC screen, on a projector, or directly on the
+  projected image. This is the main product.
+- **The mouse driver (`hand_board/`)**: a Python program that turns the hand into the real mouse
+  and keyboard, to control any other application. Its control is OFF by default.
+
+**Manual (French, with screenshots): [`docs/manuel/Manuel-HandBoard.pdf`](docs/manuel/Manuel-HandBoard.pdf).**
 Project rules, architecture and roadmap: [`.claude/skills/hand-board/SKILL.md`](.claude/skills/hand-board/SKILL.md).
-Illustrated architecture: [`docs/architecture.html`](docs/architecture.html).
 
-## Gestures
+## Quick start (Windows)
+1. Download the repository (**Code → Download ZIP**), extract it and open `interactive_projector`.
+2. Double-click **`HandBoard.exe`**. The first time, Windows SmartScreen may warn about an unknown
+   publisher: **More info → Run anyway**. If the program is blocked, use `HandBoard-secours.bat`
+   (same thing with PowerShell). On macOS or Linux, run `./handboard.sh` (Python 3).
+3. Allow the camera, choose **Mode Air** (the webcam faces you) or **Mode Mur** (the webcam faces
+   the projected image), and pinch thumb and index to write.
+
+The launcher serves `app/` on `http://localhost:8765`, on 127.0.0.1 only, and opens Edge or Chrome
+as an app window. Browsers give the webcam only to secure pages, and localhost is one. Keep the same
+address: the board is saved per browser and per address. No camera frame is stored or sent.
+
+## Board gestures (`app/`)
+| Gesture | Action |
+|---|---|
+| any pose | move the cursor (Mode Air: middle of the hand; Mode Mur: index fingertip) |
+| 🤏 pinch | write with the current tool; a short pinch on a button clicks it |
+| ✊ fist | pause: reposition the hand without moving the cursor |
+| 👎 held 0.8 s | undo (repeats every 0.65 s while held) |
+| 👍 held 0.8 s | redo |
+| ✌️ held 0.9 s | eraser ⇄ pen |
+| ✌️ fast to the left / right | next / previous page |
+| 3 fingers held 0.8 s | colour wheel (8 colours; aim and pinch) |
+| 🤙 held 1 s | gesture calculator |
+
+A held pose fills a ring around the cursor and acts when the ring is full; moving the hand cancels
+it. The in-app help (button **Gestes**, key `?`) shows the same table.
+
+## Gesture calculator
+Show a sign and hold it 0.75 s.
+
+| Sign | Gesture | Colour |
+|---|---|---|
+| 0 | ✊ fist | |
+| 1–5 | fingers of one hand | |
+| 6–9 | two hands (5 + n) | |
+| + | 👍 thumb up | green `#16a34a` |
+| − | 👎 thumb down | red `#dc2626` |
+| × | 🤘 horns | blue `#2563eb` |
+| ÷ | 🤙 shaka | purple `#9333ea` |
+| = | 👌 OK | orange `#ea580c` |
+| C | 🙌 both hands open | |
+
+To type the same digit twice, lower the hand in between. × and ÷ come before + and − (no `eval`),
+and division by zero gives an error instead of a result. **Écrire au tableau** writes the calculation
+on the page in the same colours. The keys can also be pinched, clicked or typed on the keyboard.
+
+## Board features
+- **Modes:** Mode Air (a zone of the camera picture is stretched over the screen, mirrored; three
+  sizes or set with two pinches), Mode Mur (homography from the camera to the projected screen:
+  automatic calibration with 9 projected dots in about 15 s, or the 4 corners clicked with the
+  mouse), and a no-camera mode for mouse, pen and touch.
+- **Tools:** pen, highlighter, eraser (partial erasing), shapes (line, arrow, rectangle, ellipse),
+  text, laser pointer; 8 colours and 3 widths; backgrounds white, grid, Seyès, dots, black, chalk green.
+- **Pages and files:** 300 undo steps; open a PDF (PDF.js, up to 120 pages) or a picture as pages;
+  save a page as PNG or the whole board as PDF (jsPDF); automatic saving in IndexedDB.
+- **Keyboard:** `P H E S T L` tools, `1`–`8` colours, `W` width, `←/→` and Page Up/Down pages (a
+  presentation clicker works), `N` new page, `C` calculator, `V` camera preview, `F` full screen,
+  `?`/`F1` help, `Ctrl+Z`/`Ctrl+Y` undo/redo, `Ctrl+S` save as PDF.
+- **Privacy:** the camera preview blurs everything outside the hand; frames are only drawn into a
+  canvas for the landmarker. Settings live in localStorage and the board in IndexedDB.
+- **Screens:** the layout is tested from 1024×768 to 1920×1080 (`tests/e2e/layout.e2e.mjs`).
+
+### Web app modules (`app/js/`)
+| Module | Role |
+|---|---|
+| `hands.js` | 21 points → finger curls from the image and world landmarks, poses (POINT, PINCH, TWO, THREE, FOUR, OPEN, FIST, THUMB_UP/DOWN, HORNS, SHAKA, ILY, L, OK), pinch hysteresis 0.30 / 0.42 |
+| `engine.js` | hands → cursor and events: pose stabiliser, pinch start frozen 90 ms earlier, held poses, swipe, calculator symbols, zone setup (pure, no DOM) |
+| `filters.js` | One-Euro filter, dead zone, position history |
+| `homography.js` | normalised DLT with outlier rejection |
+| `calibration.js` | Mode Air zone and mirrored mapper; Mode Mur dot detection, auto and 4-corner calibration |
+| `tracker.js` | webcam and MediaPipe Hand Landmarker (GPU or CPU), smart crop: search tiles, then a square that follows the hand |
+| `calc.js` | calculator tokens, precedence, French number format |
+| `boardmodel.js` | the document: pages of immutable objects, partial erasing, undo / redo |
+| `board.js` | drawing on three canvases; hand, mouse, touch and pen input |
+| `files.js` | PDF / picture import, PNG and PDF export, picture cache |
+| `store.js`, `sound.js`, `icons.js`, `ui.js` | storage, feedback sounds, Lucide icons, panels, help, settings, cursor, camera preview |
+| `main.js` | wires everything; URL options for tests (`?test=1&mode=…&delegate=CPU|GPU&camera=1`) |
+| `synth.js` | synthetic 3D hands for tests and demos |
+
+Offline dependencies are in `app/vendor/` (MediaPipe tasks-vision, PDF.js, jsPDF, each with its
+licence) and the model in `app/models/hand_landmarker.task`.
+
+### Launchers
+| File | What it is |
+|---|---|
+| `HandBoard.exe` | Go program (`launcher/main.go`): static server on 127.0.0.1:8765, then Edge or Chrome with `--app`. Options `-port`, `-dir`, `-no-browser`, `-tab`. Rebuild: `npm run build:exe` (Go ≥ 1.21, reproducible) |
+| `HandBoard-secours.bat` | the same with PowerShell (`launcher/serve.ps1`), for PCs that block unknown programs |
+| `handboard.sh` | macOS / Linux, `launcher/serve.py` (Python 3) |
+| `tools/serve.mjs` | development server: `npm run serve` |
+
+## Tests
+```bash
+npm test             # unit tests: hands, engine, calculator, filters, homography, board model, calibration
+npm run test:e2e     # Chromium (Playwright): gestures, calculator, files, real hand photos seen by a fake webcam, layout
+pytest               # Python package
+```
+There is no camera in cloud sessions. The end-to-end tests drive the app with synthetic hands, and
+`camera.e2e.mjs` feeds real hand photos (`tests/fixtures/photos/`) to Chromium's fake webcam
+(`tools/y4m.mjs`). The e2e tests need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`).
+
+## Manual
+`docs/manuel/manuel.html` is the source of the PDF manual. `npm run manual` retakes the screenshots
+from the real app (`docs/manuel/img/`, with synthetic hands, a real hand photo and a simulated wall
+camera) and prints the PDF; `npm run manual:pdf` only prints it. Real classroom photos can replace
+the pictures of `docs/manuel/img/` (same names), then run `npm run manual:pdf`.
+
+## Mouse driver (`hand_board/`, Python)
+Drives the real mouse and keyboard, so it works with any application (slides, browser).
+```bash
+pip install -r requirements.txt          # Python 3.9-3.13
+python -m hand_board --demo              # synthetic hand, no camera needed
+python -m hand_board --camera 0          # real camera
+```
+On first camera run the Hand Landmarker model (~8 MB) is downloaded once into `~/.cache/hand_board/`,
+and you click the 4 corners of the projected area (TL, TR, BR, BL). The calibration is saved in
+`~/.config/hand_board/calib.json`. On a headless Linux box MediaPipe may need `apt-get install -y libegl1 libgles2`.
+
+Keys: **M** mouse control on/off (OFF at start; an OPEN hand held 1.5 s also toggles it),
+**C** recalibrate, **Q** quit. Other options: `--headless` (no windows, events printed),
+`--frames N`, `--recalibrate`, `--config my.json` (overrides `hand_board/config.json`).
+The camera view is blurred everywhere except around the hand, and no frame is ever saved.
+In `--demo` mouse control can never be turned on.
+
 | Gesture | Action |
 |---|---|
 | POINT (index up) | move the cursor |
@@ -20,29 +149,6 @@ Illustrated architecture: [`docs/architecture.html`](docs/architecture.html).
 | FIST | clutch: freeze the cursor |
 | OPEN held 1.5 s | control on / off |
 
-## Precision
-ROI tracking on the hand crop, ArUco calibration (< 3 px error), One-Euro filter, a dead zone,
-click-position freeze, pinch hysteresis. Targets: jitter < 3 px, median click error < 10 px,
-latency < 80 ms, no false clicks.
-
-## Run
-```bash
-pip install -r requirements.txt          # Python 3.9-3.13
-python -m hand_board --demo              # synthetic hand, no camera needed
-python -m hand_board --camera 0          # real camera
-```
-On first camera run the Hand Landmarker model (`hand_landmarker.task`, ~8 MB) is downloaded once
-into `~/.cache/hand_board/`, and you click the 4 corners of the projected area
-(TL, TR, BR, BL). The calibration is saved in `~/.config/hand_board/calib.json`.
-On a headless Linux box MediaPipe may need `apt-get install -y libegl1 libgles2`.
-
-Keys: **M** mouse control on/off (OFF at start; an OPEN hand held 1.5 s also toggles it),
-**C** recalibrate, **Q** quit. Other options: `--headless` (no windows, events printed),
-`--frames N`, `--recalibrate`, `--config my.json` (overrides `hand_board/config.json`).
-The camera view is blurred everywhere except around the hand, and no frame is ever saved.
-In `--demo` mouse control can never be turned on.
-
-### Package `hand_board/`
 | Module | Role |
 |---|---|
 | `capture.py` | camera thread, 1280×720, latest frame only (queue of size 1), mirror |
@@ -56,21 +162,13 @@ In `--demo` mouse control can never be turned on.
 | `synth.py` | synthetic 21-point hands (rotation, scale, noise) and the demo script |
 | `config.json` | camera, model, filter, thresholds, event → action table, dominant hand |
 
-## Tests
-```bash
-pytest
-```
-One test file per module in `tests/`. They use synthetic hands, so no camera is needed;
-the MediaPipe integration tests are skipped if the model is not cached.
-
 ## Roadmap
 - [x] 1. Single-file prototype (white wall; replaced by the package and removed)
 - [x] 2. `hand_board/` package on the MediaPipe Tasks API, config.json, capture thread, tests
-- [ ] 3. ArUco auto-calibration with an error check
-- [ ] 4. Precision pack: ROI tracking, click freeze, hysteresis, clutch, evaluation tool
-- [ ] 5. Overlay ring, dominant hand, two-hand zoom
-- [ ] 6. Optional: touch detection via the finger's shadow
+- [x] 3. Web board: gestures, colour calculator, PDF annotation, Mode Air / Mode Mur with automatic calibration, launchers, French manual
+- [ ] 4. Test in a real classroom (webcam + projector) and tune the thresholds with the measurements
+- [ ] 5. Python driver: ArUco auto-calibration, ROI tracking, `tools/evaluate.py`
+- [ ] 6. Optional: two-hand zoom, touch detection via the finger's shadow
 
 `demo/make_hand_demo.py` renders the hand-only concept video (`python make_hand_demo.py out.mp4`).
-`demo/make_board_demo.py` renders the concept video of the earlier Pose + Hand design.
-That design is no longer used; the project is now hand-only.
+`demo/make_board_demo.py` renders the concept video of the earlier Pose + Hand design, which is no longer used.

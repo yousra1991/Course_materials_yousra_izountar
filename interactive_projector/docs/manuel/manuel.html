@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hand Board — Manuel d'installation et d'utilisation</title>
+<!-- Source of Manuel-HandBoard.pdf. Rebuild with: node tools/make_manual.mjs pdf
+     (node tools/make_manual.mjs also retakes the screenshots of img/ from the real app). -->
+<style>
+@page {
+  size: A4;
+  margin: 15mm 16mm 17mm;
+  @bottom-left { content: "Hand Board — Manuel d’installation et d’utilisation"; font: 500 7.5pt Inter, sans-serif; color: #94a3b8; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 700 8pt Inter, sans-serif; color: #64748b; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+:root {
+  --ink: #0f172a; --text: #1e293b; --muted: #64748b; --line: #e2e8f0; --cyan: #0891b2; --violet: #7c3aed;
+  --plus: #16a34a; --minus: #dc2626; --times: #2563eb; --divide: #9333ea; --equals: #ea580c;
+}
+* { box-sizing: border-box; }
+html { font-family: Inter, "Noto Color Emoji", sans-serif; font-size: 9.8pt; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.2; }
+h1 { font-size: 22pt; margin: 0 0 3mm; letter-spacing: -0.015em; }
+h2 { font-size: 13pt; margin: 5.5mm 0 2.2mm; break-after: avoid; }
+h3 { font-size: 10.8pt; margin: 3.5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.3mm; line-height: 1.5; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; line-height: 1.5; }
+li { margin-bottom: 0.8mm; }
+b, strong { color: var(--ink); }
+.chapter { break-before: page; }
+.kicker { font-weight: 800; font-size: 7.8pt; letter-spacing: 0.16em; color: var(--cyan); margin: 0 0 1.5mm; }
+.lead { font-size: 11pt; color: #334155; line-height: 1.5; margin-bottom: 4mm; }
+.muted { color: var(--muted); }
+.small { font-size: 8.6pt; }
+.emo { font-family: "Noto Color Emoji", sans-serif; font-weight: 400; }
+code { font: 600 8.8pt "DejaVu Sans Mono", monospace; background: #f1f5f9; border: 0.25mm solid #e2e8f0; border-radius: 1mm; padding: 0.2mm 1.2mm; color: #0f172a; }
+kbd { display: inline-block; min-width: 5.5mm; padding: 0.2mm 1.6mm; border-radius: 1.2mm; background: #f8fafc; border: 0.3mm solid #94a3b8; border-bottom-width: 0.8mm; font: 700 8.4pt Inter, sans-serif; color: #0f172a; text-align: center; line-height: 1.5; }
+
+figure { margin: 2.5mm 0 3.5mm; break-inside: avoid; }
+figure img, figure svg.art { display: block; width: 100%; }
+figure img { border-radius: 2.2mm; border: 0.3mm solid #cbd5e1; box-shadow: 0 0.8mm 2.5mm rgba(15, 23, 42, 0.16); }
+figure img.flat { box-shadow: none; }
+figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 1.6mm; line-height: 1.4; }
+figcaption b { color: #334155; }
+.sim { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: 0.06em; color: #92400e; background: #fef3c7; border: 0.25mm solid #fcd34d; border-radius: 1mm; padding: 0 1.2mm; margin-left: 1mm; vertical-align: 0.3mm; }
+
+.box { border-radius: 2.8mm; padding: 2.8mm 3.8mm; margin: 3mm 0; break-inside: avoid; line-height: 1.5; }
+.box > :last-child { margin-bottom: 0; }
+.box h4 { margin: 0 0 1.2mm; font-size: 10pt; }
+.tip { background: #ecfeff; border: 0.3mm solid #67e8f9; }
+.warn { background: #fffbeb; border: 0.3mm solid #fcd34d; }
+.ok { background: #f0fdf4; border: 0.3mm solid #86efac; }
+.bad { background: #fef2f2; border: 0.3mm solid #fca5a5; }
+.dark { background: #0f172a; color: #e2e8f0; border: 0; }
+.dark b, .dark strong, .dark h4 { color: #fff; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 2mm 0 3mm; }
+.steps > li { counter-increment: s; position: relative; padding: 0.7mm 0 0 10.5mm; margin-bottom: 3mm; break-inside: avoid; line-height: 1.5; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 7mm; height: 7mm; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #7c3aed); color: #fff; font-weight: 800; font-size: 9.5pt; display: grid; place-items: center; }
+.steps > li > b:first-child { display: block; font-size: 10.3pt; margin-bottom: 0.6mm; }
+
+table { width: 100%; border-collapse: collapse; font-size: 8.9pt; margin: 2mm 0 3.5mm; line-height: 1.42; }
+th { text-align: left; background: #0f172a; color: #fff; padding: 1.8mm 2.4mm; font-weight: 700; }
+th:first-child { border-top-left-radius: 2mm; }
+th:last-child { border-top-right-radius: 2mm; }
+td { padding: 1.8mm 2.4mm; border-bottom: 0.3mm solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+td.g { font-size: 17pt; text-align: center; width: 15mm; vertical-align: middle; font-family: "Noto Color Emoji", sans-serif; }
+td.k { white-space: nowrap; font-weight: 700; color: var(--ink); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; align-items: start; }
+.grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.6mm; }
+.grid6 figure { margin: 0; }
+.grid6 figcaption { text-align: center; font-size: 7.6pt; margin-top: 1.2mm; }
+.side { display: grid; grid-template-columns: 1fr 62mm; gap: 5mm; align-items: start; }
+.side.wide { grid-template-columns: 1fr 78mm; }
+.nobreak { break-inside: avoid; }
+.nowrap { white-space: nowrap; }
+img.crop-echec { object-view-box: inset(69% 22% 1.5% 22%); }
+
+/* check-list */
+.check { list-style: none; padding: 0; margin: 2mm 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 5mm; }
+.check li { position: relative; margin: 0; padding: 2.2mm 3mm 2.2mm 10mm; border: 0.3mm solid var(--line); border-radius: 2.2mm; background: #f8fafc; line-height: 1.45; break-inside: avoid; }
+.check li::before { content: ""; position: absolute; left: 3mm; top: 2.6mm; width: 3.8mm; height: 3.8mm; border: 0.55mm solid var(--cyan); border-radius: 0.9mm; background: #fff; }
+
+/* compact tables (troubleshooting, shortcuts) */
+table.compact { font-size: 8.6pt; line-height: 1.36; }
+table.compact td, table.compact th { padding-top: 1.35mm; padding-bottom: 1.35mm; }
+table.keys td.k { width: 1%; }
+
+/* colour code of the calculator */
+.op { display: inline-grid; place-items: center; min-width: 6.5mm; height: 6.5mm; padding: 0 1.2mm; border-radius: 1.6mm; color: #fff; font-weight: 800; font-size: 10.5pt; vertical-align: -1.4mm; }
+.op.plus { background: var(--plus); } .op.minus { background: var(--minus); } .op.times { background: var(--times); }
+.op.divide { background: var(--divide); } .op.equals { background: var(--equals); } .op.clear { background: #ef4444; }
+.op.digit { background: #334155; }
+.calcline { font-size: 15pt; font-weight: 800; letter-spacing: 0.02em; }
+.seq { display: flex; flex-wrap: wrap; gap: 2mm; align-items: center; margin: 2mm 0 3mm; }
+.seq .s { display: flex; flex-direction: column; align-items: center; gap: 0.8mm; padding: 1.6mm 2.2mm; border: 0.3mm solid var(--line); border-radius: 2mm; background: #f8fafc; min-width: 15mm; }
+.seq .s .emo { font-size: 15pt; }
+.seq .arrow { color: #94a3b8; font-weight: 800; }
+
+/* cover */
+.cover { position: relative; height: 297mm; width: 210mm; padding: 27mm 17mm 16mm; color: #e2e8f0; overflow: hidden;
+  background: radial-gradient(120mm 90mm at 85% 8%, rgba(167, 139, 250, 0.35), transparent 70%), radial-gradient(130mm 100mm at 0% 100%, rgba(34, 211, 238, 0.22), transparent 70%), linear-gradient(160deg, #0b1220 0%, #111b33 55%, #1e1b4b 100%); }
+.cover .brand { display: flex; align-items: center; gap: 5mm; }
+.cover .brand img { width: 22mm; height: 22mm; }
+.cover h1 { color: #fff; font-size: 40pt; margin: 0; letter-spacing: -0.03em; }
+.cover .sub { font-size: 15pt; color: #a5f3fc; margin: 1mm 0 0; font-weight: 600; }
+.cover .claim { font-size: 21pt; font-weight: 800; color: #fff; margin: 16mm 0 3mm; line-height: 1.2; letter-spacing: -0.01em; }
+.cover .claim em { font-style: normal; color: #22d3ee; }
+.cover .what { font-size: 11pt; color: #cbd5e1; max-width: 150mm; line-height: 1.5; }
+.cover .hero { margin: 11mm 0 0; }
+.cover .hero img { width: 100%; border-radius: 3mm; border: 0.4mm solid rgba(148, 163, 184, 0.35); box-shadow: 0 4mm 12mm rgba(0, 0, 0, 0.55); }
+.cover .badges { display: flex; flex-wrap: wrap; gap: 2.5mm; margin-top: 10mm; }
+.cover .badge { padding: 1.8mm 3.6mm; border-radius: 99mm; background: rgba(148, 163, 184, 0.14); border: 0.3mm solid rgba(148, 163, 184, 0.35); font-weight: 700; font-size: 9.5pt; color: #f1f5f9; }
+.cover .foot { position: absolute; left: 17mm; right: 17mm; bottom: 13mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #94a3b8; border-top: 0.3mm solid rgba(148, 163, 184, 0.3); padding-top: 3mm; }
+
+/* contents */
+.toc { list-style: none; padding: 0; margin: 2mm 0 6mm; columns: 1; }
+.toc li { display: flex; align-items: baseline; gap: 2mm; padding: 1.6mm 0; border-bottom: 0.3mm dashed #e2e8f0; font-size: 10.4pt; }
+.toc .n { width: 8mm; font-weight: 800; color: var(--cyan); }
+.toc .t { flex: 1; font-weight: 600; color: var(--ink); }
+.toc .d { color: var(--muted); font-size: 8.8pt; font-weight: 400; margin-left: 2mm; }
+.toc .p { font-weight: 800; color: #334155; min-width: 6mm; text-align: right; }
+.express { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin-top: 3mm; }
+.express > div { background: #0f172a; color: #e2e8f0; border-radius: 2.5mm; padding: 3mm; font-size: 8.6pt; line-height: 1.4; }
+.express .num { display: block; font-size: 16pt; font-weight: 900; color: #22d3ee; }
+.express b { color: #fff; display: block; font-size: 9.6pt; margin: 0.5mm 0 1mm; }
+
+.modecard { border: 0.4mm solid var(--line); border-radius: 3mm; padding: 3.5mm; break-inside: avoid; }
+.modecard img { width: 100%; border-radius: 2mm; background: #0f172a; display: block; margin-bottom: 2.5mm; }
+.modecard h3 { margin: 0 0 1.5mm; }
+.pill { display: inline-block; font-size: 7.6pt; font-weight: 800; padding: 0.4mm 2mm; border-radius: 99mm; background: #cffafe; color: #155e75; margin-left: 1.5mm; vertical-align: 0.4mm; }
+.pill.v { background: #ede9fe; color: #5b21b6; }
+</style>
+</head>
+<body>
+
+<!-- shared drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="hand" viewBox="0 0 24 24"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g></symbol>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <marker id="arrc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0891b2"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e2e8f0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/></pattern>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde047" stop-opacity="0.55"/><stop offset="1" stop-color="#fde047" stop-opacity="0.12"/></linearGradient>
+    <linearGradient id="screenG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f5f9"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <div class="brand">
+    <img src="../../app/icons/icon.svg" alt="">
+    <div>
+      <h1>Hand Board</h1>
+      <p class="sub">Manuel d’installation et d’utilisation</p>
+    </div>
+  </div>
+  <p class="claim">Un tableau interactif <em>à la main</em>,<br>avec une simple webcam et un PC.</p>
+  <p class="what">Écrivez, dessinez, annotez vos PDF et calculez avec des gestes de la main — sur l’écran du PC, sur un vidéoprojecteur ou directement sur le mur. Rien à acheter, rien à installer, aucune connexion Internet.</p>
+  <figure class="hero"><img src="img/tableau.jpg" alt="Le tableau Hand Board avec des calculs en couleurs"></figure>
+  <div class="badges">
+    <span class="badge"><span class="emo">🖐️</span> Main seule, sans stylet</span>
+    <span class="badge"><span class="emo">🧮</span> Calculatrice gestuelle en couleurs</span>
+    <span class="badge"><span class="emo">📄</span> Annotation de PDF</span>
+    <span class="badge"><span class="emo">🔌</span> Hors ligne</span>
+    <span class="badge"><span class="emo">🔒</span> Aucune image enregistrée</span>
+  </div>
+  <div class="foot"><span>Version 1.0 — décembre 2026</span><span>Windows 10 / 11 · macOS · Linux</span></div>
+</section>
+
+<!-- ============================================================ CONTENTS -->
+<section class="chapter">
+  <p class="kicker">SOMMAIRE</p>
+  <h1>Ce que contient ce manuel</h1>
+  <ol class="toc">
+    <li data-ch="1"><span class="n">1</span><span class="t">Ce qu’il vous faut<span class="d">matériel, aucun achat spécial</span></span><span class="p"></span></li>
+    <li data-ch="2"><span class="n">2</span><span class="t">Installation en 3 minutes<span class="d">télécharger, lancer, autoriser la caméra</span></span><span class="p"></span></li>
+    <li data-ch="3"><span class="n">3</span><span class="t">Mode Air ou Mode Mur&nbsp;?<span class="d">choisir selon votre salle</span></span><span class="p"></span></li>
+    <li data-ch="4"><span class="n">4</span><span class="t">Mise en place du Mode Air<span class="d">la webcam vous regarde</span></span><span class="p"></span></li>
+    <li data-ch="5"><span class="n">5</span><span class="t">Mise en place du Mode Mur<span class="d">écrire sur l’image projetée, calibration</span></span><span class="p"></span></li>
+    <li data-ch="6"><span class="n">6</span><span class="t">Les gestes du tableau<span class="d">écrire, cliquer, annuler, couleurs, pages</span></span><span class="p"></span></li>
+    <li data-ch="7"><span class="n">7</span><span class="t">La calculatrice gestuelle en couleurs<span class="d">chiffres et signes avec les doigts</span></span><span class="p"></span></li>
+    <li data-ch="8"><span class="n">8</span><span class="t">Outils, pages et fichiers<span class="d">formes, fonds, PDF, enregistrement</span></span><span class="p"></span></li>
+    <li data-ch="9"><span class="n">9</span><span class="t">Les réglages</span><span class="p"></span></li>
+    <li data-ch="10"><span class="n">10</span><span class="t">Conseils pour un tracé précis</span><span class="p"></span></li>
+    <li data-ch="11"><span class="n">11</span><span class="t">Dépannage<span class="d">questions fréquentes</span></span><span class="p"></span></li>
+    <li data-ch="12"><span class="n">12</span><span class="t">Raccourcis clavier, confidentialité, fonctionnement</span><span class="p"></span></li>
+  </ol>
+
+  <h2>Démarrage express</h2>
+  <div class="express">
+    <div><span class="num">1</span><b>Téléchargez</b>le dossier du projet et décompressez-le.</div>
+    <div><span class="num">2</span><b>Double-cliquez</b><code style="background:#1e293b;color:#e2e8f0;border-color:#334155">HandBoard.exe</code></div>
+    <div><span class="num">3</span><b>Autorisez</b>la caméra quand le navigateur le demande.</div>
+    <div><span class="num">4</span><b>Choisissez</b>Mode Air (le plus simple) ou Mode Mur.</div>
+    <div><span class="num">5</span><b>Pincez</b>le pouce et l’index pour écrire&nbsp;!</div>
+  </div>
+  <div class="box tip" style="margin-top:5mm">
+    <h4><span class="emo">💡</span> Le principe en une phrase</h4>
+    La webcam filme votre main&nbsp;; le PC repère 21 points sur la main (les articulations des doigts) jusqu’à 30 fois par seconde et transforme vos gestes en actions sur le tableau. Le tableau s’affiche sur l’écran du PC et, si vous en avez un, sur le vidéoprojecteur.
+  </div>
+  <div class="box warn">
+    <h4><span class="emo">📷</span> À propos des images de ce manuel</h4>
+    Les captures d’écran viennent de l’application réelle. L’aperçu caméra du chapitre 4 utilise une vraie photo de main&nbsp;; la vue « webcam face au mur » du chapitre 5 est une image simulée (marquée <span class="sim">SIMULATION</span>). Les schémas d’installation sont des dessins.
+  </div>
+</section>
+
+<!-- ============================================================ 1. WHAT YOU NEED -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 1</p>
+  <h1>Ce qu’il vous faut</h1>
+  <p class="lead">Le matériel ordinaire d’une salle de cours suffit. Aucun stylet, aucun capteur, aucun tableau spécial.</p>
+  <figure>
+    <svg class="art" viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="230" rx="14" fill="#f8fafc"/>
+      <!-- laptop -->
+      <g transform="translate(28 34)">
+        <rect x="14" y="0" width="132" height="88" rx="7" fill="#1e293b"/>
+        <rect x="22" y="9" width="116" height="70" rx="3" fill="#fff"/>
+        <path d="M34 58c10-16 18 4 28-6s12-16 22-6" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+        <text x="92" y="44" font-weight="800" font-size="14" fill="#0f172a">2<tspan fill="#16a34a">+</tspan>3<tspan fill="#ea580c">=5</tspan></text>
+        <circle cx="80" cy="4.5" r="2.4" fill="#22d3ee"/>
+        <path d="M0 98h160l-10-10H10z" fill="#475569"/>
+        <text x="80" y="128" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">Un PC</text>
+        <text x="80" y="146" text-anchor="middle" font-size="11" fill="#64748b">portable ou fixe</text>
+        <text x="80" y="161" text-anchor="middle" font-size="11" fill="#64748b">Windows 10/11, Mac, Linux</text>
+      </g>
+      <!-- webcam -->
+      <g transform="translate(222 50)">
+        <rect x="10" y="14" width="96" height="50" rx="25" fill="#1e293b"/>
+        <circle cx="58" cy="39" r="17" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+        <circle cx="58" cy="39" r="8" fill="#1d4ed8"/>
+        <circle cx="54" cy="35" r="3" fill="#bfdbfe"/>
+        <circle cx="93" cy="27" r="3" fill="#22c55e"/>
+        <path d="M48 64h20l8 18H40z" fill="#334155"/>
+        <path d="M76 76c30 4 40-20 60-12" fill="none" stroke="#64748b" stroke-width="3"/>
+        <rect x="134" y="58" width="16" height="10" rx="2" fill="#64748b"/>
+        <text x="58" y="112" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">Une webcam</text>
+        <text x="58" y="130" text-anchor="middle" font-size="11" fill="#64748b">celle du portable ou USB</text>
+        <text x="58" y="145" text-anchor="middle" font-size="11" fill="#64748b">720p ou 1080p</text>
+      </g>
+      <!-- projector -->
+      <g transform="translate(408 40)">
+        <path d="M120 52L178 4v96z" fill="url(#beam)" transform="rotate(180 149 52) translate(0 0)" opacity="0"/>
+        <rect x="6" y="40" width="126" height="56" rx="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="100" cy="68" r="18" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+        <circle cx="100" cy="68" r="8" fill="#fde047"/>
+        <rect x="20" y="52" width="40" height="6" rx="3" fill="#94a3b8"/>
+        <rect x="20" y="64" width="28" height="6" rx="3" fill="#cbd5e1"/>
+        <rect x="16" y="96" width="14" height="6" rx="2" fill="#64748b"/>
+        <rect x="108" y="96" width="14" height="6" rx="2" fill="#64748b"/>
+        <path d="M118 62l62-40v94z" fill="#fde047" opacity="0.25"/>
+        <text x="70" y="132" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">Un vidéoprojecteur</text>
+        <text x="70" y="150" text-anchor="middle" font-size="11" fill="#64748b">ou un grand écran / une TV</text>
+        <text x="70" y="165" text-anchor="middle" font-size="11" fill="#64748b">(facultatif en Mode Air)</text>
+      </g>
+      <!-- tripod -->
+      <g transform="translate(600 34)">
+        <rect x="22" y="14" width="56" height="30" rx="15" fill="#1e293b"/>
+        <circle cx="50" cy="29" r="10" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+        <circle cx="50" cy="29" r="4.5" fill="#1d4ed8"/>
+        <rect x="46" y="44" width="8" height="14" fill="#475569"/>
+        <path d="M50 58L22 112M50 58v56M50 58l28 54" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <text x="50" y="144" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">Un support</text>
+        <text x="50" y="162" text-anchor="middle" font-size="11" fill="#64748b">mini-trépied ou pince</text>
+        <text x="50" y="177" text-anchor="middle" font-size="11" fill="#64748b">(Mode Mur)</text>
+      </g>
+      <text x="360" y="214" text-anchor="middle" font-size="11.5" fill="#0891b2" font-weight="700">+ le navigateur Microsoft Edge (déjà dans Windows) ou Google Chrome</text>
+    </svg>
+  </figure>
+
+  <div class="grid2">
+    <div>
+      <h2>Le minimum</h2>
+      <ul>
+        <li><b>PC</b> sous Windows 10 ou 11 (ou macOS, Linux), avec 4 Go de mémoire. Un processeur de moins de 8 ans donne un tracé fluide.</li>
+        <li><b>Webcam</b> : celle du portable convient en Mode Air. Une webcam USB 1080p est plus précise et se place où l’on veut.</li>
+        <li><b>Navigateur</b> : Edge ou Chrome (récents). Firefox n’est pas conseillé.</li>
+        <li><b>Affichage</b> : l’écran du PC, une TV ou un vidéoprojecteur (câble HDMI ou VGA).</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Pour le Mode Mur, en plus</h2>
+      <ul>
+        <li>Une <b>webcam USB</b> (la webcam du portable ne peut pas regarder le mur).</li>
+        <li>Un <b>support stable</b> : mini-trépied, pince, ou simplement du ruban adhésif sur le projecteur.</li>
+        <li>Si le projecteur est loin du PC : une <b>rallonge USB active</b> (5 m).</li>
+      </ul>
+      <div class="box ok">
+        <h4><span class="emo">✅</span> Pas besoin de…</h4>
+        connexion Internet, compte, installation, droits d’administrateur, stylet, tableau blanc interactif.
+      </div>
+    </div>
+  </div>
+
+  <h2>Check-list avant le premier cours</h2>
+  <ul class="check">
+    <li><b>Le dossier Hand Board est décompressé</b> sur le PC ou sur une clé USB (chapitre 2).</li>
+    <li><b>La webcam marche</b>&nbsp;: l’application Caméra de Windows montre l’image. Teams, Zoom et Meet sont fermés.</li>
+    <li><b>Le portable est branché sur le secteur</b>&nbsp;: sur batterie, beaucoup de PC ralentissent.</li>
+    <li><b>Le projecteur montre l’écran du PC</b>&nbsp;: <span class="nowrap"><kbd>⊞</kbd> + <kbd>P</kbd> → Dupliquer</span>.</li>
+    <li><b>La salle est éclairée</b>, sans fenêtre ni soleil derrière vous (chapitre 10).</li>
+    <li><b>Un essai de 5 minutes</b> dans la salle&nbsp;: écrire un mot, annuler, changer de couleur, ouvrir la calculatrice.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 2. INSTALL -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 2</p>
+  <h1>Installation en 3 minutes</h1>
+  <p class="lead">Hand Board est un dossier à copier : il fonctionne depuis le disque du PC ou depuis une clé USB. Le programme <code>HandBoard.exe</code> ouvre le tableau dans votre navigateur.</p>
+
+  <ol class="steps">
+    <li><b>Télécharger le dossier</b>
+      Sur la page GitHub du projet, cliquez sur le bouton vert <b>Code</b> puis <b>Download ZIP</b>. Le tableau se trouve dans le dossier <code>interactive_projector</code>. Vous pouvez aussi recevoir ce dossier sur une clé USB.</li>
+    <li><b>Décompresser</b>
+      Clic droit sur le fichier ZIP → <b>Extraire tout…</b> → <b>Extraire</b>. Ne lancez pas le programme depuis l’intérieur du ZIP&nbsp;: il ne trouverait pas ses fichiers.
+      <figure style="margin-top:2.5mm">
+        <svg class="art" viewBox="0 0 720 196" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+          <rect x="1" y="1" width="718" height="194" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="1" y="1" width="718" height="30" rx="10" fill="#f1f5f9"/>
+          <rect x="1" y="20" width="718" height="11" fill="#f1f5f9"/>
+          <text x="16" y="21" font-size="12" fill="#334155" font-weight="600">📁  interactive_projector</text>
+          <g font-size="12.5" fill="#0f172a">
+            <g transform="translate(16 54)"><text>📁  app</text><text x="300" fill="#64748b">le tableau (pages web, modèle de la main)</text></g>
+            <g transform="translate(16 76)"><text>📁  docs</text><text x="300" fill="#64748b">ce manuel</text></g>
+            <g transform="translate(16 98)"><text>📁  launcher</text><text x="300" fill="#64748b">lanceurs de secours</text></g>
+            <rect x="8" y="106" width="704" height="26" rx="6" fill="#ecfeff" stroke="#22d3ee" stroke-width="2"/>
+            <g transform="translate(16 124)"><text font-weight="800">▶  HandBoard.exe</text><text x="300" fill="#0e7490" font-weight="700">double-cliquez ici (Windows)</text></g>
+            <g transform="translate(16 152)"><text>⚙  HandBoard-secours.bat</text><text x="300" fill="#64748b">si HandBoard.exe est bloqué (voir plus bas)</text></g>
+            <g transform="translate(16 176)"><text>⚙  handboard.sh</text><text x="300" fill="#64748b">macOS et Linux</text></g>
+          </g>
+        </svg>
+      </figure>
+    </li>
+    <li><b>Lancer HandBoard.exe</b>
+      Double-cliquez sur <code>HandBoard.exe</code>. La première fois, Windows peut afficher un avertissement bleu car le programme n’est pas signé par un éditeur connu&nbsp;: cliquez sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>.
+      <div class="grid2" style="margin-top:2.5mm">
+        <figure style="margin:0">
+          <svg class="art" viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+            <rect x="0" y="0" width="360" height="214" rx="8" fill="#1d4ed8"/>
+            <text x="18" y="34" font-size="15" font-weight="700" fill="#fff">Windows a protégé votre ordinateur</text>
+            <text x="18" y="60" font-size="10" fill="#dbeafe">Microsoft Defender SmartScreen a empêché le</text>
+            <text x="18" y="74" font-size="10" fill="#dbeafe">démarrage d’une application non reconnue…</text>
+            <text x="18" y="100" font-size="10.5" fill="#fff" text-decoration="underline">Informations complémentaires</text>
+            <ellipse cx="94" cy="96" rx="86" ry="14" fill="none" stroke="#facc15" stroke-width="3"/>
+            <circle cx="196" cy="90" r="11" fill="#facc15"/><text x="196" y="94.5" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">1</text>
+            <text x="18" y="128" font-size="10" fill="#dbeafe">Application : HandBoard.exe</text>
+            <text x="18" y="143" font-size="10" fill="#dbeafe">Éditeur : Éditeur inconnu</text>
+            <rect x="96" y="166" width="124" height="30" fill="#e2e8f0"/>
+            <text x="158" y="185" text-anchor="middle" font-size="10.5" fill="#0f172a">Exécuter quand même</text>
+            <rect x="92" y="162" width="132" height="38" rx="4" fill="none" stroke="#facc15" stroke-width="3"/>
+            <circle cx="236" cy="168" r="11" fill="#facc15"/><text x="236" y="172.5" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">2</text>
+            <rect x="252" y="166" width="94" height="30" fill="#1e40af" stroke="#93c5fd"/>
+            <text x="299" y="185" text-anchor="middle" font-size="10.5" fill="#fff">Ne pas exécuter</text>
+          </svg>
+          <figcaption>Avertissement de Windows (la première fois seulement)&nbsp;: <b>1</b> puis <b>2</b>.</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <svg class="art" viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans Mono, monospace">
+            <rect x="0" y="0" width="360" height="214" rx="8" fill="#0c0c0c" stroke="#334155" stroke-width="2"/>
+            <rect x="0" y="0" width="360" height="26" rx="8" fill="#1f2937"/>
+            <rect x="0" y="16" width="360" height="10" fill="#1f2937"/>
+            <text x="12" y="18" font-size="10" fill="#e5e7eb" font-family="Inter, sans-serif">HandBoard.exe</text>
+            <g font-size="9.6" fill="#e5e7eb">
+              <text x="12" y="52">=====================================</text>
+              <text x="12" y="70">  Hand Board — tableau interactif</text>
+              <text x="12" y="85">  à la main</text>
+              <text x="12" y="103">  Ouvert sur <tspan fill="#67e8f9">http://localhost:8765/</tspan></text>
+              <text x="12" y="121" fill="#fde047">  Laissez cette fenêtre ouverte</text>
+              <text x="12" y="136" fill="#fde047">  pendant le cours.</text>
+              <text x="12" y="154">  Fermez-la pour arrêter Hand Board.</text>
+              <text x="12" y="172">=====================================</text>
+            </g>
+            <text x="12" y="200" font-size="10" fill="#94a3b8" font-family="Inter, sans-serif">… et le tableau s’ouvre dans Edge ou Chrome.</text>
+          </svg>
+          <figcaption>Une petite fenêtre noire s’ouvre&nbsp;: <b>laissez-la ouverte</b> (vous pouvez la réduire). La fermer arrête le tableau.</figcaption>
+        </figure>
+      </div>
+    </li>
+    <li><b>Autoriser la caméra</b>
+      Le tableau s’ouvre en plein écran dans Edge ou Chrome. Le navigateur demande l’accès à la caméra&nbsp;: cliquez sur <b>Autoriser</b> (ou <b>Autoriser lors de la visite</b>). Ce choix est retenu pour les fois suivantes.
+      <figure style="margin-top:2.5mm; width: 62%">
+        <svg class="art" viewBox="0 0 420 124" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+          <rect x="1" y="1" width="418" height="122" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="18" y="30" font-size="13" font-weight="700" fill="#0f172a">localhost:8765 souhaite</text>
+          <text x="18" y="54" font-size="12" fill="#334155">📷  Utiliser vos caméras</text>
+          <rect x="18" y="74" width="150" height="32" rx="16" fill="#1d4ed8"/>
+          <text x="93" y="94.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Autoriser</text>
+          <rect x="13" y="69" width="160" height="42" rx="21" fill="none" stroke="#facc15" stroke-width="3"/>
+          <rect x="184" y="74" width="120" height="32" rx="16" fill="#e2e8f0"/>
+          <text x="244" y="94.5" text-anchor="middle" font-size="12" fill="#0f172a">Bloquer</text>
+        </svg>
+      </figure>
+    </li>
+    <li><b>Choisir le mode</b>
+      Au premier lancement, Hand Board demande où se trouve la webcam. Choisissez <b>Mode Air</b> pour commencer (voir le chapitre 3). Ce choix se change ensuite dans les <b>Réglages</b>.
+      <figure style="margin-top:2.5mm"><img src="img/accueil.jpg" alt="Écran d’accueil"><figcaption>L’écran d’accueil. « Continuer sans caméra » permet aussi d’utiliser le tableau à la souris, au stylet ou sur un écran tactile.</figcaption></figure>
+    </li>
+  </ol>
+
+  <div class="side">
+    <div>
+      <div class="box warn">
+        <h4><span class="emo">🛟</span> Si HandBoard.exe ne démarre pas</h4>
+        Sur certains PC d’établissement, l’antivirus bloque les programmes inconnus. Double-cliquez alors sur <code>HandBoard-secours.bat</code>&nbsp;: il fait la même chose avec PowerShell, déjà présent dans Windows. Sur <b>Mac ou Linux</b>, ouvrez un terminal dans le dossier et tapez <code>./handboard.sh</code> (Python&nbsp;3 requis). Dans tous les cas, le tableau est à l’adresse <code>http://localhost:8765</code> dans Edge ou Chrome.
+      </div>
+      <div class="box tip">
+        <h4><span class="emo">💾</span> Vos pages sont gardées automatiquement</h4>
+        Le tableau s’enregistre tout seul dans ce PC, quelques instants après chaque trait. Au prochain lancement, vous retrouvez vos pages. Pour emporter une copie, utilisez <b>Fichier → Enregistrer tout (PDF)</b>.
+      </div>
+    </div>
+    <figure style="margin-top:3mm"><img src="img/aide-installation.jpg" alt="Aide intégrée : installation"><figcaption>Ces étapes sont aussi rappelées dans le tableau lui-même&nbsp;: bouton <b>Gestes</b> (<span class="nowrap">touche <kbd>?</kbd>)</span>, onglet <b>Installation</b>.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================ 3. WHICH MODE -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 3</p>
+  <h1>Mode Air ou Mode Mur&nbsp;?</h1>
+  <p class="lead">Les deux modes utilisent les mêmes gestes. Ils diffèrent par la place de la webcam.</p>
+  <div class="grid2">
+    <div class="modecard">
+      <img src="../../app/icons/mode-air.svg" alt="">
+      <h3>🖐️ Mode Air <span class="pill">conseillé pour débuter</span></h3>
+      <p>La webcam <b>vous regarde</b>. Vous écrivez dans l’air, devant vous, et le curseur bouge sur l’écran ou sur l’image projetée.</p>
+      <ul class="small">
+        <li>Aucun réglage&nbsp;: prêt en 10 secondes.</li>
+        <li>La webcam du portable suffit.</li>
+        <li>Vous restez face à la classe.</li>
+      </ul>
+    </div>
+    <div class="modecard">
+      <img src="../../app/icons/mode-wall.svg" alt="">
+      <h3>🧱 Mode Mur <span class="pill v">comme un TBI</span></h3>
+      <p>La webcam <b>regarde l’image projetée</b>. Vous écrivez du doigt directement sur le mur ou le tableau blanc, là où est l’image.</p>
+      <ul class="small">
+        <li>Une calibration automatique de 15 secondes.</li>
+        <li>Il faut une webcam USB posée près du projecteur.</li>
+        <li>Le geste est naturel&nbsp;: on écrit là où l’on regarde.</li>
+      </ul>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th style="width:30%"></th><th>🖐️ Mode Air</th><th>🧱 Mode Mur</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Place de la webcam</td><td>Face à vous (sur le PC ou l’écran)</td><td>Près du projecteur, tournée vers l’image</td></tr>
+      <tr><td class="k">Où l’on écrit</td><td>Dans l’air, dans une zone devant soi</td><td>Sur l’image projetée, du bout de l’index</td></tr>
+      <tr><td class="k">Mise en place</td><td>Aucune (zone réglable à la main)</td><td>Calibration automatique (15 s)</td></tr>
+      <tr><td class="k">Le curseur suit</td><td>Le milieu de la main</td><td>Le bout de l’index</td></tr>
+      <tr><td class="k">Si la webcam bouge</td><td>Rien à refaire</td><td>Refaire la calibration</td></tr>
+      <tr><td class="k">Idéal pour</td><td>Portable, TV, petite salle, cours à distance</td><td>Salle avec projecteur fixe, tableau blanc</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><span class="emo">🔁</span> Vous pouvez changer de mode à tout moment&nbsp;: <b>Réglages → Mode</b>. Le mode <b>Sans caméra</b> permet d’utiliser le même tableau à la souris, au stylet ou au doigt sur un écran tactile.</div>
+</section>
+
+<!-- ============================================================ 4. MODE AIR -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 4</p>
+  <h1>Mise en place du Mode Air</h1>
+  <p class="lead">La webcam vous regarde de face. Une zone invisible devant vous représente tout le tableau&nbsp;: quand votre main est en haut à gauche de cette zone, le curseur est en haut à gauche du tableau.</p>
+  <figure>
+    <svg class="art" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="300" rx="14" fill="#f8fafc"/>
+      <text x="16" y="24" font-size="11" font-weight="800" fill="#0891b2" letter-spacing="1.5">VUE DE DESSUS</text>
+      <!-- wall + projected image -->
+      <rect x="0" y="34" width="720" height="16" fill="url(#hatch)"/>
+      <text x="704" y="46" text-anchor="end" font-size="10" fill="#64748b">mur</text>
+      <rect x="380" y="44" width="230" height="8" rx="2" fill="#fde68a" stroke="#f59e0b"/>
+      <text x="495" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">image projetée</text>
+      <!-- projector + beam -->
+      <path d="M484 214L384 52h222L506 214z" fill="url(#beam)"/>
+      <rect x="474" y="212" width="42" height="30" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="495" cy="214" r="7" fill="#0f172a"/>
+      <text x="530" y="236" font-size="11" fill="#475569">projecteur</text>
+      <!-- teacher (top view), facing the class (down) -->
+      <g transform="translate(190 112)">
+        <ellipse cx="0" cy="0" rx="30" ry="13" fill="#7c3aed"/>
+        <circle cx="0" cy="0" r="12" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M-5 11l5 7 5-7" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <circle cx="22" cy="24" r="6" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M22 9v10" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <text x="150" y="117" text-anchor="end" font-size="12" font-weight="800" fill="#0f172a">vous</text>
+      <!-- writing zone (a vertical plane, seen from above) -->
+      <path d="M150 142h84" stroke="#22d3ee" stroke-width="5" stroke-dasharray="7 5" stroke-linecap="round"/>
+      <text x="118" y="150" text-anchor="end" font-size="11" font-weight="700" fill="#0e7490">zone d’écriture</text>
+      <text x="118" y="164" text-anchor="end" font-size="10.5" fill="#0e7490">(dans l’air)</text>
+      <!-- desk + laptop + camera view -->
+      <path d="M192 236L140 146h104z" fill="#22d3ee" opacity="0.16"/>
+      <path d="M192 236L140 146M192 236L244 146" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="130" y="236" width="124" height="44" rx="5" fill="#d6b48c" stroke="#a16207" stroke-width="1.5"/>
+      <rect x="164" y="240" width="56" height="26" rx="3" fill="#1e293b"/>
+      <circle cx="192" cy="238" r="3.5" fill="#22d3ee"/>
+      <text x="120" y="254" text-anchor="end" font-size="11" fill="#475569">PC + webcam</text>
+      <text x="120" y="268" text-anchor="end" font-size="11" fill="#475569">tournée vers vous</text>
+      <path d="M222 254C300 262 420 250 474 232" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="360" y="244" font-size="10" fill="#94a3b8">HDMI</text>
+      <!-- distance -->
+      <path d="M272 128v100" stroke="#475569" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="282" y="182" font-size="12.5" font-weight="800" fill="#0f172a">1 à 2 m</text>
+      <!-- class -->
+      <g fill="#cbd5e1">
+        <rect x="600" y="230" width="34" height="20" rx="4"/><rect x="646" y="230" width="34" height="20" rx="4"/>
+        <rect x="600" y="262" width="34" height="20" rx="4"/><rect x="646" y="262" width="34" height="20" rx="4"/>
+      </g>
+      <text x="640" y="222" text-anchor="middle" font-size="11" fill="#64748b">élèves</text>
+    </svg>
+    <figcaption>Une disposition possible&nbsp;: vous êtes à côté de l’image projetée, face à la classe&nbsp;; le PC est devant vous, sa webcam vous regarde. Vous voyez le tableau sur l’écran du PC et sur le mur.</figcaption>
+  </figure>
+
+  <div class="side wide">
+    <div>
+      <ol class="steps">
+        <li><b>Placez la webcam face à vous</b>La webcam du portable, ou une webcam USB posée sur l’écran, à hauteur de poitrine si possible. Tenez-vous à <b>1 à 2 m</b>.</li>
+        <li><b>Branchez le projecteur et dupliquez l’écran</b><span class="nowrap">Touches <kbd>⊞ Windows</kbd></span> + <kbd>P</kbd> → <b>Dupliquer</b>&nbsp;: le même tableau sur le PC et sur le mur.</li>
+        <li><b>Vérifiez l’aperçu caméra</b>Bouton <b>Caméra</b> de la barre (<span class="nowrap">touche <kbd>V</kbd>)</span>. Votre main apparaît nette, avec son squelette&nbsp;; le reste de l’image est flouté. Le cadre bleu est votre zone d’écriture.</li>
+        <li><b>Écrivez</b>Montrez la main ouverte, puis <b>pincez</b> le pouce et l’index&nbsp;: le trait suit la main. Ouvrez les doigts pour lever le stylo.</li>
+      </ol>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img src="img/apercu-panneau.jpg" alt="Aperçu caméra"><figcaption><b>L’aperçu caméra</b> (vraie photo de main)&nbsp;: main nette avec ses 21 points, fond flouté, <span style="color:#0891b2;font-weight:700">zone d’écriture</span> en bleu, zone de recherche en pointillés jaunes.</figcaption></figure>
+      <figure><img src="img/statut.jpg" alt="Statut"><figcaption>En haut à droite&nbsp;: <b>Main détectée</b>, le geste vu et le mode.</figcaption></figure>
+    </div>
+  </div>
+
+  <h2>La zone d’écriture</h2>
+  <figure>
+    <svg class="art" viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="210" rx="14" fill="#f8fafc"/>
+      <text x="16" y="24" font-size="11" font-weight="800" fill="#0891b2" letter-spacing="1.5">CE QUE VOIT LA WEBCAM</text>
+      <!-- person front view -->
+      <g transform="translate(140 30)">
+        <circle cx="70" cy="34" r="22" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M22 176v-80c0-22 18-36 48-36s48 14 48 36v80z" fill="#7c3aed"/>
+        <path d="M112 86c14 2 24 4 34-14" stroke="#7c3aed" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <use href="#hand" x="132" y="44" width="34" height="34" stroke="#b45309" stroke-width="1.6" fill="#fcd9b6"/>
+      </g>
+      <rect x="236" y="54" width="120" height="78" rx="4" fill="#22d3ee" fill-opacity="0.12" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <circle cx="236" cy="54" r="6" fill="#0891b2"/><text x="244" y="47" font-size="12" font-weight="800" fill="#0891b2">A</text>
+      <circle cx="356" cy="132" r="6" fill="#0891b2"/><text x="364" y="148" font-size="12" font-weight="800" fill="#0891b2">B</text>
+      <text x="268" y="161" font-size="11" font-weight="700" fill="#0e7490">zone d’écriture</text>
+      <!-- arrow -->
+      <path d="M400 96h70" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+      <text x="435" y="86" text-anchor="middle" font-size="10.5" fill="#0e7490">devient</text>
+      <!-- board -->
+      <rect x="490" y="40" width="200" height="112" rx="6" fill="#fff" stroke="#334155" stroke-width="3"/>
+      <circle cx="490" cy="40" r="6" fill="#0891b2"/><text x="482" y="34" text-anchor="end" font-size="12" font-weight="800" fill="#0891b2">A</text>
+      <circle cx="690" cy="152" r="6" fill="#0891b2"/><text x="698" y="168" font-size="12" font-weight="800" fill="#0891b2">B</text>
+      <path d="M512 118c16-30 30 6 46-14s22-28 40-12" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+      <text x="590" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">tout le tableau</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <p><b>Réglages → Zone d’écriture</b> propose trois tailles&nbsp;: <b>Petite</b> (petits gestes, curseur rapide), <b>Moyenne</b> (par défaut) et <b>Grande</b> (gestes amples, plus précis).</p>
+      <p>Pour placer la zone exactement où vous êtes, choisissez <b>✋ Définir avec la main</b>&nbsp;: un bandeau vous guide. Mettez la main <b>en haut à gauche</b> de l’endroit où vous voulez écrire et pincez, puis <b>en bas à droite</b> et pincez. C’est enregistré.</p>
+    </div>
+    <figure style="margin-top:0"><img src="img/zone-etape1.jpg" alt="Définir la zone avec la main"><figcaption>Définir la zone avec la main&nbsp;: le bandeau indique chaque étape&nbsp;; <b>Annuler</b> (ou <kbd>Échap</kbd>) pour arrêter.</figcaption></figure>
+  </div>
+  <div class="box tip"><span class="emo">🪞</span> L’<b>effet miroir</b> (activé par défaut) fait bouger le curseur comme dans un miroir&nbsp;: main vers votre droite → curseur vers la droite de l’écran. Gardez-le, c’est le plus naturel quand la webcam vous fait face.</div>
+</section>
+
+<!-- ============================================================ 5. MODE MUR -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 5</p>
+  <h1>Mise en place du Mode Mur</h1>
+  <p class="lead">La webcam regarde l’image projetée. Une calibration lui apprend où se trouve l’image&nbsp;; ensuite, le bout de votre index sur le mur devient le curseur.</p>
+  <figure>
+    <svg class="art" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="280" rx="14" fill="#f8fafc"/>
+      <text x="16" y="24" font-size="11" font-weight="800" fill="#0891b2" letter-spacing="1.5">VUE DE DESSUS</text>
+      <rect x="0" y="34" width="720" height="16" fill="url(#hatch)"/>
+      <text x="704" y="46" text-anchor="end" font-size="10" fill="#64748b">mur ou tableau blanc</text>
+      <rect x="220" y="44" width="280" height="8" rx="2" fill="#fde68a" stroke="#f59e0b"/>
+      <!-- camera view covers the projected image with a margin -->
+      <path d="M392 222L196 52h328z" fill="#22d3ee" opacity="0.13"/>
+      <path d="M392 222L196 52M392 222L524 52" stroke="#0891b2" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <!-- projector beam -->
+      <path d="M352 220L224 52h272L372 220z" fill="url(#beam)"/>
+      <rect x="338" y="218" width="42" height="30" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="359" cy="220" r="7" fill="#0f172a"/>
+      <!-- webcam on a small tripod beside the projector -->
+      <rect x="384" y="222" width="18" height="14" rx="4" fill="#1e293b"/>
+      <circle cx="393" cy="223" r="3" fill="#22d3ee"/>
+      <text x="398" y="256" font-size="11" fill="#0e7490" font-weight="700">webcam collée</text>
+      <text x="398" y="270" font-size="11" fill="#0e7490" font-weight="700">au projecteur</text>
+      <text x="336" y="268" text-anchor="end" font-size="11" fill="#475569">projecteur</text>
+      <!-- teacher at the wall, on the side -->
+      <g transform="translate(196 92)">
+        <ellipse cx="0" cy="0" rx="28" ry="12" fill="#7c3aed"/>
+        <circle cx="0" cy="0" r="11" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M18 -6L44 -36" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="46" cy="-38" r="5.5" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+      </g>
+      <text x="150" y="120" text-anchor="end" font-size="12" font-weight="800" fill="#0f172a">vous, sur le côté</text>
+      <text x="150" y="135" text-anchor="end" font-size="10.5" fill="#475569">l’index sur l’image</text>
+      <!-- laptop -->
+      <rect x="560" y="200" width="110" height="44" rx="5" fill="#d6b48c" stroke="#a16207" stroke-width="1.5"/>
+      <rect x="586" y="206" width="56" height="26" rx="3" fill="#1e293b"/>
+      <path d="M586 222C520 236 440 236 402 232" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="610" y="262" text-anchor="middle" font-size="11" fill="#475569">PC (HDMI + USB)</text>
+      <!-- labels -->
+      <text x="600" y="86" font-size="11" fill="#0e7490" font-weight="700">la webcam voit</text>
+      <text x="600" y="100" font-size="11" fill="#0e7490" font-weight="700">toute l’image</text>
+      <path d="M596 92L512 70" stroke="#0891b2" stroke-width="1.5" marker-end="url(#arrc)"/>
+    </svg>
+    <figcaption>La webcam est posée <b>contre le projecteur</b> (sur un mini-trépied ou avec du ruban adhésif), tournée vers l’image. Tenez-vous sur le côté de l’image pour ne pas faire d’ombre.</figcaption>
+  </figure>
+
+  <div class="side wide">
+    <div>
+      <ol class="steps">
+        <li><b>Placez et fixez la webcam</b>Le plus près possible du projecteur, tournée vers l’image projetée. Elle ne doit plus bouger.</li>
+        <li><b>Vérifiez ce qu’elle voit</b>Lancez Hand Board en <b>Mode Mur</b>, ouvrez l’aperçu caméra (<kbd>V</kbd>)&nbsp;: <b>toute l’image projetée</b> doit être visible, avec un peu de marge autour.</li>
+        <li><b>Passez en plein écran</b>Bouton <b>Écran</b> ou <span class="nowrap">touche <kbd>F</kbd>.</span> Le projecteur doit montrer l’écran du PC (<span class="nowrap"><kbd>⊞</kbd> + <kbd>P</kbd> → Dupliquer</span>).</li>
+        <li><b>Lancez la calibration</b><b>Réglages → 🎯 Calibration automatique.</b> Neuf points blancs s’affichent l’un après l’autre (environ 15 secondes). Ne passez pas devant l’image.</li>
+        <li><b>C’est prêt</b>Le message « Calibration réussie — précision ≈ … px » s’affiche. Écrivez du bout de l’index, en pinçant le pouce.</li>
+      </ol>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img src="img/vue-camera-mur.jpg" alt="Vue de la webcam"><figcaption><b>Ce que voit la webcam</b> <span class="sim">SIMULATION</span>&nbsp;: l’image projetée entière, un peu en perspective. C’est normal&nbsp;: la calibration corrige la perspective.</figcaption></figure>
+      <figure><img src="img/calibration-points.jpg" alt="Calibration"><figcaption>Pendant la calibration&nbsp;: un point blanc à la fois sur fond noir.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <figure><img src="img/mur-avant-calibration.jpg" alt="Avant la calibration"><figcaption><b>Avant</b>&nbsp;: le statut indique « Calibration nécessaire »&nbsp;; l’aperçu montre ce que voit la webcam.</figcaption></figure>
+    <figure><img src="img/mur-apercu-panneau.jpg" alt="Aperçu après calibration"><figcaption><b>Après</b>&nbsp;: l’aperçu entoure en violet l’image projetée, telle que la webcam la voit <span class="sim">CAMÉRA SIMULÉE</span>.</figcaption></figure>
+  </div>
+  <div class="side wide">
+    <div>
+      <h3 style="margin-top:0">Si la calibration échoue</h3>
+      <p>Le message dit combien de points la webcam a vus. Vérifiez qu’elle voit toute l’image, qu’elle ne bouge pas et que personne ne passe devant, baissez la lumière si l’image est pâle, puis <b>Réessayer</b>.</p>
+      <h3>Plan B&nbsp;: les 4 coins à la souris</h3>
+      <p>Choisissez <b>4 coins à la souris</b>. Quatre marques colorées numérotées s’affichent aux coins de l’écran, et l’image de la webcam au centre. Cliquez dans cette image sur les marques <b>1, 2, 3, 4</b> dans l’ordre (haut gauche, haut droite, bas droite, bas gauche). Le message « Calibration enregistrée » confirme.</p>
+      <div class="box warn"><span class="emo">📌</span> <b>Refaites la calibration</b> si la webcam ou le projecteur ont bougé, ou si le curseur ne tombe plus sous le doigt.</div>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img class="crop-echec" src="img/calibration-echec.jpg" alt="Échec de calibration"><figcaption>Le message d’échec et ses trois boutons.</figcaption></figure>
+      <figure><img src="img/calibration-coins.jpg" alt="4 coins à la souris"><figcaption>Les 4 coins&nbsp;: marques 1 et 2 déjà cliquées <span class="sim">CAMÉRA SIMULÉE</span>.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 6. GESTURES -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 6</p>
+  <h1>Les gestes du tableau</h1>
+  <p class="lead">Un seul geste écrit&nbsp;: le <b>pincement</b>. Tout le reste se fait en <b>tenant une pose une seconde</b>&nbsp;: un cercle se remplit autour du curseur, et l’action part quand il est plein. Vous pouvez donc parler avec les mains sans rien écrire par erreur.</p>
+  <table>
+    <thead><tr><th style="width:15mm">Geste</th><th style="width:30%">Action</th><th>Comment faire</th></tr></thead>
+    <tbody>
+      <tr><td class="g">🖐️</td><td class="k">Déplacer le curseur</td><td>Montrez la main à la caméra. Le curseur suit le milieu de la main (Mode Air) ou le bout de l’index (Mode Mur).</td></tr>
+      <tr><td class="g">🤏</td><td class="k">Écrire, dessiner</td><td>Pincez le pouce et l’index&nbsp;: le trait suit la main tant que les doigts restent pincés. Ouvrez les doigts pour lever le stylo.</td></tr>
+      <tr><td class="g">👆</td><td class="k">Cliquer un bouton</td><td>Placez le curseur sur un bouton (il s’entoure de bleu), puis faites un pincement court.</td></tr>
+      <tr><td class="g">✊</td><td class="k">Pause</td><td>Fermez le poing&nbsp;: le curseur s’arrête. Replacez la main sans rien écrire, puis rouvrez-la (comme on soulève une souris).</td></tr>
+      <tr><td class="g">👎</td><td class="k" style="color:#ea580c">Annuler</td><td>Pouce vers le bas, tenu 1 seconde. En le gardant, il annule encore toutes les 0,6 seconde.</td></tr>
+      <tr><td class="g">👍</td><td class="k" style="color:#16a34a">Rétablir</td><td>Pouce vers le haut, tenu 1 seconde.</td></tr>
+      <tr><td class="g">✌️</td><td class="k" style="color:#db2777">Gomme ⇄ stylo</td><td>Deux doigts levés, tenus 1 seconde sans bouger. Avec la gomme, pincez pour effacer.</td></tr>
+      <tr><td class="g" style="white-space:nowrap;font-size:14pt">✌️💨</td><td class="k" style="color:#0284c7">Changer de page</td><td>Deux doigts et un mouvement rapide vers la gauche&nbsp;: page suivante. Vers la droite&nbsp;: page précédente.</td></tr>
+      <tr><td class="g">🎨</td><td class="k" style="color:#ca8a04">Couleurs</td><td>Trois doigts levés, tenus 1 seconde&nbsp;: la roue des couleurs s’ouvre. Visez une couleur et pincez.</td></tr>
+      <tr><td class="g">🤙</td><td class="k" style="color:#7c3aed">Calculatrice</td><td>Pouce et petit doigt (le « téléphone »), tenus 1 seconde.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Le curseur vous dit ce qu’il va faire</h2>
+  <div class="grid6">
+    <figure><img src="img/curseur-survol.jpg" alt=""><figcaption>Main ouverte&nbsp;: <b>survol</b></figcaption></figure>
+    <figure><img src="img/curseur-bouton.jpg" alt=""><figcaption>Sur un <b>bouton</b></figcaption></figure>
+    <figure><img src="img/curseur-ecrire.jpg" alt=""><figcaption>Pincé&nbsp;: <b>écriture</b></figcaption></figure>
+    <figure><img src="img/curseur-pause.jpg" alt=""><figcaption>Poing&nbsp;: <b>pause</b></figcaption></figure>
+    <figure><img src="img/curseur-annuler.jpg" alt=""><figcaption>👎 tenu&nbsp;: le cercle se remplit</figcaption></figure>
+    <figure><img src="img/curseur-gomme.jpg" alt=""><figcaption><b>Gomme</b>&nbsp;: anneau rose</figcaption></figure>
+  </div>
+
+  <div class="side" style="margin-top:5mm">
+    <div>
+      <h2 style="margin-top:0">La roue des couleurs</h2>
+      <p>Trois doigts tenus une seconde ouvrent une roue de 8 couleurs autour du curseur. Visez une couleur (elle grossit) et pincez. La croix au centre ferme la roue&nbsp;; elle se ferme aussi si la main s’éloigne.</p>
+      <p>Les couleurs sont aussi à gauche de l’écran, dans la barre d’outils&nbsp;: visez et pincez.</p>
+      <div class="box tip"><span class="emo">⏳</span> Pour <b>arrêter</b> un geste tenu avant la fin, bougez simplement la main&nbsp;: le cercle disparaît.</div>
+    </div>
+    <figure style="margin-top:0"><img src="img/roue-couleurs.jpg" alt="Roue des couleurs"><figcaption>La roue des couleurs, le curseur sur le bleu.</figcaption></figure>
+  </div>
+  <h2>L’aide est dans le tableau</h2>
+  <p>Le bouton <b>Gestes</b> de la barre du bas (<span class="nowrap">touche <kbd>?</kbd>)</span> ouvre ce rappel, en trois onglets&nbsp;: <b>Tableau</b>, <b>Calculatrice</b> et <b>Installation</b>. Pratique pour le montrer aux élèves.</p>
+  <figure><img src="img/aide-gestes.jpg" alt="Aide des gestes"></figure>
+</section>
+
+<!-- ============================================================ 7. CALCULATOR -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 7</p>
+  <h1>La calculatrice gestuelle en couleurs</h1>
+  <p class="lead">Les élèves comptent avec les doigts&nbsp;: la calculatrice aussi. Chaque opération a sa couleur, à l’écran comme au tableau.</p>
+  <figure><img src="img/calculatrice.jpg" alt="Calculatrice gestuelle"><figcaption>La calculatrice ouverte à droite du tableau. Le calcul <b>12 + 7 × 3</b> est tapé&nbsp;; la main fait 👌 et le cercle orange se remplit autour du curseur et dans « Je vois »&nbsp;: le signe <b>=</b> va s’écrire et donner 33.</figcaption></figure>
+
+  <div class="side wide">
+    <div>
+      <h2 style="margin-top:0">Ouvrir et fermer</h2>
+      <p>Bouton <b>Calcul</b> de la barre du bas, geste <span class="emo">🤙</span> tenu 1 seconde, ou <span class="nowrap">touche <kbd>C</kbd>.</span> On ferme avec la croix ou <kbd>Échap</kbd>.</p>
+      <h2>Le principe</h2>
+      <p>Montrez un chiffre ou un signe et <b>tenez-le ¾ de seconde</b>&nbsp;: le cercle « Je vois » se remplit, puis le symbole s’écrit avec un petit son. Le résultat provisoire s’affiche en gris pendant que vous tapez.</p>
+      <p>Pour écrire <b>deux fois le même chiffre</b> (22), baissez la main entre les deux. Les touches de la calculatrice se cliquent aussi par pincement, et au clavier.</p>
+    </div>
+    <div>
+      <table style="margin-top:0">
+        <thead><tr><th>Signe</th><th>Geste</th></tr></thead>
+        <tbody>
+          <tr><td><span class="op digit">0</span></td><td><span class="emo">✊</span> poing fermé</td></tr>
+          <tr><td><span class="op digit">1–5</span></td><td><span class="emo">☝️ ✌️ 🖐️</span> les doigts d’une main</td></tr>
+          <tr><td><span class="op digit">6–9</span></td><td><span class="emo">🖐️+✌️</span> deux mains&nbsp;: 5 + 2 = 7</td></tr>
+          <tr><td><span class="op plus">+</span></td><td><span class="emo">👍</span> pouce en haut — <b style="color:var(--plus)">vert</b></td></tr>
+          <tr><td><span class="op minus">−</span></td><td><span class="emo">👎</span> pouce en bas — <b style="color:var(--minus)">rouge</b></td></tr>
+          <tr><td><span class="op times">×</span></td><td><span class="emo">🤘</span> les cornes — <b style="color:var(--times)">bleu</b></td></tr>
+          <tr><td><span class="op divide">÷</span></td><td><span class="emo">🤙</span> le téléphone — <b style="color:var(--divide)">violet</b></td></tr>
+          <tr><td><span class="op equals">=</span></td><td><span class="emo">👌</span> le OK — <b style="color:var(--equals)">orange</b></td></tr>
+          <tr><td><span class="op clear">C</span></td><td><span class="emo">🙌</span> les deux mains ouvertes&nbsp;: effacer</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Exemple&nbsp;: 12 + 7 × 3</h2>
+  <div class="seq">
+    <div class="s"><span class="emo">☝️</span><b>1</b></div><span class="arrow">→</span>
+    <div class="s"><span class="emo">✌️</span><b>2</b></div><span class="arrow">→</span>
+    <div class="s"><span class="emo">👍</span><b style="color:var(--plus)">+</b></div><span class="arrow">→</span>
+    <div class="s"><span class="emo">🖐️✌️</span><b>7</b></div><span class="arrow">→</span>
+    <div class="s"><span class="emo">🤘</span><b style="color:var(--times)">×</b></div><span class="arrow">→</span>
+    <div class="s"><span class="emo">🤟</span><b>3</b><span class="small muted">3 doigts</span></div><span class="arrow">→</span>
+    <div class="s"><span class="emo">👌</span><b style="color:var(--equals)">=</b></div><span class="arrow">→</span>
+    <div class="s" style="background:#fff7ed;border-color:#fdba74"><span class="calcline" style="color:var(--equals)">33</span></div>
+  </div>
+  <p>Comme en mathématiques, <b style="color:var(--times)">×</b> et <b style="color:var(--divide)">÷</b> passent avant <b style="color:var(--plus)">+</b> et <b style="color:var(--minus)">−</b>&nbsp;: 12 + 7 × 3 = 12 + 21 = <b style="color:var(--equals)">33</b>. Une division par zéro affiche un message d’erreur au lieu d’un résultat.</p>
+
+  <div class="side">
+    <div>
+      <h2 style="margin-top:0">Écrire le calcul au tableau</h2>
+      <p>Le bouton <b>Écrire au tableau</b> recopie le calcul sur la page, en couleurs&nbsp;: les nombres à l’encre, <b style="color:var(--plus)">+</b> en vert, <b style="color:var(--minus)">−</b> en rouge, <b style="color:var(--times)">×</b> en bleu, <b style="color:var(--divide)">÷</b> en violet et le résultat en <b style="color:var(--equals)">orange</b>. Les calculs suivants s’écrivent en dessous, et une nouvelle page est créée quand la page est pleine.</p>
+      <div class="box tip"><span class="emo">🎓</span> <b>En classe</b>&nbsp;: faites venir un élève, il « montre » le calcul avec ses doigts devant la webcam, la classe vérifie au tableau. Le code couleur aide à repérer les opérations.</div>
+    </div>
+    <figure style="margin-top:0"><img src="img/calculatrice-panneau.jpg" alt="Panneau de la calculatrice"><figcaption>Le panneau&nbsp;: écran, « Je vois », touches colorées et rappel des gestes.</figcaption></figure>
+  </div>
+  <p class="small muted">Au clavier, quand la calculatrice est ouverte&nbsp;: chiffres, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>, <kbd>Entrée</kbd> pour =, <kbd>⌫</kbd> pour effacer un chiffre, <kbd>Suppr</kbd> ou <kbd>C</kbd> pour tout effacer.</p>
+  <figure><img src="img/aide-calculatrice.jpg" alt="Aide de la calculatrice"><figcaption>Le rappel des gestes de la calculatrice, dans le tableau&nbsp;: bouton <b>Gestes</b>, onglet <b>Calculatrice</b>.</figcaption></figure>
+</section>
+
+<!-- ============================================================ 8. TOOLS -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 8</p>
+  <h1>Outils, pages et fichiers</h1>
+  <div class="side" style="grid-template-columns: 24mm 1fr">
+    <figure style="margin-top:0"><img class="flat" src="img/outils.jpg" alt="Barre d’outils"></figure>
+    <div>
+      <p class="lead" style="margin-bottom:2mm">La barre d’outils, à gauche. Visez un outil et pincez (ou cliquez à la souris).</p>
+      <table>
+        <tbody>
+          <tr><td class="k">Stylo</td><td>Le trait normal. <span class="nowrap">Touche <kbd>P</kbd>.</span></td></tr>
+          <tr><td class="k">Surligneur</td><td>Un trait large et transparent, pour mettre en valeur. <kbd>H</kbd></td></tr>
+          <tr><td class="k">Gomme</td><td>Pincez et passez sur ce qu’il faut effacer (l’anneau rose montre sa taille). <kbd>E</kbd> — ou ✌️ tenu 1 s.</td></tr>
+          <tr><td class="k">Formes</td><td>Trait, flèche, rectangle, cercle&nbsp;: pincez au départ, tirez, relâchez. <kbd>S</kbd></td></tr>
+          <tr><td class="k">Texte</td><td>Pincez à l’endroit voulu, tapez le texte au clavier, <kbd>Entrée</kbd>. <kbd>T</kbd></td></tr>
+          <tr><td class="k">Laser</td><td>Un pointeur rouge dont la trace s’efface toute seule&nbsp;: pour montrer sans écrire. <kbd>L</kbd></td></tr>
+          <tr><td class="k">Couleurs</td><td>8 couleurs (noir, rouge, bleu, vert, orange, violet, jaune, rose). <span class="nowrap">Touches <kbd>1</kbd></span> à <kbd>8</kbd>. Le noir devient blanc sur un fond sombre.</td></tr>
+          <tr><td class="k">Épaisseur</td><td>Fin, moyen, épais&nbsp;: chaque pincement passe à la taille suivante. <kbd>W</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>La barre du bas</h2>
+  <figure><img class="flat" src="img/barre.jpg" alt="Barre du bas"></figure>
+  <table>
+    <tbody>
+      <tr><td class="k">Annuler · Rétablir</td><td>Défaire ou refaire la dernière action (aussi 👎 et 👍 tenus, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>).</td></tr>
+      <tr><td class="k">Page ‹ 1 / 3 › · Nouvelle</td><td>Aller à la page précédente ou suivante (✌️ rapide, flèches <kbd>←</kbd> <kbd>→</kbd>, ou une télécommande de présentation)&nbsp;; ajouter une page.</td></tr>
+      <tr><td class="k">Calcul</td><td>La calculatrice gestuelle (chapitre 7).</td></tr>
+      <tr><td class="k">Fond</td><td>Blanc, quadrillage, Seyès, points, noir, vert craie.</td></tr>
+      <tr><td class="k">Fichier</td><td>Ouvrir un PDF ou une image · Enregistrer la page (PNG) · Enregistrer tout (PDF) · Nouveau tableau.</td></tr>
+      <tr><td class="k">Effacer</td><td>Vide la page courante (on peut annuler).</td></tr>
+      <tr><td class="k">Caméra · Gestes · Réglages · Écran</td><td>Aperçu caméra (<kbd>V</kbd>), aide des gestes (<kbd>?</kbd>), réglages, plein écran (<kbd>F</kbd>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Annoter un PDF ou une image</h2>
+  <p><b>Fichier → Ouvrir un PDF ou une image</b> (à la souris), ou glissez le fichier sur le tableau. Chaque page du PDF devient une page du tableau, nette même sur un projecteur 1080p (jusqu’à 120 pages). Écrivez, surlignez, entourez par-dessus avec la main. <b>Fichier → Enregistrer tout (PDF)</b> crée un PDF de toutes les pages avec vos annotations, dans le dossier <b>Téléchargements</b>&nbsp;; <b>Enregistrer la page (PNG)</b> fait une image de la page affichée.</p>
+  <div class="grid2">
+    <figure style="margin:0"><img src="img/menu-fichier.jpg" alt="Menu Fichier"><figcaption>Le menu <b>Fichier</b>. <b>Nouveau tableau</b> repart d’une page blanche après confirmation (deuxième clic dans les 5 secondes).</figcaption></figure>
+    <figure style="margin:0"><img src="img/menu-fonds.jpg" alt="Menu Fond"><figcaption>Le menu <b>Fond</b>&nbsp;: blanc, quadrillage, Seyès, points, noir ou vert craie.</figcaption></figure>
+  </div>
+  <figure><img src="img/pdf-annote.jpg" alt="PDF annoté"><figcaption>Une fiche d’exercices en PDF, corrigée à la main&nbsp;: réponses en rouge, coches vertes, une erreur entourée, l’astuce surlignée.</figcaption></figure>
+</section>
+
+<!-- ============================================================ 9. SETTINGS -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 9</p>
+  <h1>Les réglages</h1>
+  <figure><img src="img/reglages.jpg" alt="Réglages"><figcaption>Bouton <b>Réglages</b> de la barre du bas. Tout tient sur un écran, sans défilement, pour être réglable à la main.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:26%">Réglage</th><th>À quoi il sert</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Mode</td><td><b>Mode Air</b>, <b>Mode Mur</b> ou <b>Sans caméra</b> (souris, stylet, écran tactile).</td></tr>
+      <tr><td class="k">Caméra</td><td>Choisir la webcam quand il y en a plusieurs (portable + USB), la démarrer ou l’arrêter.</td></tr>
+      <tr><td class="k">Qualité vidéo</td><td><b>720p</b> conseillé. <b>480p</b> pour un PC lent, <b>1080p</b> si la main est loin de la webcam (la main paraît plus grande).</td></tr>
+      <tr><td class="k">Zone d’écriture <span class="muted small">(Mode Air)</span></td><td>Petite, Moyenne, Grande, ou <b>Définir avec la main</b> (chapitre 4).</td></tr>
+      <tr><td class="k">Effet miroir <span class="muted small">(Mode Air)</span></td><td>Oui (conseillé)&nbsp;: le curseur bouge comme dans un miroir.</td></tr>
+      <tr><td class="k">Calibration <span class="muted small">(Mode Mur)</span></td><td>Calibration automatique ou 4 coins à la souris (chapitre 5), avec la date et la précision de la dernière calibration.</td></tr>
+      <tr><td class="k">Curseur</td><td><b>Réactif</b> (suit vite), <b>Normal</b>, <b>Très stable</b> (lisse les tremblements&nbsp;: le meilleur pour écrire des mots).</td></tr>
+      <tr><td class="k">Calcul de la main</td><td><b>Automatique</b>&nbsp;: la carte graphique si elle est rapide, sinon le processeur. Affiche le temps par image et le nombre d’images par seconde.</td></tr>
+      <tr><td class="k">Sons</td><td>Petits sons de confirmation (clic, chiffre, résultat, page). Désactivables.</td></tr>
+      <tr><td class="k">Remise à zéro</td><td>Revenir aux réglages d’origine (les pages du tableau ne sont pas effacées).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 10. PRECISION -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 10</p>
+  <h1>Conseils pour un tracé précis</h1>
+  <p class="lead">La webcam doit bien voir les doigts. Trois choses comptent plus que tout&nbsp;: la lumière, la taille de la main dans l’image et la stabilité de la webcam.</p>
+  <div class="grid2">
+    <div class="box ok">
+      <h4><span class="emo">💡</span> Lumière</h4>
+      <ul>
+        <li>Une pièce éclairée, la lumière <b>sur la main</b>.</li>
+        <li>Pas de fenêtre ni de soleil <b>derrière vous</b> (contre-jour)&nbsp;: la main devient une ombre.</li>
+        <li>Mode Mur&nbsp;: une lumière un peu baissée rend l’image projetée plus nette pour la calibration.</li>
+      </ul>
+    </div>
+    <div class="box ok">
+      <h4><span class="emo">📏</span> Taille de la main</h4>
+      <ul>
+        <li>Si le statut dit <b>« Main trop petite&nbsp;: approchez-vous »</b>, avancez ou passez en <b>1080p</b>.</li>
+        <li>En Mode Air, 1 à 2 m de la webcam est idéal.</li>
+        <li>Une seule main dans l’image pour écrire (deux mains seulement pour la calculatrice).</li>
+      </ul>
+    </div>
+    <div class="box ok">
+      <h4><span class="emo">✍️</span> Écrire lisiblement</h4>
+      <ul>
+        <li>Choisissez <b>Curseur → Très stable</b>.</li>
+        <li>Écrivez un peu plus lentement et plus grand qu’à la craie.</li>
+        <li>Pincez franchement&nbsp;: pouce contre index.</li>
+        <li>Utilisez le <b>poing</b> pour replacer la main sans écrire.</li>
+      </ul>
+    </div>
+    <div class="box ok">
+      <h4><span class="emo">🎯</span> Mode Mur</h4>
+      <ul>
+        <li>Webcam <b>collée au projecteur</b>, fixée, voyant toute l’image.</li>
+        <li>Le bout de l’index <b>près du mur</b>&nbsp;: plus le doigt est près de l’image, plus le point tombe juste.</li>
+        <li>Tenez-vous sur le côté pour ne pas cacher l’image.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="side wide">
+    <div class="box tip" style="margin-top:0">
+      <h4><span class="emo">⚡</span> Fluidité</h4>
+      Le tableau suit la main jusqu’à 30 fois par seconde. Si le curseur est saccadé&nbsp;: branchez le portable sur le secteur (les PC ralentissent sur batterie), fermez les autres programmes (visioconférence, jeux) et essayez <b>Qualité vidéo → 480p</b>. Le réglage <b>Calcul de la main</b> montre le temps de calcul par image&nbsp;: en dessous de 30&nbsp;ms, tout va bien.
+    </div>
+    <figure style="margin-top:0"><img src="img/apercu-camera.jpg" alt="Aperçu caméra"><figcaption>L’aperçu caméra (<span class="nowrap">touche <kbd>V</kbd>)</span>, en haut à droite, montre d’un coup d’œil si la main est bien vue.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================ 11. TROUBLESHOOTING -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 11</p>
+  <h1>Dépannage</h1>
+  <table class="compact">
+    <thead><tr><th style="width:36%">Problème</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td class="k">« Windows a protégé votre ordinateur »</td><td>Normal la première fois&nbsp;: <b>Informations complémentaires</b> → <b>Exécuter quand même</b>.</td></tr>
+      <tr><td class="k">HandBoard.exe est bloqué ou se ferme aussitôt</td><td>Utilisez <code>HandBoard-secours.bat</code>. Vérifiez que le dossier a été <b>extrait</b> du ZIP et que le dossier <code>app</code> est à côté du programme.</td></tr>
+      <tr><td class="k">« Hand Board est déjà lancé »</td><td>Le tableau tourne déjà&nbsp;: la fenêtre du navigateur se rouvre simplement. Pour l’arrêter, fermez la fenêtre noire.</td></tr>
+      <tr><td class="k">Le navigateur ne s’ouvre pas</td><td>Ouvrez Edge ou Chrome et tapez l’adresse <code>http://localhost:8765</code>.</td></tr>
+      <tr><td class="k">« Caméra bloquée » ou aucune image</td><td>Cliquez sur l’icône de caméra dans la barre d’adresse → <b>Autoriser</b>, puis rechargez (<kbd>F5</kbd>). Dans Windows&nbsp;: <b>Paramètres → Confidentialité → Caméra</b>, autorisez les applications de bureau.</td></tr>
+      <tr><td class="k">« Caméra utilisée par une autre application »</td><td>Fermez Teams, Zoom, Meet ou l’application Caméra, puis <b>Réglages → Caméra → Démarrer</b>.</td></tr>
+      <tr><td class="k">Ce n’est pas la bonne webcam</td><td><b>Réglages → Caméra</b>&nbsp;: choisissez la webcam USB.</td></tr>
+      <tr><td class="k">« Main trop petite&nbsp;: approchez-vous »</td><td>Rapprochez-vous de la webcam, ou passez en <b>Qualité vidéo → 1080p</b>.</td></tr>
+      <tr><td class="k">Le curseur tremble</td><td><b>Curseur → Très stable</b>, plus de lumière sur la main, webcam bien fixée.</td></tr>
+      <tr><td class="k">Le curseur n’atteint pas les bords (Mode Air)</td><td>Choisissez une zone plus <b>petite</b>, ou <b>Définir avec la main</b> à l’endroit où vous êtes.</td></tr>
+      <tr><td class="k">Rien ne s’écrit</td><td>Pincez franchement (pouce contre index). Vérifiez l’outil&nbsp;: la gomme ou le laser n’écrivent pas. Fermez la calculatrice ou un menu ouvert.</td></tr>
+      <tr><td class="k">Un trait part tout seul</td><td>Ouvrez bien la main entre deux traits&nbsp;; une seule main dans l’image&nbsp;; évitez un fond couleur peau derrière la main.</td></tr>
+      <tr><td class="k">La calibration (Mode Mur) échoue</td><td>La webcam doit voir toute l’image, sans bouger, personne devant. Baissez la lumière, puis <b>Réessayer</b>&nbsp;; sinon <b>4 coins à la souris</b>.</td></tr>
+      <tr><td class="k">Le point tombe à côté du doigt (Mode Mur)</td><td>La webcam ou le projecteur ont bougé&nbsp;: refaites la calibration. Rapprochez la webcam du projecteur.</td></tr>
+      <tr><td class="k">Le tableau n’est pas en plein écran</td><td>Bouton <b>Écran</b>, <span class="nowrap">touche <kbd>F</kbd></span> ou <kbd>F11</kbd>.</td></tr>
+      <tr><td class="k">Mes pages ont disparu</td><td>Elles sont gardées par navigateur et par adresse&nbsp;: lancez toujours Hand Board de la même façon (même navigateur, adresse <code>localhost:8765</code>). Gardez une copie avec <b>Enregistrer tout (PDF)</b>.</td></tr>
+      <tr><td class="k">Mac ou Linux</td><td>Terminal dans le dossier&nbsp;: <code>./handboard.sh</code> (ou <code>python3 launcher/serve.py</code>), puis Chrome ou Edge.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 12. SHORTCUTS, PRIVACY, HOW IT WORKS -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 12</p>
+  <h1>Raccourcis, confidentialité, fonctionnement</h1>
+  <h2 style="margin-top:2mm">Raccourcis clavier</h2>
+  <div class="grid2">
+    <table class="keys compact">
+      <tbody>
+        <tr><td class="k"><kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd></td><td>Stylo, surligneur, gomme</td></tr>
+        <tr><td class="k"><kbd>S</kbd> <kbd>T</kbd> <kbd>L</kbd></td><td>Formes, texte, laser</td></tr>
+        <tr><td class="k"><kbd>1</kbd> … <kbd>8</kbd></td><td>Couleurs</td></tr>
+        <tr><td class="k"><kbd>W</kbd></td><td>Épaisseur suivante</td></tr>
+        <tr><td class="k"><kbd>←</kbd> <kbd>→</kbd><br><kbd>Page ↑</kbd> <kbd>Page ↓</kbd></td><td>Page précédente / suivante (aussi une télécommande de présentation)</td></tr>
+        <tr><td class="k"><kbd>N</kbd></td><td>Nouvelle page</td></tr>
+      </tbody>
+    </table>
+    <table class="keys compact">
+      <tbody>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Annuler · rétablir</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Enregistrer tout en PDF</td></tr>
+        <tr><td class="k"><kbd>C</kbd></td><td>Calculatrice</td></tr>
+        <tr><td class="k"><kbd>V</kbd></td><td>Aperçu caméra</td></tr>
+        <tr><td class="k"><kbd>F</kbd></td><td>Plein écran</td></tr>
+        <tr><td class="k"><kbd>?</kbd> · <kbd>F1</kbd> · <kbd>Échap</kbd></td><td>Aide des gestes · fermer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Confidentialité</h2>
+  <div class="box dark">
+    <ul style="margin:0">
+      <li><b>Tout se passe dans le PC.</b> Le programme ne sert le tableau qu’au PC lui-même (adresse <code style="background:#1e293b;color:#e2e8f0;border-color:#334155">localhost</code>)&nbsp;; il fonctionne sans Internet.</li>
+      <li><b>Aucune image de la caméra n’est enregistrée ni envoyée.</b> Seule la position des 21 points de la main est utilisée, puis oubliée.</li>
+      <li><b>L’aperçu caméra floute tout</b> sauf la main&nbsp;: les visages des élèves ne s’affichent pas au tableau.</li>
+      <li>Seul le <b>contenu du tableau</b> (vos pages) est gardé dans ce PC, pour le retrouver au prochain lancement.</li>
+    </ul>
+  </div>
+
+  <h2>Comment ça marche</h2>
+  <figure>
+    <svg class="art" viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="4" y="22" width="150" height="96" rx="12" fill="#0f172a"/>
+        <text x="79" y="58" font-size="24" font-family="Noto Color Emoji">📷</text>
+        <text x="79" y="84" fill="#fff" font-weight="800">Webcam</text>
+        <text x="79" y="101" fill="#94a3b8" font-size="10">jusqu’à 30 images / s</text>
+        <path d="M158 70h26" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+        <rect x="192" y="22" width="160" height="96" rx="12" fill="#0f172a"/>
+        <text x="272" y="58" font-size="24" font-family="Noto Color Emoji">🖐️</text>
+        <text x="272" y="84" fill="#fff" font-weight="800">21 points de la main</text>
+        <text x="272" y="101" fill="#94a3b8" font-size="10">MediaPipe Hand Landmarker</text>
+        <path d="M356 70h26" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+        <rect x="390" y="22" width="150" height="96" rx="12" fill="#0f172a"/>
+        <text x="465" y="58" font-size="24" font-family="Noto Color Emoji">🤏</text>
+        <text x="465" y="84" fill="#fff" font-weight="800">Gestes</text>
+        <text x="465" y="101" fill="#94a3b8" font-size="10">pincer, poing, pouces…</text>
+        <path d="M544 70h26" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+        <rect x="578" y="22" width="138" height="96" rx="12" fill="url(#screenG)" stroke="#0891b2" stroke-width="2.5"/>
+        <text x="647" y="58" font-size="24" font-family="Noto Color Emoji">🖍️</text>
+        <text x="647" y="84" fill="#0f172a" font-weight="800">Tableau</text>
+        <text x="647" y="101" fill="#64748b" font-size="10">traits, boutons, calculs</text>
+      </g>
+      <text x="360" y="142" text-anchor="middle" font-size="10.5" fill="#64748b">Seule la main est analysée&nbsp;: ni le visage, ni le corps.</text>
+    </svg>
+  </figure>
+  <p>Le modèle de vision <b>MediaPipe Hand Landmarker</b> (Google, licence Apache 2.0) repère 21 points sur chaque main&nbsp;: le poignet et quatre articulations par doigt. Hand Board en déduit la pose (main ouverte, pincement, poing, pouce levé…) en comparant les distances entre ces points, ce qui marche quelle que soit l’orientation de la main. Le curseur est lissé par un filtre qui supprime les tremblements sans ralentir les grands gestes&nbsp;; au début d’un pincement, le point de départ est pris un instant <i>avant</i> que les doigts se ferment, car le pincement déplace légèrement la main.</p>
+  <p>En Mode Mur, la calibration calcule une <b>homographie</b>&nbsp;: la transformation qui fait passer de l’image vue en perspective par la webcam à l’écran. Les 9 points mesurés permettent aussi d’estimer la précision obtenue, affichée en pixels.</p>
+  <p class="small muted">Le code de Hand Board, ses tests automatiques et la source de ce manuel (fichier <code>docs/manuel/manuel.html</code>) sont dans le dossier du projet.</p>
+</section>
+
+</body>
+</html>

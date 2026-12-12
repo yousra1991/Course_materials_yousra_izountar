@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand Board — tableau interactif à la main</title>
+<meta name="description" content="Tableau interactif commandé par les gestes de la main, avec une simple webcam et un PC.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- the board -->
+<main id="stage">
+  <div id="board">
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="inkCanvas"></canvas>
+    <canvas id="liveCanvas"></canvas>
+  </div>
+</main>
+
+<!-- left toolbar: tools, colours, thickness -->
+<nav id="tools" class="glass" aria-label="Outils">
+  <button class="tool" data-tool="pen" title="Stylo (P)"><i data-icon="pen"></i><span>Stylo</span></button>
+  <button class="tool" data-tool="highlighter" title="Surligneur (H)"><i data-icon="highlighter"></i><span>Surligneur</span></button>
+  <button class="tool" data-tool="eraser" title="Gomme (E)"><i data-icon="eraser"></i><span>Gomme</span></button>
+  <button class="tool" data-tool="shape" title="Formes (S)" id="shapeBtn"><i data-icon="rect"></i><span>Formes</span></button>
+  <button class="tool" data-tool="text" title="Texte (T)"><i data-icon="text"></i><span>Texte</span></button>
+  <button class="tool" data-tool="laser" title="Pointeur laser (L)"><i data-icon="laser"></i><span>Laser</span></button>
+  <div class="sep"></div>
+  <div id="swatches" aria-label="Couleurs"></div>
+  <div class="sep"></div>
+  <button id="sizeBtn" title="Épaisseur (W)"><span class="sizeDot"></span><span>Épaisseur</span></button>
+</nav>
+
+<!-- shapes flyout -->
+<div id="shapeMenu" class="flyout glass hidden" aria-label="Formes">
+  <button data-shape="line"><i data-icon="line"></i><span>Trait</span></button>
+  <button data-shape="arrow"><i data-icon="arrow"></i><span>Flèche</span></button>
+  <button data-shape="rect"><i data-icon="rect"></i><span>Rectangle</span></button>
+  <button data-shape="ellipse"><i data-icon="ellipse"></i><span>Cercle</span></button>
+</div>
+
+<!-- bottom bar -->
+<nav id="bar" class="glass" aria-label="Actions">
+  <button data-action="undo" title="Annuler (Ctrl+Z)"><i data-icon="undo"></i><span>Annuler</span></button>
+  <button data-action="redo" title="Rétablir (Ctrl+Y)"><i data-icon="redo"></i><span>Rétablir</span></button>
+  <div class="sep v"></div>
+  <button data-action="prevPage" title="Page précédente (←)"><i data-icon="prev"></i><span>Page</span></button>
+  <div id="pageInfo" class="pageInfo">1 / 1</div>
+  <button data-action="nextPage" title="Page suivante (→)"><i data-icon="next"></i><span>Page</span></button>
+  <button data-action="addPage" title="Nouvelle page (N)"><i data-icon="add"></i><span>Nouvelle</span></button>
+  <div class="sep v"></div>
+  <button data-action="calculator" class="accent" title="Calculatrice gestuelle (C)"><i data-icon="calc"></i><span>Calcul</span></button>
+  <button data-action="backgrounds" title="Fond de page"><i data-icon="background"></i><span>Fond</span></button>
+  <button data-action="file" title="Importer, exporter"><i data-icon="import"></i><span>Fichier</span></button>
+  <button data-action="clearPage" title="Effacer la page"><i data-icon="trash"></i><span>Effacer</span></button>
+  <div class="sep v"></div>
+  <button data-action="camera" title="Aperçu caméra (V)"><i data-icon="camera"></i><span>Caméra</span></button>
+  <button data-action="help" title="Gestes et aide (?)"><i data-icon="help"></i><span>Gestes</span></button>
+  <button data-action="settings" title="Réglages"><i data-icon="settings"></i><span>Réglages</span></button>
+  <button data-action="fullscreen" title="Plein écran (F)"><i data-icon="fullscreen"></i><span>Écran</span></button>
+</nav>
+
+<!-- backgrounds flyout -->
+<div id="bgMenu" class="flyout glass hidden" aria-label="Fonds">
+  <button data-bg="white"><span class="bgSample white"></span><span>Blanc</span></button>
+  <button data-bg="grid"><span class="bgSample grid"></span><span>Quadrillage</span></button>
+  <button data-bg="seyes"><span class="bgSample seyes"></span><span>Seyès</span></button>
+  <button data-bg="dots"><span class="bgSample dots"></span><span>Points</span></button>
+  <button data-bg="black"><span class="bgSample black"></span><span>Noir</span></button>
+  <button data-bg="green"><span class="bgSample green"></span><span>Vert craie</span></button>
+</div>
+
+<!-- file flyout -->
+<div id="fileMenu" class="flyout glass hidden" aria-label="Fichier">
+  <button data-file="import"><i data-icon="import"></i><span>Ouvrir un PDF ou une image</span></button>
+  <button data-file="png"><i data-icon="image"></i><span>Enregistrer la page (PNG)</span></button>
+  <button data-file="pdf"><i data-icon="download"></i><span>Enregistrer tout (PDF)</span></button>
+  <button data-file="new"><i data-icon="reset"></i><span>Nouveau tableau</span></button>
+  <input type="file" id="fileInput" accept="application/pdf,image/*" hidden>
+</div>
+
+<!-- status and camera preview -->
+<div id="status" class="glass" title="Aperçu caméra">
+  <span id="statusDot" class="dot off"></span>
+  <span id="statusText">Caméra éteinte</span>
+  <span id="statusPose" class="pose"></span>
+  <span id="statusMode" class="badge"></span>
+</div>
+<div id="preview" class="glass hidden">
+  <div class="previewBox"><canvas id="previewCanvas"></canvas></div>
+  <div id="previewInfo"></div>
+</div>
+
+<!-- calculator -->
+<aside id="calc" class="glass hidden" aria-label="Calculatrice gestuelle">
+  <header>
+    <h2><i data-icon="calc"></i> Calculatrice gestuelle</h2>
+    <button data-calc-close class="round" title="Fermer (Échap)"><i data-icon="close"></i></button>
+  </header>
+  <div id="calcScreen">
+    <div id="calcExpr" class="expr"></div>
+    <div id="calcResult" class="result"></div>
+  </div>
+  <div id="calcSee">
+    <div class="seeLabel">Je vois</div>
+    <div class="seeGlyph"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="44" class="track"/><circle cx="50" cy="50" r="44" class="fill" id="calcRing"/></svg><span id="calcGlyph">–</span></div>
+    <div id="calcHint" class="seeHint">Montrez un chiffre avec vos doigts</div>
+  </div>
+  <div id="calcKeys"></div>
+  <div id="calcLegend"></div>
+  <div class="calcFoot">
+    <button id="calcWrite" class="primary"><i data-icon="write"></i><span>Écrire au tableau</span></button>
+  </div>
+  <ol id="calcHistory"></ol>
+</aside>
+
+<!-- colour wheel (3 fingers held) -->
+<div id="wheel" class="hidden" aria-label="Couleurs"></div>
+
+<!-- toasts and the step banner (writing zone set-up) -->
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="banner" class="glass hidden"><span id="bannerText"></span><button id="bannerCancel">Annuler</button></div>
+
+<!-- help -->
+<section id="help" class="modal hidden" aria-label="Gestes">
+  <div class="sheet glass">
+    <header><h2>Les gestes</h2><button class="round" data-close><i data-icon="close"></i></button></header>
+    <div class="tabs"><button data-tab="board" class="on">Tableau</button><button data-tab="calc">Calculatrice</button><button data-tab="setup">Installation</button></div>
+    <div id="helpBody"></div>
+  </div>
+</section>
+
+<!-- settings -->
+<section id="settings" class="modal hidden" aria-label="Réglages">
+  <div class="sheet glass">
+    <header><h2>Réglages</h2><button class="round" data-close><i data-icon="close"></i></button></header>
+    <div id="settingsBody"></div>
+  </div>
+</section>
+
+<!-- first launch -->
+<section id="welcome" class="modal hidden">
+  <div class="sheet glass welcome">
+    <div class="logo"><img src="icons/icon.svg" alt=""><div><h1>Hand Board</h1><p>Le tableau interactif à la main — une webcam et un PC suffisent.</p></div></div>
+    <h3>Où est la webcam ?</h3>
+    <div class="modes">
+      <button class="modeCard" data-mode="air">
+        <div class="modeArt air"></div>
+        <strong>Mode Air</strong>
+        <span>La webcam vous regarde (sur le PC ou l'écran). Vous écrivez dans l'air, face à elle.</span>
+        <em>Le plus simple, sans réglage</em>
+      </button>
+      <button class="modeCard" data-mode="wall">
+        <div class="modeArt wall"></div>
+        <strong>Mode Mur</strong>
+        <span>La webcam regarde l'image projetée. Vous écrivez du doigt sur le mur ou le tableau blanc.</span>
+        <em>Une calibration automatique de 15 s</em>
+      </button>
+    </div>
+    <div class="welcomeFoot">
+      <p class="small">🔒 Les images de la caméra restent dans ce PC : rien n'est enregistré ni envoyé.</p>
+      <button class="ghost" data-mode="mouse">Continuer sans caméra (souris, stylet, écran tactile)</button>
+    </div>
+  </div>
+</section>
+
+<!-- calibration -->
+<section id="calib" class="hidden">
+  <canvas id="calibCanvas"></canvas>
+  <div id="calibMsg"></div>
+  <div id="calibButtons"></div>
+</section>
+
+<!-- text input (text tool) -->
+<section id="textBox" class="modal hidden">
+  <div class="sheet glass small">
+    <header><h2>Texte</h2><button class="round" data-close><i data-icon="close"></i></button></header>
+    <input id="textInput" type="text" maxlength="120" placeholder="Tapez le texte puis Entrée">
+    <div class="row"><button id="textOk" class="primary"><i data-icon="check"></i><span>Placer</span></button></div>
+  </div>
+</section>
+
+<!-- loading -->
+<div id="loading" class="hidden"><div class="spinner"></div><div id="loadingText">Chargement…</div></div>
+
+<!-- the hand cursor, above everything -->
+<canvas id="cursor"></canvas>
+
+<!-- the webcam picture goes to the hand tracker only (the preview shows a blurred copy) -->
+<video id="video" class="feed" playsinline muted></video>
+
+<script src="vendor/jspdf/jspdf.umd.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
