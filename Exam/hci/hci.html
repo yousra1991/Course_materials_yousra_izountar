@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>HCI exam</title>
+<style>
+:root{--bg:#f2f5f1;--ink:#14231c;--mut:#4f6158;--g:#1f7a4d;--g2:#dcebe1;--am:#c98a12;
+      --am2:#fbefd2;--card:#fff;--line:#c9d8cf;--bad:#b3261e;--bad2:#fbe3e0;--code:#0f1d16}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;
+     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+h1,h2,h3{margin:0 0 8px;line-height:1.2}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:700;font-size:16px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.gh{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+.btn.red{background:var(--bad)}
+.link{background:none;border:0;color:var(--g);font-weight:700;text-decoration:underline;padding:0}
+.screen{display:none}.screen.on{display:block}
+
+/* ---- identity / waiting / result ---- */
+.box{max-width:620px;margin:6vh auto;background:var(--card);border:1px solid var(--line);
+     border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(20,35,28,.08)}
+.box .sub{color:var(--mut);margin:0 0 18px}
+.wbox{max-width:880px;margin:3vh auto}
+.ctx{background:var(--am2);border-radius:12px;padding:12px 16px;margin-top:14px;font-size:15px}
+.ctx p{margin:0 0 8px}.ctx p:last-child{margin:0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{display:flex;flex-direction:column;font-weight:600;font-size:14px;color:var(--mut);gap:5px}
+.form .full{grid-column:1/-1}
+.form input,.form select{font:16px inherit;padding:10px 12px;border:1px solid var(--line);
+     border-radius:10px;background:#fff;color:var(--ink)}
+.rules{background:var(--g2);border-radius:12px;padding:12px 16px 12px 34px;margin:14px 0;font-size:15px}
+.rules li{margin:3px 0}
+.msg{min-height:24px;margin-top:10px;font-weight:600}.msg.bad{color:var(--bad)}.msg.ok{color:var(--g)}
+.idc{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;background:var(--bg);
+     border-radius:12px;padding:12px 16px;margin:14px 0}
+.idc b{color:var(--mut);font-weight:600}
+.pulse{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--am);
+       margin-right:8px;animation:p 1.4s infinite}@keyframes p{50%{opacity:.25}}
+.score{font:800 64px Consolas,monospace;color:var(--g);margin:6px 0}
+.score small{font-size:28px;color:var(--mut)}
+
+/* ---- exam ---- */
+#exam.on{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--code);color:#e6f2ea;flex-wrap:wrap}
+.top .t{font-weight:700;font-size:15px}.top .who{color:#b9d3c3;font-size:13px}.top .grow{flex:1}
+.ptab{background:#ffffff14;border:1.5px solid transparent;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700;color:#e6f2ea;white-space:nowrap}
+.ptab small{font-weight:600;color:#b9d3c3;margin-left:4px}
+.ptab.on{background:#fff;color:var(--ink)}.ptab.on small{color:var(--mut)}
+.timer{font:800 22px Consolas,monospace;background:#ffffff1a;border-radius:10px;padding:2px 12px}
+.timer.warn{background:var(--am);color:#111}.timer.end{background:var(--bad);color:#fff}
+.save{font-size:13px;color:#b9d3c3;min-width:70px;text-align:right}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);min-height:0}
+.main.one{grid-template-columns:minmax(0,1fr)}
+.left{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#e9eee9}
+.main.one .left{display:none}
+.ltabs{display:flex;gap:6px;padding:8px 10px;background:var(--am2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ltabs button{border:1.5px solid #e2c98a;background:#fff;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700;color:#7a5200}
+.ltabs button.on{background:#7a5200;border-color:#7a5200;color:#fff}
+.ltabs .lhide{display:none;margin-left:auto;border-color:transparent;background:transparent}
+#e-gbtn{display:none}
+.lv{flex:1;overflow:auto;padding:14px;position:relative}
+.lv .ctx{margin:0 auto;max-width:560px;background:#fff}
+.lv .scap{max-width:340px;margin:0 auto 8px;font-weight:700;font-size:14px}
+.lv .scap span{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.lv .phone{width:max-content;margin:0 auto}
+.lv b.mk.hot{outline:3px solid #ffd43b;outline-offset:2px;animation:mkp 1s ease-in-out infinite}
+@keyframes mkp{50%{transform:scale(1.3)}}
+.right{display:flex;flex-direction:column;min-height:0}
+.qwrap{flex:1;overflow:auto;padding:18px 24px}
+.qin{max-width:860px;margin:0 auto}
+.qhead{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;margin-bottom:8px;flex-wrap:wrap;font-size:15px}
+.qhead .ty{background:var(--am2);color:#7a5200;border-radius:99px;padding:2px 10px;font-size:13px}
+.qhead .pt{background:var(--g2);color:var(--g);border-radius:99px;padding:2px 10px;font-size:13px}
+.mkb{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#d1242f;color:#fff;font-weight:800;font-size:14px}
+.qtext{font-size:17px;margin:0 0 14px}.qq{font-weight:700}.qq b{text-decoration:underline}
+.sec{display:flex;align-items:baseline;gap:8px;margin:16px 0 8px;font-weight:800}
+.sec small{color:var(--mut);font-weight:600}
+.cg{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px dashed var(--line)}
+.cg:first-child{border-top:0}
+.cgt{flex:none;width:150px;font-size:13px;font-weight:800;color:var(--mut);padding-top:5px}
+.cgc{display:flex;flex-wrap:wrap;gap:6px}
+.cc{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:4px 10px;font-size:14px;text-align:left}
+.cc b{color:var(--mut);margin-right:3px}
+.cc:hover{border-color:var(--g)}
+.cc.sel{background:var(--g);border-color:var(--g);color:#fff}.cc.sel b{color:#dcebe1}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);
+     border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 9px;font-size:15.5px;color:var(--ink)}
+.opt:hover{border-color:var(--g)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);
+        display:grid;place-items:center;font-weight:800;color:var(--mut);font-size:14px}
+.opt.sel{border-color:var(--g);background:var(--g2)}
+.opt.sel .l{background:var(--g);border-color:var(--g);color:#fff}
+.opt.multi .l{border-radius:7px}
+.st{font-size:17.5px;line-height:2;margin:4px 0 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sp{border:1.5px solid var(--line);border-radius:6px;padding:1px 5px}
+.sp i{font-style:normal;font-weight:800;color:var(--mut);font-size:13px;margin-right:3px}
+.sp.pick{border-color:var(--bad);background:var(--bad2)}
+.tf{display:flex;gap:10px}
+.tf button{flex:1;max-width:220px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;font-size:16px}
+.tf button.sel{background:var(--g);border-color:var(--g);color:#fff}
+.spots{display:flex;flex-wrap:wrap;gap:8px}
+.spots button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:15px;text-align:left}
+.spots button i{font-style:normal;font-weight:800;color:var(--mut);margin-right:4px}
+.spots button.sel{border-color:var(--bad);background:var(--bad2)}
+.txt{width:100%;max-width:420px;font:16px inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.txt:focus{outline:0;border-color:var(--g)}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.bar{display:flex;gap:10px;align-items:center;padding:9px 24px;border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.bar .sp2{flex:1}
+.grid{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 24px 10px;background:var(--card);border-top:1px solid var(--line)}
+.gp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.gp span{font-size:12px;font-weight:800;color:var(--mut);margin-right:2px}
+.gp button{min-width:27px;border:1.5px solid var(--line);background:#fff;border-radius:6px;padding:3px 0;font:700 12px inherit;color:var(--mut)}
+.gp button.a{background:var(--g);border-color:var(--g);color:#fff}
+.gp button.h{background:var(--am2);border-color:var(--am);color:#7a5200}
+.gp button.c{outline:2.5px solid var(--ink);outline-offset:1px}
+.warnline{background:var(--bad2);border:1px solid #f1b0a9;color:#7a1c14;border-radius:10px;
+          padding:8px 14px;margin:10px 24px 0;font-weight:600;font-size:15px}
+
+/* ---- overlays ---- */
+.ov{position:fixed;inset:0;background:rgba(15,29,22,.93);color:#fff;display:none;align-items:center;
+    justify-content:center;z-index:50;text-align:center;padding:20px}
+.ov.on{display:flex}.ov .in{max-width:560px}.ov h2{font-size:26px}.ov p{font-size:17px;color:#d5e6dc}
+.ov .btn.gh{color:#fff;border-color:#fff}
+
+/* ---- corrected copy ---- */
+.cbox{max-width:980px;margin:3vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.cbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.cbar label{display:flex;flex-direction:column;font-weight:600;font-size:14px;color:var(--mut);gap:5px}
+.cbar input{font:16px inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+
+@media(max-width:860px){
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .main.one{grid-template-rows:minmax(0,1fr)}
+  .left{max-height:40vh;border-right:0;border-bottom:2px solid var(--line)}
+  .left.min .lv{display:none}
+  .ltabs{padding:6px 8px;gap:5px}.ltabs button{padding:2px 10px;font-size:13px}.ltabs .lhide{display:inline-block}
+  .qwrap{padding:12px}.qtext{font-size:16px}.st{font-size:16px;padding:10px 12px}
+  .top{gap:6px;padding:6px 10px;flex-wrap:nowrap}.top .tw,.top .save{display:none}
+  .timer{font-size:18px;padding:1px 8px}
+  .grid{display:none;padding:8px 12px;max-height:45vh;overflow:auto}.grid.open{display:flex}
+  .bar{padding:8px 10px;gap:6px;flex-wrap:nowrap}.bar .btn{padding:9px 11px;font-size:15px}
+  #e-gbtn{display:inline-block}
+  .cgt{width:96px}.warnline{margin:8px 12px 0;font-size:14px}
+  .box{margin:3vh 12px;padding:20px}.cbox{margin:0;border-radius:0;padding:14px}
+}
+@media(max-width:520px){.form{grid-template-columns:1fr}.cg{flex-direction:column;gap:4px}.cgt{width:auto;padding:0}
+  .ptab{padding:3px 8px;font-size:13px}.ptab small{display:none}
+  .bar .btn{padding:8px 9px;font-size:14px}#e-send{margin-left:auto}.bar .sp2{display:none}}
+@media print{body{background:#fff}.noprint{display:none!important}.cbox{border:0;margin:0;padding:0;max-width:none}}
+</style>
+</head>
+<body oncontextmenu="return false">
+
+<!-- 1. identity -->
+<div id="join" class="screen on">
+  <div class="box">
+    <h1 id="j-title">Online exam</h1>
+    <p class="sub" id="j-sub">University of Algiers 1 &middot; Department of Computer Science</p>
+    <div class="form">
+      <label class="full">Full name
+        <input id="f-name" autocomplete="off" maxlength="80" placeholder="Family name and first name"></label>
+      <label>Matricule
+        <input id="f-mat" autocomplete="off" maxlength="24" placeholder="Your number"></label>
+      <label>Group <select id="f-grp"></select></label>
+    </div>
+    <div class="msg bad" id="j-err"></div>
+    <button id="f-go" class="btn" style="width:100%">Ask to enter the exam</button>
+    <p class="sub" style="margin:14px 0 0">Your teacher sees your request and lets you in.</p>
+    <p style="margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px">
+      <button class="link" id="j-copy" type="button">See my corrected copy</button></p>
+  </div>
+</div>
+
+<!-- 2. waiting room -->
+<div id="wait" class="screen">
+  <div class="box wbox">
+    <h2><span class="pulse"></span><span id="w-h">Waiting for the teacher</span></h2>
+    <div class="idc" id="w-id"></div>
+    <p class="sub" id="w-note">Keep this page open. It starts by itself when the teacher lets you in.</p>
+    <ul class="rules" id="w-rules"></ul>
+    <ul class="rules">
+      <li>The exam opens in <b>full screen</b>. Do not leave it.</li>
+      <li>Copy, paste and the right click are off.</li>
+      <li>Do not change tab or open another window.</li>
+      <li>After <b id="w-max">3</b> warnings your copy is sent by itself.</li>
+    </ul>
+    <div class="ctx" id="w-ctx" style="display:none"></div>
+  </div>
+</div>
+
+<!-- 3. ready -->
+<div id="ready" class="screen">
+  <div class="box" style="text-align:center">
+    <h2 id="r-h">You may begin</h2>
+    <p class="sub" id="r-p">The exam opens in full screen and your time starts now.</p>
+    <div class="score" id="r-min">60<small> min</small></div>
+    <button id="r-go" class="btn" style="width:100%">Enter full screen and start</button>
+  </div>
+</div>
+
+<!-- 4. exam -->
+<div id="exam" class="screen">
+  <div class="top">
+    <div class="tw">
+      <div class="t" id="e-title">Exam</div>
+      <div class="who" id="e-who"></div>
+    </div>
+    <div id="e-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <div class="grow"></div>
+    <span class="save" id="e-save"></span>
+    <div class="timer" id="e-time">--:--</div>
+  </div>
+  <div class="main" id="e-main">
+    <div class="left" id="e-left">
+      <div class="ltabs"><div id="e-ltabs" style="display:contents"></div>
+        <button type="button" class="lhide" id="e-lhide">Hide &#9650;</button></div>
+      <div class="lv" id="e-lv"></div>
+    </div>
+    <div class="right">
+      <div class="warnline" id="e-warn" style="display:none"></div>
+      <div class="qwrap" id="e-qw"><div class="qin" id="e-q"></div></div>
+      <div class="grid" id="e-grid"></div>
+      <div class="bar">
+        <button class="btn gh" id="e-prev" type="button">Previous</button>
+        <button class="btn gh" id="e-gbtn" type="button">1&ndash;20</button>
+        <button class="btn gh" id="e-next" type="button">Next</button>
+        <div class="sp2"></div>
+        <button class="btn" id="e-send" type="button">Send my copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. done -->
+<div id="done" class="screen">
+  <div class="box" style="text-align:center">
+    <h2>Your copy is sent</h2>
+    <div class="idc" id="d-id" style="text-align:left"></div>
+    <div class="score" id="d-score">&check;</div>
+    <p class="sub" id="d-note">Your copy is saved. You can close this page.</p>
+    <button class="btn gh" id="d-copy" type="button" style="display:none">See my corrected copy</button>
+  </div>
+</div>
+
+<!-- 6. blocked -->
+<div id="stop" class="screen">
+  <div class="box" style="text-align:center">
+    <h2 id="s-h">Exam closed</h2>
+    <p class="sub" id="s-p"></p>
+    <button class="btn gh" id="s-back" type="button">Back</button>
+  </div>
+</div>
+
+<!-- 7. corrected copy -->
+<div id="consult" class="screen">
+  <div class="cbox">
+    <div class="cbar noprint">
+      <label>Matricule <input id="c-mat" autocomplete="off" maxlength="24"></label>
+      <button class="btn" id="c-go" type="button">Show my copy</button>
+      <button class="btn gh" id="c-print" type="button" style="display:none">Print</button>
+      <div style="flex:1"></div>
+      <button class="link" id="c-back" type="button">Back</button>
+    </div>
+    <div class="msg bad noprint" id="c-err"></div>
+    <div id="c-copy"></div>
+  </div>
+</div>
+
+<div class="ov" id="ovfs"><div class="in">
+  <h2>You left full screen</h2>
+  <p>This is recorded. Go back to full screen to carry on with your exam.</p>
+  <p><button class="btn" id="ov-go" type="button">Back to full screen</button></p>
+</div></div>
+
+<div class="ov" id="ovsend"><div class="in">
+  <h2>Send your copy?</h2>
+  <p id="ov-sum"></p>
+  <p>You cannot change your answers after this.</p>
+  <p style="display:flex;gap:12px;justify-content:center">
+    <button class="btn gh" id="ov-no" type="button">Go back</button>
+    <button class="btn" id="ov-yes" type="button">Send my copy</button></p>
+</div></div>
+
+<div class="ov" id="ovwait"><div class="in">
+  <h2>Sending your copy...</h2>
+  <p id="ov-wmsg">Keep this page open.</p>
+</div></div>
+
+<script src="hci-config.js?v=1"></script>
+<script src="hci-copy.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var API=window.HCI_API||'';
+var KT='hci-token', KM='hci-me';
+var T=localStorage.getItem(KT)||'', me={}, EX={}, X=null, ITEMS=[], cur=0, ANS={};
+var seq=0, savedSeq=0, inflight=false, saveTimer=null, beatTimer=null;
+var endsAt=0, drift=0, warns=0, maxW=3, finished=false, started=false, lastFlag=0, leftTab='';
+var LET='ABCDEFGHIJ';
+
+function $(i){return document.getElementById(i);}
+function esc(s){return HCICopy.esc(s);}
+function show(id){
+  ['join','wait','ready','exam','done','stop','consult'].forEach(function(s){
+    $(s).classList.toggle('on',s===id);});
+}
+function post(a,d,cb){
+  var ctl=window.AbortController?new AbortController():null, to=null;
+  if(ctl)to=setTimeout(function(){ctl.abort();},30000);
+  fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action:a},d||{})),signal:ctl?ctl.signal:undefined})
+    .then(function(r){return r.json();})
+    .then(function(j){clearTimeout(to);cb&&cb(j||{ok:false});})
+    .catch(function(){clearTimeout(to);cb&&cb({ok:false,error:'No connection. Try again.',net:true});});
+}
+function idCard(el){
+  $(el).innerHTML='<b>Name</b><span></span><b>Matricule</b><span></span><b>Group</b><span></span>';
+  var v=$(el).querySelectorAll('span');
+  v[0].textContent=me.name||''; v[1].textContent=me.matricule||''; v[2].textContent=me.group||'';
+}
+try{ me=JSON.parse(localStorage.getItem(KM)||'{}'); }catch(e){ me={}; }
+function forget(){ localStorage.removeItem(KT); T=''; }
+
+/* ---------- exam information ---------- */
+function groups(list){
+  var s=$('f-grp'), keep=s.value; s.innerHTML='';
+  (list&&list.length?list:['G1','G2','G3']).forEach(function(g){
+    var o=document.createElement('option'); o.value=g; o.textContent=g; s.appendChild(o);});
+  if(keep)s.value=keep;
+  if(!s.value&&me.group)s.value=me.group;
+}
+groups(null);
+function applyInfo(ex){
+  if(!ex)return; EX=ex;
+  $('j-title').textContent=EX.title||'Online exam';
+  $('j-sub').textContent=[EX.module,EX.examName].filter(Boolean).join(' · ')+' · University of Algiers 1';
+  if(EX.groups&&EX.groups.length&&$('f-grp').options.length!==EX.groups.length)groups(EX.groups);
+  maxW=EX.maxWarnings||maxW; $('w-max').textContent=maxW;
+  var r=$('w-rules'); r.innerHTML='';
+  (EX.rules||[]).forEach(function(x){ var li=document.createElement('li'); li.textContent=x; r.appendChild(li); });
+  r.style.display=(EX.rules&&EX.rules.length)?'':'none';
+  if(EX.caseContext){ $('w-ctx').style.display=''; $('w-ctx').innerHTML='<b>'+esc(EX.caseTitle||'Case study')+'</b>'+EX.caseContext; }
+  else $('w-ctx').style.display='none';
+}
+if(API) post('info',{},function(j){ if(j.ok)applyInfo(j.exam); });
+
+/* ---------- identity ---------- */
+$('f-go').onclick=function(){
+  var n=$('f-name').value.trim(), m=$('f-mat').value.replace(/\s+/g,'').toUpperCase(), g=$('f-grp').value;
+  if(n.length<3||!m){ $('j-err').textContent='Write your full name and your matricule.'; return; }
+  if(!API){ $('j-err').textContent='The exam address is missing. Tell your teacher.'; return; }
+  $('f-go').disabled=true; $('f-go').textContent='Sending...';
+  post('join',{name:n,matricule:m,group:g},function(j){
+    $('f-go').disabled=false; $('f-go').textContent='Ask to enter the exam';
+    if(!j.ok){
+      if(j.code==='submitted'){ me={name:n,matricule:m,group:g}; doneView({showCorrection:j.showCorrection}); $('d-note').textContent='Your copy was already sent.'; return; }
+      $('j-err').textContent=j.error||'Not possible right now.'; return; }
+    T=j.token; localStorage.setItem(KT,T);
+    me={name:n,matricule:m,group:g}; localStorage.setItem(KM,JSON.stringify(me));
+    $('j-err').textContent='';
+    idCard('w-id'); show('wait'); poll();
+  });
+};
+
+/* ---------- waiting room ---------- */
+function serverNow(){ return Date.now()+drift; }
+function poll(){
+  if(!T||finished||started)return;
+  post('poll',{token:T},function(j){
+    if(started||finished)return;
+    if(!j.ok){
+      if(j.code==='unknown'){ forget(); show('join'); $('j-err').textContent='Your request is not known any more. Ask again.'; return; }
+      setTimeout(poll,5000); return; }
+    applyInfo(j.exam); warns=j.warnings||0; maxW=j.maxWarnings||maxW;
+    if(j.serverTime)drift=j.serverTime-Date.now();
+    if(j.name){ me={name:j.name,matricule:j.matricule,group:j.group}; localStorage.setItem(KM,JSON.stringify(me)); idCard('w-id'); }
+    if(j.status==='rejected'){ show('stop'); $('s-h').textContent='Access refused';
+      $('s-p').textContent='Your teacher did not accept this request. Check your name, matricule and group, then ask again.';
+      forget(); return; }
+    if(j.status==='submitted'){ doneView(j); return; }
+    $('w-h').textContent='Waiting for the teacher';
+    if(j.status==='rejoin'){
+      show('wait'); $('w-h').textContent='Waiting for your teacher';
+      $('w-note').textContent='Your copy is already open on another device. Your teacher must allow you to continue here.';
+    }else if(j.status==='running'){
+      endsAt=j.endsAt||0;
+      var left=Math.max(0,Math.round((endsAt-serverNow())/60000));
+      $('r-min').innerHTML=left+'<small> min</small>';
+      if(j.resumed){ $('r-h').textContent='Carry on with your exam'; $('r-p').textContent='Your answers are kept. The time did not stop.'; }
+      show('ready'); setTimeout(poll,8000); return;
+    }else if(j.status==='approved'){
+      show('wait'); $('w-note').textContent='You are accepted. The exam starts when the teacher launches it.';
+    }else{ show('wait'); $('w-note').textContent='Keep this page open. It starts by itself when the teacher lets you in.'; }
+    setTimeout(poll,4000+Math.random()*1500);
+  });
+}
+
+/* ---------- start ---------- */
+$('r-go').onclick=function(){
+  var el=document.documentElement;
+  var p=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen?el.webkitRequestFullscreen():null);
+  Promise.resolve(p).catch(function(){}).then(startExam);
+};
+function startExam(){
+  if(started)return; started=true;
+  $('r-go').disabled=true; $('r-go').textContent='Loading...';
+  post('questions',{token:T},function(j){
+    $('r-go').disabled=false; $('r-go').textContent='Enter full screen and start';
+    if(!j.ok){
+      started=false;
+      if(j.status==='submitted'){ doneView({}); return; }
+      $('r-p').textContent=j.error||'Not possible right now. Try again.'; return; }
+    X=j.exam; endsAt=j.endsAt; if(j.serverTime)drift=j.serverTime-Date.now();
+    warns=j.warnings||0; maxW=j.maxWarnings||maxW;
+    ANS=j.answers||{}; seq=savedSeq=Number(j.seq)||0;
+    try{ var bk=JSON.parse(localStorage.getItem('hci-ans-'+T)||'null');
+      if(bk&&bk.seq>seq&&bk.a){ ANS=bk.a; seq=bk.seq; } }catch(e){}
+    build(); show('exam'); go(firstOpen()); tick(); guards(); beat();
+    if(seq>savedSeq)doSave();
+    $('e-title').textContent=X.title||'Exam';
+    $('e-who').textContent=[me.name,me.matricule,me.group].filter(Boolean).join(' · ');
+    if(warns)warnLine(null);
+  });
+}
+
+/* ---------- questions ---------- */
+function build(){
+  ITEMS=[];
+  X.parts.forEach(function(p,pi){ p.items.forEach(function(it,i){ ITEMS.push({p:p,pi:pi,it:it,n:i+1}); }); });
+  // left panel tabs: the case and its screens
+  var lt=$('e-ltabs'); lt.innerHTML='';
+  var tabs=[['case','Case']].concat(((X.case||{}).screens||[]).map(function(s){ return [s.id,s.title.split('·')[0].trim()]; }));
+  tabs.forEach(function(t){
+    var b=document.createElement('button'); b.type='button'; b.textContent=t[1]; b.setAttribute('data-t',t[0]);
+    b.onclick=function(){ left(t[0]); }; lt.appendChild(b);
+  });
+  // part tabs
+  var pt=$('e-tabs'); pt.innerHTML='';
+  X.parts.forEach(function(p,pi){
+    var b=document.createElement('button'); b.type='button'; b.className='ptab'; b.setAttribute('data-p',pi);
+    b.innerHTML='Part '+(pi+1)+'<small></small>';
+    b.onclick=function(){ for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].pi===pi){ go(i); break; } };
+    pt.appendChild(b);
+  });
+}
+function left(t,mk){
+  leftTab=t; $('e-left').classList.remove('min'); $('e-lhide').innerHTML='Hide &#9650;';
+  [].forEach.call($('e-ltabs').children,function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
+  var lv=$('e-lv');
+  if(t==='case'){ lv.innerHTML='<div class="ctx"><b>'+esc((X.case||{}).title||'Case study')+'</b>'+((X.case||{}).context||'')+'</div>'; lv.scrollTop=0; return; }
+  var s=((X.case||{}).screens||[]).filter(function(x){return x.id===t;})[0]; if(!s)return;
+  lv.innerHTML='<div class="scap">'+esc(s.title)+(s.note?'<span>'+esc(s.note)+'</span>':'')+'</div>'+s.html;
+  lv.scrollTop=0;
+  if(mk){
+    var el=lv.querySelector('[data-mk="'+mk+'"]');
+    if(el){ el.classList.add('hot');
+      var top=el.getBoundingClientRect().top-lv.getBoundingClientRect().top+lv.scrollTop;
+      lv.scrollTop=Math.max(0,top-lv.clientHeight/3); }
+  }
+}
+function state(x){
+  var a=ANS[x.it.id];
+  if(x.p.type==='bs'){ if(!a)return 0; var c=!!a.c, f=(a.f!==undefined&&a.f!==null); return c&&f?2:(c||f?1:0); }
+  if(x.p.type==='tf'){ if(!a||(a.v!==true&&a.v!==false))return 0; if(a.v===true)return 2; return (a.s&&a.t&&a.t.trim())?2:1; }
+  return (a&&a.length)?2:0;
+}
+function firstOpen(){ for(var i=0;i<ITEMS.length;i++)if(state(ITEMS[i])<2)return i; return 0; }
+function go(i){
+  if(i<0||i>=ITEMS.length)return; cur=i; render(); $('e-qw').scrollTop=0;
+  var x=ITEMS[cur]; if(x.p.type==='bs')left(x.it.screen,x.it.marker);
+}
+function render(){
+  var x=ITEMS[cur], p=x.p, it=x.it, h='';
+  $('e-main').classList.toggle('one',p.type!=='bs');
+  if(p.type==='bs'){
+    var scr=(it.screens&&it.screens.length>1)?'Screens '+it.screens.map(function(s){return s.replace(/\D/g,'');}).join(', '):'Screen '+String(it.screen).replace(/\D/g,'');
+    h+='<div class="qhead"><span class="mkb">'+esc(it.marker)+'</span>Defect '+esc(it.marker)+' of '+p.items.length+'<span class="ty">'+esc(scr)+'</span><span class="pt">'+it.points+' pt</span></div>';
+    h+='<p class="qtext">'+esc(it.text)+'</p>';
+    h+='<div class="sec">(a) Which elementary criterion is violated? <small>'+it.critPoints+' pt</small></div><div id="q-crit"></div>';
+    h+='<div class="sec">(b) Which correction best removes the cause of the problem? <small>'+it.fixPoints+' pt</small></div><div id="q-opts"></div>';
+  }else if(p.type==='tf'){
+    h+='<div class="qhead">Statement '+x.n+' of '+p.items.length+'<span class="ty">true or false</span><span class="pt">'+it.points+' pt</span></div>';
+    h+='<div class="st" id="q-st"></div><div class="tf" id="q-tf"></div><div id="q-more"></div>';
+  }else{
+    h+='<div class="qhead">Question '+x.n+' of '+p.items.length+'<span class="ty">one or more answers</span><span class="pt">'+it.points+' pt</span></div>';
+    h+='<p class="qtext qq">'+it.text+'</p><div id="q-opts"></div>';
+    h+='<p class="hint">Tick every correct answer. A wrong tick takes points away within this question (never below 0). Click again to remove a tick.</p>';
+  }
+  $('e-q').innerHTML=h;
+  if(p.type==='bs'){ critPicker(it); fixOpts(it); }
+  else if(p.type==='tf')tfBlock(it);
+  else mcOpts(it);
+  nav();
+}
+function critPicker(it){
+  var a=ANS[it.id]||{}, box=$('q-crit');
+  (X.criteria||[]).forEach(function(c){
+    var g=document.createElement('div'); g.className='cg';
+    g.innerHTML='<div class="cgt">'+c.n+'. '+esc(c.name)+'</div><div class="cgc"></div>';
+    c.subs.forEach(function(s){
+      var b=document.createElement('button'); b.type='button'; b.className='cc'+(a.c===s[0]?' sel':'');
+      b.innerHTML='<b>'+esc(s[0])+'</b> '+esc(s[2]||s[1]); b.title=s[1];
+      b.onclick=function(){ var o=ANS[it.id]||{}; if(o.c===s[0])delete o.c; else o.c=s[0]; ANS[it.id]=o; changed(); render(); };
+      g.lastChild.appendChild(b);
+    });
+    box.appendChild(g);
+  });
+}
+function fixOpts(it){
+  var a=ANS[it.id]||{}, box=$('q-opts');
+  it.options.forEach(function(o,i){
+    var b=document.createElement('button'); b.type='button';
+    b.className='opt'+(a.f===o.k?' sel':'');
+    b.innerHTML='<span class="l">'+LET[i]+'</span><span></span>'; b.lastChild.textContent=o.t;
+    b.onclick=function(){ var x=ANS[it.id]||{}; if(x.f===o.k)delete x.f; else x.f=o.k; ANS[it.id]=x; changed(); render(); };
+    box.appendChild(b);
+  });
+}
+function tfBlock(it){
+  var a=ANS[it.id]||{};
+  $('q-st').innerHTML=HCICopy.statement(it.text,{pick:a.v===false?a.s:''});
+  var tf=$('q-tf');
+  [['True',true],['False',false]].forEach(function(o){
+    var b=document.createElement('button'); b.type='button'; b.textContent=o[0]; b.className=(a.v===o[1]?'sel':'');
+    b.onclick=function(){
+      var x=ANS[it.id]||{};
+      if(x.v===o[1]){ delete ANS[it.id]; }
+      else{ x.v=o[1]; if(o[1]===true){ delete x.s; delete x.t; } ANS[it.id]=x; }
+      changed(); render(); };
+    tf.appendChild(b);
+  });
+  if(a.v!==false)return;
+  var m=$('q-more');
+  m.innerHTML='<div class="sec">Which part is wrong?</div><div class="spots" id="q-sp"></div>'+
+    '<div class="sec">Write the correct word(s) for this part</div>'+
+    '<input class="txt" id="q-txt" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="The correct word(s)">'+
+    '<p class="hint">Write only the word(s) that replace the wrong part. Typing is allowed; paste is off.</p>';
+  HCICopy.parse(it.text).filter(function(q){return q.s;}).forEach(function(q){
+    var b=document.createElement('button'); b.type='button'; b.className=(a.s===q.s?'sel':'');
+    b.innerHTML='<i>('+q.s+')</i>'; b.appendChild(document.createTextNode(q.t));
+    b.onclick=function(){ var x=ANS[it.id]; if(x.s===q.s)delete x.s; else x.s=q.s; changed(); render(); };
+    $('q-sp').appendChild(b);
+  });
+  var t=$('q-txt'); t.value=a.t||'';
+  t.oninput=function(){ var x=ANS[it.id]; x.t=t.value.slice(0,60); if(!x.t)delete x.t; changed(true); nav(); };
+}
+function mcOpts(it){
+  var a=ANS[it.id]||[], box=$('q-opts');
+  it.options.forEach(function(o,i){
+    var on=a.indexOf(o.k)>=0;
+    var b=document.createElement('button'); b.type='button'; b.className='opt multi'+(on?' sel':'');
+    b.innerHTML='<span class="l">'+(on?'&#10003;':LET[i])+'</span><span></span>'; b.lastChild.textContent=LET[i]+'. '+o.t;
+    b.onclick=function(){
+      var s=(ANS[it.id]||[]).slice(), j=s.indexOf(o.k);
+      if(j>=0)s.splice(j,1); else s.push(o.k);
+      if(s.length)ANS[it.id]=s.sort(function(x,y){return x-y;}); else delete ANS[it.id];
+      changed(); render(); };
+    box.appendChild(b);
+  });
+}
+function nav(){
+  var g=$('e-grid'); g.innerHTML='';
+  var done=[0,0,0], tot=[0,0,0];
+  X.parts.forEach(function(p,pi){
+    var d=document.createElement('div'); d.className='gp'; d.innerHTML='<span>P'+(pi+1)+'</span>'; g.appendChild(d);
+  });
+  ITEMS.forEach(function(x,i){
+    var s=state(x); tot[x.pi]=(tot[x.pi]||0)+1; if(s===2)done[x.pi]=(done[x.pi]||0)+1;
+    var b=document.createElement('button'); b.type='button';
+    b.textContent=x.p.type==='bs'?x.it.marker:x.n;
+    b.className=(s===2?'a':(s===1?'h':''))+(i===cur?' c':'');
+    b.title=s===1?'Not finished':'';
+    b.onclick=function(){ $('e-grid').classList.remove('open'); go(i); };
+    g.children[x.pi].appendChild(b);
+  });
+  [].forEach.call($('e-tabs').children,function(b,pi){
+    b.classList.toggle('on',ITEMS[cur].pi===pi);
+    b.lastChild.textContent=' '+(done[pi]||0)+'/'+(tot[pi]||0);
+  });
+  $('e-prev').disabled=(cur===0);
+  $('e-next').disabled=(cur===ITEMS.length-1);
+}
+$('e-prev').onclick=function(){ go(cur-1); };
+$('e-gbtn').onclick=function(){ $('e-grid').classList.toggle('open'); };
+$('e-lhide').onclick=function(){
+  var m=$('e-left').classList.toggle('min'); $('e-lhide').innerHTML=m?'Show &#9660;':'Hide &#9650;'; };
+$('e-next').onclick=function(){ go(cur+1); };
+
+/* ---------- saving ---------- */
+function setSave(t){ $('e-save').textContent=t; }
+function backup(){ try{ localStorage.setItem('hci-ans-'+T,JSON.stringify({seq:seq,a:ANS})); }catch(e){} }
+function changed(typing){
+  seq++; backup(); setSave('...');
+  clearTimeout(saveTimer); saveTimer=setTimeout(doSave,typing?2500:1500);
+}
+function doSave(){
+  if(finished||!started)return;
+  if(inflight||seq<=savedSeq)return;
+  inflight=true; var s=seq; setSave('saving...');
+  post('save',{token:T,seq:s,answers:ANS},function(j){
+    inflight=false;
+    if(finished)return;
+    if(j.ok){
+      savedSeq=Math.max(savedSeq,s); onBeat(j);
+      if(seq>savedSeq){ clearTimeout(saveTimer); saveTimer=setTimeout(doSave,1500); setSave('...'); }
+      else setSave('saved');
+    }else if(j.status==='submitted'){ doneView({}); }
+    else{ setSave('not saved yet'); clearTimeout(saveTimer); saveTimer=setTimeout(doSave,5000); }
+  });
+}
+function onBeat(j){
+  if(j.serverTime)drift=j.serverTime-Date.now();
+  if(j.endsAt)endsAt=j.endsAt;
+  if(j.warnings!==undefined)warns=j.warnings;
+}
+function beat(){
+  clearTimeout(beatTimer);
+  if(finished)return;
+  beatTimer=setTimeout(function(){
+    if(finished)return;
+    if(seq>savedSeq&&!inflight){ doSave(); beat(); return; }
+    post('poll',{token:T},function(j){
+      if(finished)return;
+      if(j.ok){
+        if(j.status==='submitted'){ doneView(j); $('d-note').textContent='Your copy was collected. You can close this page.'; return; }
+        if(j.status==='running')onBeat(j);
+      }else if(j.code==='unknown'){ finished=true; show('stop'); $('s-h').textContent='Copy moved';
+        $('s-p').textContent='Your copy continues on another device.'; exitFs(); return; }
+      beat();
+    });
+  },14000+Math.random()*4000);
+}
+
+/* ---------- timer ---------- */
+var checking=false;
+function tick(){
+  if(finished)return;
+  var ms=Math.max(0,endsAt-serverNow());
+  var m=Math.floor(ms/60000), s=Math.floor(ms%60000/1000);
+  var el=$('e-time');
+  el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  el.className='timer'+(ms<60000?' end':(ms<300000?' warn':''));
+  if(ms<=0&&!checking){
+    checking=true;   // ask the server first: the teacher may have given more time
+    post('poll',{token:T},function(j){
+      checking=false;
+      if(j.ok&&j.status==='running'&&j.endsAt&&j.endsAt>(j.serverTime||serverNow())+1500){ onBeat(j); return; }
+      if(j.ok&&j.status==='submitted'){ doneView(j); return; }
+      send('time over');
+    });
+  }
+  setTimeout(tick,500);
+}
+
+/* ---------- send ---------- */
+$('e-send').onclick=function(){
+  var full=0, half=0;
+  ITEMS.forEach(function(x){ var s=state(x); if(s===2)full++; else if(s===1)half++; });
+  var left=ITEMS.length-full-half;
+  $('ov-sum').textContent='You answered '+full+' of '+ITEMS.length+' questions'+
+    (half?(', '+half+' not finished'):'')+(left?(', '+left+' without an answer'):'')+'.';
+  $('ovsend').classList.add('on');
+};
+$('ov-no').onclick=function(){ $('ovsend').classList.remove('on'); };
+$('ov-yes').onclick=function(){ $('ovsend').classList.remove('on'); send('sent by the student'); };
+var tries=0;
+function send(why){
+  if(finished)return; finished=true;
+  clearTimeout(saveTimer); clearTimeout(beatTimer);
+  $('ovwait').classList.add('on');
+  (function go1(){
+    post('submit',{token:T,answers:ANS,seq:seq,why:why},function(j){
+      if(j.ok){ $('ovwait').classList.remove('on'); doneView(j); return; }
+      if(j.net){ tries++; $('ov-wmsg').textContent='No connection yet ('+tries+'). Keep this page open: your copy is sent as soon as the network is back. Your last saved answers are already on the server.';
+        setTimeout(go1,4000); return; }
+      $('ovwait').classList.remove('on'); doneView({});
+      $('d-note').textContent=j.error||'Your copy is closed.';
+    });
+  })();
+}
+function doneView(j){
+  finished=true; started=true;
+  clearTimeout(saveTimer); clearTimeout(beatTimer);
+  ['ovfs','ovsend','ovwait'].forEach(function(o){ $(o).classList.remove('on'); });
+  show('done'); idCard('d-id'); exitFs();
+  try{ localStorage.removeItem('hci-ans-'+T); }catch(e){}
+  if(j&&j.score!==null&&j.score!==undefined&&j.score!==''){
+    $('d-score').innerHTML=esc(j.score)+'<small> / '+esc(j.outOf||20)+'</small>';
+    $('d-note').textContent='Your copy is saved. Some written corrections may still be checked by the teacher.';
+  }else{
+    $('d-score').innerHTML='&check;';
+    $('d-note').textContent='Your copy is saved. The mark and the correction come later.';
+  }
+  $('d-copy').style.display=(j&&j.showCorrection==='yes')?'':'none';
+}
+function exitFs(){ try{ if(document.fullscreenElement)document.exitFullscreen(); }catch(e){} }
+
+/* ---------- the corrected copy ---------- */
+HCICopy.injectCss();
+function openCopy(){
+  show('consult'); $('c-err').textContent=''; $('c-copy').innerHTML=''; $('c-print').style.display='none';
+  $('c-mat').value=me.matricule||'';
+  if(T)fetchCopy({token:T});
+}
+function fetchCopy(d){
+  if(!API){ $('c-err').textContent='The exam address is missing.'; return; }
+  $('c-err').textContent='Loading...';
+  post('copy',d,function(j){
+    if(!j.ok){ $('c-err').textContent=j.error||'Not possible right now.'; return; }
+    $('c-err').textContent='';
+    $('c-copy').innerHTML='<div class="hcc">'+HCICopy.render(j)+'</div>';
+    $('c-print').style.display='';
+  });
+}
+$('j-copy').onclick=openCopy;
+$('d-copy').onclick=openCopy;
+$('c-go').onclick=function(){
+  var m=$('c-mat').value.replace(/\s+/g,'').toUpperCase();
+  if(!m){ $('c-err').textContent='Write your matricule.'; return; }
+  fetchCopy({matricule:m});
+};
+$('c-print').onclick=function(){ window.print(); };
+$('c-back').onclick=function(){ show(finished?'done':'join'); };
+$('s-back').onclick=function(){ show('join'); };
+
+/* ---------- anti cheat ---------- */
+var leaving=false;
+function flag(type){
+  if(finished||!started||leaving)return;
+  var now=Date.now(); if(now-lastFlag<2500)return; lastFlag=now;
+  post('event',{token:T,type:type,seq:seq,answers:ANS},function(j){
+    if(!j||!j.ok)return;
+    warns=j.warnings||warns; maxW=j.maxWarnings||maxW;
+    if(j.forceSubmit){ doneView({}); $('d-note').textContent='Your copy was sent after '+maxW+' warnings.'; return; }
+    warnLine(type);
+  });
+}
+function warnLine(type){
+  var box=$('e-warn'); box.style.display='';
+  box.textContent='Warning '+warns+' of '+maxW+(type?': '+label(type):'')+'. After '+maxW+' warnings your copy is sent by itself.';
+}
+function label(t){
+  return {'exit-fullscreen':'you left full screen','tab-hidden':'you left the page',
+          'window-blur':'you left the window','copy':'copy is not allowed',
+          'paste':'paste is not allowed','cut':'cut is not allowed',
+          'contextmenu':'the right click is off','devtools':'this shortcut is off',
+          'print':'printing is off','left-page':'you closed or reloaded the page'}[t]||t;
+}
+$('ov-go').onclick=function(){
+  var el=document.documentElement;
+  var p=el.requestFullscreen?el.requestFullscreen():null;
+  Promise.resolve(p).catch(function(){}).then(function(){ $('ovfs').classList.remove('on'); });
+};
+var guarded=false;
+function guards(){
+  if(guarded)return; guarded=true;
+  ['copy','paste','cut'].forEach(function(ev){
+    document.addEventListener(ev,function(e){ if(!started||finished)return; e.preventDefault(); flag(ev); });
+  });
+  document.addEventListener('contextmenu',function(e){ if(!started||finished)return; e.preventDefault(); flag('contextmenu'); });
+  document.addEventListener('selectstart',function(e){
+    if(!started||finished)return;
+    if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName||''))e.preventDefault(); });
+  document.addEventListener('dragstart',function(e){ if(started&&!finished)e.preventDefault(); });
+  document.addEventListener('drop',function(e){ if(started&&!finished){ e.preventDefault(); flag('paste'); } });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden)flag('tab-hidden'); });
+  window.addEventListener('blur',function(){ flag('window-blur'); });
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement&&!finished){ flag('exit-fullscreen'); $('ovfs').classList.add('on'); }
+  });
+  window.addEventListener('beforeprint',function(){ flag('print'); });
+  document.addEventListener('keydown',function(e){
+    if(!started||finished)return;
+    var k=e.key||'', c=e.ctrlKey||e.metaKey;
+    var inText=/^(TEXTAREA|INPUT)$/.test((e.target||{}).tagName||'');
+    if(k==='F12'||(c&&e.shiftKey&&/^[IJCK]$/i.test(k))||(c&&/^[uspc]$/i.test(k))){
+      e.preventDefault(); flag(k.toLowerCase()==='c'&&!e.shiftKey?'copy':(k.toLowerCase()==='p'?'print':'devtools')); return false; }
+    if(c&&/^[vx]$/i.test(k)){ e.preventDefault(); flag(k.toLowerCase()==='v'?'paste':'cut'); return false; }
+    if(c&&/^a$/i.test(k)&&!inText){ e.preventDefault(); return false; }
+    if(k==='Escape'){ e.preventDefault(); }
+    if(inText)return;
+    if(k==='ArrowRight'){ e.preventDefault(); go(cur+1); }
+    if(k==='ArrowLeft'){ e.preventDefault(); go(cur-1); }
+  },true);
+  window.addEventListener('beforeunload',function(e){
+    if(!finished){ backup(); e.preventDefault(); e.returnValue=''; }
+  });
+  window.addEventListener('pageshow',function(){ leaving=false; });
+  window.addEventListener('pagehide',function(){
+    if(!started||finished)return;
+    leaving=true; backup();
+    var body=JSON.stringify({action:'event',token:T,type:'left-page',seq:seq,answers:ANS});
+    try{ if(navigator.sendBeacon&&navigator.sendBeacon(API,body))return; }catch(e){}
+    try{ fetch(API,{method:'POST',body:body,keepalive:true}); }catch(e){}
+  });
+}
+
+/* ---------- after a reload ---------- */
+if(T&&API){ idCard('w-id'); show('wait'); poll(); }
+})();
+</script>
+</body>
+</html>

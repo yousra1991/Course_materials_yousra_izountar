@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard – HCI exam</title>
+<style>
+:root{--bg:#f2f5f1;--ink:#14231c;--mut:#4f6158;--g:#1f7a4d;--g2:#dcebe1;--am:#c98a12;
+      --am2:#fbefd2;--card:#fff;--line:#c9d8cf;--bad:#b3261e;--bad2:#fbe3e0;--dk:#0f1d16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit}
+code{font:13px Consolas,monospace;background:var(--g2);padding:1px 4px;border-radius:4px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer}
+.btn.gh{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+.btn.red{background:var(--bad)}.btn.am{background:var(--am);color:#111}
+.btn.sm{padding:3px 8px;font-size:12.5px;border-radius:7px}
+.btn:disabled{opacity:.4;cursor:default}
+#login{max-width:380px;margin:14vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+#login form{display:flex;gap:8px;margin-top:14px}
+#login input{flex:1;padding:9px 11px;border:1px solid var(--line);border-radius:9px}
+header{background:var(--dk);color:#e6f2ea;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:19px}header .sp{flex:1}
+.st{border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px;background:#ffffff1f}
+.st.waiting{background:var(--am);color:#111}.st.running{background:#2fb56a;color:#06210f}
+.st.finished{background:#9aa9a1;color:#111}
+.pub{border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px;background:#ffffff1f}.pub.on{background:#ffd43b;color:#111}
+.clock{font:800 26px Consolas,monospace;background:#ffffff1a;border-radius:9px;padding:1px 12px}
+.acc{font-size:13px;color:#b9d3c3}.acc b{font:700 13px Consolas,monospace;color:#fff}
+.wrap{padding:14px 18px 50px;max-width:1700px;margin:auto}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.tile b{display:block;font:800 26px Consolas,monospace;color:var(--g)}
+.tile span{color:var(--mut);font-size:13px}.tile.warn b{color:var(--bad)}
+.tabsx{display:flex;gap:4px;margin:6px 0 0;flex-wrap:wrap}
+.tabsx button{border:1px solid var(--line);border-bottom:0;background:var(--g2);padding:7px 14px;border-radius:10px 10px 0 0;font-weight:700;color:var(--mut);cursor:pointer}
+.tabsx button.on{background:var(--card);color:var(--g)}
+.tabsx button .bd{background:var(--bad);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;overflow:hidden}
+.flt{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.flt input,.flt select,.pad input,.pad select,.pad textarea{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.pad{padding:12px 14px}
+.scroll{overflow:auto;max-height:68vh}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:var(--g2);z-index:1;text-align:left;padding:7px 8px;font-size:12px;color:var(--mut);white-space:nowrap}
+td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td.wr{white-space:normal}
+tr.alert td{background:var(--bad2)}tr.warn td{background:var(--am2)}tr.pend td{background:#eef3ff}
+tbody tr{background:var(--card)}
+.pill{border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800}
+.p-waiting{background:var(--am2);color:#7a5200}.p-approved{background:var(--g2);color:var(--g)}
+.p-running{background:#2fb56a;color:#06210f}.p-submitted{background:#e4e8e6;color:#333}
+.p-rejected{background:var(--bad2);color:#7a1c14}.p-paper{background:#e7ecff;color:#2b3f99}
+.pb{display:inline-block;width:70px;height:8px;border-radius:99px;background:#e4ebe6;overflow:hidden;vertical-align:middle;margin-right:6px}.pb i{display:block;height:100%;background:var(--g)}
+.n0{color:#9aa9a1}.nb{color:var(--bad);font-weight:800}
+.ev{max-height:68vh;overflow:auto}
+.evr{display:grid;grid-template-columns:90px 260px 1fr;gap:8px;padding:6px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.evr.bad{background:var(--bad2)}
+.legend{color:var(--mut);font-size:12.5px;padding:8px 12px;border-top:1px solid var(--line)}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.frm label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.hint{background:var(--am2);border:1px solid #ecd98a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.modal .in{background:var(--card);border-radius:14px;padding:20px;max-width:1000px;width:94%;max-height:90vh;overflow:auto}
+.modal .mh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;position:sticky;top:-20px;background:var(--card);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+.msg{font-weight:700;font-size:13px}
+.tgrp{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:4px 7px;background:var(--card)}
+.tgrp input,.tgrp select{border:1px solid var(--line);border-radius:7px;padding:4px 7px}
+.full-msg{flex-basis:100%;min-height:0}
+.full-msg.on{min-height:34px;background:var(--g2);border:1px solid var(--g);color:var(--g);border-radius:9px;padding:7px 12px;font-weight:700;font-size:13.5px;margin-top:4px}
+.full-msg.bad.on{background:var(--bad2);border-color:var(--bad);color:#7a1c14}
+.sum{display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--mut);font-size:13.5px}
+.sum b{color:var(--ink)}
+.chk{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;overflow:hidden}
+.chk h3{background:var(--g2);padding:8px 12px;font-size:15px}
+.chk .stx{padding:8px 12px;font-size:14px;border-bottom:1px solid var(--line)}
+.v-right{color:var(--g);font-weight:800}.v-wrong{color:var(--bad);font-weight:800}.v-check{color:#9a6700;font-weight:800}
+.typed{font-family:Consolas,"Courier New",monospace;background:#f2f5f1;border-radius:5px;padding:0 6px}
+.ptab{width:100%;border-collapse:collapse}.ptab td,.ptab th{border:1px solid var(--line);padding:5px 8px}
+.ptab th{position:static}
+.ptab select,.ptab input[type=text]{padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.ptab label{margin-right:8px;white-space:nowrap}
+.bar{height:10px;border-radius:99px;background:#e4ebe6;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--g)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h2>HCI exam · teacher</h2>
+  <p style="color:var(--mut)">Your key is the one written in the server code (<code>TEACHER_KEY</code>). Never give it to a student.</p>
+  <form id="lf"><input id="pw" type="password" placeholder="Your key" autofocus><button class="btn">Open</button></form>
+  <p id="lm" style="color:var(--bad);font-weight:700"></p>
+</div>
+
+<div id="app" hidden>
+<header>
+  <h1 id="ttl">HCI exam</h1>
+  <span class="st" id="st">closed</span>
+  <span class="pub" id="pubst">corrections hidden</span>
+  <span class="acc" id="info"></span>
+  <span class="sp"></span>
+  <span class="acc">Students: <b id="url"></b></span>
+  <span class="clock" id="clock">--:--</span>
+</header>
+
+<div class="wrap">
+  <div class="ctl">
+    <button class="btn gh" id="bopen">1 · Open the waiting room</button>
+    <button class="btn" id="bgo">2 · Start the exam</button>
+    <button class="btn red" id="bstop">3 · Stop and collect</button>
+    <span class="n0">|</span>
+    <span class="tgrp">
+      <input id="tmin" type="number" value="5" min="1" step="1" style="width:62px" title="Minutes">
+      <button class="btn gh sm" id="tadd">+ add</button>
+      <button class="btn gh sm" id="tsub">− remove</button>
+      <span class="n0">end at</span>
+      <input id="tend" type="time" style="width:110px">
+      <button class="btn gh sm" id="tendgo">set</button>
+      <span class="n0">for</span>
+      <select id="tscope"><option value="">everybody</option></select>
+    </span>
+    <span style="flex:1"></span>
+    <button class="btn am" id="bpub">Publish the corrections</button>
+    <button class="btn gh" id="bcsv">⬇ Results CSV</button>
+    <button class="btn gh" id="breset">New sitting…</button>
+    <div class="full-msg" id="toast"></div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="tabsx" id="tabs">
+    <button data-t="stu" class="on">Students</button>
+    <button data-t="ev">Live log</button>
+    <button data-t="res">Results and copies</button>
+    <button data-t="chk">Written corrections</button>
+    <button data-t="pap">Paper copies</button>
+    <button data-t="con">Exam content</button>
+    <button data-t="set">Settings</button>
+  </div>
+
+  <!-- students -->
+  <div class="card" id="t-stu">
+    <div class="flt">
+      <select class="fg" id="fg"><option value="">All groups</option></select>
+      <input id="fs" placeholder="Search a name or a matricule">
+      <label><input type="checkbox" id="fa"> Alerts only</label>
+      <button class="btn sm" id="ball">Accept all waiting</button>
+      <span id="cnt" style="color:var(--mut)"></span>
+    </div>
+    <div class="scroll"><table><thead><tr>
+      <th>Student</th><th>Matricule</th><th>Group</th><th>State</th><th>Left</th><th>Answered</th>
+      <th>Warnings</th><th>Mark /20</th><th>Actions</th></tr></thead>
+      <tbody id="tb"></tbody></table></div>
+    <div class="legend">Red line: the student left full screen or the page. Orange: at least one warning. Blue: the student asks to continue on another device.
+      Accept the students, then start the exam; a student accepted after the start begins at once.</div>
+  </div>
+
+  <!-- live log -->
+  <div class="card" id="t-ev" hidden>
+    <div class="flt"><input id="es" placeholder="Filter the log"></div>
+    <div class="ev" id="evl"></div>
+  </div>
+
+  <!-- results -->
+  <div class="card" id="t-res" hidden>
+    <div class="flt">
+      <select class="fg" id="rg"><option value="">All groups</option></select>
+      <button class="btn gh sm" id="rprint">Print the copies</button>
+      <label><input type="checkbox" id="rscr"> with the screens</label>
+      <button class="btn gh sm" id="ranal">Question analysis</button>
+      <button class="btn gh sm" id="rkey">Print the key</button>
+      <span class="n0" id="rmsg"></span>
+    </div>
+    <div class="sum" id="rsum"></div>
+    <div class="scroll"><table><thead><tr>
+      <th>Student</th><th>Matricule</th><th>Group</th><th>Copy</th><th>Part 1 /10</th><th>Part 2 /5</th><th>Part 3 /5</th>
+      <th>Mark /20</th><th>Warnings</th><th>Sent</th><th></th></tr></thead>
+      <tbody id="rb"></tbody></table></div>
+    <div id="ranalbox" class="pad hide"></div>
+  </div>
+
+  <!-- written corrections -->
+  <div class="card" id="t-chk" hidden>
+    <div class="flt">
+      <button class="btn gh sm" id="cload">Read the written corrections</button>
+      <label><input type="checkbox" id="conly" checked> only those to check</label>
+      <span class="n0">Part 2: the right part was found and a word was written. Accept = 1 pt, refuse = 0.75 pt.</span>
+    </div>
+    <div id="clist" class="pad"></div>
+  </div>
+
+  <!-- paper copies -->
+  <div class="card" id="t-pap" hidden>
+    <div class="pad">
+      <div class="frm" style="margin-bottom:10px">
+        <label>Matricule <input id="p-mat" autocomplete="off"></label>
+        <label>Family name and first name <input id="p-name" autocomplete="off"></label>
+        <label>Group <select id="p-grp"></select></label>
+      </div>
+      <div id="p-form"></div>
+      <p><label><input type="checkbox" id="p-rep"> replace an online copy of this student</label></p>
+      <p><button class="btn" id="p-save">Mark and save this paper copy</button> <button class="btn gh" id="p-clear">Clear</button>
+        <span class="msg" id="p-msg"></span></p>
+      <div class="hint">Type the answers in the order of the printed subject. The copy is marked like an online copy and appears in the results.</div>
+    </div>
+  </div>
+
+  <!-- exam content -->
+  <div class="card" id="t-con" hidden>
+    <div class="pad">
+      <p id="c-now" style="margin-top:0"></p>
+      <div class="flt" style="padding-left:0;border:0">
+        <span class="n0">On the server:</span> <select id="c-banks"></select>
+        <button class="btn gh sm" id="c-use">Give this content to the students</button>
+        <button class="btn gh sm" id="c-view">Show the screens</button>
+        <button class="btn gh sm" id="c-key">Print the key</button>
+        <button class="btn gh sm" id="c-remark">Mark every copy again</button>
+      </div>
+      <div class="flt" style="padding-left:0;border:0">
+        <span class="n0">Load a file:</span> <input type="file" id="c-file" accept=".json,application/json">
+        <button class="btn sm" id="c-send" disabled>Load it on the server</button>
+      </div>
+      <p class="msg" id="c-msg"></p>
+      <div class="hint">The exam content (questions, screens and key) is a private <code>.json</code> file: keep it out of GitHub.
+        It is stored only in your Google Sheet. Loading a file with the same id again marks again the copies already sent.</div>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="card" id="t-set" hidden>
+    <div class="pad">
+      <div class="frm">
+        <label>Module <input id="s-Module" placeholder="HCI"></label>
+        <label>Which exam <input id="s-ExamName" placeholder="Exam"></label>
+        <label>Title shown to the students <input id="s-Title" placeholder="(title of the content)"></label>
+        <label>Minutes <input id="s-DurationMin" type="number" min="1"></label>
+        <label>Groups <input id="s-Groups" placeholder="G1,G2,G3"></label>
+        <label>Warnings before sending <input id="s-MaxWarnings" type="number" min="0"></label>
+        <label>Each student gets another order
+          <select id="s-Shuffle"><option value="yes">yes</option><option value="no">no</option></select></label>
+        <label>Show the mark when the copy is sent
+          <select id="s-ShowScore"><option value="no">no</option><option value="yes">yes</option></select></label>
+        <label>Corrected copies open to the students
+          <select id="s-ShowCorrection"><option value="no">no</option><option value="yes">yes</option></select></label>
+        <label>Seconds accepted after the end <input id="s-GraceSeconds" type="number" min="0"></label>
+      </div>
+      <p><button class="btn" id="s-save">Save the settings</button> <span class="msg" id="s-msg" style="color:var(--g)"></span></p>
+      <div class="hint">Publish the corrections only when every group has taken the exam: each student then sees their own corrected copy, with the right answers and the explanations.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="modal" id="md"><div class="in" id="mdi"></div></div>
+
+<script src="hci-config.js?v=1"></script>
+<script src="hci-copy.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+var API=window.HCI_API||'', KEY='', D=null, tab='stu', timer=null, drift=0;
+var BANK=null, NEWBANK=null, COPIES=null;
+var SKEYS=['Module','ExamName','Title','DurationMin','Groups','MaxWarnings','Shuffle','ShowScore','ShowCorrection','GraceSeconds'];
+function $(i){return document.getElementById(i);}
+var esc=HCICopy.esc, fmt=HCICopy.fmt, LET=HCICopy.LET;
+HCICopy.injectCss();
+function api(a,d,cb){
+  fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action:a,key:KEY},d||{}))})
+    .then(function(r){return r.json();}).then(function(j){cb&&cb(j||{ok:false});})
+    .catch(function(){cb&&cb({ok:false,error:'The server does not answer'});});
+}
+var toastT=null;
+function say(msg,bad){
+  var t=$('toast'); t.textContent=msg; t.className='full-msg on'+(bad?' bad':'');
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.className='full-msg'; t.textContent=''; },7000);
+}
+function done(okMsg){ return function(j){ if(j.ok){ say(okMsg+(j.n!==undefined?' ('+j.n+')':'')); refresh(); } else say(j.error||'Not possible',true); }; }
+function mmss(ms){ms=Math.max(0,ms);var m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);
+  return ('0'+m).slice(-2)+':'+('0'+s).slice(-2);}
+function now(){ return Date.now()+drift; }
+function hm(t){ if(!t)return ''; var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function modal(html){ $('mdi').innerHTML=html; $('md').classList.add('on'); }
+function closeModal(){ $('md').classList.remove('on'); $('mdi').innerHTML=''; }
+$('md').onclick=function(e){ if(e.target===$('md'))closeModal(); };
+function ask(text,yes,cb){
+  modal('<p style="font-size:16px;margin-top:0">'+text+'</p><p style="display:flex;gap:10px;justify-content:flex-end">'+
+    '<button class="btn gh" id="ask-no">Cancel</button><button class="btn red" id="ask-yes">'+esc(yes)+'</button></p>');
+  $('ask-no').onclick=closeModal; $('ask-yes').onclick=function(){ closeModal(); cb(); };
+}
+
+/* ---------- login ---------- */
+try{ var sv=sessionStorage.getItem('hcikey'); if(sv)$('pw').value=sv; }catch(e){}
+$('lf').onsubmit=function(e){
+  e.preventDefault();
+  KEY=$('pw').value.trim();
+  if(!API){ $('lm').textContent='The server address is missing in hci-config.js'; return; }
+  $('lm').textContent='Checking…';
+  api('tstate',{},function(j){
+    if(!j.ok){ $('lm').textContent=j.error||'Wrong key'; KEY=''; return; }
+    try{ sessionStorage.setItem('hcikey',KEY); }catch(x){}
+    $('login').hidden=true; $('app').hidden=false;
+    $('url').textContent=location.href.replace(/hci-prof\.html.*$/,'hci.html');
+    paint(j); loop(); loadBank();
+  });
+};
+try{ if(sessionStorage.getItem('hcikey')) $('lf').dispatchEvent(new Event('submit')); }catch(e){}
+
+function loop(){ clearTimeout(timer);
+  api('tstate',{},function(j){ if(j.ok)paint(j); timer=setTimeout(loop,document.hidden?15000:4000); }); }
+function refresh(){ clearTimeout(timer); loop(); }
+
+/* ---------- paint ---------- */
+var SL={closed:'closed',waiting:'WAITING ROOM OPEN',running:'EXAM RUNNING',finished:'finished'};
+function groupsList(){ return String((D&&D.settings.Groups)||'').split(',').map(function(g){return g.trim();}).filter(String); }
+function paint(j){
+  D=j; if(j.serverTime)drift=j.serverTime-Date.now();
+  var S=j.settings, B=j.bank, L=j.students||[];
+  $('ttl').textContent=[S.Module,S.ExamName].filter(Boolean).join(' · ')||(B&&B.title)||'HCI exam';
+  $('st').textContent=SL[S.Status]||S.Status; $('st').className='st '+S.Status;
+  $('pubst').textContent=S.ShowCorrection==='yes'?'CORRECTIONS PUBLISHED':'corrections hidden';
+  $('pubst').className='pub'+(S.ShowCorrection==='yes'?' on':'');
+  $('bpub').textContent=S.ShowCorrection==='yes'?'Hide the corrections':'Publish the corrections';
+  $('info').textContent=B?(B.id+' · '+B.items+' questions · '+B.points+' pts · '+S.DurationMin+' min'):'No exam content loaded: see the tab "Exam content"';
+  var open=(S.Status==='waiting'||S.Status==='running');
+  $('bopen').disabled=open; $('bopen').textContent=open?'1 · Waiting room is open ✔':'1 · Open the waiting room';
+  $('bgo').disabled=(S.Status!=='waiting'); $('bstop').disabled=(S.Status!=='running');
+  // group selects
+  var G=groupsList();
+  [].forEach.call(document.querySelectorAll('select.fg'),function(sel){
+    if(sel.options.length!==G.length+1){ var v=sel.value; sel.innerHTML='<option value="">All groups</option>'+G.map(function(g){return '<option>'+esc(g)+'</option>';}).join(''); sel.value=v; }
+  });
+  if($('p-grp').options.length!==G.length){ $('p-grp').innerHTML=G.map(function(g){return '<option>'+esc(g)+'</option>';}).join(''); }
+  scopeSelect(G,L);
+  // tiles
+  var c={waiting:0,approved:0,running:0,submitted:0,rejected:0}, w=0, marks=[];
+  L.forEach(function(s){ c[s.status]=(c[s.status]||0)+1; if(s.warnings)w++; if(s.status==='submitted'&&s.mark!==null)marks.push(s.mark); });
+  var avg=marks.length?marks.reduce(function(a,b){return a+b;},0)/marks.length:null;
+  $('tiles').innerHTML=[['Waiting',c.waiting],['Accepted',c.approved],['In the exam',c.running],['Copies sent',c.submitted],
+    ['With warnings',w,w?'warn':''],['Average /20',avg===null?'–':fmt(Math.round(avg*100)/100)]].map(function(t){
+    return '<div class="tile '+(t[2]||'')+'"><b>'+t[1]+'</b><span>'+t[0]+'</span></div>'; }).join('');
+  var pend=L.filter(function(s){return s.pending;}).length;
+  $('tabs').children[0].innerHTML='Students'+((c.waiting+pend)?'<span class="bd">'+(c.waiting+pend)+'</span>':'');
+  // clock: time left for the last running copy
+  var ends=L.filter(function(s){return s.status==='running';}).map(function(s){return s.endsAt;});
+  $('clock').textContent=ends.length?mmss(Math.max.apply(null,ends)-now()):hm(now());
+  stuTable(); logList(); if(tab==='res')resTable();
+  if(!$('t-set').dataset.touched) SKEYS.forEach(function(k){ var el=$('s-'+k); if(el)el.value=S[k]===undefined?'':S[k]; });
+  conPanel();
+}
+function scopeSelect(G,L){
+  var sel=$('tscope'), v=sel.value;
+  var opts='<option value="">everybody</option>'+G.map(function(g){return '<option value="g:'+esc(g)+'">group '+esc(g)+'</option>';}).join('')+
+    L.filter(function(s){return s.status==='running';}).map(function(s){return '<option value="m:'+esc(s.matricule)+'">'+esc(s.name)+'</option>';}).join('');
+  if(sel.dataset.o!==opts){ sel.innerHTML=opts; sel.dataset.o=opts; sel.value=v; if(sel.value!==v)sel.value=''; }
+}
+function scope(){ var v=$('tscope').value; return v.indexOf('g:')===0?{group:v.slice(2)}:(v.indexOf('m:')===0?{matricule:v.slice(2)}:{}); }
+
+function stuTable(){
+  var L=(D.students||[]).slice(), g=$('fg').value, q=$('fs').value.trim().toLowerCase(), al=$('fa').checked;
+  var order={waiting:0,approved:1,running:2,submitted:3,rejected:4};
+  L.sort(function(a,b){ return (b.pending-a.pending)||((order[a.status]||9)-(order[b.status]||9))||String(a.name).localeCompare(String(b.name)); });
+  var n=(D.bank&&D.bank.items)||20, rows=[];
+  L.forEach(function(s){
+    if(g&&s.group!==g)return;
+    if(q&&(String(s.name).toLowerCase().indexOf(q)<0&&String(s.matricule).toLowerCase().indexOf(q)<0))return;
+    if(al&&!s.warnings&&!s.pending)return;
+    var cls=s.pending?'pend':(s.warnings>=2?'alert':(s.warnings?'warn':''));
+    var left=s.status==='running'?mmss(s.endsAt-now()):'';
+    var act='';
+    if(s.pending) act+='<button class="btn sm" data-a="tapprove" data-m="'+esc(s.matricule)+'">Allow the other device</button> <button class="btn gh sm" data-a="treject" data-m="'+esc(s.matricule)+'">Refuse</button> ';
+    if(s.status==='waiting') act+='<button class="btn sm" data-a="tapprove" data-m="'+esc(s.matricule)+'">Accept</button> <button class="btn gh sm" data-a="treject" data-m="'+esc(s.matricule)+'">Refuse</button>';
+    if(s.status==='running') act+='<button class="btn red sm" data-a="tstop" data-m="'+esc(s.matricule)+'">Collect</button>';
+    if(s.status==='submitted') act+='<button class="btn gh sm" data-a="view" data-m="'+esc(s.matricule)+'">Copy</button>'+(s.source!=='paper'?' <button class="btn gh sm" data-a="treopen" data-m="'+esc(s.matricule)+'">Reopen…</button>':'');
+    act+=' <button class="btn gh sm" data-a="tremove" data-m="'+esc(s.matricule)+'" title="Remove this line">✕</button>';
+    var st='<span class="pill p-'+s.status+'">'+s.status+'</span>'+(s.source==='paper'?' <span class="pill p-paper">paper</span>':'');
+    if(s.reason&&s.status==='submitted')st+=' <span class="n0">'+esc(s.reason)+'</span>';
+    rows.push('<tr class="'+cls+'"><td><b>'+esc(s.name)+'</b></td><td>'+esc(s.matricule)+'</td><td>'+esc(s.group)+'</td><td>'+st+'</td><td>'+left+'</td>'+
+      '<td><span class="pb"><i style="width:'+Math.round(100*(s.answered||0)/n)+'%"></i></span>'+(s.answered||0)+'/'+n+'</td>'+
+      '<td class="'+(s.warnings?'nb':'n0')+'">'+(s.warnings||0)+'</td><td>'+(s.mark!==null&&s.status==='submitted'?'<b>'+fmt(s.mark)+'</b>':'')+'</td><td>'+act+'</td></tr>');
+  });
+  $('tb').innerHTML=rows.join('')||'<tr><td colspan="9" class="n0">No student yet.</td></tr>';
+  $('cnt').textContent=rows.length+' shown';
+}
+$('fg').onchange=$('fs').oninput=$('fa').onchange=function(){ if(D)stuTable(); };
+$('tb').onclick=function(e){
+  var b=e.target.closest('button[data-a]'); if(!b)return;
+  var a=b.getAttribute('data-a'), m=b.getAttribute('data-m');
+  var s=(D.students||[]).filter(function(x){return x.matricule===m;})[0]||{};
+  if(a==='view')return viewCopy(m);
+  if(a==='tstop')return ask('Collect the copy of <b>'+esc(s.name)+'</b> now?','Collect',function(){ api('tstop',{matricule:m},done('Copy collected')); });
+  if(a==='tremove')return ask('Remove <b>'+esc(s.name)+'</b> ('+esc(m)+') from the list? Their answers are deleted.','Remove',function(){ api('tremove',{matricule:m},done('Removed')); });
+  if(a==='treopen'){
+    modal('<p style="margin-top:0">Open the copy of <b>'+esc(s.name)+'</b> again for <input id="ro-min" type="number" value="10" min="1" style="width:70px"> minutes?</p>'+
+      '<p style="display:flex;gap:10px;justify-content:flex-end"><button class="btn gh" id="ro-no">Cancel</button><button class="btn" id="ro-yes">Open again</button></p>');
+    $('ro-no').onclick=closeModal;
+    $('ro-yes').onclick=function(){ var mi=+$('ro-min').value||10; closeModal(); api('treopen',{matricule:m,minutes:mi},done('Copy opened again')); };
+    return;
+  }
+  api(a,{matricule:m},done(a==='tapprove'?'Accepted':'Refused'));
+};
+$('ball').onclick=function(){ api('tapprove',{group:$('fg').value},done('Accepted')); };
+
+/* ---------- log ---------- */
+var BADEV=/full screen|left the|left-page|tab-hidden|window-blur|exit-fullscreen|paste|copy|devtools|contextmenu|print|cut|warning/i;
+function logList(){
+  var q=$('es').value.trim().toLowerCase();
+  $('evl').innerHTML=(D.events||[]).filter(function(e){
+    return !q||(e.name+' '+e.matricule+' '+e.type+' '+e.detail).toLowerCase().indexOf(q)>=0;
+  }).slice(0,300).map(function(e){
+    var bad=e.matricule&&BADEV.test(e.type)&&!/copy sent/.test(e.type);
+    return '<div class="evr'+(bad?' bad':'')+'"><span>'+hm(e.time)+'</span><span><b>'+esc(e.name||'—')+'</b> '+esc(e.matricule)+' '+esc(e.group)+'</span><span>'+esc(e.type)+(e.detail?' · '+esc(e.detail):'')+'</span></div>';
+  }).join('')||'<p class="pad n0">Nothing yet.</p>';
+}
+$('es').oninput=function(){ if(D)logList(); };
+
+/* ---------- controls ---------- */
+$('bopen').onclick=function(){
+  if(!D.bank)return say('Load the exam content first (tab "Exam content").',true);
+  api('tconfig',{Status:'waiting'},done('The waiting room is open'));
+};
+$('bgo').onclick=function(){
+  var a=(D.students||[]).filter(function(s){return s.status==='approved';}).length;
+  var w=(D.students||[]).filter(function(s){return s.status==='waiting';}).length;
+  ask('Start the exam now for the <b>'+a+'</b> accepted student(s)?'+(w?' <br>'+w+' student(s) still wait to be accepted: they start as soon as you accept them.':'')+
+    '<br>Duration: <b>'+esc(D.settings.DurationMin)+' min</b>.','Start',function(){ api('tstart',{},done('Exam started')); });
+};
+$('bstop').onclick=function(){
+  ask('Stop the exam and collect <b>every</b> copy now?','Stop and collect',function(){ api('tstop',{},done('Copies collected')); });
+};
+function addMin(sign){ var m=(+$('tmin').value||0)*sign; if(!m)return; api('tminutes',Object.assign({minutes:m},scope()),done((m>0?'+':'')+m+' min')); }
+$('tadd').onclick=function(){ addMin(1); };
+$('tsub').onclick=function(){ addMin(-1); };
+$('tendgo').onclick=function(){
+  var v=$('tend').value; if(!v)return;
+  var p=v.split(':'), d=new Date(now()); d.setHours(+p[0],+p[1],0,0);
+  if(d.getTime()<now())d.setDate(d.getDate()+1);
+  api('tsetend',Object.assign({at:d.getTime()},scope()),done('End time set'));
+};
+$('bpub').onclick=function(){
+  var on=D.settings.ShowCorrection==='yes';
+  if(on)return api('tconfig',{ShowCorrection:'no'},done('Corrections hidden'));
+  var notSent=(D.students||[]).filter(function(s){return s.status==='running'||s.status==='approved'||s.status==='waiting';}).length;
+  ask('Publish the corrections? Every student who sent a copy can then see it corrected, with the key and the explanations.'+
+    (notSent?'<br><b class="nb">'+notSent+' student(s) have not sent their copy yet.</b>':'')+
+    '<br>Do it only when every group has taken this exam.','Publish',function(){ api('tconfig',{ShowCorrection:'yes'},done('Corrections published')); });
+};
+$('breset').onclick=function(){
+  ask('Start a new sitting? The list of students and the log are copied to new tabs of the Sheet (archive), then emptied. The exam content stays.','New sitting',
+    function(){ api('treset',{},done('New sitting ready')); });
+};
+
+/* ---------- tabs ---------- */
+$('tabs').onclick=function(e){
+  var b=e.target.closest('button[data-t]'); if(!b)return;
+  tab=b.getAttribute('data-t');
+  [].forEach.call($('tabs').children,function(x){ x.classList.toggle('on',x===b); });
+  ['stu','ev','res','chk','pap','con','set'].forEach(function(t){ $('t-'+t).hidden=(t!==tab); });
+  if(tab==='res')resTable();
+  if(tab==='pap')paperForm();
+};
+
+/* ---------- results ---------- */
+function sentList(){
+  var g=$('rg').value;
+  return (D.students||[]).filter(function(s){ return s.status==='submitted'&&(!g||s.group===g); })
+    .sort(function(a,b){ return String(a.group).localeCompare(String(b.group))||String(a.name).localeCompare(String(b.name)); });
+}
+function resTable(){
+  if(!D)return;
+  var L=sentList();
+  $('rb').innerHTML=L.map(function(s){
+    return '<tr><td><b>'+esc(s.name)+'</b></td><td>'+esc(s.matricule)+'</td><td>'+esc(s.group)+'</td><td>'+(s.source==='paper'?'<span class="pill p-paper">paper</span>':'online')+'</td>'+
+      '<td>'+fmt(s.p1)+'</td><td>'+fmt(s.p2)+'</td><td>'+fmt(s.p3)+'</td><td><b>'+fmt(s.mark)+'</b></td>'+
+      '<td class="'+(s.warnings?'nb':'n0')+'">'+(s.warnings||0)+'</td><td>'+hm(s.submittedAt)+'</td>'+
+      '<td><button class="btn gh sm" data-v="'+esc(s.matricule)+'">Copy</button> <button class="btn gh sm" data-p="'+esc(s.matricule)+'">Print</button></td></tr>';
+  }).join('')||'<tr><td colspan="11" class="n0">No copy sent yet.</td></tr>';
+  var m=L.map(function(s){return s.mark;}).filter(function(x){return x!==null;});
+  if(!m.length){ $('rsum').innerHTML=''; return; }
+  var avg=m.reduce(function(a,b){return a+b;},0)/m.length;
+  var sorted=m.slice().sort(function(a,b){return a-b;}), med=sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
+  function pav(k){ var v=L.map(function(s){return s[k];}).filter(function(x){return x!==null;}); return v.length?fmt(Math.round(100*v.reduce(function(a,b){return a+b;},0)/v.length)/100):'–'; }
+  $('rsum').innerHTML='<span>Copies <b>'+m.length+'</b></span><span>Average <b>'+fmt(Math.round(avg*100)/100)+'</b></span><span>Median <b>'+fmt(med)+'</b></span>'+
+    '<span>Lowest <b>'+fmt(sorted[0])+'</b></span><span>Highest <b>'+fmt(sorted[sorted.length-1])+'</b></span>'+
+    '<span>10 or more <b>'+m.filter(function(x){return x>=10;}).length+'</b></span>'+
+    '<span>Part 1 <b>'+pav('p1')+'</b>/10</span><span>Part 2 <b>'+pav('p2')+'</b>/5</span><span>Part 3 <b>'+pav('p3')+'</b>/5</span>';
+}
+$('rg').onchange=function(){ resTable(); $('ranalbox').classList.add('hide'); };
+$('rb').onclick=function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  if(b.getAttribute('data-v'))viewCopy(b.getAttribute('data-v'));
+  if(b.getAttribute('data-p'))api('tcopy',{matricule:b.getAttribute('data-p')},function(j){
+    if(!j.ok)return say(j.error||'Not possible',true);
+    printHtml(HCICopy.render(j,{teacher:true,screens:$('rscr').checked}),'Copy '+j.student.matricule);
+  });
+};
+function printHtml(inner,title){
+  var w=window.open('','_blank');
+  if(!w)return say('Allow pop-up windows for this page to print.',true);
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+HCICopy.css+
+    '@page{size:A4;margin:12mm}body{margin:0}</style></head><body><div class="hcc">'+inner+'</div>'+
+    '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300);};</scr'+'ipt></body></html>');
+  w.document.close();
+}
+function loadCopies(cb){
+  $('rmsg').textContent='Loading the copies…';
+  api('tcopies',{group:$('rg').value},function(j){
+    $('rmsg').textContent='';
+    if(!j.ok)return say(j.error||'Not possible',true);
+    COPIES=j; cb(j);
+  });
+}
+$('rprint').onclick=function(){
+  loadCopies(function(j){
+    if(!j.copies.length)return say('No copy to print.',true);
+    j.copies.sort(function(a,b){ return String(a.student.group).localeCompare(String(b.student.group))||String(a.student.name).localeCompare(String(b.student.name)); });
+    printHtml(j.copies.map(function(c){
+      return HCICopy.render({exam:j.exam,student:c.student,bank:j.banks[c.bank],view:c.view,answers:c.answers,marks:c.marks},{teacher:true,screens:$('rscr').checked});
+    }).join(''),'Copies '+($('rg').value||'all groups'));
+  });
+};
+$('ranal').onclick=function(){
+  loadCopies(function(j){
+    var box=$('ranalbox'); box.classList.remove('hide');
+    if(!j.copies.length){ box.innerHTML='<p class="n0">No copy.</p>'; return; }
+    var h='', cm=null;
+    Object.keys(j.banks).forEach(function(bid){
+      var b=j.banks[bid]; cm=HCICopy.critMap(b);
+      var cs=j.copies.filter(function(c){return c.bank===bid;});
+      h+='<h3 style="margin:6px 0">'+esc(b.title)+' · '+esc(bid)+' · '+cs.length+' copies</h3><table><thead><tr><th>Question</th><th>Average</th><th>Full marks</th><th></th><th>Most frequent wrong answer</th></tr></thead><tbody>';
+      b.parts.forEach(function(p){
+        p.items.forEach(function(it,i){
+          var pts=0, full=0, wrong={};
+          cs.forEach(function(c){
+            var r=c.marks.items[it.id]||{pts:0,max:it.points}; pts+=r.pts; if(r.pts>=r.max-1e-9)full++;
+            var a=c.answers[it.id];
+            if(p.type==='bs'&&a&&a.c&&a.c!==it.criterion)wrong[a.c]=(wrong[a.c]||0)+1;
+            if(p.type==='tf'&&a&&a.v!==undefined&&a.v!==it.answer)wrong[a.v?'True':'False']=(wrong[a.v?'True':'False']||0)+1;
+            if(p.type==='tf'&&a&&a.v===false&&it.answer===false&&a.s&&a.s!==it.spot)wrong['part ('+a.s+')']=(wrong['part ('+a.s+')']||0)+1;
+            if(p.type==='mc'&&Array.isArray(a))a.forEach(function(k){ if(it.answer.indexOf(k)<0)wrong['option '+LET[k]]=(wrong['option '+LET[k]]||0)+1; });
+          });
+          var avg=pts/cs.length, top=Object.keys(wrong).sort(function(x,y){return wrong[y]-wrong[x];})[0];
+          var label=p.type==='bs'?('Defect '+it.marker+' · '+it.criterion):(p.type==='tf'?('Statement '+it.id):('Question '+it.id));
+          var tw=top?(p.type==='bs'?(top+' '+((cm[top]||{}).short||'')):top)+' · '+wrong[top]+' student(s)':'–';
+          h+='<tr><td><b>'+esc(label)+'</b></td><td>'+fmt(Math.round(avg*100)/100)+' / '+fmt(it.points)+'</td><td>'+Math.round(100*full/cs.length)+' %</td>'+
+            '<td><div class="bar"><i style="width:'+Math.round(100*avg/it.points)+'%"></i></div></td><td>'+esc(tw)+'</td></tr>';
+        });
+      });
+      h+='</tbody></table>';
+    });
+    box.innerHTML=h;
+  });
+};
+$('rkey').onclick=function(){ withBank(function(b){ printHtml(HCICopy.key(b),'Key '+b.id); }); };
+
+/* ---------- one copy ---------- */
+function viewCopy(m){
+  api('tcopy',{matricule:m},function(j){
+    if(!j.ok)return say(j.error||'Not possible',true);
+    var b=j.bank, opts='';
+    b.parts.forEach(function(p){ var ids=(j.view&&j.view.order&&j.view.order[p.id])||p.items.map(function(x){return x.id;});
+      ids.forEach(function(id,i){ var it=p.items.filter(function(x){return x.id===id;})[0]; if(!it)return;
+        var lab=p.type==='bs'?'Defect '+it.marker:(p.type==='tf'?'Statement '+(i+1):'Question '+(i+1));
+        opts+='<option value="'+esc(id)+'" data-max="'+it.points+'">'+esc(p.title.split('·')[0].trim()+' · '+lab)+'</option>'; }); });
+    modal('<div class="mh"><b>'+esc(j.student.name)+'</b><span class="n0">'+esc(j.student.matricule)+'</span><span style="flex:1"></span>'+
+      '<span class="tgrp"><select id="ov-it">'+opts+'</select><input id="ov-pts" type="number" step="0.25" min="0" style="width:70px" placeholder="points">'+
+      '<button class="btn sm" id="ov-set">Set</button><button class="btn gh sm" id="ov-auto">Automatic</button></span>'+
+      '<button class="btn gh sm" id="ov-print">Print</button><button class="btn gh sm" id="ov-close">Close</button></div>'+
+      '<div class="hcc" id="ov-copy">'+HCICopy.render(j,{teacher:true})+'</div>');
+    $('ov-close').onclick=closeModal;
+    $('ov-print').onclick=function(){ printHtml(HCICopy.render(j,{teacher:true,screens:false}),'Copy '+j.student.matricule); };
+    function setOv(points){
+      api('toverride',{matricule:m,item:$('ov-it').value,points:points},function(r){
+        if(!r.ok)return say(r.error||'Not possible',true);
+        say('Mark changed: '+fmt(r.marks.mark)+' / 20'); refresh(); viewCopy(m);
+      });
+    }
+    $('ov-set').onclick=function(){ var v=$('ov-pts').value; if(v==='')return; setOv(+v); };
+    $('ov-auto').onclick=function(){ setOv(null); };
+  });
+}
+
+/* ---------- written corrections (part 2) ---------- */
+$('cload').onclick=function(){
+  $('clist').innerHTML='<p class="n0">Loading…</p>';
+  api('tcopies',{},function(j){
+    if(!j.ok){ $('clist').innerHTML=''; return say(j.error||'Not possible',true); }
+    COPIES=j; chkList();
+  });
+};
+$('conly').onchange=function(){ if(COPIES)chkList(); };
+function chkList(){
+  var j=COPIES, h='', only=$('conly').checked, total=0;
+  Object.keys(j.banks).forEach(function(bid){
+    var b=j.banks[bid];
+    b.parts.filter(function(p){return p.type==='tf';}).forEach(function(p){
+      p.items.filter(function(it){return it.answer===false;}).forEach(function(it){
+        var rows=[];
+        j.copies.filter(function(c){return c.bank===bid;}).forEach(function(c){
+          var a=c.answers[it.id], r=c.marks.items[it.id];
+          if(!a||a.v!==false||a.s!==it.spot||!a.t)return;
+          var v=r.text, decided=r.by==='teacher';
+          if(only&&v!=='check'&&!decided)return;
+          rows.push({c:c,a:a,r:r,v:v,decided:decided});
+        });
+        if(!rows.length)return;
+        total+=rows.length;
+        rows.sort(function(x,y){ var o={check:0,wrong:1,right:2}; return (o[x.v]-o[y.v])||String(x.a.t).localeCompare(String(y.a.t)); });
+        var full=it.points, part=(it.tfPoints||0)+(it.spotPoints||0);
+        h+='<div class="chk"><h3>'+esc(p.title.split('·')[0].trim())+' · '+esc(it.id)+' · expected: <span class="typed">'+esc(it.expected||'')+'</span></h3>'+
+          '<div class="stx hcc">'+HCICopy.statement(it.text,{err:it.spot})+'</div><table><tbody>'+
+          rows.map(function(x){
+            var lab={right:'accepted',wrong:'not accepted',check:'to check'}[x.v]||x.v;
+            return '<tr><td><b>'+esc(x.c.student.name)+'</b> <span class="n0">'+esc(x.c.student.matricule)+' '+esc(x.c.student.group)+'</span></td>'+
+              '<td><span class="typed">'+esc(x.a.t)+'</span></td><td class="v-'+x.v+'">'+lab+'</td>'+
+              '<td>'+fmt(x.r.pts)+' / '+fmt(x.r.max)+(x.decided?' <span class="n0">(your decision)</span>':'')+'</td>'+
+              '<td><button class="btn sm" data-m="'+esc(x.c.student.matricule)+'" data-i="'+esc(it.id)+'" data-p="'+full+'">Accept</button> '+
+              '<button class="btn gh sm" data-m="'+esc(x.c.student.matricule)+'" data-i="'+esc(it.id)+'" data-p="'+part+'">Refuse</button> '+
+              (x.decided?'<button class="btn gh sm" data-m="'+esc(x.c.student.matricule)+'" data-i="'+esc(it.id)+'" data-p="auto">Automatic</button>':'')+'</td></tr>';
+          }).join('')+'</tbody></table></div>';
+      });
+    });
+  });
+  $('clist').innerHTML=h||'<p class="n0">'+(only?'Nothing to check.':'No written correction.')+'</p>';
+  $('tabs').children[3].innerHTML='Written corrections'+(only&&total?'<span class="bd">'+total+'</span>':'');
+}
+$('clist').onclick=function(e){
+  var b=e.target.closest('button[data-m]'); if(!b)return;
+  var p=b.getAttribute('data-p');
+  api('toverride',{matricule:b.getAttribute('data-m'),item:b.getAttribute('data-i'),points:p==='auto'?null:+p},function(r){
+    if(!r.ok)return say(r.error||'Not possible',true);
+    say('Saved · new mark '+fmt(r.marks.mark)+' / 20');
+    api('tcopies',{},function(j){ if(j.ok){ COPIES=j; chkList(); } });
+    refresh();
+  });
+};
+
+/* ---------- paper copies ---------- */
+function withBank(cb){ if(BANK)return cb(BANK); loadBank(function(){ if(BANK)cb(BANK); else say('Load the exam content first.',true); }); }
+function loadBank(cb){
+  api('tbank',{},function(j){ if(j.ok){ BANK=j.bank; BANKS=j.banks||[]; conPanel(); } cb&&cb(); });
+}
+var BANKS=[];
+function paperForm(){
+  withBank(function(b){
+    if($('p-form').dataset.bank===b.id)return;
+    var cm=HCICopy.critMap(b), codes=Object.keys(cm);
+    var h='';
+    b.parts.forEach(function(p){
+      h+='<h3 style="margin:14px 0 6px">'+esc(p.title)+'</h3><table class="ptab"><tbody>';
+      p.items.forEach(function(it,i){
+        if(p.type==='bs'){
+          h+='<tr><td><b>Defect '+esc(it.marker)+'</b></td><td>Criterion <select data-i="'+esc(it.id)+'" data-f="c"><option value=""></option>'+
+            codes.map(function(c){return '<option value="'+esc(c)+'">'+esc(c+' '+cm[c].short)+'</option>';}).join('')+'</select></td>'+
+            '<td>Correction <select data-i="'+esc(it.id)+'" data-f="f"><option value=""></option>'+it.fix.options.map(function(o,k){return '<option value="'+k+'">'+LET[k]+'</option>';}).join('')+'</select></td></tr>';
+        }else if(p.type==='tf'){
+          h+='<tr><td><b>Statement '+(i+1)+'</b></td><td><select data-i="'+esc(it.id)+'" data-f="v"><option value=""></option><option value="T">True</option><option value="F">False</option></select>'+
+            ' part <select data-i="'+esc(it.id)+'" data-f="s"><option value=""></option>'+HCICopy.spots(it.text).map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></td>'+
+            '<td>correction <input type="text" data-i="'+esc(it.id)+'" data-f="t" maxlength="60"></td></tr>';
+        }else{
+          h+='<tr><td><b>Question '+(i+1)+'</b></td><td colspan="2">'+it.options.map(function(o,k){return '<label><input type="checkbox" data-i="'+esc(it.id)+'" data-f="m" value="'+k+'"> '+LET[k]+'</label>';}).join('')+'</td></tr>';
+        }
+      });
+      h+='</tbody></table>';
+    });
+    $('p-form').innerHTML=h; $('p-form').dataset.bank=b.id;
+  });
+}
+function paperAnswers(){
+  var A={};
+  [].forEach.call($('p-form').querySelectorAll('[data-i]'),function(el){
+    var id=el.getAttribute('data-i'), f=el.getAttribute('data-f');
+    if(f==='c'&&el.value){ A[id]=A[id]||{}; A[id].c=el.value; }
+    if(f==='f'&&el.value!==''){ A[id]=A[id]||{}; A[id].f=+el.value; }
+    if(f==='v'&&el.value){ A[id]=A[id]||{}; A[id].v=el.value==='T'; }
+    if(f==='s'&&el.value){ A[id]=A[id]||{}; A[id].s=el.value; }
+    if(f==='t'&&el.value.trim()){ A[id]=A[id]||{}; A[id].t=el.value.trim(); }
+    if(f==='m'&&el.checked){ A[id]=A[id]||[]; A[id].push(+el.value); }
+  });
+  Object.keys(A).forEach(function(k){ var a=A[k]; if(!Array.isArray(a)&&a.v===undefined&&(a.s||a.t)&&a.c===undefined&&a.f===undefined)delete A[k]; });
+  return A;
+}
+$('p-save').onclick=function(){
+  var m=$('p-mat').value.replace(/\s+/g,'').toUpperCase(), n=$('p-name').value.trim();
+  if(!m||!n){ $('p-msg').textContent='Write the matricule and the name.'; return; }
+  $('p-msg').textContent='Saving…';
+  api('tpaper',{matricule:m,name:n,group:$('p-grp').value,answers:paperAnswers(),replace:$('p-rep').checked},function(j){
+    if(!j.ok){ $('p-msg').textContent=j.error||'Not possible'; $('p-msg').style.color='var(--bad)'; return; }
+    $('p-msg').style.color='var(--g)';
+    $('p-msg').textContent='Saved: '+n+' · '+fmt(j.marks.mark)+' / 20 (P1 '+fmt(j.marks.parts.P1.pts)+', P2 '+fmt(j.marks.parts.P2.pts)+', P3 '+fmt(j.marks.parts.P3.pts)+')';
+    refresh();
+  });
+};
+$('p-clear').onclick=function(){
+  $('p-mat').value=''; $('p-name').value=''; $('p-rep').checked=false; $('p-msg').textContent='';
+  [].forEach.call($('p-form').querySelectorAll('[data-i]'),function(el){ if(el.type==='checkbox')el.checked=false; else el.value=''; });
+};
+
+/* ---------- exam content ---------- */
+function conPanel(){
+  var S=D?D.settings:{}, B=D?D.bank:null;
+  $('c-now').innerHTML=B?('Given to the students now: <b>'+esc(B.title)+'</b> · '+esc(B.id)+' · '+B.parts.map(function(p){return esc(p.title.split('·')[0].trim())+': '+p.n;}).join(', ')+' · '+B.points+' pts'):
+    '<b class="nb">No exam content yet.</b> Load the private .json file below.';
+  var sel=$('c-banks'), o=BANKS.map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.id+' · '+b.title)+'</option>';}).join('');
+  if(sel.dataset.o!==o){ sel.innerHTML=o||'<option value="">(none)</option>'; sel.dataset.o=o; }
+  if(S.ActiveBank&&!sel.dataset.touched)sel.value=S.ActiveBank;
+}
+$('c-banks').onchange=function(){ $('c-banks').dataset.touched=1; };
+$('c-use').onclick=function(){
+  var id=$('c-banks').value; if(!id)return;
+  api('tconfig',{ActiveBank:id},function(j){ if(j.ok){ BANK=null; $('p-form').dataset.bank=''; loadBank(); } done('Content given to the students')(j); });
+};
+$('c-view').onclick=function(){
+  var id=$('c-banks').value;
+  api('tbank',{id:id},function(j){
+    if(!j.ok||!j.bank)return say('No content',true);
+    modal('<div class="mh"><b>'+esc(j.bank.title)+'</b><span style="flex:1"></span><button class="btn gh sm" id="cv-close">Close</button></div><div class="hcc">'+HCICopy.screens(j.bank)+'</div>');
+    $('cv-close').onclick=closeModal;
+  });
+};
+$('c-key').onclick=function(){
+  var id=$('c-banks').value;
+  api('tbank',{id:id},function(j){ if(!j.ok||!j.bank)return say('No content',true); printHtml(HCICopy.key(j.bank),'Key '+j.bank.id); });
+};
+$('c-remark').onclick=function(){ api('tremark',{},done('Copies marked again')); };
+$('c-file').onchange=function(){
+  var f=this.files&&this.files[0]; NEWBANK=null; $('c-send').disabled=true;
+  if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var b=null; try{ b=JSON.parse(String(r.result)); }catch(e){}
+    if(!b||b.format!=='hci-exam-1'){ $('c-msg').style.color='var(--bad)'; $('c-msg').textContent='This file is not an exam content (format hci-exam-1).'; return; }
+    var n=0, pts=0; b.parts.forEach(function(p){ p.items.forEach(function(it){ n++; pts+=+it.points||0; }); });
+    NEWBANK=b; $('c-send').disabled=false; $('c-msg').style.color='var(--g)';
+    $('c-msg').textContent='Read: '+b.title+' · '+b.id+' · '+n+' questions · '+(Math.round(pts*100)/100)+' pts. Click "Load it on the server".';
+  };
+  r.readAsText(f);
+};
+$('c-send').onclick=function(){
+  if(!NEWBANK)return;
+  $('c-send').disabled=true; $('c-msg').textContent='Sending…';
+  api('timport',{bank:NEWBANK},function(j){
+    if(!j.ok){ $('c-send').disabled=false; $('c-msg').style.color='var(--bad)'; $('c-msg').textContent=(j.error||'Not possible')+(j.problems?': '+j.problems.join(' · '):''); return; }
+    $('c-msg').style.color='var(--g)';
+    $('c-msg').textContent='Loaded: '+j.id+' is now given to the students'+(j.remarked?' · '+j.remarked+' copies marked again':'')+'.';
+    BANK=null; $('p-form').dataset.bank=''; $('c-banks').dataset.touched=''; $('c-file').value=''; NEWBANK=null;
+    loadBank(); refresh();
+  });
+};
+
+/* ---------- settings ---------- */
+SKEYS.forEach(function(k){ var el=$('s-'+k); if(el)el.oninput=el.onchange=function(){ $('t-set').dataset.touched=1; }; });
+$('s-save').onclick=function(){
+  var o={}; SKEYS.forEach(function(k){ o[k]=$('s-'+k).value; });
+  api('tconfig',o,function(j){
+    if(!j.ok){ $('s-msg').style.color='var(--bad)'; $('s-msg').textContent=j.error||'Not possible'; return; }
+    $('s-msg').style.color='var(--g)'; $('s-msg').textContent='Saved'; $('t-set').dataset.touched=''; refresh();
+    setTimeout(function(){ $('s-msg').textContent=''; },3000);
+  });
+};
+
+/* ---------- CSV ---------- */
+$('bcsv').onclick=function(){
+  if(!D)return;
+  var rows=[['Matricule','Name','Group','Copy','State','Part1_10','Part2_5','Part3_5','Total','Mark_20','Warnings','Reason','Sent']];
+  (D.students||[]).slice().sort(function(a,b){ return String(a.group).localeCompare(String(b.group))||String(a.name).localeCompare(String(b.name)); })
+    .forEach(function(s){
+      rows.push([s.matricule,s.name,s.group,s.source||'online',s.status,s.p1===null?'':s.p1,s.p2===null?'':s.p2,s.p3===null?'':s.p3,
+        s.total===null?'':s.total,s.mark===null?'':s.mark,s.warnings||0,s.reason||'',s.submittedAt?new Date(s.submittedAt).toLocaleString('en-GB'):'']);
+    });
+  var text=rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,﻿'+encodeURIComponent(text);
+  a.download=(((D.settings.Module||'HCI')+'_'+(D.settings.ExamName||'exam')).replace(/\W+/g,'_'))+'_results.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+};
+})();
+</script>
+</body>
+</html>
