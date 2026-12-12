@@ -66,6 +66,7 @@ URL options: `?test=1` (test hook, no welcome, fresh board), `&mode=air|wall|mou
 |---|---|---|
 | any pose | — | moves the cursor: Mode Air middle of the knuckles, Mode Mur index tip |
 | PINCH | thumb tip–index tip / hand size < 0.30 closes, > 0.42 opens, 2 frames each | writes with the current tool; short (< 900 ms, < 50 px) on a button = click |
+| POINT (Mode Mur, `wallPen: 'point'`, default) | `engine.pointWrites`; pen down after 3 POINT frames, up after 3 other frames | writes like a pinch (from behind, a pinch is hard to see); landing on a button clicks it at once. Off in the calculator (POINT = 1). `wallPen: 'pinch'` = pinch only |
 | FIST | all folded | pause: the cursor stops |
 | THUMB_DOWN held 800 ms | ring fills | undo, repeats every 650 ms |
 | THUMB_UP held 800 ms | ring fills | redo, repeats every 650 ms |
@@ -102,7 +103,8 @@ and a row in the manual (`docs/manuel/manuel.html`, chapters 6–7) followed by 
    itself moves the finger); the stroke ends where the hand was 110 ms before the fingers opened;
    in Mode Air the start offset fades in 120 ms.
 6. **Lost-hand grace** 350 ms: a missing frame does not break a stroke.
-7. **Mode Mur**: homography with outlier rejection, the RMS error is shown in px ("précision ≈");
+7. **Mode Mur**: without a usable calibration (none, or the camera aspect changed) the engine is
+   disabled and `wallBanner()` shows a yellow banner with **Calibrer maintenant**. Homography with outlier rejection, the RMS error is shown in px ("précision ≈");
    recalibrate when the camera or the projector moves; the preview draws the screen quad (violet).
 8. **Hand too small** warning ("Main trop petite : approchez-vous") below a minimum hand size.
 

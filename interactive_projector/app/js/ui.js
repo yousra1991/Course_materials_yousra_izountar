@@ -144,7 +144,7 @@ const HELP = {
   board: () => `
     <div class="cards">
       ${card('🖐️', 'Déplacer le curseur', 'Montrez la main à la caméra. Le curseur suit le milieu de la main (Mode Air) ou le bout de l’index (Mode Mur).', '#22d3ee')}
-      ${card('🤏', 'Écrire', 'Pincez le pouce et l’index : le trait suit la main tant que les doigts restent pincés. Ouvrez les doigts pour lever le stylo.', '#22d3ee')}
+      ${card('🤏', 'Écrire', 'Pincez le pouce et l’index : le trait suit la main tant que les doigts restent pincés. Ouvrez les doigts pour lever le stylo. Mode Mur : l’index tendu seul écrit aussi.', '#22d3ee')}
       ${card('👆', 'Cliquer un bouton', 'Placez le curseur sur le bouton (il s’entoure de bleu) puis faites un pincement court.', '#22d3ee')}
       ${card('✊', 'Pause', 'Fermez le poing : le curseur s’arrête. Replacez la main sans rien écrire, puis rouvrez-la.', '#94a3b8')}
       ${card('👎', 'Annuler', 'Pouce vers le bas, tenu 1 seconde. Gardez-le : annule encore toutes les 0,6 s.', '#f97316')}
@@ -182,7 +182,7 @@ const HELP = {
         <ol class="setupList">
           <li>Posez la webcam près du projecteur (ou sur un trépied), tournée vers l’image projetée, qui doit être entière dans l’aperçu.</li>
           <li>Plein écran (touche <b>F</b>), puis Réglages → <b>Calibration automatique</b> : 9 points blancs s’affichent (15 s). Ne passez pas devant.</li>
-          <li>Écrivez avec le bout de l’index, en pinçant le pouce.</li>
+          <li>Écrivez <b>index tendu</b> (les autres doigts pliés), sur le côté de l’image ; <b>ouvrez la main</b> pour lever le stylo. Pointer un bouton le clique.</li>
           <li>Si la webcam bouge, refaites la calibration.</li>
         </ol></div></div>
     </div>
@@ -212,7 +212,7 @@ export function renderSettings(s, info) {
     : [['', 'Caméra par défaut']];
   const wall = s.wall
     ? `Calibré le ${new Date(s.wall.date).toLocaleDateString('fr-FR')} — précision ≈ ${Math.max(1, Math.round(s.wall.rms * innerWidth))} px (${s.wall.used} points)`
-    : 'Pas encore calibré.';
+    : 'Pas encore calibré : sans calibration, la main est ignorée.';
   const engine = info.delegate ? `${info.delegate === 'GPU' ? 'carte graphique' : 'processeur'} · ${Math.round(info.ms)} ms par image · ${Math.round(info.fps)} images/s` : 'non démarré';
   $('#settingsBody').innerHTML = `
     <div class="set"><label>Mode</label>${seg('mode', s.mode, [['air', '🖐️ Mode Air'], ['wall', '🧱 Mode Mur'], ['mouse', '🖱️ Sans caméra']])}
@@ -225,9 +225,9 @@ export function renderSettings(s, info) {
       <button data-do="zone" class="${s.zoneSize === 'custom' ? 'on' : ''}">✋ Définir avec la main</button></div>
       <div class="hint">Petite zone : petits gestes, curseur plus sensible. Grande zone : plus précis, gestes plus amples.</div></div>
     <div class="set ${s.mode === 'air' ? '' : 'dim'}"><label>Effet miroir<br><small>Mode Air</small></label>${seg('mirror', s.mirror, [[true, 'Oui (conseillé)'], [false, 'Non']])}</div>
-    <div class="set ${s.mode === 'wall' ? '' : 'dim'}"><label>Calibration<br><small>Mode Mur</small></label>
-      <div class="seg"><button data-do="calibrate">🎯 Calibration automatique</button><button data-do="corners">🖱️ 4 coins à la souris</button></div>
-      <div class="hint">${wall}</div></div>
+    <div class="set ${s.mode === 'wall' ? '' : 'dim'}"><label>Mode Mur<br><small>calibrer · écrire avec</small></label>
+      <div class="seg"><button data-do="calibrate">🎯 Calibrer</button><button data-do="corners">🖱️ 4 coins</button>${[['point', '☝️ Index'], ['pinch', '🤏 Pincer']].map(([v, l]) => `<button data-set="wallPen" data-val="${v}" class="${(s.wallPen || 'point') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="hint">☝️ Index : écrire index tendu, main ouverte pour lever. ${wall}</div></div>
     <div class="set"><label>Curseur</label>${seg('smoothing', s.smoothing, [['fast', 'Réactif'], ['normal', 'Normal'], ['steady', 'Très stable']])}
       <div class="hint">Très stable : idéal pour écrire, un peu plus lent.</div></div>
     <div class="set"><label>Calcul de la main</label>${seg('delegate', s.delegate, [['auto', 'Automatique'], ['GPU', 'Carte graphique'], ['CPU', 'Processeur']])}

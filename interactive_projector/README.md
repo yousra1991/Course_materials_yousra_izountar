@@ -20,7 +20,9 @@ Project rules, architecture and roadmap: [`.claude/skills/hand-board/SKILL.md`](
    publisher: **More info → Run anyway**. If the program is blocked, use `HandBoard-secours.bat`
    (same thing with PowerShell). On macOS or Linux, run `./handboard.sh` (Python 3).
 3. Allow the camera, choose **Mode Air** (the webcam faces you) or **Mode Mur** (the webcam faces
-   the projected image), and pinch thumb and index to write.
+   the projected image), and pinch thumb and index to write. In Mode Mur, calibrate first (a yellow
+   banner offers **Calibrer maintenant**; without calibration the hand is ignored), then write with the
+   index alone and open the hand to lift the pen.
 
 The launcher serves `app/` on `http://localhost:8765`, on 127.0.0.1 only, and opens Edge or Chrome
 as an app window. Browsers give the webcam only to secure pages, and localhost is one. Keep the same
@@ -31,6 +33,7 @@ address: the board is saved per browser and per address. No camera frame is stor
 |---|---|
 | any pose | move the cursor (Mode Air: middle of the hand; Mode Mur: index fingertip) |
 | 🤏 pinch | write with the current tool; a short pinch on a button clicks it |
+| ☝️ index alone (Mode Mur, setting *Écrire avec → Index*, default) | writes; OPEN hand lifts the pen; pointing at a button clicks it once |
 | ✊ fist | pause: reposition the hand without moving the cursor |
 | 👎 held 0.8 s | undo (repeats every 0.65 s while held) |
 | 👍 held 0.8 s | redo |

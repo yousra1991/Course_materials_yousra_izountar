@@ -205,6 +205,71 @@ test('no false click or stroke in 60 s of pointing and moving with noise', () =>
   assert.equal(bad.length, 0);
 });
 
+// ---------------------------------------------------------------- Mode Mur: the index alone writes
+function wallEngine() {
+  const e = makeEngine();
+  e.anchor = 'indexTip';
+  e.pointWrites = true;
+  return e;
+}
+
+test('Mode Mur "index tendu": pointing writes, the open hand lifts the pen', () => {
+  const e = wallEngine();
+  const fr = run(e, [
+    { pose: 'OPEN', from: [500, 400], ms: 500 },
+    { pose: 'POINT', from: [500, 400], ms: 200 },
+    { pose: 'POINT', from: [500, 400], to: [900, 500], ms: 800 },
+    { pose: 'OPEN', from: [900, 500], ms: 400 },
+    { pose: 'OPEN', from: [900, 500], to: [600, 700], ms: 500 },
+  ], { noise: 0.8, seed: 4 });
+  const t = types(fr);
+  assert.equal(t.filter((x) => x === 'strokeStart').length, 1, 'one stroke');
+  assert.equal(t.filter((x) => x === 'strokeEnd').length, 1, 'the open hand ends it');
+  assert.ok(t.filter((x) => x === 'strokeMove').length > 20);
+  assert.ok(fr.slice(-10).every((f) => f.out.cursor.state === 'hover'), 'hover after the stroke');
+});
+
+test('without the option, pointing only moves the cursor (pinch writes)', () => {
+  const e = wallEngine();
+  e.pointWrites = false;
+  const fr = run(e, [{ pose: 'POINT', from: [500, 400], to: [900, 500], ms: 1200 }]);
+  assert.deepEqual(types(fr), []);
+});
+
+test('Mode Mur "index tendu": pointing at a button clicks it once, at once', () => {
+  const e = wallEngine();
+  e.hitTest = (x, y) => (x > 50 && x < 1000 && y > 50 && y < 800 ? 'pen' : null);
+  const fr = run(e, [
+    { pose: 'OPEN', from: [500, 400], ms: 400 },
+    { pose: 'POINT', from: [500, 400], ms: 1500 },
+    { pose: 'OPEN', from: [500, 400], ms: 400 },
+  ]);
+  assert.deepEqual(types(fr), ['uiDown', 'uiClick']);
+});
+
+test('Mode Mur "index tendu": no stroke in 40 s of open hands and fists moving with noise', () => {
+  const e = wallEngine();
+  const segs = [];
+  const rng = makeRng(8);
+  let p = [800, 450];
+  for (let i = 0; i < 40; i++) {
+    const q = [200 + rng() * 1200, 150 + rng() * 600];
+    segs.push({ pose: ['OPEN', 'FIST', 'PINCH_OPEN', 'TWO'][i % 4], from: p, to: q, ms: 1000 });
+    p = q;
+  }
+  const fr = run(e, segs, { noise: 1.0, seed: 11 });
+  assert.equal(events(fr).filter((x) => x.type === 'strokeStart' || x.type === 'uiDown').length, 0);
+});
+
+test('Mode Mur "index tendu" is off in the calculator (pointing is the digit 1)', () => {
+  const e = wallEngine();
+  e.setMode('calc');
+  const fr = run(e, [{ pose: 'POINT', from: [500, 400], ms: 1200 }]);
+  const ev = events(fr);
+  assert.equal(ev.filter((x) => x.type === 'strokeStart' || x.type === 'uiDown').length, 0);
+  assert.deepEqual(ev.filter((x) => x.type === 'calc').map((x) => x.key), ['1']);
+});
+
 // ---------------------------------------------------------------- calculator
 function calcRun(segments, opts) {
   const e = makeEngine();

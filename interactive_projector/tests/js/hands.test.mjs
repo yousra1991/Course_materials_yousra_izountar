@@ -139,3 +139,17 @@ test('fromMediaPipe maps crop-normalised points into camera pixels', () => {
   assert.equal(h.handedness, 'Right');
   assert.equal(h.world.length, 21);
 });
+
+test('Mode Mur: poses of a hand seen from behind (back of the hand to the camera, small, noisy)', () => {
+  const rng = makeRng(3);
+  for (const pose of ['POINT', 'OPEN', 'PINCH', 'FIST']) {
+    let ok = 0;
+    let n = 0;
+    for (const yaw of [150, 180, 210]) for (const pitch of [-50, -25, 0, 25, 50]) for (const roll of [-30, 0, 30]) {
+      const h = synthHand(pose, { yaw, pitch, roll, distance: distanceForSize(40), noise2: 0.6, noise3: 0.002, rng });
+      n++;
+      if (analyze(h).pose === pose) ok++;
+    }
+    assert.ok(ok / n >= 0.95, `${pose}: ${ok}/${n}`);
+  }
+});

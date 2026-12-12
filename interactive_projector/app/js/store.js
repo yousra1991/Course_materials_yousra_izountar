@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = {
   zone: null, // Mode Air custom zone, relative to the frame {x, y, w, h}
   mirror: true, // Mode Air: the picture works like a looking-glass
   wall: null, // Mode Mur: {H, quad, frame: {w, h}, rms, used, date}
+  wallPen: 'point', // Mode Mur: 'point' (the index alone writes) | 'pinch' (thumb + index)
   smoothing: 'normal', // fast | normal | steady
   delegate: 'auto', // auto | GPU | CPU
   sound: true,

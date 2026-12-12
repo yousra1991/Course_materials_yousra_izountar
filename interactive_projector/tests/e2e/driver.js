@@ -10,13 +10,18 @@ export async function drive(steps) {
   const W = innerWidth;
   const H = innerHeight;
   const mirror = hb.settings.mirror;
-  const camFor = ([sx, sy]) => [zone.x + (mirror ? 1 - sx / W : sx / W) * zone.w, zone.y + (sy / H) * zone.h];
+  // Mode Air: a mirrored zone, the knuckles are the cursor. Mode Mur (tests calibrate with a
+  // homography that scales the camera picture to the screen): the index tip is the cursor.
+  const wall = hb.settings.mode === 'wall';
+  const camFor = ([sx, sy]) => (wall
+    ? [(sx / W) * hb.app.fw, (sy / H) * hb.app.fh]
+    : [zone.x + (mirror ? 1 - sx / W : sx / W) * zone.w, zone.y + (sy / H) * zone.h]);
   const handAt = (pose, sxy, opts = {}) => {
     const target = camFor(sxy);
     let c = target.slice();
     for (let i = 0; i < 3; i++) {
       const h = synthHand(pose, { center: c, distance: D, ...opts });
-      const k = [(h.image[5][0] + h.image[9][0]) / 2, (h.image[5][1] + h.image[9][1]) / 2];
+      const k = wall ? h.image[8] : [(h.image[5][0] + h.image[9][0]) / 2, (h.image[5][1] + h.image[9][1]) / 2];
       c = [c[0] + target[0] - k[0], c[1] + target[1] - k[1]];
     }
     return synthHand(pose, { center: c, distance: D, ...opts });

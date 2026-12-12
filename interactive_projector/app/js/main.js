@@ -113,6 +113,8 @@ function setMapping() {
   }
   const m = app.mapper;
   engine.enabled = !!m;
+  engine.pointWrites = S.mode === 'wall' && S.wallPen !== 'pinch';
+  wallBanner();
   engine.map = (p) => {
     if (!m) return [p[0], p[1]];
     const uv = m(p);
@@ -309,7 +311,8 @@ function updateStatus(out, t) {
   ui.setStatus({ dot, text, pose: out.cursor && out.cursor.pose, mode: modeBadge() });
   if (!app.handHintShown && !TEST) {
     app.handHintShown = true;
-    ui.toast('Main détectée — pincez le pouce et l’index pour écrire', { emo: '🤏', ms: 3500 });
+    if (engine.pointWrites) ui.toast('Main détectée — tendez l’index pour écrire, ouvrez la main pour lever le stylo', { emo: '☝️', ms: 4500 });
+    else ui.toast('Main détectée — pincez le pouce et l’index pour écrire', { emo: '🤏', ms: 3500 });
   }
 }
 
@@ -639,15 +642,34 @@ function writeCalcToBoard() {
 }
 
 // ------------------------------------------------------------------ Mode Air: writing zone set by hand
-function banner(text, cancel = false) {
+function banner(text, cancel = false, action = null) {
   const b = $('#banner');
+  app.bannerAction = action;
   if (!text) {
     b.classList.add('hidden');
     return;
   }
   $('#bannerText').textContent = text;
   $('#bannerCancel').classList.toggle('hidden', !cancel);
+  $('#bannerAction').classList.toggle('hidden', !action);
+  if (action) $('#bannerAction').textContent = action.label;
+  b.classList.toggle('warn', !!(action && action.warn));
   b.classList.remove('hidden');
+}
+
+// Mode Mur without a usable calibration: the hand is ignored, so say it where it cannot be missed.
+function wallBanner() {
+  const need = S.mode === 'wall' && app.camOn && !app.mapper && !app.calibrating && !app.zoneSetup;
+  if (need) {
+    const text = S.wall
+      ? '🎯 Mode Mur : la caméra a changé depuis la calibration. Refaites-la pour écrire.'
+      : '🎯 Mode Mur : la webcam ne sait pas encore où est l’image projetée. Calibrez (15 s) pour écrire.';
+    banner(text, false, { label: 'Calibrer maintenant', warn: true, fn: () => calibrateWall() });
+    app.wallBannerOn = true;
+  } else if (app.wallBannerOn) {
+    app.wallBannerOn = false;
+    if (!app.zoneSetup) banner(null);
+  }
 }
 
 async function startZoneSetup() {
@@ -727,6 +749,7 @@ async function calibrateWall() {
   $('#calibButtons').innerHTML = '';
   $('#calibMsg').textContent = '';
   app.calibrating = true;
+  wallBanner();
   engine.reset();
   app.cursor = null;
   if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -753,6 +776,7 @@ async function calibrateWall() {
     ui.toast(`Calibration réussie — précision ≈ ${Math.max(1, Math.round(res.rms * innerWidth))} px`, { emo: '🎯', kind: 'good', ms: 4500 });
   } else {
     play('error');
+    wallBanner();
     const seen = res.pairs ? ` (${res.pairs.length} points vus sur 9)` : '';
     calibFailure(`La calibration n’a pas réussi : ${CALIB_REASONS[res.reason] || res.reason}${seen}.`);
   }
@@ -774,6 +798,7 @@ $('#calibButtons').addEventListener('click', (e) => {
     if (app.cornersStop) app.cornersStop();
     $('#calib').classList.add('hidden');
     app.calibrating = false;
+    wallBanner();
   }
 });
 
@@ -783,6 +808,7 @@ async function manualCorners() {
   const el = $('#calib');
   el.classList.remove('hidden');
   app.calibrating = true;
+  wallBanner();
   engine.reset();
   app.cursor = null;
   const cv = $('#calibCanvas');
@@ -852,6 +878,7 @@ async function manualCorners() {
     $('#calibButtons').onclick = null;
     app.cornersStop = null;
     app.calibrating = false;
+    wallBanner();
   };
   app.cornersStop = stop;
   cv.onclick = (e) => {
@@ -930,6 +957,10 @@ async function changeSetting(key, raw) {
     case 'cameraId':
     case 'resolution':
       if (app.camOn) await restartCam();
+      break;
+    case 'wallPen':
+      setMapping();
+      ui.toast(v === 'pinch' ? 'Mode Mur : pincez le pouce et l’index pour écrire' : 'Mode Mur : tendez l’index pour écrire, ouvrez la main pour lever le stylo', { emo: v === 'pinch' ? '🤏' : '☝️', ms: 4500 });
       break;
     case 'zoneSize':
     case 'mirror':
@@ -1129,6 +1160,7 @@ $('#bar').addEventListener('click', (e) => {
 });
 $('#status').addEventListener('click', () => togglePreview());
 $('#bannerCancel').addEventListener('click', () => endZoneSetup());
+$('#bannerAction').addEventListener('click', () => app.bannerAction && app.bannerAction.fn());
 
 for (const b of $$('.modal [data-close]')) b.addEventListener('click', () => ui.closeModal(b.closest('.modal').id));
 for (const m of $$('.modal')) {

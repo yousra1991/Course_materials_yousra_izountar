@@ -227,3 +227,73 @@ test('the board is saved as PDF and the PDF opens again as pages', async () => {
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+// ---------------------------------------------------------------- Mode Mur
+// A calibration that scales the 1280 x 720 camera picture onto the screen.
+async function wallApp(wallPen) {
+  const page = await openApp();
+  await page.evaluate((pen) => {
+    const hb = window.handboard;
+    hb.settings.wall = { H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 9, date: Date.now() };
+    if (pen) hb.settings.wallPen = pen;
+    hb.fakeCamera(1280, 720, 'wall');
+  }, wallPen);
+  return page;
+}
+
+test('Mode Mur without calibration: the hand is ignored and a banner says to calibrate', async () => {
+  const page = await openApp();
+  await page.evaluate(() => {
+    window.handboard.settings.wall = null;
+    window.handboard.fakeCamera(1280, 720, 'wall');
+  });
+  const banner = await page.evaluate(() => ({ hidden: document.querySelector('#banner').classList.contains('hidden'), text: document.querySelector('#bannerText').textContent, action: document.querySelector('#bannerAction').textContent }));
+  assert.equal(banner.hidden, false);
+  assert.match(banner.text, /Calibrez/);
+  assert.equal(banner.action, 'Calibrer maintenant');
+  // once calibrated, the banner goes away
+  await page.evaluate(() => {
+    const hb = window.handboard;
+    hb.settings.wall = { H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 9, date: Date.now() };
+    hb.fakeCamera(1280, 720, 'wall');
+  });
+  assert.equal(await page.evaluate(() => document.querySelector('#banner').classList.contains('hidden')), true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Mode Mur: the index alone writes where it points, the open hand lifts the pen', async () => {
+  const page = await wallApp();
+  const s = await drive(page, [
+    { pose: 'OPEN', at: [500, 400], ms: 400 },
+    { pose: 'POINT', at: [500, 400], ms: 200 },
+    { pose: 'POINT', from: [500, 400], to: [900, 420], ms: 700 },
+    { pose: 'POINT', at: [900, 420], ms: 150 },
+    { pose: 'OPEN', at: [900, 420], ms: 300 },
+    { pose: 'OPEN', from: [900, 420], to: [600, 700], ms: 500 },
+  ]);
+  assert.equal(s.objects.length, 1, JSON.stringify(s.objects));
+  const [x0, y0] = await toBoard(page, 500, 400);
+  const [x1] = await toBoard(page, 900, 420);
+  const box = s.objects[0].box;
+  assert.ok(Math.abs(box[0] - x0) < 25, `start x ${box[0]} vs ${x0}`);
+  assert.ok(Math.abs(box[2] - x1) < 25, `end x ${box[2]} vs ${x1}`);
+  assert.ok(Math.abs(box[1] - y0) < 25, `top ${box[1]} vs ${y0}`);
+  // pointing at a tool button clicks it at once
+  const s2 = await drive(page, [
+    { pose: 'OPEN', from: [600, 700], to: '[data-tool="eraser"]', ms: 500 },
+    { pose: 'POINT', at: '[data-tool="eraser"]', ms: 400 },
+    { pose: 'OPEN', at: '[data-tool="eraser"]', ms: 300 },
+  ]);
+  assert.equal(s2.tool, 'eraser');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Mode Mur "pincer": pointing only moves the cursor', async () => {
+  const page = await wallApp('pinch');
+  const s = await drive(page, [{ pose: 'POINT', from: [500, 400], to: [900, 420], ms: 900 }]);
+  assert.equal(s.objects.length, 0);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

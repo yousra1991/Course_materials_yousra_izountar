@@ -219,7 +219,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 /* ---------------------------------------------------------------- additions */
 #banner { position: fixed; left: calc(50% - 127px); top: 14px; transform: translateX(-50%); z-index: 92; display: flex; align-items: center; gap: 16px; padding: 14px 20px; font-size: 22px; font-weight: 700; max-width: calc(100vw - 500px); border-color: rgba(34, 211, 238, 0.6); }
-#banner button { padding: 10px 18px; border-radius: 12px; background: rgba(148, 163, 184, 0.2); font-size: 16px; }
+#banner button { padding: 10px 18px; border-radius: 12px; background: rgba(148, 163, 184, 0.2); font-size: 16px; white-space: nowrap; }
+#banner #bannerAction { background: linear-gradient(135deg, #0891b2, #7c3aed); color: #fff; }
+#banner.warn { border-color: rgba(250, 204, 21, 0.75); }
 .welcomeFoot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
 .ghost { padding: 12px 18px; border-radius: 12px; border: 1px solid var(--line); background: rgba(148, 163, 184, 0.08); color: var(--muted); font-weight: 600; }
 .ghost:hover, .ghost.hand-hover { color: var(--text); border-color: var(--accent); }

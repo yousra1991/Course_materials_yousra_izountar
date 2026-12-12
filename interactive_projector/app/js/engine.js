@@ -6,6 +6,8 @@
 //   any hand pose ............ moves the cursor (hover)
 //   pinch (thumb + index) .... writes with the current tool; a short pinch on a button clicks it
 //   fist ..................... pause: the cursor stops
+//   index alone (pointWrites) . Mode Mur option: writes like a pinch, the open hand lifts the pen;
+//                               on a button it clicks at once, like a finger on a touch screen
 //   ✌️ fast sideways ......... next / previous page (like a two-finger swipe on a touchpad)
 //   held poses (ring fills) .. 👎 undo, 👍 redo, ✌️ eraser <-> pen, 3 fingers colours, 🤙 calculator
 // Calculator mode
@@ -20,6 +22,8 @@ export const DEFAULTS = {
   stableFrames: 3, // a pose counts after this many identical frames
   pinchOnFrames: 2, // pinch closes after 2 pinched frames
   pinchOffFrames: 2, // and opens after 2 open frames
+  pointOnFrames: 3, // Mode Mur "index tendu": the pen goes down after 3 POINT frames
+  pointOffFrames: 3, // and up after 3 frames of another pose (a blurred frame does not lift it)
   lostGraceMs: 350, // a hand missing for less than this keeps its state (no broken strokes)
   freezeMs: 90, // pinch start uses the cursor of 90 ms earlier (the pinch itself moves the finger)
   clickMaxMs: 900,
@@ -74,6 +78,7 @@ export class Engine {
     this.o = merge(DEFAULTS, options);
     this.mode = 'board';
     this.anchor = 'knuckles'; // 'knuckles' (Mode Air) or 'indexTip' (Mode Mur)
+    this.pointWrites = false; // Mode Mur option: the index alone writes (see DEFAULTS.pointOnFrames)
     this.map = (p) => p; // camera px -> screen px
     this.hitTest = () => null; // screen px -> button target (null = board)
     this.screen = { w: 1920, h: 1080 };
@@ -93,6 +98,10 @@ export class Engine {
     this.pinchFrames = 0;
     this.openFrames = 0;
     this.pinch = false;
+    this.pointDown = false; // pen down by the index alone (pointWrites)
+    this.pointFrames = 0;
+    this.notPointFrames = 0;
+    this.penBy = null; // 'pinch' | 'point' for the current stroke or press
     this.cursor = null;
     this.hover = new PointFilter(this.o.hover);
     this.strokeF = new PointFilter(this.o.stroke);
@@ -161,7 +170,7 @@ export class Engine {
   }
 
   anchorPoint(m) {
-    if (this.anchor === 'indexTip') return this.stroke ? m.pinchPoint : m.indexTip;
+    if (this.anchor === 'indexTip') return this.stroke && this.penBy === 'pinch' ? m.pinchPoint : m.indexTip;
     return m.knuckles;
   }
 
@@ -192,9 +201,21 @@ export class Engine {
       this.openFrames++;
       this.pinchFrames = 0;
     }
-    const wasPinch = this.pinch;
+    const wasPen = this.pinch || this.pointDown;
     if (!this.pinch && this.pinchFrames >= this.o.pinchOnFrames) this.pinch = true;
     if (this.pinch && this.openFrames >= this.o.pinchOffFrames) this.pinch = false;
+    // Mode Mur option: the index alone is the pen (seen from behind, a pinch is hard to see)
+    if (this.pointWrites && this.mode === 'board' && m.pose === 'POINT') {
+      this.pointFrames++;
+      this.notPointFrames = 0;
+    } else {
+      this.notPointFrames++;
+      this.pointFrames = 0;
+    }
+    if (!this.pointDown && this.pointFrames >= this.o.pointOnFrames) this.pointDown = true;
+    if (this.pointDown && (this.notPointFrames >= this.o.pointOffFrames || !this.pointWrites || this.mode !== 'board')) this.pointDown = false;
+    const pen = this.pinch || this.pointDown;
+    const penBy = this.pinch ? 'pinch' : 'point';
 
     // cursor
     const a = this.anchorPoint(m);
@@ -227,9 +248,9 @@ export class Engine {
     }
     this.screenHist.push(t, this.cursor);
 
-    // pinch start / end
-    if (this.pinch && !wasPinch) this.pinchStart(t, raw);
-    else if (!this.pinch && wasPinch) this.pinchEnd(t);
+    // pen (pinch or index) down / up
+    if (pen && !wasPen) this.pinchStart(t, raw, penBy);
+    else if (!pen && wasPen) this.pinchEnd(t);
     else if (this.stroke) this.events.push({ type: 'strokeMove', x: this.cursor[0], y: this.cursor[1], t });
 
     let progress = null;
@@ -266,6 +287,8 @@ export class Engine {
     if (this.stroke || this.press) this.endInteractions(t);
     this.pinch = false;
     this.pinchFrames = 0;
+    this.pointDown = false;
+    this.pointFrames = 0;
     this.hold = null;
     this.pose = null;
     this.rawPose = null;
@@ -283,7 +306,8 @@ export class Engine {
     };
   }
 
-  pinchStart(t, raw) {
+  pinchStart(t, raw, by = 'pinch') {
+    this.penBy = by;
     // zone mode (Mode Air setup): a pinch only reports where the hand is in the camera picture
     if (this.mode === 'zone') {
       this.events.push({ type: 'zonePinch', cam: this.lastCam, t });
@@ -294,8 +318,14 @@ export class Engine {
     const target = this.hitTest(p0[0], p0[1]);
     this.hold = null;
     if (target) {
-      this.press = { target, t0: t, p0 };
       this.events.push({ type: 'uiDown', target, x: p0[0], y: p0[1] });
+      if (by === 'point') {
+        // a finger on a projected button: click at once (the camera cannot see it leave the wall)
+        this.events.push({ type: 'uiClick', target, x: p0[0], y: p0[1] });
+        this.press = { target, t0: t, p0, done: true };
+        return;
+      }
+      this.press = { target, t0: t, p0 };
       return;
     }
     if (this.mode !== 'board') return;
@@ -321,6 +351,7 @@ export class Engine {
       this.stroke = null;
       this.hover.reset(this.cursor, t);
     }
+    if (this.press && this.press.done) this.press = null;
     if (this.press) {
       const { target, t0, p0 } = this.press;
       const moved = Math.hypot(this.cursor[0] - p0[0], this.cursor[1] - p0[1]);
@@ -332,8 +363,9 @@ export class Engine {
 
   boardHolds(t, camSpeed) {
     const spec = this.o.holds[this.pose];
-    if (!spec || this.stroke || this.press || this.pinch || camSpeed > this.o.holdMaxSpeed) {
-      if (!spec || this.stroke || this.press || this.pinch) this.hold = null;
+    const pen = this.pinch || this.pointDown;
+    if (!spec || this.stroke || this.press || pen || camSpeed > this.o.holdMaxSpeed) {
+      if (!spec || this.stroke || this.press || pen) this.hold = null;
       else if (this.hold && !this.hold.fired) this.hold.t0 = t; // moving: start again
       return { progress: null, holdAction: null };
     }
