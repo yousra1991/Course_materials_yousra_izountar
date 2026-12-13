@@ -428,7 +428,7 @@ async function scenesWall(browser, marks) {
   await settle(page, { ms: 300 });
   await shot(page, 'mur-avant-calibration.jpg');
   await page.evaluate(() => window.handboard.togglePreview());
-  // automatic calibration: one of the 9 dots (it fails here: the simulated camera does not change)
+  // automatic calibration: one of the 20 dots (it fails here: the simulated camera does not change)
   page.evaluate(() => window.handboard.calibrateWall()).catch(() => {});
   await page.waitForTimeout(2350);
   await shot(page, 'calibration-points.jpg');
@@ -453,6 +453,15 @@ async function scenesWall(browser, marks) {
   await click(marks[2]);
   await click(marks[3]);
   await page.waitForTimeout(600);
+  // then "affiner au doigt" starts: first target done, the second one waits for the finger
+  await page.evaluate(() => {
+    const ft = window.handboard.app.fingerTune;
+    if (ft) ft.measured.push([0.125, 0.16]);
+  });
+  await page.waitForTimeout(300);
+  await shot(page, 'affiner-doigt.jpg');
+  await page.click('#calibButtons [data-c="skipTune"]');
+  await page.waitForTimeout(300);
   await page.evaluate(() => window.handboard.togglePreview());
   await page.waitForTimeout(1200);
   await settle(page, { keepToasts: true, ms: 300 });

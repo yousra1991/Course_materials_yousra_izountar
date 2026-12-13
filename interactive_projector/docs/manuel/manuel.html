@@ -620,8 +620,8 @@ table.keys td.k { width: 1%; }
         <li><b>Placez et fixez la webcam</b>Le plus près possible du projecteur, tournée vers l’image projetée. Elle ne doit plus bouger.</li>
         <li><b>Vérifiez ce qu’elle voit</b>Lancez Hand Board en <b>Mode Mur</b>, ouvrez l’aperçu caméra (<kbd>V</kbd>)&nbsp;: <b>toute l’image projetée</b> doit être visible, avec un peu de marge autour.</li>
         <li><b>Passez en plein écran</b>Bouton <b>Écran</b> ou <span class="nowrap">touche <kbd>F</kbd>.</span> Le projecteur doit montrer l’écran du PC (<span class="nowrap"><kbd>⊞</kbd> + <kbd>P</kbd> → Dupliquer</span>).</li>
-        <li><b>Lancez la calibration</b><b>Réglages → 🎯 Calibration automatique.</b> Neuf points blancs s’affichent l’un après l’autre (environ 15 secondes). Ne passez pas devant l’image.</li>
-        <li><b>C’est prêt</b>Le message « Calibration réussie — précision ≈ … px » s’affiche. Écrivez <b>index tendu</b> (les autres doigts pliés), en vous tenant sur le côté de l’image&nbsp;; <b>ouvrez la main</b> pour lever le stylo.</li>
+        <li><b>Lancez la calibration</b><b>Réglages → 🎯 Calibration automatique.</b> Vingt points blancs s’affichent l’un après l’autre (environ 15 secondes)&nbsp;; ils mesurent aussi la déformation de l’objectif de la webcam. Ne passez pas devant l’image.</li>
+        <li><b>Affinez au doigt</b>L’étape suivante démarre seule (voir plus bas). Ensuite, c’est prêtEnsuite, c’est prêt&nbsp;: Écriveznbsp;: écrivez <b>index tendu</b> (les autres doigts pliés), en vous tenant sur le côté de l’image&nbsp;; <b>ouvrez la main</b> pour lever le stylo.</li>
       </ol>
     </div>
     <div>
@@ -639,7 +639,7 @@ table.keys td.k { width: 1%; }
       <h3 style="margin-top:0">Si la calibration échoue</h3>
       <p>Le message dit combien de points la webcam a vus. Vérifiez qu’elle voit toute l’image, qu’elle ne bouge pas et que personne ne passe devant, baissez la lumière si l’image est pâle, puis <b>Réessayer</b>.</p>
       <h3>Plan B&nbsp;: les 4 coins à la souris</h3>
-      <p>Choisissez <b>4 coins à la souris</b>. Quatre marques colorées numérotées s’affichent aux coins de l’écran, et l’image de la webcam au centre. Cliquez dans cette image sur les marques <b>1, 2, 3, 4</b> dans l’ordre (haut gauche, haut droite, bas droite, bas gauche). Le message « Calibration enregistrée » confirme.</p>
+      <p>Sur le message d’échec, choisissez <b>4 coins à la souris</b>. Quatre marques colorées numérotées s’affichent aux coins de l’écran, et l’image de la webcam au centre. Cliquez dans cette image sur les marques <b>1, 2, 3, 4</b> dans l’ordre (haut gauche, haut droite, bas droite, bas gauche). Le message « Calibration enregistrée » confirme.</p>
       <div class="box tip"><span class="emo">🎯</span> <b>Pas encore calibré&nbsp;?</b> En Mode Mur, la main est ignorée tant que la calibration manque&nbsp;: un bandeau jaune le dit, avec le bouton <b>Calibrer maintenant</b>.</div>
       <div class="box warn"><span class="emo">📌</span> <b>Refaites la calibration</b> si la webcam ou le projecteur ont bougé, ou si le curseur ne tombe plus sous le doigt.</div>
     </div>
@@ -647,6 +647,14 @@ table.keys td.k { width: 1%; }
       <figure style="margin-top:0"><img class="crop-echec" src="img/calibration-echec.jpg" alt="Échec de calibration"><figcaption>Le message d’échec et ses trois boutons.</figcaption></figure>
       <figure><img src="img/calibration-coins.jpg" alt="4 coins à la souris"><figcaption>Les 4 coins&nbsp;: marques 1 et 2 déjà cliquées <span class="sim">CAMÉRA SIMULÉE</span>.</figcaption></figure>
     </div>
+  </div>
+  <div class="side wide">
+    <div>
+      <h3 style="margin-top:0">Dernière étape&nbsp;: affiner au doigt</h3>
+      <p>Les points disent où est l’image&nbsp;; il reste le doigt lui-même. Cinq cibles s’affichent l’une après l’autre. Posez le <b>bout de l’index</b> au centre de la cible, sur le mur, et ne bougez plus&nbsp;: le cercle violet se remplit, la cible devient verte. Tenez-vous sur le côté, comme pour écrire.</p>
+      <p>Le message «&nbsp;Affiné au doigt — écart ≈ … px (avant&nbsp;: … px)&nbsp;» donne le gain. Le trait tombe alors sous le doigt. <b>Passer</b> saute l’étape&nbsp;; <b>Réglages → Mode Mur → ✨ Affiner</b> la refait quand vous voulez.</p>
+    </div>
+    <figure style="margin-top:0"><img src="img/affiner-doigt.jpg" alt="Affiner au doigt"><figcaption>Affiner au doigt&nbsp;: la cible 1 est faite (verte), la cible 2 attend l’index.</figcaption></figure>
   </div>
 </section>
 
@@ -812,7 +820,7 @@ table.keys td.k { width: 1%; }
       <tr><td class="k">Qualité vidéo</td><td><b>720p</b> conseillé. <b>480p</b> pour un PC lent, <b>1080p</b> si la main est loin de la webcam (la main paraît plus grande).</td></tr>
       <tr><td class="k">Zone d’écriture <span class="muted small">(Mode Air)</span></td><td>Petite, Moyenne, Grande, ou <b>Définir avec la main</b> (chapitre 4).</td></tr>
       <tr><td class="k">Effet miroir <span class="muted small">(Mode Air)</span></td><td>Oui (conseillé)&nbsp;: le curseur bouge comme dans un miroir.</td></tr>
-      <tr><td class="k">Calibration <span class="muted small">(Mode Mur)</span></td><td>Calibration automatique ou 4 coins à la souris (chapitre 5), avec la date et la précision de la dernière calibration. <b>Écrire avec</b>&nbsp;: ☝️ <b>Index</b> (conseillé, l’index tendu écrit) ou 🤏 <b>Pincer</b>.</td></tr>
+      <tr><td class="k">Calibration <span class="muted small">(Mode Mur)</span></td><td><b>🎯 Calibrer</b> (si elle échoue&nbsp;: 4 coins à la souris), <b>✨ Affiner</b> au doigt (chapitre 5), <b>☝️ Index</b> (conseillé) ou <b>🤏 Pincer</b> pour écrire&nbsp;; avec la date et la précision de la dernière calibration.</td></tr>
       <tr><td class="k">Curseur</td><td><b>Réactif</b> (suit vite), <b>Normal</b>, <b>Très stable</b> (lisse les tremblements&nbsp;: le meilleur pour écrire des mots).</td></tr>
       <tr><td class="k">Calcul de la main</td><td><b>Automatique</b>&nbsp;: la carte graphique si elle est rapide, sinon le processeur. Affiche le temps par image et le nombre d’images par seconde.</td></tr>
       <tr><td class="k">Sons</td><td>Petits sons de confirmation (clic, chiffre, résultat, page). Désactivables.</td></tr>
@@ -893,7 +901,7 @@ table.keys td.k { width: 1%; }
       <tr><td class="k">Un trait part tout seul</td><td>Ouvrez bien la main entre deux traits&nbsp;; une seule main dans l’image&nbsp;; évitez un fond couleur peau derrière la main.</td></tr>
       <tr><td class="k">Mode Mur&nbsp;: la main ne fait rien</td><td>Le statut dit « Calibration nécessaire »&nbsp;: cliquez <b>Calibrer maintenant</b> dans le bandeau jaune (à refaire si la webcam a changé). Tenez-vous sur le côté de l’image.</td></tr>
       <tr><td class="k">La calibration (Mode Mur) échoue</td><td>La webcam doit voir toute l’image, sans bouger, personne devant. Baissez la lumière, puis <b>Réessayer</b>&nbsp;; sinon <b>4 coins à la souris</b>.</td></tr>
-      <tr><td class="k">Le point tombe à côté du doigt (Mode Mur)</td><td>La webcam ou le projecteur ont bougé&nbsp;: refaites la calibration. Rapprochez la webcam du projecteur.</td></tr>
+      <tr><td class="k">Le point tombe à côté du doigt (Mode Mur)</td><td><b>Réglages → Mode Mur → ✨ Affiner</b>. Si la webcam ou le projecteur ont bougé&nbsp;: refaites la calibration. Rapprochez la webcam du projecteur.</td></tr>
       <tr><td class="k">Le tableau n’est pas en plein écran</td><td>Bouton <b>Écran</b>, <span class="nowrap">touche <kbd>F</kbd></span> ou <kbd>F11</kbd>.</td></tr>
       <tr><td class="k">Mes pages ont disparu</td><td>Elles sont gardées par navigateur et par adresse&nbsp;: lancez toujours Hand Board de la même façon (même navigateur, adresse <code>localhost:8765</code>). Gardez une copie avec <b>Enregistrer tout (PDF)</b>.</td></tr>
       <tr><td class="k">Mac ou Linux</td><td>Terminal dans le dossier&nbsp;: <code>./handboard.sh</code> (ou <code>python3 launcher/serve.py</code>), puis Chrome ou Edge.</td></tr>
@@ -967,7 +975,7 @@ table.keys td.k { width: 1%; }
     </svg>
   </figure>
   <p>Le modèle de vision <b>MediaPipe Hand Landmarker</b> (Google, licence Apache 2.0) repère 21 points sur chaque main&nbsp;: le poignet et quatre articulations par doigt. Hand Board en déduit la pose (main ouverte, pincement, poing, pouce levé…) en comparant les distances entre ces points, ce qui marche quelle que soit l’orientation de la main. Le curseur est lissé par un filtre qui supprime les tremblements sans ralentir les grands gestes&nbsp;; au début d’un pincement, le point de départ est pris un instant <i>avant</i> que les doigts se ferment, car le pincement déplace légèrement la main.</p>
-  <p>En Mode Mur, la calibration calcule une <b>homographie</b>&nbsp;: la transformation qui fait passer de l’image vue en perspective par la webcam à l’écran. Les 9 points mesurés permettent aussi d’estimer la précision obtenue, affichée en pixels.</p>
+  <p>En Mode Mur, la calibration calcule une <b>homographie</b>&nbsp;: la transformation qui fait passer de l’image vue en perspective par la webcam à l’écran. Les 20 points corrigent aussi la déformation de l’objectif et donnent la précision, en pixels&nbsp;; l’affinage au doigt corrige l’écart restant au bout du doigt.</p>
   <p class="small muted">Le code de Hand Board, ses tests automatiques et la source de ce manuel (fichier <code>docs/manuel/manuel.html</code>) sont dans le dossier du projet.</p>
 </section>
 

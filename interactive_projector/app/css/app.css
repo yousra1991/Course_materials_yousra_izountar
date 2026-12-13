@@ -201,6 +201,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 #calib { position: fixed; inset: 0; z-index: 95; background: #000; }
 #calibCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #calibMsg { position: absolute; left: 50%; bottom: calc(3% + 64px); transform: translateX(-50%); color: #e2e8f0; font-size: 22px; text-align: center; max-width: 80vw; line-height: 1.4; text-shadow: 0 2px 6px #000; }
+#calib.light { background: #e5e7eb; }
+#calib.light #calibMsg { color: #0f172a; text-shadow: none; }
+#calib.light #calibMsg small { color: #475569; }
+#calib.light #calibButtons button { background: rgba(15, 23, 42, 0.12); color: #0f172a; }
 #calibButtons { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); display: flex; gap: 12px; }
 #calibButtons button { padding: 12px 22px; border-radius: 12px; background: rgba(148, 163, 184, 0.25); font-weight: 700; font-size: 16px; }
 #calibButtons button.primary { background: linear-gradient(135deg, #0891b2, #7c3aed); }

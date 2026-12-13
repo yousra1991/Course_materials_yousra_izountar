@@ -181,7 +181,7 @@ const HELP = {
       <div class="card col"><div><strong>🧱 Mode Mur (écrire sur l’image projetée)</strong>
         <ol class="setupList">
           <li>Posez la webcam près du projecteur (ou sur un trépied), tournée vers l’image projetée, qui doit être entière dans l’aperçu.</li>
-          <li>Plein écran (touche <b>F</b>), puis Réglages → <b>Calibration automatique</b> : 9 points blancs s’affichent (15 s). Ne passez pas devant.</li>
+          <li>Plein écran (touche <b>F</b>), puis Réglages → <b>Calibration automatique</b> : 20 points blancs s’affichent (15 s). Ne passez pas devant. Puis <b>affinez au doigt</b> : index sur 5 cibles.</li>
           <li>Écrivez <b>index tendu</b> (les autres doigts pliés), sur le côté de l’image ; <b>ouvrez la main</b> pour lever le stylo. Pointer un bouton le clique.</li>
           <li>Si la webcam bouge, refaites la calibration.</li>
         </ol></div></div>
@@ -211,7 +211,7 @@ export function renderSettings(s, info) {
     ? info.cameras.map((c, i) => [c.deviceId, esc(c.label || `Caméra ${i + 1}`)])
     : [['', 'Caméra par défaut']];
   const wall = s.wall
-    ? `Calibré le ${new Date(s.wall.date).toLocaleDateString('fr-FR')} — précision ≈ ${Math.max(1, Math.round(s.wall.rms * innerWidth))} px (${s.wall.used} points)`
+    ? `Calibré le ${new Date(s.wall.date).toLocaleDateString('fr-FR')} — précision ≈ ${Math.max(1, Math.round(s.wall.rms * innerWidth))} px (${s.wall.used} points${s.wall.dist ? ', objectif corrigé' : ''})${s.wall.fix ? ` · affiné au doigt ≈ ${Math.max(1, Math.round(s.wall.fingerRms * innerWidth))} px` : ' · ✨ Affiner : plus précis au doigt'}`
     : 'Pas encore calibré : sans calibration, la main est ignorée.';
   const timing = (info.camFps ? ` · webcam ${Math.round(info.camFps)} images/s` : '') + (info.delay ? ` · retard caméra → trait ≈ ${Math.round(info.delay)} ms` : '');
   const engine = info.delegate ? `${info.delegate === 'GPU' ? 'carte graphique' : 'processeur'} · ${Math.round(info.ms)} ms par image · ${Math.round(info.fps)} images/s${timing}` : 'non démarré';
@@ -226,8 +226,8 @@ export function renderSettings(s, info) {
       <button data-do="zone" class="${s.zoneSize === 'custom' ? 'on' : ''}">✋ Définir avec la main</button></div>
       <div class="hint">Petite zone : petits gestes, curseur plus sensible. Grande zone : plus précis, gestes plus amples.</div></div>
     <div class="set ${s.mode === 'air' ? '' : 'dim'}"><label>Effet miroir<br><small>Mode Air</small></label>${seg('mirror', s.mirror, [[true, 'Oui (conseillé)'], [false, 'Non']])}</div>
-    <div class="set ${s.mode === 'wall' ? '' : 'dim'}"><label>Mode Mur<br><small>calibrer · écrire avec</small></label>
-      <div class="seg"><button data-do="calibrate">🎯 Calibrer</button><button data-do="corners">🖱️ 4 coins</button>${[['point', '☝️ Index'], ['pinch', '🤏 Pincer']].map(([v, l]) => `<button data-set="wallPen" data-val="${v}" class="${(s.wallPen || 'point') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="set ${s.mode === 'wall' ? '' : 'dim'}"><label>Mode Mur<br><small>calibrer · affiner · écrire avec</small></label>
+      <div class="seg"><button data-do="calibrate">🎯 Calibrer</button><button data-do="tune">✨ Affiner</button>${[['point', '☝️ Index'], ['pinch', '🤏 Pincer']].map(([v, l]) => `<button data-set="wallPen" data-val="${v}" class="${(s.wallPen || 'point') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="hint">☝️ Index : écrire index tendu, main ouverte pour lever. ${wall}</div></div>
     <div class="set"><label>Curseur</label>${seg('smoothing', s.smoothing, [['fast', 'Réactif'], ['normal', 'Normal'], ['steady', 'Très stable']])}
       <div class="hint">Très stable : idéal pour écrire, un peu plus lent.</div></div>

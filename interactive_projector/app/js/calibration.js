@@ -3,8 +3,12 @@
 //             screen, mirrored like a looking-glass.
 //   Mode Mur: a homography from the camera picture to the projected screen, measured by
 //             projecting white dots one by one (auto) or by clicking the 4 corners (manual).
+//             The 20 dots also measure the lens distortion of the webcam (barrel: straight
+//             lines bend near the edges), which a homography alone cannot follow. A last,
+//             optional step, "affiner au doigt", corrects what is left with the finger itself
+//             (where the hand model puts the finger tip, camera beside the projector).
 
-import { robustHomography, homography, applyH, invert3, isConvexQuad } from './homography.js';
+import { robustHomography, homography, reprojectionErrors, applyH, invert3, isConvexQuad, solve } from './homography.js';
 
 // ------------------------------------------------------------------ mappers (camera px -> 0..1)
 export function defaultZone(fw, fh, size = 'medium', screenAspect = 16 / 9) {
@@ -44,15 +48,53 @@ export function airMapper(zone, mirror = true) {
   };
 }
 
-export function wallMapper(H) {
-  return (p) => applyH(H, p);
+// Radial lens distortion about the frame centre, in camera px:
+//   undistorted = c + (p - c) (1 + k1 r^2 + k2 r^4), r = |p - c| / half diagonal.
+export function undistorter(dist) {
+  if (!dist || (!dist.k1 && !dist.k2)) return (p) => p;
+  const { cx, cy, r0, k1, k2 } = dist;
+  return (p) => {
+    const dx = (p[0] - cx) / r0;
+    const dy = (p[1] - cy) / r0;
+    const r2 = dx * dx + dy * dy;
+    const f = 1 + k1 * r2 + k2 * r2 * r2;
+    return [cx + dx * f * r0, cy + dy * f * r0];
+  };
+}
+
+// The inverse (screen corners -> camera picture), by fixed-point iteration.
+export function distorter(dist) {
+  if (!dist || (!dist.k1 && !dist.k2)) return (p) => p;
+  const { cx, cy, r0, k1, k2 } = dist;
+  return (q) => {
+    const ux = (q[0] - cx) / r0;
+    const uy = (q[1] - cy) / r0;
+    let dx = ux;
+    let dy = uy;
+    for (let i = 0; i < 30; i++) {
+      const r2 = dx * dx + dy * dy;
+      const f = 1 + k1 * r2 + k2 * r2 * r2;
+      dx = ux / f;
+      dy = uy / f;
+    }
+    return [cx + dx * r0, cy + dy * r0];
+  };
+}
+
+// Screen correction measured with the finger: an affine map [a, b, c, d, e, f] of 0..1 points.
+export const applyAffine = (A, p) => [A[0] * p[0] + A[1] * p[1] + A[2], A[3] * p[0] + A[4] * p[1] + A[5]];
+
+export function wallMapper(H, dist = null, fix = null) {
+  const und = undistorter(dist);
+  return fix ? (p) => applyAffine(fix, applyH(H, und(p))) : (p) => applyH(H, und(p));
 }
 
 // Camera-pixel quad of the projected screen (Mode Mur), from the calibration homography.
-export function screenQuad(H) {
+export function screenQuad(H, dist = null) {
   const Hi = invert3(H);
   if (!Hi) return null;
-  return [[0, 0], [1, 0], [1, 1], [0, 1]].map((p) => applyH(Hi, p));
+  const dis = distorter(dist);
+  return [[0, 0], [1, 0], [1, 1], [0, 1]].map((p) => dis(applyH(Hi, p)));
 }
 
 // Bounding box of the quad with a margin, clamped to the frame: the tracker searches there.
@@ -127,15 +169,97 @@ export function findBlob(diff, gw, gh, { minPeak = 22, maxAreaFrac = 0.06, maxSh
   return { ok: true, x: sx / sw, y: sy / sw, area, peak };
 }
 
-// Solves the screen mapping from dot pairs (camera px -> screen 0..1).
-export function solveWall(pairs) {
+// Solves the screen mapping from dot pairs (camera px -> screen 0..1). With a frame size and
+// enough dots (>= 12), the webcam's lens distortion is measured too (k1, k2) and kept only when
+// it makes the fit clearly better.
+export function solveWall(pairs, frame = null) {
   if (pairs.length < 4) return { ok: false, reason: 'pas assez de points' };
-  const r = robustHomography(pairs.map((p) => p.cam), pairs.map((p) => p.scr), 0.015);
+  const cam = pairs.map((p) => p.cam);
+  const scr = pairs.map((p) => p.scr);
+  let r = robustHomography(cam, scr, 0.015);
   if (!r) return { ok: false, reason: 'calcul impossible' };
-  const quad = screenQuad(r.H);
+  let dist = null;
+  if (frame && r.inliers.length >= 12) {
+    const base = { cx: frame.w / 2, cy: frame.h / 2, r0: Math.hypot(frame.w, frame.h) / 2, k1: 0, k2: 0 };
+    const inCam = r.inliers.map((i) => cam[i]);
+    const inScr = r.inliers.map((i) => scr[i]);
+    const cost = (k1, k2) => {
+      const u = undistorter({ ...base, k1, k2 });
+      const H = homography(inCam.map(u), inScr);
+      if (!H) return Infinity;
+      const e = reprojectionErrors(H, inCam.map(u), inScr);
+      return Math.sqrt(e.reduce((a, x) => a + x * x, 0) / e.length);
+    };
+    let k = [0, 0];
+    let best = cost(0, 0);
+    const rms0 = best;
+    for (let step = 0.08; step > 0.0005; step /= 2) {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        for (const [i, d] of [[0, step], [0, -step], [1, step], [1, -step]]) {
+          const t = k.slice();
+          t[i] += d;
+          if (Math.abs(t[0]) > 0.8 || Math.abs(t[1]) > 0.8) continue;
+          const c = cost(t[0], t[1]);
+          if (c < best - 1e-12) {
+            best = c;
+            k = t;
+            moved = true;
+          }
+        }
+      }
+    }
+    if (best < rms0 * 0.85) {
+      dist = { ...base, k1: k[0], k2: k[1] };
+      const u = undistorter(dist);
+      const r2 = robustHomography(cam.map(u), scr, 0.015);
+      if (r2) r = r2;
+      else dist = null;
+    }
+  }
+  const quad = screenQuad(r.H, dist);
   if (!quad || !isConvexQuad(quad)) return { ok: false, reason: 'image projetée mal vue' };
   const ok = r.inliers.length >= 4 && r.rms < 0.01;
-  return { ok, H: r.H, rms: r.rms, used: r.inliers.length, quad, reason: ok ? '' : 'points imprécis' };
+  return { ok, H: r.H, dist, rms: r.rms, used: r.inliers.length, quad, reason: ok ? '' : 'points imprécis' };
+}
+
+// "Affiner au doigt": the finger pointed at a few targets. measured / target: screen 0..1 points.
+// Least-squares affine map measured -> target. Refused when the correction is not plausible
+// (aimed beside the targets, or a calibration far off: redo the dots instead).
+export function solveFingerFix(measured, targets) {
+  const n = measured.length;
+  if (n < 3) return { ok: false, reason: 'pas assez de cibles' };
+  const AtA = Array.from({ length: 3 }, () => [0, 0, 0]);
+  const bx = [0, 0, 0];
+  const by = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const row = [measured[i][0], measured[i][1], 1];
+    for (let a = 0; a < 3; a++) {
+      bx[a] += row[a] * targets[i][0];
+      by[a] += row[a] * targets[i][1];
+      for (let b = 0; b < 3; b++) AtA[a][b] += row[a] * row[b];
+    }
+  }
+  const X = solve(AtA, bx);
+  const Y = solve(AtA, by);
+  if (!X || !Y) return { ok: false, reason: 'cibles mal placées' };
+  const fix = [X[0], X[1], X[2], Y[0], Y[1], Y[2]];
+  const errs = measured.map((p, i) => {
+    const q = applyAffine(fix, p);
+    return Math.hypot(q[0] - targets[i][0], q[1] - targets[i][1]);
+  });
+  const before = measured.map((p, i) => Math.hypot(p[0] - targets[i][0], p[1] - targets[i][1]));
+  const rms = Math.sqrt(errs.reduce((a, e) => a + e * e, 0) / n);
+  const rmsBefore = Math.sqrt(before.reduce((a, e) => a + e * e, 0) / n);
+  const shift = Math.max(...measured.map((p) => {
+    const q = applyAffine(fix, p);
+    return Math.hypot(q[0] - p[0], q[1] - p[1]);
+  }));
+  const scaleOk = [fix[0], fix[4]].every((v) => v > 0.85 && v < 1.18) && Math.abs(fix[1]) < 0.12 && Math.abs(fix[3]) < 0.12;
+  if (!scaleOk || shift > 0.12) return { ok: false, reason: 'correction trop grande : refaites la calibration', fix, rms, rmsBefore };
+  if (rms > 0.025) return { ok: false, reason: 'visez bien le centre des cibles', fix, rms, rmsBefore };
+  return { ok: true, fix, rms, rmsBefore };
 }
 
 export function solveCorners(corners) {
@@ -153,7 +277,7 @@ function nextFrame(video) {
   });
 }
 
-function grabber(video, maxW = 480) {
+function grabber(video, maxW = 960) {
   const fw = video.videoWidth;
   const fh = video.videoHeight;
   const gw = Math.min(maxW, fw);
@@ -180,9 +304,10 @@ function grabber(video, maxW = 480) {
   };
 }
 
-export const DOT_GRID = [0.1, 0.5, 0.9].flatMap((v) => [0.1, 0.5, 0.9].map((u) => [u, v]));
+// 5 x 4 dots, close to the edges: enough to measure the lens distortion of the webcam.
+export const DOT_GRID = [0.08, 0.36, 0.64, 0.92].flatMap((v) => [0.06, 0.28, 0.5, 0.72, 0.94].map((u) => [u, v]));
 
-// Projects 9 dots and measures them. `ui` = {canvas, say(text)}. Returns solveWall() + pairs.
+// Projects the dots and measures them. `ui` = {canvas, say(text)}. Returns solveWall() + pairs.
 export async function autoCalibrateWall(video, ui) {
   const cv = ui.canvas;
   const W = window.innerWidth;
@@ -235,7 +360,7 @@ export async function autoCalibrateWall(video, ui) {
     if (ui.onDot) ui.onDot(i, b);
   }
   black();
-  const res = solveWall(pairs);
+  const res = solveWall(pairs, { w: video.videoWidth, h: video.videoHeight });
   res.pairs = pairs;
   res.frame = { w: video.videoWidth, h: video.videoHeight };
   return res;

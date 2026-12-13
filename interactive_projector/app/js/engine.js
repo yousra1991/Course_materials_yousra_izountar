@@ -107,6 +107,7 @@ export class Engine {
     this.pointFrames = 0;
     this.notPointFrames = 0;
     this.pointSince = null; // time of the first frame of the current POINT run
+    this.penHeld = false; // pen kept up until the hand opens (see holdPenUntilOpen)
     this.penBy = null; // 'pinch' | 'point' for the current stroke or press
     this.cursor = null;
     this.hover = new PointFilter(this.o.hover);
@@ -175,6 +176,11 @@ export class Engine {
     return visible.reduce((a, b) => (b.m.size2 > a.m.size2 ? b : a));
   }
 
+  // Keeps the pen up until the hand shows another pose than POINT or PINCH (or leaves).
+  holdPenUntilOpen() {
+    this.penHeld = true;
+  }
+
   anchorPoint(m) {
     if (this.anchor === 'indexTip') return this.stroke && this.penBy === 'pinch' ? m.pinchPoint : m.indexTip;
     return m.knuckles;
@@ -221,6 +227,12 @@ export class Engine {
     }
     if (!this.pointDown && this.pointFrames >= this.o.pointOnFrames) this.pointDown = true;
     if (this.pointDown && (this.notPointFrames >= this.o.pointOffFrames || !this.pointWrites || this.mode !== 'board')) this.pointDown = false;
+    // after a fine-tuning or a dialog, the finger may still be on the wall: no line until it opens
+    if (this.penHeld && m.pose !== 'POINT' && !m.pinched) this.penHeld = false;
+    if (this.penHeld) {
+      this.pinch = false;
+      this.pointDown = false;
+    }
     const pen = this.pinch || this.pointDown;
     const penBy = this.pinch ? 'pinch' : 'point';
 
@@ -297,6 +309,7 @@ export class Engine {
     this.pinchFrames = 0;
     this.pointDown = false;
     this.pointFrames = 0;
+    this.penHeld = false; // the hand left
     this.hold = null;
     this.pose = null;
     this.rawPose = null;

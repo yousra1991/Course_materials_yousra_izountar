@@ -47,7 +47,7 @@ board.js strokes, button clicks, actions, calc.js keys`
 | `engine.js` | the gesture state machine, `DEFAULTS` holds every threshold. Pure (no DOM): same code in the app and in Node tests |
 | `filters.js` | One-Euro filter, dead zone, position history |
 | `homography.js` | normalised DLT, least squares, outlier rejection |
-| `calibration.js` | Mode Air zone (`defaultZone` sizes 0.42 / 0.56 / 0.72 of the frame width, `zoneFromCorners`, mirrored `airMapper`); Mode Mur `wallMapper`, dot detection `findBlob`, `autoCalibrateWall` (9 dots, ~15 s), `solveCorners` (4 clicked corners) |
+| `calibration.js` | Mode Air zone (`defaultZone` sizes 0.42 / 0.56 / 0.72 of the frame width, `zoneFromCorners`, mirrored `airMapper`); Mode Mur `wallMapper(H, dist, fix)`, dot detection `findBlob`, `autoCalibrateWall` (20 dots 5 x 4, ~12 s, grabbed at 960 px), `solveWall` (homography + webcam lens distortion k1/k2, kept when it cuts the RMS by 15 %), `solveCorners` (4 clicked corners), `solveFingerFix` (affine from 5 finger targets, refused if implausible) |
 | `tracker.js` | webcam, Hand Landmarker (GPU or CPU delegate), smart crop |
 | `calc.js` | calculator tokens, precedence without `eval`, French format `1 234,5`, errors |
 | `boardmodel.js` | the document: 16:9 pages of immutable objects, partial erasing, undo / redo (300 steps) |
@@ -109,7 +109,11 @@ and a row in the manual (`docs/manuel/manuel.html`, chapters 6–7) followed by 
    slow-downs, capped at `predictMaxPx` 70, never saved). `cameraTiming()` reads the video-frame
    metadata (`captureTime`, `presentedFrames`): webcam fps and capture → line delay are shown in
    Settings and the preview; below 20 fps for 4 s a toast says to light the room.
-7. **Mode Mur**: without a usable calibration (none, or the camera aspect changed) the engine is
+7. **Mode Mur precision**: lens distortion measured by the dots (simulated webcam lens: 9 dots and a
+   homography were up to 20–34 px off at the edges, 20 dots + lens < 2 px); then **affiner au doigt**
+   (`fingerTune` in main.js, chained after both calibrations, or Settings ✨ Affiner): 5 targets, index
+   held still 650 ms, affine fix stored in `S.wall.fix`; the pen stays up until the hand opens
+   (`engine.holdPenUntilOpen`). Without a usable calibration (none, or the camera aspect changed) the engine is
    disabled and `wallBanner()` shows a yellow banner with **Calibrer maintenant**. Homography with outlier rejection, the RMS error is shown in px ("précision ≈");
    recalibrate when the camera or the projector moves; the preview draws the screen quad (violet).
 8. **Hand too small** warning ("Main trop petite : approchez-vous") below a minimum hand size.

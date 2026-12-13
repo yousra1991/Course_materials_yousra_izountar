@@ -397,3 +397,17 @@ test('stroke tip prediction: a corner taken at full speed overshoots for 100 ms 
   assert.ok(over.filter((d) => d > 10).length <= 3, `frames past the corner: ${over.filter((d) => d > 10).length}`);
   assert.ok(draw.slice(-4).every((f) => f.out.cursor.tip[1] < lowest), 'back on the line after the corner');
 });
+
+test('holdPenUntilOpen: a finger still on the wall writes nothing until the hand opens', () => {
+  const e = wallEngine();
+  e.holdPenUntilOpen();
+  const fr = run(e, [
+    { pose: 'POINT', from: [500, 400], to: [700, 400], ms: 600 },
+    { pose: 'OPEN', at: [700, 400], from: [700, 400], ms: 200 },
+    { pose: 'POINT', from: [700, 400], to: [900, 400], ms: 600 },
+    { pose: 'OPEN', from: [900, 400], ms: 200 },
+  ]);
+  const starts = events(fr).filter((x) => x.type === 'strokeStart');
+  assert.equal(starts.length, 1, 'only after the hand opened');
+  assert.ok(starts[0].t >= 790, `start at ${starts[0].t} ms`);
+});

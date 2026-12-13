@@ -297,3 +297,44 @@ test('Mode Mur "pincer": pointing only moves the cursor', async () => {
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test('Mode Mur "affiner au doigt": a finger offset is measured on 5 targets and corrected', async () => {
+  const page = await openApp();
+  // a calibration that puts the finger 24 px right and 18 px low (finger tip model, camera beside
+  // the projector): screen = camera / size + offset
+  await page.evaluate(() => {
+    const hb = window.handboard;
+    hb.settings.wall = { H: [[1 / 1280, 0, 24 / 1600], [0, 1 / 720, 18 / 900], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
+    hb.fakeCamera(1280, 720, 'wall');
+  });
+  const before = await drive(page, [
+    { pose: 'OPEN', at: [500, 400], ms: 300 },
+    { pose: 'POINT', from: [500, 400], to: [900, 400], ms: 600 },
+    { pose: 'OPEN', at: [900, 400], ms: 300 },
+  ]);
+  const [bx] = await toBoard(page, 500 + 24, 400);
+  assert.ok(Math.abs(before.objects[0].box[0] - bx) < 12, 'the line is off by the offset before');
+  await page.evaluate(() => {
+    document.querySelector('[data-action="settings"]').click();
+  });
+  await page.click('[data-do="tune"]');
+  assert.equal(await page.evaluate(() => !!window.handboard.app.fingerTune), true, 'fine-tuning started');
+  const T = [[0.12, 0.15], [0.88, 0.15], [0.5, 0.5], [0.12, 0.85], [0.88, 0.85]].map(([u, v]) => [u * 1600, v * 900]);
+  for (const p of T) await drive(page, [{ pose: 'POINT', at: p, ms: 1500 }]);
+  const st = await page.evaluate(() => ({ on: !!window.handboard.app.fingerTune, fix: window.handboard.settings.wall.fix, rms: window.handboard.settings.wall.fingerRms }));
+  assert.equal(st.on, false, 'finished after 5 targets');
+  assert.ok(st.fix && st.rms * 1600 < 3, JSON.stringify(st));
+  // nothing was written during the fine-tuning
+  const after = await drive(page, [
+    { pose: 'OPEN', at: [500, 400], ms: 300 },
+    { pose: 'POINT', from: [500, 400], to: [900, 400], ms: 600 },
+    { pose: 'OPEN', at: [900, 400], ms: 300 },
+  ]);
+  assert.equal(after.objects.length, 2);
+  const [x0, y0] = await toBoard(page, 500, 400);
+  const box = after.objects[1].box;
+  assert.ok(Math.abs(box[0] - x0) < 8, `start x ${box[0]} vs ${x0}`);
+  assert.ok(Math.abs(box[1] - y0) < 8, `top ${box[1]} vs ${y0}`);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

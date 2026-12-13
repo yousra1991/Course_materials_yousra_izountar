@@ -16,9 +16,10 @@ import { Calculator, OPS, EQUALS_COLOR } from './calc.js';
 import { Tracker, startCamera, stopCamera, listCameras, cameraError } from './tracker.js';
 import {
   defaultZone, airMapper, wallMapper, screenQuad, quadRegion, autoCalibrateWall,
-  zoneFromCorners, zoneToRel, zoneFromRel,
+  zoneFromCorners, zoneToRel, zoneFromRel, applyAffine, solveFingerFix, DOT_GRID,
 } from './calibration.js';
-import { homography, mul3, isConvexQuad } from './homography.js';
+const DOT_COUNT = DOT_GRID.length;
+import { homography, isConvexQuad } from './homography.js';
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, loadDoc, AutoSave, pruneImages, imageIds } from './store.js';
 import { play, setSound, unlockOnFirstGesture } from './sound.js';
 import { ImageCache, importFile, exportPNG, exportPDF } from './files.js';
@@ -98,9 +99,13 @@ function setMapping() {
       const w = S.wall;
       if (w && Math.abs(w.frame.w / w.frame.h - fw / fh) < 0.02) {
         const s = w.frame.w / fw; // a calibration made at another resolution still works
-        const Hm = Math.abs(s - 1) < 1e-9 ? w.H : mul3(w.H, [[s, 0, 0], [0, s, 0], [0, 0, 1]]);
-        app.mapper = wallMapper(Hm);
-        app.quad = screenQuad(Hm);
+        const toCal = Math.abs(s - 1) < 1e-9 ? (p) => p : (p) => [p[0] * s, p[1] * s];
+        const base = wallMapper(w.H, w.dist || null); // lens distortion, then homography
+        app.baseMapper = (p) => base(toCal(p));
+        // the finger correction ("affiner au doigt"), except while it is being measured
+        app.mapper = w.fix && !app.fingerTune ? (p) => applyAffine(w.fix, app.baseMapper(p)) : app.baseMapper;
+        const q = screenQuad(w.H, w.dist || null);
+        app.quad = q ? q.map((p) => [p[0] / s, p[1] / s]) : null;
         tracker.setRegion(app.quad ? quadRegion(app.quad, fw, fh) : null);
       } else tracker.setRegion(null);
     } else {
@@ -186,6 +191,7 @@ function setPress(el) {
 function processHands(t, hands) {
   const out = engine.update(t, hands);
   app.lastOut = out;
+  if (app.fingerTune) fingerTuneFrame(out, t);
   app.cursor = out.cursor;
   for (const ev of out.events) handleEvent(ev);
   board.setTip(out.cursor && out.cursor.state === 'draw' && out.cursor.tip ? out.cursor.tip : null);
@@ -801,16 +807,17 @@ async function calibrateWall() {
   }
   app.calibrating = false;
   if (res.ok) {
-    S.wall = { H: res.H, quad: res.quad, frame: res.frame, rms: res.rms, used: res.used, date: Date.now() };
+    S.wall = { H: res.H, dist: res.dist || null, quad: res.quad, frame: res.frame, rms: res.rms, used: res.used, date: Date.now() };
     saveSettings(S);
     setMapping();
     el.classList.add('hidden');
     play('equals');
-    ui.toast(`Calibration réussie — précision ≈ ${Math.max(1, Math.round(res.rms * innerWidth))} px`, { emo: '🎯', kind: 'good', ms: 4500 });
+    ui.toast(`Calibration réussie — précision ≈ ${Math.max(1, Math.round(res.rms * innerWidth))} px${res.dist ? ' (objectif de la webcam corrigé)' : ''}. Dernière étape : affiner au doigt.`, { emo: '🎯', kind: 'good', ms: 5000 });
+    fingerTune();
   } else {
     play('error');
     wallBanner();
-    const seen = res.pairs ? ` (${res.pairs.length} points vus sur 9)` : '';
+    const seen = res.pairs ? ` (${res.pairs.length} points vus sur ${DOT_COUNT})` : '';
     calibFailure(`La calibration n’a pas réussi : ${CALIB_REASONS[res.reason] || res.reason}${seen}.`);
   }
 }
@@ -827,6 +834,8 @@ $('#calibButtons').addEventListener('click', (e) => {
   const c = b.dataset.c;
   if (c === 'retry') calibrateWall();
   else if (c === 'corners') manualCorners();
+  else if (c === 'skipTune') fingerTuneEnd(false);
+  else if (c === 'restartTune') fingerTune();
   else if (c === 'cancel') {
     if (app.cornersStop) app.cornersStop();
     $('#calib').classList.add('hidden');
@@ -834,6 +843,149 @@ $('#calibButtons').addEventListener('click', (e) => {
     wallBanner();
   }
 });
+
+// ------------------------------------------------------------------ affiner au doigt (Mode Mur)
+// The dots tell where the projected image is in the camera picture; what is left is the finger
+// itself: the hand model's finger tip is not exactly where the finger touches the wall, and a
+// webcam beside the projector sees the finger a little off. The teacher points the index at 5
+// targets and holds still; an affine correction is fitted (calibration.js solveFingerFix).
+const TUNE_TARGETS = [[0.12, 0.15], [0.88, 0.15], [0.5, 0.5], [0.12, 0.85], [0.88, 0.85]];
+const TUNE_HOLD_MS = 650;
+const TUNE_STILL = 0.006; // spread of the finger (fraction of the screen) that counts as still
+
+function fingerTune() {
+  if (S.mode !== 'wall' || !S.wall || !app.camOn) return;
+  if (app.fingerTune) fingerTuneEnd(false, true);
+  app.fingerTune = { i: 0, measured: [], samples: [], nextAt: 0, startedAt: performance.now(), raf: 0, finger: null };
+  setMapping(); // measure without the old correction
+  engine.reset();
+  engine.setMode('zone'); // the hand is followed, nothing is written
+  const el = $('#calib');
+  el.classList.remove('hidden');
+  el.classList.add('light');
+  $('#calibButtons').innerHTML = '<button data-c="restartTune">Recommencer</button><button data-c="skipTune">Passer</button>';
+  fingerTuneSay();
+  const draw = () => {
+    const ft = app.fingerTune;
+    if (!ft) return;
+    const cv = $('#calibCanvas');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = innerWidth;
+    const Hh = innerHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) {
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(Hh * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#e5e7eb'; // a light picture: the projector lights the hand
+    ctx.fillRect(0, 0, W, Hh);
+    TUNE_TARGETS.forEach(([u, v], i) => {
+      const x = u * W;
+      const y = v * Hh;
+      const done = i < ft.measured.length;
+      const cur = i === ft.measured.length;
+      const R = Math.max(26, 0.035 * Math.min(W, Hh));
+      ctx.globalAlpha = cur ? 1 : 0.35;
+      ctx.strokeStyle = done ? '#16a34a' : '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, y, R, 0, Math.PI * 2);
+      ctx.moveTo(x - R * 1.5, y);
+      ctx.lineTo(x + R * 1.5, y);
+      ctx.moveTo(x, y - R * 1.5);
+      ctx.lineTo(x, y + R * 1.5);
+      ctx.stroke();
+      ctx.fillStyle = done ? '#16a34a' : '#dc2626';
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (cur && ft.progress > 0) {
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(x, y, R + 9, -Math.PI / 2, -Math.PI / 2 + ft.progress * Math.PI * 2);
+        ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+    if (ft.finger) {
+      // where the webcam sees the finger, before the correction
+      ctx.fillStyle = 'rgba(124, 58, 237, 0.75)';
+      ctx.beginPath();
+      ctx.arc(ft.finger[0] * W, ft.finger[1] * Hh, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ft.raf = requestAnimationFrame(draw);
+  };
+  draw();
+}
+
+function fingerTuneSay() {
+  const ft = app.fingerTune;
+  $('#calibMsg').innerHTML = `Affiner au doigt — cible <b>${ft.measured.length + 1} / ${TUNE_TARGETS.length}</b> : posez le <b>bout de l’index</b> au centre de la cible, sur le mur, et ne bougez plus (le cercle violet se remplit).<br><small>Tenez-vous sur le côté, comme pour écrire.</small>`;
+}
+
+// One camera frame during the fine-tuning (from processHands).
+function fingerTuneFrame(out, t) {
+  const ft = app.fingerTune;
+  const a = out.active;
+  ft.progress = 0;
+  if (!a || a.m.pose !== 'POINT' || !app.baseMapper) {
+    ft.samples = [];
+    ft.finger = a && app.baseMapper ? app.baseMapper(a.m.indexTip) : null;
+    return;
+  }
+  const p = app.baseMapper(a.m.indexTip);
+  ft.finger = p;
+  if (t < ft.nextAt) return;
+  ft.samples.push({ t, p });
+  // keep the still part: drop older samples far from the newest
+  while (ft.samples.length > 1 && Math.hypot(ft.samples[0].p[0] - p[0], ft.samples[0].p[1] - p[1]) > TUNE_STILL * 3) ft.samples.shift();
+  const span = t - ft.samples[0].t;
+  ft.progress = Math.min(1, span / TUNE_HOLD_MS);
+  if (span < TUNE_HOLD_MS) return;
+  const xs = ft.samples.map((s) => s.p[0]).sort((x, y) => x - y);
+  const ys = ft.samples.map((s) => s.p[1]).sort((x, y) => x - y);
+  const med = [xs[xs.length >> 1], ys[ys.length >> 1]];
+  const spread = Math.sqrt(ft.samples.reduce((acc, s) => acc + (s.p[0] - med[0]) ** 2 + (s.p[1] - med[1]) ** 2, 0) / ft.samples.length);
+  if (spread > TUNE_STILL) {
+    ft.samples = ft.samples.slice(-3);
+    return;
+  }
+  ft.measured.push(med);
+  ft.samples = [];
+  ft.nextAt = t + 700; // time to move to the next target
+  play('tick');
+  if (ft.measured.length === TUNE_TARGETS.length) fingerTuneEnd(true);
+  else fingerTuneSay();
+}
+
+function fingerTuneEnd(finished, quiet = false) {
+  const ft = app.fingerTune;
+  if (!ft) return;
+  cancelAnimationFrame(ft.raf);
+  app.fingerTune = null;
+  const el = $('#calib');
+  el.classList.add('hidden');
+  el.classList.remove('light');
+  engine.reset();
+  engine.setMode(app.calcOpen ? 'calc' : 'board');
+  engine.holdPenUntilOpen(); // the finger is still on the last target
+  if (finished && S.wall) {
+    const r = solveFingerFix(ft.measured, TUNE_TARGETS);
+    if (r.ok) {
+      S.wall = { ...S.wall, fix: r.fix, fingerRms: r.rms, fingerBefore: r.rmsBefore };
+      saveSettings(S);
+      play('equals');
+      ui.toast(`Affiné au doigt — écart ≈ ${Math.max(1, Math.round(r.rms * innerWidth))} px (avant : ${Math.round(r.rmsBefore * innerWidth)} px)`, { emo: '☝️', kind: 'good', ms: 5000 });
+    } else {
+      play('error');
+      ui.toast(`Affinage non retenu : ${r.reason}. Réglages → Mode Mur → ✨ Affiner pour recommencer.`, { emo: '☝️', ms: 7000 });
+    }
+  } else if (!quiet) ui.toast('Affinage passé. Réglages → Mode Mur → ✨ Affiner, quand vous voulez.', { emo: '☝️', ms: 4500 });
+  setMapping();
+}
 
 // Manual calibration: the 4 corners of the screen get coloured marks; click them in the camera picture.
 async function manualCorners() {
@@ -937,7 +1089,8 @@ async function manualCorners() {
       setMapping();
       $('#calib').classList.add('hidden');
       play('equals');
-      ui.toast('Calibration enregistrée', { emo: '🎯', kind: 'good', ms: 3500 });
+      ui.toast('Calibration enregistrée. Dernière étape : affiner au doigt.', { emo: '🎯', kind: 'good', ms: 3500 });
+      fingerTune();
     }
   };
   $('#calibButtons').onclick = (e) => {
@@ -1041,6 +1194,15 @@ $('#settingsBody').addEventListener('click', async (e) => {
   } else if (d === 'corners') {
     ui.closeModal('settings');
     manualCorners();
+    return;
+  } else if (d === 'tune') {
+    ui.closeModal('settings');
+    if (S.mode !== 'wall' || !S.wall) {
+      ui.toast('Mode Mur : calibrez d’abord (🎯 Calibrer)', { emo: '🎯' });
+      return;
+    }
+    if (!app.camOn && !(await startCam())) return;
+    fingerTune();
     return;
   } else if (d === 'resetSettings') {
     const keep = { mode: S.mode, wall: S.wall };

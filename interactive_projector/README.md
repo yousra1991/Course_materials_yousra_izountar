@@ -21,8 +21,8 @@ Project rules, architecture and roadmap: [`.claude/skills/hand-board/SKILL.md`](
    (same thing with PowerShell). On macOS or Linux, run `./handboard.sh` (Python 3).
 3. Allow the camera, choose **Mode Air** (the webcam faces you) or **Mode Mur** (the webcam faces
    the projected image), and pinch thumb and index to write. In Mode Mur, calibrate first (a yellow
-   banner offers **Calibrer maintenant**; without calibration the hand is ignored), then write with the
-   index alone and open the hand to lift the pen.
+   banner offers **Calibrer maintenant**; without calibration the hand is ignored), then point the index
+   at 5 targets (*affiner au doigt*), then write with the index alone and open the hand to lift the pen.
 
 The launcher serves `app/` on `http://localhost:8765`, on 127.0.0.1 only, and opens Edge or Chrome
 as an app window. Browsers give the webcam only to secure pages, and localhost is one. Keep the same
@@ -66,8 +66,8 @@ on the page in the same colours. The keys can also be pinched, clicked or typed 
 
 ## Board features
 - **Modes:** Mode Air (a zone of the camera picture is stretched over the screen, mirrored; three
-  sizes or set with two pinches), Mode Mur (homography from the camera to the projected screen:
-  automatic calibration with 9 projected dots in about 15 s, or the 4 corners clicked with the
+  sizes or set with two pinches), Mode Mur (20 dots: homography plus the webcam lens distortion, then a finger fine-tuning on 5 targets;
+  automatic calibration with 20 projected dots in about 15 s, or the 4 corners clicked with the
   mouse), and a no-camera mode for mouse, pen and touch.
 - **Tools:** pen, highlighter, eraser (partial erasing), shapes (line, arrow, rectangle, ellipse),
   text, laser pointer; 8 colours and 3 widths; backgrounds white, grid, Seyès, dots, black, chalk green.
