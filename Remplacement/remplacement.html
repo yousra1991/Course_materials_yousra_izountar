@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription à l'examen de remplacement</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5d6877; --line: #d9dee5; --bg: #f4f2ee;
+    --card: #ffffff; --accent: #1f4e79; --accent-soft: #e8eff6;
+    --warn: #8a5a00; --warn-bg: #fff4dc; --err: #a1262c; --err-bg: #fdecec;
+    --ok: #1d6b45; --ok-bg: #e6f4ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    display: flex; justify-content: center; padding: 32px 16px;
+  }
+  .wrap { width: 100%; max-width: 560px; }
+  .univ { text-align: center; color: var(--muted); font-size: 13.5px; letter-spacing: .02em; margin-bottom: 14px; }
+  .univ b { color: var(--ink); font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .head { border-top: 6px solid var(--accent); padding: 26px 28px 18px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
+  .lead { margin: 0; color: var(--muted); }
+  .deadline { margin: 10px 0 0; font-size: 14px; color: var(--accent); font-weight: 600; }
+  form, .result, .closed { padding: 22px 28px 26px; }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  label .req { color: var(--err); margin-left: 2px; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  input {
+    width: 100%; padding: 11px 12px; font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: 8px; background: #fbfbfa;
+  }
+  input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
+  input.bad { border-color: var(--err); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .notice {
+    background: var(--warn-bg); color: var(--warn); border-left: 4px solid #d99a1e;
+    padding: 12px 14px; border-radius: 6px; font-size: 14.5px; margin: 4px 0 20px;
+  }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin-bottom: 20px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: var(--accent); }
+  button {
+    width: 100%; padding: 13px; font: inherit; font-weight: 600; border: 0; border-radius: 8px;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); margin-top: 10px; }
+  .msg { display: none; margin-top: 14px; padding: 11px 14px; border-radius: 8px; font-size: 14.5px; }
+  .msg.err { display: block; background: var(--err-bg); color: var(--err); }
+  .result { display: none; }
+  .result .tick { width: 46px; height: 46px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; font-size: 24px; margin-bottom: 10px; }
+  .result h2 { margin: 0 0 6px; font-size: 19px; color: var(--ok); }
+  .result p { margin: 0 0 14px; color: var(--muted); }
+  dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; margin: 0 0 18px; padding: 14px 16px; background: #f8f9fa; border-radius: 8px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; }
+  .closed { display: none; text-align: center; color: var(--muted); }
+  .closed b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+  footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 16px; }
+  @media (max-width: 480px) {
+    .head, form, .result, .closed { padding-left: 18px; padding-right: 18px; }
+    .row { grid-template-columns: 1fr; gap: 0; }
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="univ"><b>Université Alger 1</b> · Faculté des Sciences · Département d'Informatique</div>
+
+  <div class="card">
+    <div class="head">
+      <h1 id="title">Formulaire d'inscription à l'examen de remplacement</h1>
+      <p class="lead">Veuillez remplir ce formulaire si vous souhaitez passer l'examen de remplacement.</p>
+      <p class="deadline" id="deadline" hidden></p>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="nom">Nom et prénom<span class="req">*</span></label>
+        <input id="nom" name="nom" autocomplete="name" maxlength="120" placeholder="Ex. : BENALI Amina" required>
+      </div>
+
+      <div class="field">
+        <label for="matricule">Matricule<span class="req">*</span></label>
+        <input id="matricule" name="matricule" inputmode="numeric" maxlength="16" placeholder="Ex. : 212131012345" required>
+        <div class="hint">Chiffres uniquement, tel qu'il figure sur votre carte d'étudiant.</div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="section">Section<span class="req">*</span></label>
+          <input id="section" name="section" maxlength="20" placeholder="Ex. : A" required>
+        </div>
+        <div class="field">
+          <label for="groupe">Groupe<span class="req">*</span></label>
+          <input id="groupe" name="groupe" maxlength="20" placeholder="Ex. : G2" required>
+        </div>
+      </div>
+
+      <div class="notice"><b>Important :</b> seuls les étudiants concernés par l'examen de remplacement doivent remplir ce formulaire.</div>
+
+      <label class="check">
+        <input type="checkbox" id="confirm">
+        <span>Je confirme que les informations saisies sont exactes.</span>
+      </label>
+
+      <button type="submit" id="send">Envoyer mon inscription</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <div class="result" id="result">
+      <div class="tick">✓</div>
+      <h2 id="resTitle">Inscription enregistrée</h2>
+      <p id="resText">Votre demande a bien été reçue.</p>
+      <dl>
+        <dt>Nom et prénom</dt><dd id="rNom"></dd>
+        <dt>Matricule</dt><dd id="rMat"></dd>
+        <dt>Section</dt><dd id="rSec"></dd>
+        <dt>Groupe</dt><dd id="rGrp"></dd>
+      </dl>
+      <button type="button" class="ghost" id="edit">Corriger mes informations</button>
+    </div>
+
+    <div class="closed" id="closed">
+      <b>Les inscriptions sont fermées.</b>
+      Pour toute question, adressez-vous à votre enseignante.
+    </div>
+  </div>
+
+  <footer>Prof. Izountar Yousra</footer>
+</div>
+
+<script src="remplacement-config.js?v=1"></script>
+<script>
+(function () {
+  const API = window.REMPLACEMENT_API || '';
+  const STORE = 'remplacement-inscription';
+  const $ = id => document.getElementById(id);
+  const form = $('form'), msg = $('msg'), send = $('send');
+
+  function call(payload) {
+    if (!API) return Promise.reject(new Error("Le formulaire n'est pas encore relié au serveur (lien /exec manquant)."));
+    // text/plain évite la requête préalable CORS refusée par Apps Script
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    }).then(r => r.json());
+  }
+
+  function showError(text) { msg.textContent = text; msg.className = 'msg err'; }
+  function clearError() { msg.textContent = ''; msg.className = 'msg'; }
+
+  function showResult(d, updated, when) {
+    $('rNom').textContent = d.nom;
+    $('rMat').textContent = d.matricule;
+    $('rSec').textContent = d.section;
+    $('rGrp').textContent = d.groupe;
+    $('resTitle').textContent = updated ? 'Informations mises à jour' : 'Inscription enregistrée';
+    $('resText').textContent = (updated ? 'Vos informations ont été corrigées' : 'Votre demande a bien été reçue') +
+      (when ? ' le ' + when + '.' : '.');
+    form.style.display = 'none';
+    $('result').style.display = 'block';
+  }
+
+  function showForm(prefill) {
+    if (prefill) {
+      $('nom').value = prefill.nom || '';
+      $('matricule').value = prefill.matricule || '';
+      $('section').value = prefill.section || '';
+      $('groupe').value = prefill.groupe || '';
+    }
+    $('result').style.display = 'none';
+    form.style.display = 'block';
+  }
+
+  // Statut (ouvert / fermé, date limite)
+  if (API) {
+    fetch(API + (API.includes('?') ? '&' : '?') + 'action=status')
+      .then(r => r.json())
+      .then(s => {
+        if (!s || !s.ok) return;
+        if (s.title) $('title').textContent = s.title;
+        if (s.deadline) { $('deadline').textContent = 'Date limite : ' + s.deadline; $('deadline').hidden = false; }
+        if (!s.open) { form.style.display = 'none'; $('result').style.display = 'none'; $('closed').style.display = 'block'; }
+      })
+      .catch(() => {});
+  }
+
+  // Inscription déjà faite sur cet appareil
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+  if (saved && saved.data) showResult(saved.data, false, saved.when);
+
+  $('edit').addEventListener('click', () => showForm(saved && saved.data));
+
+  $('matricule').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  ['section', 'groupe'].forEach(id => $(id).addEventListener('input', e => {
+    const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p);
+  }));
+  form.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { i.classList.remove('bad'); clearError(); }));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    clearError();
+    const data = {
+      nom: $('nom').value.trim().replace(/\s+/g, ' '),
+      matricule: $('matricule').value.trim(),
+      section: $('section').value.trim().toUpperCase(),
+      groupe: $('groupe').value.trim().toUpperCase(),
+    };
+    const bad = [];
+    if (data.nom.length < 3) bad.push(['nom', 'Indiquez votre nom et prénom.']);
+    if (!/^\d{6,16}$/.test(data.matricule)) bad.push(['matricule', 'Le matricule doit contenir uniquement des chiffres (6 au minimum).']);
+    if (!data.section) bad.push(['section', 'Indiquez votre section.']);
+    if (!data.groupe) bad.push(['groupe', 'Indiquez votre groupe.']);
+    bad.forEach(b => $(b[0]).classList.add('bad'));
+    if (bad.length) { showError(bad[0][1]); $(bad[0][0]).focus(); return; }
+    if (!$('confirm').checked) { showError('Cochez la case de confirmation avant d\'envoyer.'); return; }
+
+    send.disabled = true; send.textContent = 'Envoi en cours…';
+    call(Object.assign({ action: 'register' }, data))
+      .then(res => {
+        if (res && res.ok) {
+          saved = { data: res.data || data, when: res.when };
+          try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {}
+          showResult(saved.data, res.updated, res.when);
+        } else if (res && res.closed) {
+          form.style.display = 'none'; $('closed').style.display = 'block';
+        } else {
+          showError((res && res.error) || 'Envoi impossible. Réessayez.');
+        }
+      })
+      .catch(err => showError(err.message && err.message.includes('/exec') ? err.message : 'Connexion impossible. Vérifiez votre connexion internet et réessayez.'))
+      .finally(() => { send.disabled = false; send.textContent = 'Envoyer mon inscription'; });
+  });
+})();
+</script>
+</body>
+</html>
