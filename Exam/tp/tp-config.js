@@ -7,7 +7,7 @@ window.TP_API = 'https://script.google.com/macros/s/AKfycbwNDT2NlDnclBLORGVwxhq8
    Students open tp.html?s=G1 … tp.html?s=G7; the teacher chooses the group at the top.
    While only one link is filled in, the pages work as before with that single server. */
 window.TP_SERVERS = {
-  G1: window.TP_API,
+  G1: 'https://script.google.com/macros/s/AKfycbzf54tswoSVRFMzRhDNjCMDod1nWOsByfW84NnrnBb1k21NGIZQVOCVBpGC9XM6ejlX/exec',
   G2: 'https://script.google.com/macros/s/AKfycbyHdm5ccxPN9NBtpUsyErCQ1O5aZ37ia1IGKEkUqLOGgG-Yu7yN0ukcHq1DW0ZmxntuSg/exec',
   G3: '',
   G4: '',
