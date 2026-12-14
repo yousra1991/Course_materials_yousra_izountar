@@ -8,46 +8,77 @@
 
 The server code (`Code.gs`) and the teacher key stay in Google Apps Script. They are never in this repository.
 
-## TP exam with many students: one server per session
+## TP exam with many students: one server per group
 
 One Apps Script server is comfortable for about **30 students at the same time**. With more,
 the server is too slow and the students see "The exam server does not answer".
-For 90 students, use **3 sessions of 30**, each with its own server.
+For 5 groups at the same time, use **one copy of the Sheet per group** (G1 … G5), each with its own server.
 
-### Set up the 3 servers (once, about 10 minutes)
+### Set up the 5 servers (once, about 15 minutes)
 
-1. Open the Google Sheet of the TP exam. **File → Make a copy**, two times. The Apps Script is copied with the Sheet.
-   Name them "TP – Session 1", "TP – Session 2", "TP – Session 3".
-2. In each copy: **Extensions → Apps Script**. Run `setupSheets` if the tabs are missing.
+1. The Google Sheet of the TP exam is **G1**. Open it, **File → Make a copy**, four times.
+   The Apps Script (`Code.gs`) is copied with the Sheet. Name the copies "TP – G2" … "TP – G5".
+2. In each copy: **Extensions → Apps Script**, check that `Code.gs` is there. Run `setupSheets` if the tabs are missing.
    Then **Deploy → New deployment → Web app**, Execute as **Me**, Who has access **Anyone**. Copy the `/exec` link.
-3. Better: make at least one copy from **another Google account** (a second Gmail, a colleague).
-   Google allows about 30 scripts running at the same time **per account**, for all its scripts together.
-4. Paste the 3 links in `tp/tp-config.js`:
+3. Paste the links in `tp/tp-config.js`:
 
    ```js
    window.TP_SERVERS = {
-     '1': 'https://script.google.com/macros/s/…/exec',
-     '2': 'https://script.google.com/macros/s/…/exec',
-     '3': 'https://script.google.com/macros/s/…/exec'
+     G1: 'https://script.google.com/macros/s/…/exec',
+     G2: 'https://script.google.com/macros/s/…/exec',
+     …
+     G5: 'https://script.google.com/macros/s/…/exec'
    };
+   window.TP_SERVER_WORD = 'Group';
    ```
 
-   Change `?v=2` to `?v=3` in the two pages if the browsers keep the old file.
+   Change `?v=3` to `?v=4` in the two pages if the browsers keep the old file.
+4. Google allows about **30 scripts running at the same time per Google account**, for all its scripts together.
+   With the 5 copies on one account, the 5 groups share this limit. Three things keep the load low (see the table below):
+   - in each group's dashboard, **Settings → Heartbeat = 45** ;
+   - **start the groups 1 to 2 minutes apart** (G1, then G2…): the "Start" of 30 students together is the peak;
+   - if possible, make one or two copies from **another Google account** (a second Gmail, a colleague).
+
+### Load with 5 groups on one Google account (simulation)
+
+Scripts running at the same time on the account (5 × 30 students, one Sheet per group; Google limit ≈ 30).
+The durations of Apps Script are estimated, so read these numbers as orders of magnitude:
+
+| How the groups start | Peak | Seconds above 25 |
+| --- | --- | --- |
+| 1 group alone (today) | 27 | 0 |
+| 5 groups together, heartbeat 30 s | about 110 | about 40 |
+| 5 groups together, heartbeat 45 s | about 90 | about 35 |
+| **5 groups, 90 s to 2 min apart, heartbeat 45 s** | **28** | **0** |
+
+The peaks are the "Start" of a group and the automatic hand-in at the end. **Start the groups 1 to 2 minutes
+apart** (G1, then G2…): their ends are then apart too. A student whose call is refused tries again by itself.
+
+### Student list: automatic acceptance
+
+In the dashboard, **Student list** loads the list of the students (CSV: Matricule, Nom, Prénom, Filière, Groupe,
+or columns pasted from Excel). Choose the filière (for example L3 ISIL) and tick **Accept automatically**.
+A waiting student is then accepted by itself when: the student ID is in the list, the group chosen by the
+student is the group of the list and of the link (G3 link → group 3), and the last name matches.
+The other students stay waiting, with the reason (✘ not in the list, ✘ list: G2, ✘ name in the list: …).
+The list stays **only in the teacher's browser** (localStorage): it is never on GitHub and never sent to the server.
+Load it once on the computer used for the dashboard; it is the same list for the 5 groups.
 
 ### On the day
 
-- Give each group its own link (or QR code):
-  - Session 1: `https://yousra1991.github.io/Course_materials_yousra_izountar/Exam/tp/tp.html?s=1`
-  - Session 2: `…/Exam/tp/tp.html?s=2`
-  - Session 3: `…/Exam/tp/tp.html?s=3`
-- A student who opens `tp.html` without `?s=` chooses the session on the first screen.
-  After a reload, the student stays on the same session.
-- Teacher: open `tp-prof.html`, choose **Session 1 / 2 / 3** at the top. The same teacher key works
-  for the 3 servers (the key is the same in each copy of `Code.gs`).
-- Each session has its own access code, its own students and its own results (in its own Sheet).
+- Before the exam, open each group in the dashboard and press **New session…** to start from zero.
+  Each group has its own access code, its own students and its own results (in its own Sheet).
+- Give each group its own link (or QR code). **Copy the 5 links** in the dashboard copies them all:
+  - G1: `https://yousra1991.github.io/Course_materials_yousra_izountar/Exam/tp/tp.html?s=G1`
+  - G2 … G5: `…/Exam/tp/tp.html?s=G2` … `?s=G5`
+- `?s=g3` and `?s=3` also open group G3. A student who opens `tp.html` without `?s=` chooses the group
+  on the first screen. After a reload, the student stays in the same group.
+- Teacher: open `tp-prof.html`, choose **Group G1 … G5** at the top. The same teacher key works
+  for all the servers (the key is the same in each copy of `Code.gs`).
 
 ### Less traffic
 
 The waiting room asks the server every 15 to 25 seconds (a random part, so that 30 phones do not call
-at the same second), and every 30 seconds during the exam. The teacher page refreshes every 10 seconds.
-A student is shown "offline" after 45 seconds without a signal.
+at the same second), and every "Heartbeat" seconds during the exam (30 by default, 45 advised with 5 groups),
+plus 0 to 5 seconds at random. The teacher page refreshes every 10 seconds, only for the group shown.
+A student is shown "offline" after one heartbeat + 20 seconds without a signal (at least 45 seconds).
