@@ -35,6 +35,24 @@ Lien étudiants : `https://yousra1991.github.io/Course_materials_yousra_izountar
   Si l'étudiant tape un matricule long (plus de 8 chiffres), on cherche aussi ses 8 derniers chiffres.
   Si le fichier porte un matricule long et que l'étudiant tape seulement les 8 derniers chiffres, ça marche aussi.
 
+## Résultats du TP Java Swing (examen du 14/12)
+
+La même page montre aussi à l'étudiant sa **note du TP sur 10** et sa correction.
+
+- Pour chaque partie (P1 à P5), il voit les éléments du barème trouvés ✔ ou manquants ✘, puis son propre code.
+- Le code des 5 parties est réuni : ce qui est écrit dans n'importe quelle partie compte pour toutes les parties.
+- Il ne voit ni le programme modèle, ni les remarques de l'enseignante.
+
+| Fichier dans le dossier privé | Rôle |
+| --- | --- |
+| `tp-swing_corriges.json` | une page corrigée par étudiant, trouvée par le matricule de la liste ou le matricule tapé à l'examen |
+
+- Le fichier `.json` n'est **jamais** renvoyé en entier : le script n'en extrait que la page de l'étudiant.
+- La page s'affiche sous le titre « TP Swing exam of 14/12 ». L'étudiant peut faire une réclamation sur cette copie
+  comme sur les autres.
+- **Cacher seulement le TP** : `const TP_OPEN = false;` dans `Code.gs`, puis nouvelle version du déploiement.
+- **Corriger une note** : remplacez le fichier `tp-swing_corriges.json` par la nouvelle version (même nom). Rien à redéployer.
+
 ## Mise en place (une seule fois)
 
 1. Ouvrez <https://script.google.com> → **Nouveau projet**. Nommez-le « Consultation CC IHM ».
