@@ -181,7 +181,20 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function call(action, data){
   return fetch(API, {method:'POST', body: JSON.stringify(Object.assign({action: action, key: KEY}, data || {}))})
-    .then(function(r){ return r.json(); }).then(function(r){ if (r.now) OFF = r.now - Date.now(); return r; });
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var r; try { r = JSON.parse(t); } catch(e) { var x = new Error('not json'); x.notJson = true; throw x; }
+      if (r.now) OFF = r.now - Date.now(); return r;
+    });
+}
+/* say why the server could not be used, with a link to open it and see Google's own message */
+function fail(id, e){
+  var t = navigator.onLine === false ? 'No internet connection. Check the Wi-Fi or the mobile data, then try again.'
+    : e && e.notJson ? 'The server answered with an error page instead of data. Check the Apps Script deployment: access "Anyone", then Deploy a New version.'
+    : 'The server did not answer. Usually the Apps Script deployment must allow "Anyone" or be deployed again as a New version.';
+  msg(id, t);
+  var a = document.createElement('a'); a.href = API; a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = ' Open the server link to see why.'; $(id).appendChild(a);
 }
 function now(){ return Date.now() + OFF; }
 function hhmm(t){ var d = new Date(t); return ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2); }
@@ -193,7 +206,14 @@ var STUDENT_URL = location.href.split('#')[0].split('?')[0].replace(/attendance-
 if (!API) $('noApi').hidden = false;
 else {
   try { KEY = sessionStorage.getItem(SKEY) || ''; } catch(e){}
-  if (KEY) start(); else $('loginF').hidden = false;
+  if (!KEY) $('loginF').hidden = false;
+  else {
+    /* check the server and the saved key before showing the dashboard */
+    call('tstate').then(function(r){
+      if (!r.ok) { try { sessionStorage.removeItem(SKEY); } catch(e){} KEY = ''; $('loginF').hidden = false; msg('lmsg', r.error); return; }
+      start(r);
+    }).catch(function(e){ $('loginF').hidden = false; fail('lmsg', e); });
+  }
 }
 
 $('loginF').addEventListener('submit', function(e){
@@ -203,7 +223,7 @@ $('loginF').addEventListener('submit', function(e){
     if (!r.ok) { msg('lmsg', r.error); return; }
     try { sessionStorage.setItem(SKEY, KEY); } catch(e){}
     start(r);
-  }).catch(function(){ msg('lmsg', 'No connection to the server.'); });
+  }).catch(function(e){ fail('lmsg', e); });
 });
 $('out').onclick = function(){ try { sessionStorage.removeItem(SKEY); } catch(e){} location.reload(); };
 
@@ -288,14 +308,14 @@ $('openF').addEventListener('submit', function(e){
     if (!r.ok) { msg('omsg', r.error); return; }
     msg('omsg', ''); $('mycode').value = ''; SEL = r.id; GF = '';
     load().then(function(){ proj(true); });
-  }).catch(function(){ msg('omsg', 'No connection to the server.'); });
+  }).catch(function(e){ fail('omsg', e); });
 });
 
 function act(a, extra, okText){
   var s = cur(); if (!s) return;
   msg('cmsg', '…', true);
   call(a, Object.assign({id: s.id}, extra || {})).then(function(r){ msg('cmsg', r.ok ? okText : r.error, r.ok); load(); })
-    .catch(function(){ msg('cmsg', 'No connection to the server.'); });
+    .catch(function(e){ fail('cmsg', e); });
 }
 $('bNew').onclick = function(){ if (confirm('Make a new code? The old one stops working. Students already marked stay marked.')) act('tnewcode', null, 'New code ready.'); };
 $('bPlus').onclick = function(){ act('textend', {minutes: 5}, '5 minutes added.'); };

@@ -37,6 +37,10 @@ body.offline .top{background:var(--bad)}
 .qtabs i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:#c9d0cc;vertical-align:middle}
 .qtabs i.d{background:var(--am)}.qtabs i.s{background:var(--g)}.qtabs i.x{background:var(--bad)}
 .stmt{flex:1;overflow:auto;padding:14px 18px;font-size:15px}.stmt h3{font-size:17px}.stmt li{margin:4px 0}
+.hlp input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14.5px;margin:2px 0 10px}
+.hlp details{border:1px solid var(--line);border-radius:10px;margin:0 0 7px;background:#fff}.hlp summary{cursor:pointer;padding:7px 11px;font-weight:700;color:var(--g)}
+.hlp details>div{padding:0 12px 10px}.hlp pre{background:#f4f7f5;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.45 Consolas,"Courier New",monospace;margin:6px 0 0}
+.hlp code{background:#eef3f0;border-radius:4px;padding:0 3px;font:13px Consolas,monospace}.hlp .none{color:var(--mut)}
 .stmt .pts{display:inline-block;background:var(--g2);color:var(--g);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;margin-left:6px}
 .legend{padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px}
@@ -64,10 +68,18 @@ body.offline .top{background:var(--bad)}
 .opt:hover{border-color:var(--g)}.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--mut)}
 .opt.m .l{border-radius:7px}.opt.sel{border-color:var(--g);background:var(--g2)}.opt.sel .l{background:var(--g);border-color:var(--g);color:#fff}
 @media(max-width:1000px){.main{grid-template-columns:1fr}.left{max-height:42vh}}
+.pickb{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}.pickb .btn{font-size:18px;padding:14px 10px}
 </style>
-<script src="tp-config.js?v=1"></script>
+<script src="tp-config.js?v=3"></script>
+<script src="swing-help.js?v=1"></script>
 <script src="../swing/swing-ide.js"></script>
 </head><body>
+
+<!-- 0. choose the session (only when several servers are set and the link has no ?s=) -->
+<div class="screen" id="s-pick"><div class="box">
+  <h2 id="pickt">Choose your session</h2><p class="sub" id="picks">The teacher tells you your session number. Press it.</p>
+  <div id="pickb" class="pickb"></div>
+</div></div>
 
 <!-- 1. identity -->
 <div class="screen" id="s-id"><div class="box">
@@ -135,9 +147,20 @@ body.offline .top{background:var(--bad)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const API=window.TP_API||'';
+/* which exam server: tp.html?s=2 → session 2 (one Apps Script per group of about 30 students) */
+const SERVERS=window.TP_SERVERS||{},SKEYS=Object.keys(SERVERS).filter(k=>SERVERS[k]),MULTI=SKEYS.length>1;
+const QS=new URLSearchParams(location.search);
+const WORD=window.TP_SERVER_WORD||'Session',LBL=k=>WORD+' '+k;
+/* tolerant key: ?s=g3, ?s=3 and ?s=G3 all open group G3 (old links ?s=1 keep working) */
+const skey=k=>{k=String(k||'').trim();if(SERVERS[k])return k;const u=k.toUpperCase();return SERVERS[u]?u:SERVERS['G'+u]?'G'+u:k};
+let SRV=MULTI?skey(QS.get('s')):'';
+if(MULTI&&!SERVERS[SRV]&&!QS.has('s')){try{const x=localStorage.getItem('tp.server');if(x&&SERVERS[x])SRV=x}catch(e){}}
+if(!SERVERS[SRV])SRV='';
+const NEED_PICK=MULTI&&!SRV;
+const API=MULTI?(SRV?SERVERS[SRV]:''):(SERVERS[SKEYS[0]]||window.TP_API||'');
+if(SRV){try{localStorage.setItem('tp.server',SRV)}catch(e){}}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LS='tp.';
+const LS=SRV?'tp.s'+SRV+'.':'tp.';   /* each session keeps its own token: a token is never sent to another server */
 const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(LS+k);return x==null?null:JSON.parse(x)}if(v===null)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){return null}};
 
 let INFO=null,TOKEN=ls('token')||'',ME=null,PAPER=null,W={},cur=null,ide=null,EV=[],started=false,ending=false,remain=0,remAt=0,offSince=0,fails=0,lastWarn=0,submitting=false;
@@ -159,8 +182,10 @@ function toast(t,ms,color){const e=$('toast');e.textContent=t;e.style.background
 
 /* ---------- 1. identity ---------- */
 async function boot(){
+  if(NEED_PICK){const w=WORD.toLowerCase();$('pickt').textContent='Choose your '+w;$('picks').textContent='The teacher tells you your '+w+'. Press it.';
+    $('pickb').innerHTML=SKEYS.map(k=>`<button class="btn" data-s="${esc(k)}">${esc(LBL(k))}</button>`).join('');show('s-pick');return}
   try{INFO=await api({action:'info'})}catch(e){$('mid').className='msg bad';$('mid').textContent='The exam server does not answer. Check your connection and reload the page.';show('s-id');return}
-  document.title=INFO.title;$('ttl').textContent=INFO.title;$('xttl').textContent=INFO.title;$('sub').textContent=(INFO.module?INFO.module+' · ':'')+'Write your identity, then wait until the teacher accepts you.';
+  const SN=SRV?' · '+LBL(SRV):'';document.title=INFO.title+SN;$('ttl').textContent=INFO.title+SN;$('xttl').textContent=INFO.title+SN;$('sub').textContent=(INFO.module?INFO.module+' · ':'')+'Write your identity, then wait until the teacher accepts you.';
   $('rq').textContent=INFO.questions+' questions ('+INFO.points+' points)';$('rmin').textContent=INFO.minutes;
   if(INFO.maxWarnings>0)$('rwarn').textContent='After '+INFO.maxWarnings+' warnings, your exam is handed in automatically.';else $('rwarn').textContent='';
   (INFO.groups||[]).forEach(g=>{const o=document.createElement('option');o.textContent=g;$('grp').append(o)});
@@ -227,8 +252,8 @@ function startExam(){
   if(started)return;started=true;show('exam');
   $('xwho').textContent=ME.name+' · '+ME.matricule+' · '+ME.group;
   /* left: the instructions and the interface; under the question: the numbers of all the questions */
-  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+'<button data-q="stmt">Question</button>';
-  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():go(cur));
+  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+'<button data-q="stmt">Question</button>'+(window.SWING_HELP?'<button data-q="help">Swing help</button>':'');
+  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():b.dataset.q==='help'?showHelp():go(cur));
   $('qgrid').innerHTML=PAPER.questions.map((q,i)=>`<button data-q="${q.id}" title="${esc(q.id+' · '+q.title)}">${i+1}</button>`).join('');
   $('qgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.q));
   PAPER.questions.forEach(q=>mark(q.id));
@@ -242,6 +267,15 @@ const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return
 function syncCode(){if(cur&&W[cur]&&!isQ(cur)&&ide)W[cur].code=ide.getCode()}
 const tabOn=k=>$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===k));
 function showCase(){tabOn('case');$('stmt').innerHTML=PAPER.caseHtml;}
+/* Swing help (swing-help.js): a memo of the classes of the labs, never the answer; the code editor stays on the right */
+function showHelp(){tabOn('help');const H=window.SWING_HELP||[];
+  $('stmt').innerHTML='<div class="hlp"><h3>Java Swing help</h3><input id="hq" placeholder="Search: JTable, radio, menu, error…" autocomplete="off">'
+    +H.map((h,i)=>`<details data-i="${i}"><summary>${esc(h.t)}</summary><div>${h.p}${h.c?'<pre>'+esc(h.c)+'</pre>':''}</div></details>`).join('')
+    +'<p class="none" id="hnone" hidden>Nothing found. Try another word.</p></div>';
+  const txt=H.map(h=>(h.t+' '+h.k+' '+h.p.replace(/<[^>]+>/g,' ')+' '+(h.c||'')).toLowerCase());
+  $('hq').oninput=()=>{const q=$('hq').value.trim().toLowerCase();let n=0;
+    $('stmt').querySelectorAll('.hlp details').forEach(d=>{const ok=!q||txt[d.dataset.i].includes(q);d.hidden=!ok;d.open=!!q&&ok;n+=ok});
+    $('hnone').hidden=n>0}}
 function go(qid){
   syncCode();
   cur=qid;const q=Qof(qid),qc=q.type==='qcm',i=PAPER.questions.indexOf(q);
@@ -397,8 +431,11 @@ async function beat(){
   }catch(e){fails++;if(fails>=2&&!offSince){offSince=Date.now();ev('net_lost','');setNet(false)}}
 }
 function setNet(on){$('xnet').classList.toggle('off',!on);$('xnet').querySelector('span').textContent=on?'Connected':'OFFLINE';$('netbar').hidden=on;document.body.classList.toggle('offline',!on)}
-/* heartbeat: every 10 s in the waiting room (to start on time), then every "beatSeconds" (30 s) during the exam */
-(function loopBeat(){beat().finally(()=>setTimeout(loopBeat,(started?Math.max(10,(ME&&ME.beatSeconds)||30):10)*1000))})();
+/* heartbeat: every 15 to 25 s in the waiting room (a random part, so that 30 phones do not call at the same second),
+   then every "beatSeconds" (30 s, 45 s with 5 groups) during the exam, plus 0 to 5 s at random */
+function loopBeat(){beat().finally(()=>setTimeout(loopBeat,(started?Math.max(10,(ME&&ME.beatSeconds)||30)+Math.random()*5:15+Math.random()*10)*1000))}
+if(!NEED_PICK)setTimeout(loopBeat,Math.random()*5000);
+$('pickb').onclick=e=>{const b=e.target.closest('[data-s]');if(b)location.search='?s='+encodeURIComponent(b.dataset.s)};
 window.addEventListener('offline',()=>{if(started&&!offSince){offSince=Date.now();ev('net_lost','network card');setNet(false)}});
 
 /* ---------- anti-cheat ---------- */
