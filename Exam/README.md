@@ -8,6 +8,14 @@
 
 The server code (`Code.gs`) and the teacher key stay in Google Apps Script. They are never in this repository.
 
+## TP exam: "Swing help" tab
+
+During the exam, the students have a **Swing help** tab next to "Question" (left panel; the code editor stays
+on the right, full screen is kept, no warning). It is a memo of the Swing classes of the labs (JFrame, layouts,
+text fields, buttons and events, check boxes and radio buttons, combo boxes, menus, tabs, JList, JTable,
+JOptionPane, checking the input, common errors), with a search box. The examples use other subjects (a library,
+a sports club): **never the answer of a question**. To change it, edit `tp/swing-help.js` (every example compiles with Java 8).
+
 ## TP exam with many students: one server per group
 
 One Apps Script server is comfortable for about **30 students at the same time**. With more,

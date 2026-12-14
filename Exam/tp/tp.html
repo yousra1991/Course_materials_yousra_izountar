@@ -37,6 +37,10 @@ body.offline .top{background:var(--bad)}
 .qtabs i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:#c9d0cc;vertical-align:middle}
 .qtabs i.d{background:var(--am)}.qtabs i.s{background:var(--g)}.qtabs i.x{background:var(--bad)}
 .stmt{flex:1;overflow:auto;padding:14px 18px;font-size:15px}.stmt h3{font-size:17px}.stmt li{margin:4px 0}
+.hlp input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14.5px;margin:2px 0 10px}
+.hlp details{border:1px solid var(--line);border-radius:10px;margin:0 0 7px;background:#fff}.hlp summary{cursor:pointer;padding:7px 11px;font-weight:700;color:var(--g)}
+.hlp details>div{padding:0 12px 10px}.hlp pre{background:#f4f7f5;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.45 Consolas,"Courier New",monospace;margin:6px 0 0}
+.hlp code{background:#eef3f0;border-radius:4px;padding:0 3px;font:13px Consolas,monospace}.hlp .none{color:var(--mut)}
 .stmt .pts{display:inline-block;background:var(--g2);color:var(--g);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;margin-left:6px}
 .legend{padding:8px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px}
@@ -67,6 +71,7 @@ body.offline .top{background:var(--bad)}
 .pickb{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}.pickb .btn{font-size:18px;padding:14px 10px}
 </style>
 <script src="tp-config.js?v=3"></script>
+<script src="swing-help.js?v=1"></script>
 <script src="../swing/swing-ide.js"></script>
 </head><body>
 
@@ -247,8 +252,8 @@ function startExam(){
   if(started)return;started=true;show('exam');
   $('xwho').textContent=ME.name+' · '+ME.matricule+' · '+ME.group;
   /* left: the instructions and the interface; under the question: the numbers of all the questions */
-  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+'<button data-q="stmt">Question</button>';
-  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():go(cur));
+  $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+'<button data-q="stmt">Question</button>'+(window.SWING_HELP?'<button data-q="help">Swing help</button>':'');
+  $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():b.dataset.q==='help'?showHelp():go(cur));
   $('qgrid').innerHTML=PAPER.questions.map((q,i)=>`<button data-q="${q.id}" title="${esc(q.id+' · '+q.title)}">${i+1}</button>`).join('');
   $('qgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.q));
   PAPER.questions.forEach(q=>mark(q.id));
@@ -262,6 +267,15 @@ const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return
 function syncCode(){if(cur&&W[cur]&&!isQ(cur)&&ide)W[cur].code=ide.getCode()}
 const tabOn=k=>$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===k));
 function showCase(){tabOn('case');$('stmt').innerHTML=PAPER.caseHtml;}
+/* Swing help (swing-help.js): a memo of the classes of the labs, never the answer; the code editor stays on the right */
+function showHelp(){tabOn('help');const H=window.SWING_HELP||[];
+  $('stmt').innerHTML='<div class="hlp"><h3>Java Swing help</h3><input id="hq" placeholder="Search: JTable, radio, menu, error…" autocomplete="off">'
+    +H.map((h,i)=>`<details data-i="${i}"><summary>${esc(h.t)}</summary><div>${h.p}${h.c?'<pre>'+esc(h.c)+'</pre>':''}</div></details>`).join('')
+    +'<p class="none" id="hnone" hidden>Nothing found. Try another word.</p></div>';
+  const txt=H.map(h=>(h.t+' '+h.k+' '+h.p.replace(/<[^>]+>/g,' ')+' '+(h.c||'')).toLowerCase());
+  $('hq').oninput=()=>{const q=$('hq').value.trim().toLowerCase();let n=0;
+    $('stmt').querySelectorAll('.hlp details').forEach(d=>{const ok=!q||txt[d.dataset.i].includes(q);d.hidden=!ok;d.open=!!q&&ok;n+=ok});
+    $('hnone').hidden=n>0}}
 function go(qid){
   syncCode();
   cur=qid;const q=Qof(qid),qc=q.type==='qcm',i=PAPER.questions.indexOf(q);
