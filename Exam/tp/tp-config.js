@@ -11,7 +11,7 @@ window.TP_SERVERS = {
   G2: 'https://script.google.com/macros/s/AKfycbyHdm5ccxPN9NBtpUsyErCQ1O5aZ37ia1IGKEkUqLOGgG-Yu7yN0ukcHq1DW0ZmxntuSg/exec',
   G3: 'https://script.google.com/macros/s/AKfycbwnHA0B5Y7kOF_mV0HUe6q_pZMF836DRMyVsG6J5tn-7QEQ7gv1N5-3K-_KRm1UVZCI/exec',
   G4: 'https://script.google.com/macros/s/AKfycbxkIgtMl6dF1SQXx_mSXOQoFnjveibvUI9zQ44uTkBauqYF68IWGBYFepz_4WAjowkrFQ/exec',
-  G5: '',
+  G5: 'https://script.google.com/macros/s/AKfycbyZlk9p6D4ESjRcr3_hKIMQN3NBnAbk6dVAV-iCu8GT6L2qmgRjKCAV8QIyKYLM5KfTjg/exec',
   G6: 'https://script.google.com/macros/s/AKfycbznVBe_LdGHy83CK9UXXmhCPxtBEU7Vne-Qliv29LCg_u5Q2Nw5kHsHPGCMwbZfi5jA/exec',
   G7: 'https://script.google.com/macros/s/AKfycby0C8PZHDTITkuI4Ckn04owqeZa8wY0QLq5aaTkhT-PcAjchghbkmbDWgSzxbz5JH6j/exec'
 };
