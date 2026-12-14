@@ -12,7 +12,7 @@ window.TP_SERVERS = {
   G3: '',
   G4: '',
   G5: '',
-  G6: '',
+  G6: 'https://script.google.com/macros/s/AKfycbznVBe_LdGHy83CK9UXXmhCPxtBEU7Vne-Qliv29LCg_u5Q2Nw5kHsHPGCMwbZfi5jA/exec',
   G7: ''
 };
 /* Word shown before the key: "Group G2" (use 'Session' for keys 1, 2, 3) */
