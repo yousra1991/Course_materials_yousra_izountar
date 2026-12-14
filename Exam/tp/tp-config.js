@@ -8,8 +8,8 @@ window.TP_API = 'https://script.google.com/macros/s/AKfycbwNDT2NlDnclBLORGVwxhq8
    While only one link is filled in, the pages work as before with that single server. */
 window.TP_SERVERS = {
   G1: 'https://script.google.com/macros/s/AKfycbxLO_Y72y6atBANCeYpalMY3i2gC_QKtTE2j6sfWmMd4zakUunFue19mriS0PkMCOGk/exec',
-  G2: 'https://script.google.com/macros/s/AKfycbyHdm5ccxPN9NBtpUsyErCQ1O5aZ37ia1IGKEkUqLOGgG-Yu7yN0ukcHq1DW0ZmxntuSg/exec',
-  G3: 'https://script.google.com/macros/s/AKfycbwnHA0B5Y7kOF_mV0HUe6q_pZMF836DRMyVsG6J5tn-7QEQ7gv1N5-3K-_KRm1UVZCI/exec',
+  G2: 'https://script.google.com/macros/s/AKfycbzDj-PQXDLchRoIhknDmn7eByjHbJOz7DATnhIFMrVQemv4Ky2t_d0eVli-X08uUcTdNQ/exec',
+  G3: 'https://script.google.com/macros/s/AKfycbwSv0n5bqZcAkt5CD9pp0NhVxsB7S-B1qNnOcF_SBw62yztyZX2WHyvuk5WKGPcQCXE/exec',
   G4: 'https://script.google.com/macros/s/AKfycbxkIgtMl6dF1SQXx_mSXOQoFnjveibvUI9zQ44uTkBauqYF68IWGBYFepz_4WAjowkrFQ/exec',
   G5: 'https://script.google.com/macros/s/AKfycbyZlk9p6D4ESjRcr3_hKIMQN3NBnAbk6dVAV-iCu8GT6L2qmgRjKCAV8QIyKYLM5KfTjg/exec',
   G6: 'https://script.google.com/macros/s/AKfycbznVBe_LdGHy83CK9UXXmhCPxtBEU7Vne-Qliv29LCg_u5Q2Nw5kHsHPGCMwbZfi5jA/exec',
