@@ -20,12 +20,12 @@ a sports club): **never the answer of a question**. To change it, edit `tp/swing
 
 One Apps Script server is comfortable for about **30 students at the same time**. With more,
 the server is too slow and the students see "The exam server does not answer".
-For 5 groups at the same time, use **one copy of the Sheet per group** (G1 … G5), each with its own server.
+For up to 7 groups at the same time, use **one copy of the Sheet per group** (G1 … G7), each with its own server.
 
-### Set up the 5 servers (once, about 15 minutes)
+### Set up the servers (once, about 3 minutes per group)
 
-1. The Google Sheet of the TP exam is **G1**. Open it, **File → Make a copy**, four times.
-   The Apps Script (`Code.gs`) is copied with the Sheet. Name the copies "TP – G2" … "TP – G5".
+1. The Google Sheet of the TP exam is **G1**. Open it, **File → Make a copy**, once per other group.
+   The Apps Script (`Code.gs`) is copied with the Sheet. Name the copies "TP – G2" … "TP – G7".
 2. In each copy: **Extensions → Apps Script**, check that `Code.gs` is there. Run `setupSheets` if the tabs are missing.
    Then **Deploy → New deployment → Web app**, Execute as **Me**, Who has access **Anyone**. Copy the `/exec` link.
 3. Paste the links in `tp/tp-config.js`:
@@ -35,10 +35,12 @@ For 5 groups at the same time, use **one copy of the Sheet per group** (G1 … G
      G1: 'https://script.google.com/macros/s/…/exec',
      G2: 'https://script.google.com/macros/s/…/exec',
      …
-     G5: 'https://script.google.com/macros/s/…/exec'
+     G7: 'https://script.google.com/macros/s/…/exec'
    };
    window.TP_SERVER_WORD = 'Group';
    ```
+
+   A group whose link is empty ('') is not shown: fill only the groups you use.
 
    Change `?v=3` to `?v=4` in the two pages if the browsers keep the old file.
 4. Google allows about **30 scripts running at the same time per Google account**, for all its scripts together.
@@ -76,12 +78,12 @@ Load it once on the computer used for the dashboard; it is the same list for the
 
 - Before the exam, open each group in the dashboard and press **New session…** to start from zero.
   Each group has its own access code, its own students and its own results (in its own Sheet).
-- Give each group its own link (or QR code). **Copy the 5 links** in the dashboard copies them all:
+- Give each group its own link (or QR code). **Copy the links** in the dashboard copies them all:
   - G1: `https://yousra1991.github.io/Course_materials_yousra_izountar/Exam/tp/tp.html?s=G1`
-  - G2 … G5: `…/Exam/tp/tp.html?s=G2` … `?s=G5`
+  - G2 … G7: `…/Exam/tp/tp.html?s=G2` … `?s=G7`
 - `?s=g3` and `?s=3` also open group G3. A student who opens `tp.html` without `?s=` chooses the group
   on the first screen. After a reload, the student stays in the same group.
-- Teacher: open `tp-prof.html`, choose **Group G1 … G5** at the top. The same teacher key works
+- Teacher: open `tp-prof.html`, choose **Group G1 … G7** at the top. The same teacher key works
   for all the servers (the key is the same in each copy of `Code.gs`).
 
 ### Less traffic
