@@ -273,7 +273,8 @@ const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return
 const CONT=/^\s*\/\/\s*CONTINUE/i,isCont=q=>q&&q.type!=='qcm'&&(q.continues||CONT.test(q.starter||''));
 function base(i){const q=PAPER.questions[i],w=W[q.id];if(i>0&&isCont(q)&&w.code===w.starter)return base(i-1);return{code:w.code,typed:w.typed||0}}
 function carry(q,i){const w=W[q.id];if(i<1||!isCont(q)||w.code!==w.starter)return;const b=base(i-1);if(!b.code||CONT.test(b.code))return;
-  w.code=b.code;w.typed=Math.max(w.typed||0,b.typed);w.dirty=true;w.t=Date.now();saveLocal()}
+  w.code=b.code;w.typed=Math.max(w.typed||0,b.typed);w.dirty=true;w.t=Date.now();saveLocal();
+  toast('Your code of part '+i+' was copied here: continue it.',4500,'var(--g)')}
 function syncCode(){if(cur&&W[cur]&&!isQ(cur)&&ide)W[cur].code=ide.getCode()}
 const tabOn=k=>$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===k));
 function showCase(){tabOn('case');$('stmt').innerHTML=PAPER.caseHtml;}
@@ -299,6 +300,7 @@ function go(qid){
     tabOn('stmt');
     $('stmt').innerHTML=`<h3>${i+1}. ${esc(q.title)} <span class="pts">${q.points} pts</span></h3>`+q.text;
     carry(q,i);ide.setCode(W[qid].code);
+    {const c=i>0&&isCont(q);$('breset').textContent=c?'Code of part '+i:'Starting code';$('breset').title=c?'Put back your code of part '+i:'Put back the starting code of this question'}
   }
   $('bprev').disabled=i===0;$('bnext').disabled=i===PAPER.questions.length-1;$('bflag').classList.toggle('on',!!W[qid].flag);
   PAPER.questions.forEach(x=>mark(x.id));
