@@ -8,6 +8,14 @@
 
 The server code (`Code.gs`) and the teacher key stay in Google Apps Script. They are never in this repository.
 
+## TP exam: a subject in parts
+
+A subject can be built **part by part**: when the starting code of a question begins with `// CONTINUE`,
+the student page copies the student's own code of the previous question into it the first time it is opened
+(paste is disabled, so the code is carried over). "Starting code" then puts back the code of the previous part.
+The keys typed in the earlier parts are carried too, so the code is not flagged as "added without typing".
+The subjects themselves (with solutions and marking schemes) stay in the private Apps Script, never here.
+
 ## TP exam: "Swing help" tab
 
 During the exam, the students have a **Swing help** tab next to "Question" (left panel; the code editor stays

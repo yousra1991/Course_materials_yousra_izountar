@@ -141,7 +141,7 @@ body.offline .top{background:var(--bad)}
 
 <div class="ov" id="ovfs"><div class="in"><h2>Go back to full screen</h2><p>You left full screen. This is a warning, and the teacher sees it.</p><p id="fsn"></p><button class="btn" id="bfs">Back to full screen</button></div></div>
 <div class="ov" id="ovhand"><div class="in"><h2>Hand in your exam?</h2><p id="handtxt"></p><button class="btn gh" id="bno" style="color:#fff;border-color:#fff">Continue the exam</button> <button class="btn red" id="byes">Yes, hand in</button></div></div>
-<div class="ov" id="ovreset"><div class="in"><h2>Put back the starting code?</h2><p>Your code of this question is replaced by the starting code. Your last submission is not changed.</p><button class="btn gh" id="brno" style="color:#fff;border-color:#fff">No</button> <button class="btn red" id="bryes">Yes</button></div></div>
+<div class="ov" id="ovreset"><div class="in"><h2>Put back the starting code?</h2><p>Your code of this question is replaced by the starting code (for a part that continues the previous one: by your code of the previous part). Your last submission is not changed.</p><button class="btn gh" id="brno" style="color:#fff;border-color:#fff">No</button> <button class="btn red" id="bryes">Yes</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -268,6 +268,12 @@ function showIntro(){$('qtabs').querySelectorAll('button').forEach(b=>b.classLis
   $('stmt').innerHTML='<h3>'+esc(PAPER.title)+'</h3>'+PAPER.intro+'<p><b>Questions:</b></p><ul>'+PAPER.questions.map(q=>`<li><a href="#" data-q="${q.id}">${q.id} · ${esc(q.title)}</a> <span class="pts">${q.points} pts · about ${q.minutes} min</span></li>`).join('')+'</ul>';
   $('stmt').querySelectorAll('a[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.q)})}
 const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return q&&q.type==='qcm'};
+/* parts that continue the previous one (starter begins with "// CONTINUE"): the first time the part is opened,
+   it starts from the student's own code of the previous part (paste is disabled, so it is carried over) */
+const CONT=/^\s*\/\/\s*CONTINUE/i,isCont=q=>q&&q.type!=='qcm'&&(q.continues||CONT.test(q.starter||''));
+function base(i){const q=PAPER.questions[i],w=W[q.id];if(i>0&&isCont(q)&&w.code===w.starter)return base(i-1);return{code:w.code,typed:w.typed||0}}
+function carry(q,i){const w=W[q.id];if(i<1||!isCont(q)||w.code!==w.starter)return;const b=base(i-1);if(!b.code||CONT.test(b.code))return;
+  w.code=b.code;w.typed=Math.max(w.typed||0,b.typed);w.dirty=true;w.t=Date.now();saveLocal()}
 function syncCode(){if(cur&&W[cur]&&!isQ(cur)&&ide)W[cur].code=ide.getCode()}
 const tabOn=k=>$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===k));
 function showCase(){tabOn('case');$('stmt').innerHTML=PAPER.caseHtml;}
@@ -292,7 +298,7 @@ function go(qid){
   }else{
     tabOn('stmt');
     $('stmt').innerHTML=`<h3>${i+1}. ${esc(q.title)} <span class="pts">${q.points} pts</span></h3>`+q.text;
-    ide.setCode(W[qid].code);
+    carry(q,i);ide.setCode(W[qid].code);
   }
   $('bprev').disabled=i===0;$('bnext').disabled=i===PAPER.questions.length-1;$('bflag').classList.toggle('on',!!W[qid].flag);
   PAPER.questions.forEach(x=>mark(x.id));
@@ -354,7 +360,7 @@ $('bsub').onclick=async()=>{
   finally{b.disabled=false;submitting=false}};
 $('breset').onclick=()=>$('ovreset').classList.add('on');
 $('brno').onclick=()=>$('ovreset').classList.remove('on');
-$('bryes').onclick=()=>{$('ovreset').classList.remove('on');if(isQ(cur))return;W[cur].code=W[cur].starter;W[cur].dirty=true;W[cur].t=Date.now();ide.setCode(W[cur].code);saveLocal();mark(cur);ev('reset_code',cur)};
+$('bryes').onclick=()=>{$('ovreset').classList.remove('on');if(isQ(cur))return;{const q=Qof(cur),i=PAPER.questions.indexOf(q),b=i>0&&isCont(q)?base(i-1).code:'';W[cur].code=b&&!CONT.test(b)?b:W[cur].starter}W[cur].dirty=true;W[cur].t=Date.now();ide.setCode(W[cur].code);saveLocal();mark(cur);ev('reset_code',cur)};
 
 /* ---------- hand in ---------- */
 $('bhand').onclick=()=>{syncCode();const num=q=>PAPER.questions.indexOf(q)+1;
