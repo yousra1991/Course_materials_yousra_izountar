@@ -8,7 +8,7 @@ window.TP_API = 'https://script.google.com/macros/s/AKfycbwNDT2NlDnclBLORGVwxhq8
    While only one link is filled in, the pages work as before with that single server. */
 window.TP_SERVERS = {
   G1: window.TP_API,
-  G2: '',
+  G2: 'https://script.google.com/macros/s/AKfycbyHdm5ccxPN9NBtpUsyErCQ1O5aZ37ia1IGKEkUqLOGgG-Yu7yN0ukcHq1DW0ZmxntuSg/exec',
   G3: '',
   G4: '',
   G5: '',
