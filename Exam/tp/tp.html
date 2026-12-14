@@ -70,7 +70,7 @@ body.offline .top{background:var(--bad)}
 @media(max-width:1000px){.main{grid-template-columns:1fr}.left{max-height:42vh}}
 .pickb{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}.pickb .btn{font-size:18px;padding:14px 10px}
 </style>
-<script src="tp-config.js?v=3"></script>
+<script src="tp-config.js?v=4"></script>
 <script src="swing-help.js?v=1"></script>
 <script src="../swing/swing-ide.js"></script>
 </head><body>
@@ -97,7 +97,7 @@ body.offline .top{background:var(--bad)}
     <li><b id="rq">5 questions</b>, <b id="rmin">60</b> minutes counted by the server. You write Java Swing code, compile it and run it in this page.</li>
     <li>When a question is finished, press the button under it. You can change your work until the end. Your work is kept on your computer, saved every few minutes, and handed in at the end: <b>do not close the page</b>.</li>
     <li>The exam is in <b>full screen</b>. Leaving full screen, changing tab or using another window is a <b>warning</b>. <span class="bad" id="rwarn">After 3 warnings, your exam is handed in automatically.</span></li>
-    <li><b>Copy and paste are disabled.</b> Everything you type is recorded. Each student has his own values: copying the work of another student is detected.</li>
+    <li><b>Copy and paste are disabled.</b> Everything you type is recorded.</li>
     <li>Use only one computer. Close the other programs and tabs before you start.</li>
   </ul>
 </div></div>
@@ -181,14 +181,18 @@ function ev(type,detail){EV.push({type,detail:String(detail||''),at:Date.now()})
 function toast(t,ms,color){const e=$('toast');e.textContent=t;e.style.background=color||'var(--bad)';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||4000)}
 
 /* ---------- 1. identity ---------- */
+/* groups of the Sheet (Settings > Groups); if it gives none, the groups of tp-config.js (TP_GROUPS) */
+function fillGroups(g){g=(g&&g.length?g:window.TP_GROUPS)||[];const e=$('grp'),v=e.value;e.innerHTML='<option value="">—</option>';
+  g.forEach(x=>{const o=document.createElement('option');o.textContent=x;e.append(o)});e.value=v}
 async function boot(){
   if(NEED_PICK){const w=WORD.toLowerCase();$('pickt').textContent='Choose your '+w;$('picks').textContent='The teacher tells you your '+w+'. Press it.';
     $('pickb').innerHTML=SKEYS.map(k=>`<button class="btn" data-s="${esc(k)}">${esc(LBL(k))}</button>`).join('');show('s-pick');return}
+  fillGroups([]);
   try{INFO=await api({action:'info'})}catch(e){$('mid').className='msg bad';$('mid').textContent='The exam server does not answer. Check your connection and reload the page.';show('s-id');return}
   const SN=SRV?' · '+LBL(SRV):'';document.title=INFO.title+SN;$('ttl').textContent=INFO.title+SN;$('xttl').textContent=INFO.title+SN;$('sub').textContent=(INFO.module?INFO.module+' · ':'')+'Write your identity, then wait until the teacher accepts you.';
   $('rq').textContent=INFO.questions+' questions ('+INFO.points+' points)';$('rmin').textContent=INFO.minutes;
   if(INFO.maxWarnings>0)$('rwarn').textContent='After '+INFO.maxWarnings+' warnings, your exam is handed in automatically.';else $('rwarn').textContent='';
-  (INFO.groups||[]).forEach(g=>{const o=document.createElement('option');o.textContent=g;$('grp').append(o)});
+  fillGroups(INFO.groups);
   const p=ls('id')||{};$('last').value=p.last||'';$('first').value=p.first||'';$('mat').value=p.mat||'';$('grp').value=p.grp||'';$('email').value=p.email||'';
   EV=(TOKEN&&ls('ev.'+TOKEN))||[];
   if(TOKEN){const r=await api({action:'state'}).catch(()=>null);if(r&&r.ok){ME=r;route(r,true);return}if(r&&r.error==='session'){TOKEN='';ls('token',null)}}

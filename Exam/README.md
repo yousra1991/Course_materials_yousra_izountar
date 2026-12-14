@@ -74,6 +74,12 @@ The other students stay waiting, with the reason (✘ not in the list, ✘ list:
 The list stays **only in the teacher's browser** (localStorage): it is never on GitHub and never sent to the server.
 Load it once on the computer used for the dashboard; it is the same list for the 5 groups.
 
+**Students shared between the links (sessions G1…G7).** Add a column **Session** (G1…G7) to the list.
+Then the check is: the student ID is in the list, the session of the list is the session of this link
+(dashboard G4 → session G4), the group chosen in the form is the student's TP group of the list, and the last name matches.
+Reasons shown otherwise: ✘ session G5 (this is G3) (wrong link), ✘ TP group in the list: G2, ✘ not in the list, ✘ name in the list: ….
+The form offers the groups of the Sheet (Settings → Groups); when it is empty, the groups of `TP_GROUPS` in `tp-config.js` (G1…G5).
+
 ### On the day
 
 - Before the exam, open each group in the dashboard and press **New session…** to start from zero.
