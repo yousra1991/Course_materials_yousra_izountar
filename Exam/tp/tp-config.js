@@ -9,11 +9,11 @@ window.TP_API = 'https://script.google.com/macros/s/AKfycbwNDT2NlDnclBLORGVwxhq8
 window.TP_SERVERS = {
   G1: 'https://script.google.com/macros/s/AKfycbysbuB_uquk3BUTqgtGTEhLxn-em4HB04T4-sPa-ZasCKPGZD4t4IsLDX87pXduQhU_/exec',
   G2: 'https://script.google.com/macros/s/AKfycbyAn0Pnpzrsfnu12tVQ-mP2bPXIHRVl4qPPDompRZPN41AaK3Rc2ANQy90fO2enqlGD4g/exec',
-  G3: 'https://script.google.com/macros/s/AKfycbxO1apbY8ZXRT2T29JgvWYQrimlrqOKG_RJLa3zngi8kEaIeE4FCPeS_sRZnZfHmpF5/exec',
-  G4: 'https://script.google.com/macros/s/AKfycbwfi5LO5-r5MToFqwW7uu72gMZJOI0My_eKL8QuCfc0oKkK5obiNS7mtrxUlqFAUx1d/exec',
-  G5: 'https://script.google.com/macros/s/AKfycbyBLAPWzA_a8UVUSF8zPHfPLtYugCi1t3Ir774YS-9w1cH3hewl4_RzHcjAzmkSwq1laQ/exec',
-  G6: 'https://script.google.com/macros/s/AKfycbxIyi8BsdnUSxF4Dkm1TQPDOdr-eXtz0WSQNc1Wk506gh5In6R1IrEEMuygRxa1E63S/exec',
-  G7: 'https://script.google.com/macros/s/AKfycby0ATQMdGsbdYNFjyMGR6uzc7LxWvealr1GQN5f4uio-AUeeX7k-g8OhjGVp3n9_lHB/exec'
+  G3: 'https://script.google.com/macros/s/AKfycbyj2E2ZborSm5n5QX2XD6q2fSgGUJT_8yGZVDwI5tJONlL_cyrOjJkqGG_Tojt0FrzR/exec',
+  G4: 'https://script.google.com/macros/s/AKfycbwx3184bPRUTFHjOIwPVotv5qLMWyBl7rpTnKI15PCNLfWfF9dtDUgFP_-dpeILDaDoeA/exec',
+  G5: 'https://script.google.com/macros/s/AKfycbxR7wNbkn0Sj3tbu7E_W_A7MKFuPI-DSUORwOuvJ9RL-yyn-aaheKENMJPyhr-YfWYAXg/exec',
+  G6: 'https://script.google.com/macros/s/AKfycbyNW8qZBZ-3L2Q716GMCSzLmITV5yUPHk1VSNJ0bTmV8bZSDpqdqOhIh8UBMsKwzc9I/exec',
+  G7: 'https://script.google.com/macros/s/AKfycbzDTHTcF6tw_NSNoSSU9A7GjAk-wGezkZauCfsl9zNqrcGx3vl4_RD5YkOidcdmzOoN/exec'
 };
 /* Word shown before the key: "Group G2" (use 'Session' for keys 1, 2, 3) */
 window.TP_SERVER_WORD = 'Group';
