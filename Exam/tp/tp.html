@@ -265,7 +265,7 @@ function startExam(){
   ev('start','Exam page opened ('+(document.fullscreenElement?'full screen':'not full screen')+')');fsCheck();
 }
 function showIntro(){$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q==='intro'));
-  $('stmt').innerHTML='<h3>'+esc(PAPER.title)+'</h3>'+PAPER.intro+'<p><b>Questions:</b></p><ul>'+PAPER.questions.map(q=>`<li><a href="#" data-q="${q.id}">${q.id} · ${esc(q.title)}</a> <span class="pts">${q.points} pts · about ${q.minutes} min</span></li>`).join('')+'</ul>';
+  $('stmt').innerHTML='<h3>'+esc(PAPER.title)+'</h3>'+PAPER.intro+'<p><b>Questions:</b></p><ul>'+PAPER.questions.map(q=>`<li><a href="#" data-q="${q.id}">${q.id} · ${esc(q.title)}</a> <span class="pts">${q.points} pts${q.minutes?' · about '+q.minutes+' min':''}</span></li>`).join('')+'</ul>';
   $('stmt').querySelectorAll('a[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.q)})}
 const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return q&&q.type==='qcm'};
 /* parts that continue the previous one (starter begins with "// CONTINUE"): the first time the part is opened,
