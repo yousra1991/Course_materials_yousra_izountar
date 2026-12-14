@@ -17,3 +17,6 @@ window.TP_SERVERS = {
 };
 /* Word shown before the key: "Group G2" (use 'Session' for keys 1, 2, 3) */
 window.TP_SERVER_WORD = 'Group';
+
+/* Groups the student can choose in the form when the Sheet (Settings > Groups) gives none */
+window.TP_GROUPS = ['G1', 'G2', 'G3', 'G4', 'G5'];
