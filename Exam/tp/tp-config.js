@@ -13,7 +13,7 @@ window.TP_SERVERS = {
   G4: 'https://script.google.com/macros/s/AKfycbwt93F6uD49uZ3MHrWnoTTg4E5UJmFm46onTV9obYDG62l8y_j6oXSM5sogMGlNKyUkBQ/exec',
   G5: 'https://script.google.com/macros/s/AKfycbz5MQS7p_yZP_K83mWw3FCnTEqfFf08a1w2NTsTmOCw3rE35oq5kz39mN2CRq2M5JfK/exec',
   G6: 'https://script.google.com/macros/s/AKfycbwsRV4mrrGkhbZehFgAR78WowRmR5f6xFo3MhVzqJ3D19tVEl9EZxR5MVv-81D7HIY2/exec',
-  G7: 'https://script.google.com/macros/s/AKfycbzDTHTcF6tw_NSNoSSU9A7GjAk-wGezkZauCfsl9zNqrcGx3vl4_RD5YkOidcdmzOoN/exec'
+  G7: 'https://script.google.com/macros/s/AKfycby4qtqZZOiT7NsCTyVnnGIVPwBqf3YD1VG2QU5cqAKMBwEg9mH8QyycYNIYJxXpys_e/exec'
 };
 /* Word shown before the key: "Group G2" (use 'Session' for keys 1, 2, 3) */
 window.TP_SERVER_WORD = 'Group';
