@@ -1,0 +1,14 @@
+{
+  "name": "Hand Board — tableau interactif à la main",
+  "short_name": "Hand Board",
+  "description": "Tableau interactif commandé par les gestes de la main, avec une simple webcam et un PC.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

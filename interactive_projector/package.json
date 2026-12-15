@@ -1,0 +1,20 @@
+{
+  "name": "hand-board",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive board driven by hand gestures, with only a webcam and a PC (MediaPipe Hand Landmarker, in the browser).",
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.mjs 8765",
+    "test": "node --test tests/js/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/app.e2e.mjs tests/e2e/camera.e2e.mjs tests/e2e/layout.e2e.mjs",
+    "test:all": "npm test && npm run test:e2e && python -m pytest -q",
+    "manual": "node tools/make_manual.mjs",
+    "manual:pdf": "node tools/make_manual.mjs pdf",
+    "icons": "node tools/make_icons.mjs",
+    "build:exe": "cd launcher && GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags \"-s -w\" -o ../HandBoard.exe"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
