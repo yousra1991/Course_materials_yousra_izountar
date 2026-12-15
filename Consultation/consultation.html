@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>See my corrected copy – CC HCI</title>
+<title>See my corrected copy – HCI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,7 @@ input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
 <header class="top"><div class="in">
   <div class="uni">Prof. Izountar Yousra · HCI</div>
   <h1>See my corrected copy</h1>
-  <p>Continuous assessment (CC): paper test and online test.</p>
+  <p>Continuous assessment (CC): paper test and online test. TP Java Swing exam of 14/12: your mark and its correction.</p>
 </div></header>
 
 <main class="main">
@@ -173,8 +173,11 @@ function show(r){
       f.setAttribute('title', it.title);
       f.srcdoc = it.data;
       f.addEventListener('load', function(){
-        try { var d = f.contentDocument; var hgt = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
-          if (hgt > 50) f.style.height = (hgt + 24) + 'px'; } catch(e){}
+        function fit(){ try { var d = f.contentDocument; var hgt = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
+          if (hgt > 50) f.style.height = (hgt + 24) + 'px'; } catch(e){} }
+        fit();
+        /* a part opened or closed ("Your code in P1"): fit the frame again */
+        try { f.contentDocument.addEventListener('toggle', function(){ setTimeout(fit, 30); }, true); } catch(e){}
       });
       card.appendChild(f);
     }

@@ -50,7 +50,9 @@ body.offline .top{background:var(--bad)}
 .sbar .st{flex:1;font-size:14px;color:var(--mut)}.sbar .st.ok{color:var(--g);font-weight:600}.sbar .st.bad{color:var(--bad);font-weight:600}
 /* overlays */
 .ov{position:fixed;inset:0;background:rgba(15,29,22,.93);color:#fff;display:none;align-items:center;justify-content:center;z-index:80;text-align:center;padding:20px}
-.ov.on{display:flex}.ov .in{max-width:580px}.ov h2{font-size:26px}.ov p{font-size:17px;color:#d5e6dc}
+.ov.on{display:flex}
+body.pre .exam-only,body:not(.pre) .pre-only{display:none}
+.timer.pre{background:#2a5d8f}.ov .in{max-width:580px}.ov h2{font-size:26px}.ov p{font-size:17px;color:#d5e6dc}
 #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:90;display:none;max-width:90vw;text-align:center}
 .done li{margin:4px 0}
 #fb{border-top:2px solid var(--g2);margin-top:14px;padding-top:12px}#fb h3{color:var(--g)}
@@ -141,6 +143,7 @@ body.offline .top{background:var(--bad)}
 
 <div class="ov" id="ovfs"><div class="in"><h2>Go back to full screen</h2><p>You left full screen. This is a warning, and the teacher sees it.</p><p id="fsn"></p><button class="btn" id="bfs">Back to full screen</button></div></div>
 <div class="ov" id="ovhand"><div class="in"><h2>Hand in your exam?</h2><p id="handtxt"></p><button class="btn gh" id="bno" style="color:#fff;border-color:#fff">Continue the exam</button> <button class="btn red" id="byes">Yes, hand in</button></div></div>
+<div class="ov" id="ovpre"><div class="in"><h2>The pre-test is over</h2><p>Your exam starts now: <b>7 parts, 20 points</b>. The pre-test is not marked and its warnings are cleared.</p><p>Stay in this page and in full screen.</p><button class="btn" id="bpre">Start my exam</button></div></div>
 <div class="ov" id="ovreset"><div class="in"><h2>Put back the starting code?</h2><p>Your code of this question is replaced by the starting code (for a part that continues the previous one: by your code of the previous part). Your last submission is not changed.</p><button class="btn gh" id="brno" style="color:#fff;border-color:#fff">No</button> <button class="btn red" id="bryes">Yes</button></div></div>
 <div id="toast"></div>
 
@@ -164,6 +167,9 @@ const LS=SRV?'tp.s'+SRV+'.':'tp.';   /* each session keeps its own token: a toke
 const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(LS+k);return x==null?null:JSON.parse(x)}if(v===null)localStorage.removeItem(LS+k);else localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){return null}};
 
 let INFO=null,TOKEN=ls('token')||'',ME=null,PAPER=null,W={},cur=null,ide=null,EV=[],started=false,ending=false,remain=0,remAt=0,offSince=0,fails=0,lastWarn=0,submitting=false;
+/* pre-test: questions T1, T2... (0 point) come first in the subject; for their total time (sum of their minutes)
+   only they are shown, then the page switches by itself to the exam questions, in the same session */
+let PHASE='',PREQ=[],MAINQ=[],EXAM_MS=0;const isT=q=>/^T\d+$/.test(q.id);
 
 /* ---------- server ---------- */
 async function api(o){
@@ -177,7 +183,7 @@ async function api(o){
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 function device(){return [navigator.userAgent.replace(/\s+/g,' ').slice(0,120),screen.width+'x'+screen.height,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language].join(' | ')}
 function idCard(){return `<b>Name</b><span>${esc(ME.name)}</span><b>Student ID</b><span>${esc(ME.matricule)}</span><b>Group</b><span>${esc(ME.group)}</span>`}
-function ev(type,detail){EV.push({type,detail:String(detail||''),at:Date.now()});ls('ev.'+TOKEN,EV)}
+function ev(type,detail){if(PHASE==='pre')return;EV.push({type,detail:String(detail||''),at:Date.now()});ls('ev.'+TOKEN,EV)}
 function toast(t,ms,color){const e=$('toast');e.textContent=t;e.style.background=color||'var(--bad)';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||4000)}
 
 /* ---------- 1. identity ---------- */
@@ -234,7 +240,7 @@ $('bstart').onclick=async()=>{
   $('bstart').disabled=true;$('mwait').className='msg';$('mwait').textContent='Loading the subject…';
   if(INFO.requireFullscreen){try{await document.documentElement.requestFullscreen()}catch(e){}}
   try{const r=await api({action:'state',want:'paper'});if(!r.ok)throw new Error(r.error);if(r.status!=='running'){route(r);return}
-    PAPER=r.paper;ME=r;mergeWork(r.work||{});setRemain(r.remaining);startExam()}
+    PAPER=r.paper;ME=r;mergeWork(r.work||{});setRemain(r.remaining);setPhases();startExam()}
   catch(x){$('mwait').className='msg bad';$('mwait').textContent=x.message==='Failed to fetch'?'The server does not answer: try again.':x.message;$('bstart').disabled=false}};
 
 /* local copy + server copy: the most recent one wins, nothing is lost after a reload */
@@ -252,20 +258,36 @@ function mergeWork(server){
 }
 function saveLocal(){const o={};Object.keys(W).forEach(k=>o[k]={code:W[k].code,t:W[k].t,typed:W[k].typed,done:W[k].done,doneCode:W[k].doneCode,comp:W[k].comp,flag:W[k].flag});ls('work.'+TOKEN,o)}
 
+function setPhases(){
+  PREQ=PAPER.questions.filter(isT);MAINQ=PAPER.questions.filter(q=>!isT(q));if(!PREQ.length||!MAINQ.length){PHASE='';return}
+  EXAM_MS=Math.max(0,(Number(INFO.minutes)-PREQ.reduce((a,q)=>a+Number(q.minutes||0),0))*60000);
+  const begun=MAINQ.some(q=>W[q.id]&&(W[q.id].submittedAt||W[q.id].code!==W[q.id].starter));   /* exam already begun (other computer) */
+  PHASE=ls('phase')==='exam'||begun||remain<=EXAM_MS?'exam':'pre';if(PHASE==='exam')ls('phase','exam');
+  PAPER.questions=PHASE==='pre'?PREQ:MAINQ;document.body.classList.toggle('pre',PHASE==='pre');$('bhand').style.display=PHASE==='pre'?'none':''}
+function drawGrid(){
+  $('qgrid').innerHTML=PAPER.questions.map((q,i)=>`<button data-q="${q.id}" title="${esc(q.id+' · '+q.title)}">${i+1}</button>`).join('');
+  $('qgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.q));
+  PAPER.questions.forEach(q=>mark(q.id))}
+/* end of the pre-test: same page, same session; the log of the pre-test is cleared, the exam questions are shown */
+function toExam(){
+  if(PHASE!=='pre')return;syncCode();saveLocal();
+  PHASE='exam';ls('phase','exam');EV.length=0;ls('ev.'+TOKEN,EV);lastWarn=0;
+  PAPER.questions=MAINQ;document.body.classList.remove('pre');$('bhand').style.display='';
+  drawGrid();go(MAINQ[0].id);showIntro();$('ovpre').classList.add('on');
+  ev('start','Exam started after the pre-test ('+(document.fullscreenElement?'full screen':'not full screen')+')')}
+$('bpre').onclick=()=>{$('ovpre').classList.remove('on');if(INFO.requireFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});fsCheck()};
 function startExam(){
   if(started)return;started=true;show('exam');
   $('xwho').textContent=ME.name+' · '+ME.matricule+' · '+ME.group;
   /* left: the instructions and the interface; under the question: the numbers of all the questions */
   $('qtabs').innerHTML='<button data-q="intro">Exam</button>'+(PAPER.caseHtml?'<button data-q="case">Interface</button>':'')+'<button data-q="stmt">Question</button>'+(window.SWING_HELP?'<button data-q="help">Swing help</button>':'');
   $('qtabs').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.q==='intro'?showIntro():b.dataset.q==='case'?showCase():b.dataset.q==='help'?showHelp():go(cur));
-  $('qgrid').innerHTML=PAPER.questions.map((q,i)=>`<button data-q="${q.id}" title="${esc(q.id+' · '+q.title)}">${i+1}</button>`).join('');
-  $('qgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.q));
-  PAPER.questions.forEach(q=>mark(q.id));
+  drawGrid();
   go(PAPER.questions[0].id);showIntro();
   ev('start','Exam page opened ('+(document.fullscreenElement?'full screen':'not full screen')+')');fsCheck();
 }
 function showIntro(){$('qtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q==='intro'));
-  $('stmt').innerHTML='<h3>'+esc(PAPER.title)+'</h3>'+PAPER.intro+'<p><b>Questions:</b></p><ul>'+PAPER.questions.map(q=>`<li><a href="#" data-q="${q.id}">${q.id} · ${esc(q.title)}</a> <span class="pts">${q.points} pts · about ${q.minutes} min</span></li>`).join('')+'</ul>';
+  $('stmt').innerHTML='<h3>'+esc(PAPER.title)+'</h3>'+PAPER.intro+'<p><b>Questions:</b></p><ul>'+PAPER.questions.map(q=>`<li><a href="#" data-q="${q.id}">${q.id} · ${esc(q.title)}</a> <span class="pts">${q.points} pts${q.minutes?' · about '+q.minutes+' min':''}</span></li>`).join('')+'</ul>';
   $('stmt').querySelectorAll('a[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.q)})}
 const Qof=id=>PAPER.questions.find(x=>x.id===id),isQ=id=>{const q=Qof(id);return q&&q.type==='qcm'};
 /* parts that continue the previous one (starter begins with "// CONTINUE"): the first time the part is opened,
@@ -421,9 +443,11 @@ function drawFeedback(defs){
 
 /* ---------- time, presence, autosave ---------- */
 function setRemain(ms){remain=ms;remAt=Date.now()}
-setInterval(()=>{if(!started)return;const r=Math.max(0,remain-(Date.now()-remAt)),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
-  $('xtime').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('xtime').className='timer'+(r<60000?' end':r<300000?' warn':'');
-  if(r<=0&&!ending&&!offSince)finish('time is over',true)},250);
+setInterval(()=>{if(!started)return;const R=Math.max(0,remain-(Date.now()-remAt));
+  if(PHASE==='pre'&&R<=EXAM_MS)toExam();
+  const pre=PHASE==='pre',r=pre?R-EXAM_MS:R,m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
+  $('xtime').textContent=(pre?'Pre-test ':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');$('xtime').className='timer'+(pre?' pre':r<60000?' end':r<300000?' warn':'');
+  if(R<=0&&!ending&&!offSince)finish('time is over',true)},250);
 let lastDraft=Date.now();
 async function beat(){
   if(!TOKEN||!ME||(ME.status==='done'&&!started))return;
@@ -454,6 +478,7 @@ window.addEventListener('offline',()=>{if(started&&!offSince){offSince=Date.now(
 function warn(type,text){
   if(!started||ending)return;
   const t=Date.now();if(t-lastWarn<3000)return;lastWarn=t;          /* one gesture = one warning */
+  if(PHASE==='pre'){toast('Pre-test: '+text+'. Not counted now, but during the exam it is a warning.',5000);return}
   ev(type,text);toast('Warning: '+text+'. The teacher sees it.',5000);beat();
 }
 function fsCheck(){$('ovfs').classList.toggle('on',started&&!ending&&INFO.requireFullscreen&&!document.fullscreenElement)}
