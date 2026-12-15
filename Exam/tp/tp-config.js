@@ -12,7 +12,7 @@ window.TP_SERVERS = {
   G3: 'https://script.google.com/macros/s/AKfycbyj2E2ZborSm5n5QX2XD6q2fSgGUJT_8yGZVDwI5tJONlL_cyrOjJkqGG_Tojt0FrzR/exec',
   G4: 'https://script.google.com/macros/s/AKfycbwx3184bPRUTFHjOIwPVotv5qLMWyBl7rpTnKI15PCNLfWfF9dtDUgFP_-dpeILDaDoeA/exec',
   G5: 'https://script.google.com/macros/s/AKfycbxR7wNbkn0Sj3tbu7E_W_A7MKFuPI-DSUORwOuvJ9RL-yyn-aaheKENMJPyhr-YfWYAXg/exec',
-  G6: 'https://script.google.com/macros/s/AKfycbyNW8qZBZ-3L2Q716GMCSzLmITV5yUPHk1VSNJ0bTmV8bZSDpqdqOhIh8UBMsKwzc9I/exec',
+  G6: 'https://script.google.com/macros/s/AKfycbwsRV4mrrGkhbZehFgAR78WowRmR5f6xFo3MhVzqJ3D19tVEl9EZxR5MVv-81D7HIY2/exec',
   G7: 'https://script.google.com/macros/s/AKfycbzDTHTcF6tw_NSNoSSU9A7GjAk-wGezkZauCfsl9zNqrcGx3vl4_RD5YkOidcdmzOoN/exec'
 };
 /* Word shown before the key: "Group G2" (use 'Session' for keys 1, 2, 3) */
