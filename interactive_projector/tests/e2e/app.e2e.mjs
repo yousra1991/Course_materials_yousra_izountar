@@ -234,7 +234,7 @@ async function wallApp(wallPen) {
   const page = await openApp();
   await page.evaluate((pen) => {
     const hb = window.handboard;
-    hb.settings.wall = { H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 9, date: Date.now() };
+    hb.settings.wall = { v: 2, H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], dist: null, fix: [1, 0, 0, 0, 1, 0], fingerRms: 0.001, quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
     if (pen) hb.settings.wallPen = pen;
     hb.fakeCamera(1280, 720, 'wall');
   }, wallPen);
@@ -254,7 +254,7 @@ test('Mode Mur without calibration: the hand is ignored and a banner says to cal
   // once calibrated, the banner goes away
   await page.evaluate(() => {
     const hb = window.handboard;
-    hb.settings.wall = { H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 9, date: Date.now() };
+    hb.settings.wall = { v: 2, H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], dist: null, fix: [1, 0, 0, 0, 1, 0], fingerRms: 0.001, quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
     hb.fakeCamera(1280, 720, 'wall');
   });
   assert.equal(await page.evaluate(() => document.querySelector('#banner').classList.contains('hidden')), true);
@@ -304,7 +304,7 @@ test('Mode Mur "affiner au doigt": a finger offset is measured on 5 targets and 
   // the projector): screen = camera / size + offset
   await page.evaluate(() => {
     const hb = window.handboard;
-    hb.settings.wall = { H: [[1 / 1280, 0, 24 / 1600], [0, 1 / 720, 18 / 900], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
+    hb.settings.wall = { v: 2, H: [[1 / 1280, 0, 24 / 1600], [0, 1 / 720, 18 / 900], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
     hb.fakeCamera(1280, 720, 'wall');
   });
   const before = await drive(page, [
@@ -335,6 +335,47 @@ test('Mode Mur "affiner au doigt": a finger offset is measured on 5 targets and 
   const box = after.objects[1].box;
   assert.ok(Math.abs(box[0] - x0) < 8, `start x ${box[0]} vs ${x0}`);
   assert.ok(Math.abs(box[1] - y0) < 8, `top ${box[1]} vs ${y0}`);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Mode Mur: an old calibration is offered the precise one; then the finger fine-tuning', async () => {
+  const page = await openApp();
+  const bannerState = () => page.evaluate(() => ({
+    hidden: document.querySelector('#banner').classList.contains('hidden'),
+    text: document.querySelector('#bannerText').textContent,
+    action: document.querySelector('#bannerAction').textContent,
+    cancel: document.querySelector('#bannerCancel').textContent,
+  }));
+  // calibrated with an older version (no "v")
+  await page.evaluate(() => {
+    const hb = window.handboard;
+    hb.settings.wall = { H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 9, date: Date.now() };
+    hb.fakeCamera(1280, 720, 'wall');
+  });
+  let b = await bannerState();
+  assert.equal(b.hidden, false);
+  assert.match(b.text, /Nouvelle version plus précise/);
+  assert.equal(b.action, 'Calibrer maintenant');
+  assert.equal(b.cancel, 'Plus tard');
+  await page.click('#bannerCancel');
+  assert.equal((await bannerState()).hidden, true, '"Plus tard" hides it');
+  // calibrated with this version but not fine-tuned: the finger step is offered
+  await page.evaluate(() => {
+    const hb = window.handboard;
+    hb.app.precisionLater = false;
+    hb.settings.wall = { v: 2, H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], dist: null, quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
+    hb.fakeCamera(1280, 720, 'wall');
+  });
+  b = await bannerState();
+  assert.match(b.text, /affinez au doigt/);
+  await page.click('#bannerAction');
+  assert.equal(await page.evaluate(() => !!window.handboard.app.fingerTune), true, 'fine-tuning started');
+  assert.equal((await bannerState()).hidden, true);
+  // the version is shown in the settings
+  await page.click('#calibButtons [data-c="skipTune"]');
+  await page.evaluate(() => document.querySelector('[data-action="settings"]').click());
+  assert.match(await page.evaluate(() => document.querySelector('#settingsBody').textContent), /version du \d\d\/\d\d\/\d{4}/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

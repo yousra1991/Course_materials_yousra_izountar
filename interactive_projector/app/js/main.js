@@ -19,6 +19,8 @@ import {
   zoneFromCorners, zoneToRel, zoneFromRel, applyAffine, solveFingerFix, DOT_GRID,
 } from './calibration.js';
 const DOT_COUNT = DOT_GRID.length;
+// shown in Settings: tells which version is running (update it with each release)
+const VERSION = '15/12/2026';
 import { homography, isConvexQuad } from './homography.js';
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, loadDoc, AutoSave, pruneImages, imageIds } from './store.js';
 import { play, setSound, unlockOnFirstGesture } from './sound.js';
@@ -684,11 +686,13 @@ function writeCalcToBoard() {
 function banner(text, cancel = false, action = null) {
   const b = $('#banner');
   app.bannerAction = action;
+  app.bannerCancelFn = cancel && typeof cancel === 'object' ? cancel.fn : null;
   if (!text) {
     b.classList.add('hidden');
     return;
   }
   $('#bannerText').textContent = text;
+  $('#bannerCancel').textContent = cancel && typeof cancel === 'object' ? cancel.label : 'Annuler';
   $('#bannerCancel').classList.toggle('hidden', !cancel);
   $('#bannerAction').classList.toggle('hidden', !action);
   if (action) $('#bannerAction').textContent = action.label;
@@ -704,6 +708,20 @@ function wallBanner() {
       ? '🎯 Mode Mur : la caméra a changé depuis la calibration. Refaites-la pour écrire.'
       : '🎯 Mode Mur : la webcam ne sait pas encore où est l’image projetée. Calibrez (15 s) pour écrire.';
     banner(text, false, { label: 'Calibrer maintenant', warn: true, fn: () => calibrateWall() });
+    app.wallBannerOn = true;
+    return;
+  }
+  // calibrated, but not with the precise method of this version (20 dots + lens, then the finger)
+  const later = { label: 'Plus tard', fn: () => {
+    app.precisionLater = true;
+    wallBanner();
+  } };
+  const idle = S.mode === 'wall' && app.camOn && app.mapper && S.wall && !app.calibrating && !app.zoneSetup && !app.fingerTune && !app.precisionLater;
+  if (idle && !S.wall.v) {
+    banner('✨ Nouvelle version plus précise : refaites la calibration (20 points, puis 5 cibles au doigt).', later, { label: 'Calibrer maintenant', fn: () => calibrateWall() });
+    app.wallBannerOn = true;
+  } else if (idle && !S.wall.fix) {
+    banner('☝️ Pour que le trait tombe sous le doigt : affinez au doigt (5 cibles, 20 s).', later, { label: 'Affiner maintenant', fn: () => fingerTune() });
     app.wallBannerOn = true;
   } else if (app.wallBannerOn) {
     app.wallBannerOn = false;
@@ -807,7 +825,7 @@ async function calibrateWall() {
   }
   app.calibrating = false;
   if (res.ok) {
-    S.wall = { H: res.H, dist: res.dist || null, quad: res.quad, frame: res.frame, rms: res.rms, used: res.used, date: Date.now() };
+    S.wall = { v: 2, H: res.H, dist: res.dist || null, quad: res.quad, frame: res.frame, rms: res.rms, used: res.used, date: Date.now() };
     saveSettings(S);
     setMapping();
     el.classList.add('hidden');
@@ -983,7 +1001,10 @@ function fingerTuneEnd(finished, quiet = false) {
       play('error');
       ui.toast(`Affinage non retenu : ${r.reason}. Réglages → Mode Mur → ✨ Affiner pour recommencer.`, { emo: '☝️', ms: 7000 });
     }
-  } else if (!quiet) ui.toast('Affinage passé. Réglages → Mode Mur → ✨ Affiner, quand vous voulez.', { emo: '☝️', ms: 4500 });
+  } else if (!quiet) {
+    app.precisionLater = true;
+    ui.toast('Affinage passé. Réglages → Mode Mur → ✨ Affiner, quand vous voulez.', { emo: '☝️', ms: 4500 });
+  }
   setMapping();
 }
 
@@ -1083,7 +1104,7 @@ async function manualCorners() {
         return;
       }
       const Hm = homography(pts, marks);
-      S.wall = { H: Hm, quad: screenQuad(Hm), frame: { w: video.videoWidth, h: video.videoHeight }, rms: 0.004, used: 4, date: Date.now(), manual: true };
+      S.wall = { v: 2, H: Hm, quad: screenQuad(Hm), frame: { w: video.videoWidth, h: video.videoHeight }, rms: 0.004, used: 4, date: Date.now(), manual: true };
       saveSettings(S);
       stop();
       setMapping();
@@ -1122,7 +1143,7 @@ function openSettings() {
 }
 
 function renderSettingsNow() {
-  ui.renderSettings(S, { cameras: app.cameras, cameraOn: app.camOn, delegate: tracker.delegate, ms: tracker.ms, fps: tracker.fps, camFps: app.camTiming && app.camTiming.fps, delay: app.camTiming && app.camTiming.delay });
+  ui.renderSettings(S, { cameras: app.cameras, cameraOn: app.camOn, delegate: tracker.delegate, ms: tracker.ms, fps: tracker.fps, camFps: app.camTiming && app.camTiming.fps, delay: app.camTiming && app.camTiming.delay, version: VERSION });
 }
 
 async function changeSetting(key, raw) {
@@ -1354,7 +1375,7 @@ $('#bar').addEventListener('click', (e) => {
   if (b) doAction(b.dataset.action);
 });
 $('#status').addEventListener('click', () => togglePreview());
-$('#bannerCancel').addEventListener('click', () => endZoneSetup());
+$('#bannerCancel').addEventListener('click', () => (app.bannerCancelFn ? app.bannerCancelFn() : endZoneSetup()));
 $('#bannerAction').addEventListener('click', () => app.bannerAction && app.bannerAction.fn());
 
 for (const b of $$('.modal [data-close]')) b.addEventListener('click', () => ui.closeModal(b.closest('.modal').id));

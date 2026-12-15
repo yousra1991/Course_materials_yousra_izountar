@@ -113,7 +113,9 @@ and a row in the manual (`docs/manuel/manuel.html`, chapters 6–7) followed by 
    homography were up to 20–34 px off at the edges, 20 dots + lens < 2 px); then **affiner au doigt**
    (`fingerTune` in main.js, chained after both calibrations, or Settings ✨ Affiner): 5 targets, index
    held still 650 ms, affine fix stored in `S.wall.fix`; the pen stays up until the hand opens
-   (`engine.holdPenUntilOpen`). Without a usable calibration (none, or the camera aspect changed) the engine is
+   (`engine.holdPenUntilOpen`). Calibrations of this version carry `v: 2`; an older one, or one
+   without `fix`, gets a banner (Calibrer / Affiner maintenant, "Plus tard"). Settings show `VERSION`
+   (main.js): update it with each release. Without a usable calibration (none, or the camera aspect changed) the engine is
    disabled and `wallBanner()` shows a yellow banner with **Calibrer maintenant**. Homography with outlier rejection, the RMS error is shown in px ("précision ≈");
    recalibrate when the camera or the projector moves; the preview draws the screen quad (violet).
 8. **Hand too small** warning ("Main trop petite : approchez-vous") below a minimum hand size.

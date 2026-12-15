@@ -235,7 +235,7 @@ export function renderSettings(s, info) {
       <div class="hint">En ce moment : ${engine}</div></div>
     <div class="set"><label>Sons</label>${seg('sound', s.sound, [[true, '🔊 Oui'], [false, '🔇 Non']])}</div>
     <div class="set"><label>Remise à zéro</label><div class="seg"><button data-do="resetSettings">Réglages par défaut</button></div></div>
-    <p class="small">Hand Board — tout fonctionne dans ce PC, sans Internet. Les images de la caméra ne sont ni enregistrées ni envoyées.</p>`;
+    <p class="small">Hand Board, version du ${esc(info.version || '')} — sans Internet ; les images de la caméra ne sont ni enregistrées ni envoyées.</p>`;
 }
 
 // ------------------------------------------------------------------ calculator panel
