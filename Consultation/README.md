@@ -64,9 +64,29 @@ Sur téléphone, le scan est au-dessus de la correction.
 
 - Ces fichiers s'ouvrent **seulement avec le matricule complet** (pas avec les 8 derniers chiffres),
   pour qu'un étudiant d'une autre section ne puisse jamais tomber sur une copie qui n'est pas la sienne.
-- L'étudiant peut faire une réclamation sur cette copie comme sur les autres.
+- La partie « correction » de la copie est **reconstruite à chaque ouverture** par le serveur, à partir de
+  `cc2_notes.json` (correction automatique) et `cc2_ajustements.json` (vos changements). Une note changée
+  sur la page enseignante est donc visible tout de suite par l'étudiant, sans rien redéposer.
+- Pour une réclamation sur le CC2, l'étudiant **choisit la question** dans une liste (I.1 … III.3, ou le total)
+  et **doit expliquer pourquoi** (15 caractères au moins).
 - **Cacher seulement le CC2** : `const CC2_OPEN = false;` dans `Code.gs`, puis nouvelle version du déploiement.
-- **Corriger une note** : remplacez le fichier de l'étudiant (même nom). Rien à redéployer.
+
+## Page enseignante : `consultation-prof.html`
+
+Lien : <https://yousra1991.github.io/Course_materials_yousra_izountar/Consultation/consultation-prof.html>
+(aucun lien vers elle dans la page des étudiants). Elle ne contient aucune donnée : tout vient du serveur,
+seulement avec la clé `TEACHER_KEY` écrite en haut de `Code.gs` (6 caractères ou plus, majuscules indifférentes).
+
+- **Réclamations** : lire, choisir *Acceptée / Acceptée en partie / Refusée*, écrire une réponse.
+  L'étudiant voit l'état et la réponse sous « My claims » quand il revient avec son matricule.
+  Bouton « Ouvrir la copie et changer la note » : la copie s'ouvre sur la question réclamée.
+- **Notes CC2** : cliquer sur un étudiant, puis pour **n'importe quelle question** : nouveaux points
+  (vide = note automatique) et un commentaire que l'étudiant voit. Case « Vérifié » pour garder un point
+  « à vérifier » tel quel. « Voir la copie comme l'étudiant » montre exactement sa page.
+- **Partie I : « Vrai » accepté** : pour une affirmation où les deux corrections sont justes, un étudiant
+  qui a répondu « Vrai » a le point (toute la classe). Activé pour **I.1** (Branchement / Déplier un menu).
+- **Exporter** : `notes_CC2_finales.csv` (note automatique, note finale, parties, chaque question).
+- Changer une note ou une règle ne demande **ni nouveau fichier ni nouvelle version** du déploiement.
 
 ## Mise en place (une seule fois)
 
@@ -101,13 +121,15 @@ Sur téléphone, le scan est au-dessus de la correction.
 ## Réclamations
 
 Sous ses copies, l'étudiant voit « A problem with the correction? » : il choisit la copie
-(ou *Other*), le numéro de question s'il le connaît, et explique le problème (10 à 1000 caractères).
+(ou *Other*), la question (liste pour le CC2, champ libre pour les autres copies) et explique pourquoi
+(15 à 1000 caractères). Il voit ensuite ses réclamations et vos réponses sous « My claims ».
 
-- Chaque réclamation ajoute une ligne à **`reclamation.csv`**, dans le même dossier privé
+- Les réclamations et vos réponses sont gardées dans **`reclamations.json`** (dossier privé, écrit par le script).
+- Chaque réclamation ajoute aussi une ligne à **`reclamation.csv`**, dans le même dossier privé
   (le fichier est créé à la première réclamation). Colonnes : `date, matricule, nom, copie, question, message`.
 - Ouvrez-le avec Google Sheets (clic droit → Ouvrir avec → Google Sheets) pour le lire et le trier.
   Ne le modifiez pas pendant que la consultation est ouverte : le script écrit à la suite du fichier.
-- Au plus **3 réclamations par étudiant** (`MAX_CLAIMS`), comptées par matricule (forme longue ou courte).
+- Au plus **5 réclamations par étudiant** (`MAX_CLAIMS`), comptées par matricule (forme longue ou courte).
 - Ce fichier n'est jamais renvoyé aux étudiants.
 - **Fermer seulement les réclamations** : `const CLAIMS_OPEN = false;` puis nouvelle version du déploiement.
   Les étudiants voient toujours leur copie, mais plus le formulaire.

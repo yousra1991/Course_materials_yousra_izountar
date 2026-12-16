@@ -51,6 +51,18 @@ input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
 .copy iframe{display:block;width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff}
 .copy .tools{margin-top:10px;font-size:15px}
 .copy .tools a{color:var(--blue);font-weight:700}
+.req{color:var(--coral)}
+.mine h2{font-size:20px;margin-bottom:6px}
+.cl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--surface2)}
+.cl .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:700}
+.cl .d{color:var(--muted);font-size:14px;font-weight:400}
+.cl p{margin:6px 0 0;white-space:pre-wrap}
+.cl .rep{margin-top:10px;border-left:4px solid var(--blue);padding:6px 10px;background:var(--surface);border-radius:0 8px 8px 0}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.st.new{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.st.accepted{background:var(--green-soft);color:var(--green)}
+.st.partly{background:var(--blue-soft);color:var(--blue)}
+.st.refused{background:var(--coral-soft);color:var(--coral)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -84,20 +96,33 @@ input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
 
     <form class="card claim" id="claim" hidden autocomplete="off" novalidate>
       <h2>A problem with the correction?</h2>
-      <p class="hint">Look at your copy carefully first. If you think there is a mistake in the correction,
-        write it here. Your teacher will read it. <span id="cLeft"></span></p>
+      <p class="hint">Look at your copy carefully first. If you think a mark is wrong, choose the question and
+        explain why. Your teacher will read it and answer you here. <span id="cLeft"></span></p>
       <div id="cFields">
         <label for="cCopy">Which copy?</label>
         <select id="cCopy"></select>
-        <label for="cQ">Question number (if you know it)</label>
-        <input id="cQ" class="small" maxlength="60" placeholder="e.g. Q12, Q20">
-        <label for="cMsg">Explain the problem</label>
-        <textarea id="cMsg" maxlength="1000" placeholder="e.g. Q12: I chose B, the key says B, but it is marked wrong."></textarea>
+        <div id="cQBox">
+          <label for="cQ">Question number (if you know it)</label>
+          <input id="cQ" class="small" maxlength="60" placeholder="e.g. Q12, Q20">
+        </div>
+        <div id="cQSelBox" hidden>
+          <label for="cQSel">Which question? <span class="req">*</span></label>
+          <select id="cQSel"></select>
+        </div>
+        <label for="cMsg">Why do you think the mark is wrong? <span class="req">*</span></label>
+        <textarea id="cMsg" maxlength="1000" placeholder="e.g. I.3: I wrote “transformation”, it is the right task, but I got 0."></textarea>
+        <p class="hint">Say what you wrote and why it deserves more points. A claim without a reason cannot be accepted.</p>
         <p class="hint"><span id="cCount">0</span> / 1000 characters</p>
         <button class="btn" id="cSend" type="submit">Send my claim</button>
       </div>
       <div class="msg" id="cMsgOut" role="status" hidden></div>
     </form>
+
+    <div class="card mine" id="mine" hidden>
+      <h2>My claims</h2>
+      <p class="hint">Your teacher's answer appears here. Come back later with your student ID to see it.</p>
+      <div id="mineList"></div>
+    </div>
   </section>
 </main>
 
@@ -114,7 +139,8 @@ var TEXT = {
   busy: 'Too many tries. Please wait 10 minutes and try again.',
   closed: 'The consultation is closed.',
   network: 'Network error. Check your internet connection and try again.',
-  short: 'Explain the problem in a few words (at least 10 characters).',
+  short: 'Explain why in a few words (at least 15 characters).',
+  question: 'Choose the question.',
   limit: 'You have already sent the maximum number of claims.'
 };
 var CUR = '';
@@ -203,35 +229,72 @@ function setLeft(n){
   $('cFields').hidden = n <= 0;
   if (n <= 0) claimSay('wait', TEXT.limit);
 }
+var CC2Q = null;
+function opt(sel, value, text){ var o = document.createElement('option'); o.value = value; o.textContent = text; sel.appendChild(o); }
+function qMode(){
+  var cc2 = !!CC2Q && $('cCopy').value === CC2Q.copy;
+  $('cQSelBox').hidden = !cc2; $('cQBox').hidden = cc2;
+}
 function setupClaim(r){
   $('claim').hidden = !r.claims;
   $('cMsgOut').hidden = true; $('cMsg').value = ''; $('cQ').value = ''; $('cCount').textContent = '0';
+  CC2Q = r.cc2q || null;
   var sel = $('cCopy'); sel.innerHTML = '';
-  r.items.map(function(it){ return it.title; }).concat(['Other']).forEach(function(t){
-    var o = document.createElement('option'); o.value = o.textContent = t; sel.appendChild(o);
-  });
+  r.items.map(function(it){ return it.title; }).concat(['Other']).forEach(function(t){ opt(sel, t, t); });
+  if (CC2Q) sel.value = CC2Q.copy;
+  var qs = $('cQSel'); qs.innerHTML = '';
+  opt(qs, '', '— choose the question —');
+  (CC2Q ? CC2Q.questions : []).forEach(function(q){ opt(qs, q.k, q.label); });
+  opt(qs, 'total', 'Total / addition of the marks');
+  qMode();
   setLeft(r.claimsLeft == null ? 3 : r.claimsLeft);
+  showMine(r.myClaims || []);
+}
+$('cCopy').addEventListener('change', qMode);
+var ST = {new: 'Waiting for the teacher', accepted: 'Accepted', partly: 'Partly accepted', refused: 'Refused'};
+function showMine(list){
+  var box = $('mineList'); box.innerHTML = '';
+  $('mine').hidden = !list.length;
+  list.slice().reverse().forEach(function(c){
+    var d = document.createElement('div'); d.className = 'cl';
+    var h = document.createElement('div'); h.className = 'h';
+    var w = document.createElement('span'); w.textContent = (c.q ? c.q + ' · ' : '') + c.copy;
+    var st = document.createElement('span'); st.className = 'st ' + (ST[c.status] ? c.status : 'new'); st.textContent = ST[c.status] || ST.new;
+    h.appendChild(w); h.appendChild(st); d.appendChild(h);
+    var dt = document.createElement('div'); dt.className = 'd'; dt.textContent = 'Sent on ' + c.date; d.appendChild(dt);
+    var p = document.createElement('p'); p.textContent = c.msg; d.appendChild(p);
+    if (c.reply) {
+      var rp = document.createElement('div'); rp.className = 'rep';
+      var b = document.createElement('b'); b.textContent = 'Teacher' + (c.rdate ? ' (' + c.rdate + ')' : '') + ': ';
+      rp.appendChild(b); rp.appendChild(document.createTextNode(c.reply)); d.appendChild(rp);
+    }
+    box.appendChild(d);
+  });
 }
 $('cMsg').addEventListener('input', function(){ $('cCount').textContent = this.value.length; });
 $('claim').addEventListener('submit', function(e){
   e.preventDefault();
   var msg = $('cMsg').value.trim();
-  if (msg.length < 10) { claimSay('bad', TEXT.short); $('cMsg').focus(); return; }
+  var isCC2 = !$('cQSelBox').hidden;
+  var q = isCC2 ? $('cQSel').value : $('cQ').value.trim();
+  if (isCC2 && !q) { claimSay('bad', TEXT.question); $('cQSel').focus(); return; }
+  if (msg.length < 15) { claimSay('bad', TEXT.short); $('cMsg').focus(); return; }
   $('cSend').disabled = true; claimSay('wait', 'Sending…');
-  fetch(API, {method: 'POST', body: JSON.stringify({action: 'claim', id: CUR, copy: $('cCopy').value, question: $('cQ').value.trim(), message: msg})})
+  fetch(API, {method: 'POST', body: JSON.stringify({action: 'claim', id: CUR, copy: $('cCopy').value, question: q, message: msg})})
     .then(function(r){ return r.json(); })
     .then(function(r){
       $('cSend').disabled = false;
       if (!r || !r.ok) { claimSay('bad', TEXT[r && r.error] || TEXT.network); return; }
-      $('cMsg').value = ''; $('cQ').value = ''; $('cCount').textContent = '0';
+      $('cMsg').value = ''; $('cQ').value = ''; $('cQSel').value = ''; $('cCount').textContent = '0';
       setLeft(r.claimsLeft);
+      if (r.myClaims) showMine(r.myClaims);
       claimSay('good', 'Your claim was sent. Your teacher will read it.' + (r.claimsLeft > 0 ? '' : ' You cannot send more claims.'));
     })
     .catch(function(){ $('cSend').disabled = false; claimSay('bad', TEXT.network); });
 });
 
 $('again').addEventListener('click', function(){
-  clearCopies(); CUR = ''; $('claim').hidden = true; $('sid').value = ''; $('msg').hidden = true;
+  clearCopies(); CUR = ''; $('claim').hidden = true; $('mine').hidden = true; $('sid').value = ''; $('msg').hidden = true;
   $('result').hidden = true; $('form').hidden = false; $('sid').focus();
 });
 </script>
