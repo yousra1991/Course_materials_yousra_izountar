@@ -22,6 +22,7 @@ button,input,select,textarea{font:inherit}
 .top h1{font-size:clamp(26px,6vw,34px);margin-top:6px;line-height:1.15}
 .top p{margin:6px 0 0;opacity:.9;font-size:15px}
 .main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+body.wide .main{max-width:1500px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
 .narrow{max-width:520px;margin-left:auto;margin-right:auto}
 label{display:block;font-weight:700;font-size:15px;color:var(--muted);margin:0 0 6px}
@@ -57,7 +58,7 @@ input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
 <header class="top"><div class="in">
   <div class="uni">Prof. Izountar Yousra · HCI</div>
   <h1>See my corrected copy</h1>
-  <p>Continuous assessment (CC): paper test and online test. TP Java Swing exam of 14/12: your mark and its correction.</p>
+  <p>Continuous assessment (CC): paper test and online test. TP Java Swing exam of 14/12: your mark and its correction. CC2 HCI: your answer sheet next to its correction.</p>
 </div></header>
 
 <main class="main">
@@ -103,7 +104,7 @@ input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
 <script src="consultation-config.js?v=3"></script>
 <script>
 var API = window.CONSULT_API || '';
-var urls = [];
+var urls = [], fits = [];
 function $(id){ return document.getElementById(id); }
 function norm(s){ return String(s || '').replace(/\s+/g, '').toUpperCase(); }
 
@@ -148,12 +149,14 @@ function b64toBlob(b64, type){
 }
 
 function clearCopies(){
-  urls.forEach(function(u){ URL.revokeObjectURL(u); }); urls = [];
+  urls.forEach(function(u){ URL.revokeObjectURL(u); }); urls = []; fits = [];
   $('copies').innerHTML = '';
 }
 
 function show(r){
   clearCopies();
+  /* a copy shown side by side (scan | correction) gets the full width of the screen */
+  document.body.classList.toggle('wide', r.items.some(function(it){ return it.wide; }));
   $('rName').textContent = r.name || 'Your copy';
   var n = r.items.length;
   $('rCount').textContent = n + (n > 1 ? ' files' : ' file');
@@ -173,9 +176,12 @@ function show(r){
       f.setAttribute('title', it.title);
       f.srcdoc = it.data;
       f.addEventListener('load', function(){
-        function fit(){ try { var d = f.contentDocument; var hgt = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
+        function fit(){
+          /* wide screen: scan and correction side by side, each part scrolls on its own */
+          if (it.wide && f.clientWidth >= 860) { f.style.height = Math.max(520, window.innerHeight - 24) + 'px'; return; }
+          try { var d = f.contentDocument; var hgt = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
           if (hgt > 50) f.style.height = (hgt + 24) + 'px'; } catch(e){} }
-        fit();
+        fit(); fits.push(fit);
         /* a part opened or closed ("Your code in P1"): fit the frame again */
         try { f.contentDocument.addEventListener('toggle', function(){ setTimeout(fit, 30); }, true); } catch(e){}
       });
@@ -188,6 +194,8 @@ function show(r){
   $('form').hidden = true; $('result').hidden = false;
   window.scrollTo(0, 0);
 }
+
+window.addEventListener('resize', function(){ fits.forEach(function(g){ g(); }); });
 
 function claimSay(kind, text){ var m = $('cMsgOut'); m.hidden = false; m.className = 'msg ' + kind; m.textContent = text; }
 function setLeft(n){

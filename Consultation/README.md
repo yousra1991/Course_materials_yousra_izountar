@@ -53,6 +53,21 @@ La même page montre aussi à l'étudiant sa **note du TP sur 10** et sa correct
 - **Cacher seulement le TP** : `const TP_OPEN = false;` dans `Code.gs`, puis nouvelle version du déploiement.
 - **Corriger une note** : remplacez le fichier `tp-swing_corriges.json` par la nouvelle version (même nom). Rien à redéployer.
 
+## CC2 IHM (copie scannée + correction)
+
+La même page montre aussi la **copie du CC2** : le scan original de l'étudiant à gauche, la correction à droite.
+Sur téléphone, le scan est au-dessus de la correction.
+
+| Fichier dans le dossier privé | Titre affiché à l'étudiant |
+| --- | --- |
+| `<matricule>_<NOM>_<Prenom>_cc2.html` | CC2 HCI – your answer sheet and its correction |
+
+- Ces fichiers s'ouvrent **seulement avec le matricule complet** (pas avec les 8 derniers chiffres),
+  pour qu'un étudiant d'une autre section ne puisse jamais tomber sur une copie qui n'est pas la sienne.
+- L'étudiant peut faire une réclamation sur cette copie comme sur les autres.
+- **Cacher seulement le CC2** : `const CC2_OPEN = false;` dans `Code.gs`, puis nouvelle version du déploiement.
+- **Corriger une note** : remplacez le fichier de l'étudiant (même nom). Rien à redéployer.
+
 ## Mise en place (une seule fois)
 
 1. Ouvrez <https://script.google.com> → **Nouveau projet**. Nommez-le « Consultation CC IHM ».
