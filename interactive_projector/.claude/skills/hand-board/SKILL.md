@@ -53,6 +53,7 @@ board.js strokes, button clicks, actions, calc.js keys`
 | `boardmodel.js` | the document: 16:9 pages of immutable objects, partial erasing, undo / redo (300 steps) |
 | `board.js` | three canvases (background, ink, live); hand, mouse, touch, pen input; shapes, text, laser |
 | `files.js` | PDF (max 120 pages, `PAGE_PX` 2048) and picture import, PNG / PDF export, picture cache |
+| `diag.js` | `Diag`: per-frame numbers (detection ms, webcam fps and delay, hand size, still-hand jitter, poses, strokes) and the text report of Fichier → Rapport de diagnostic. Never a picture. Ask the teacher for it before tuning thresholds |
 | `store.js` `sound.js` `icons.js` | storage, WebAudio feedback sounds, generated icons |
 | `ui.js` | toasts, modals, help, settings, calculator panel, colour wheel, hand cursor, camera preview |
 | `main.js` | wiring, actions (`doAction`), keyboard; test hook `window.handboard` with `?test=1` |

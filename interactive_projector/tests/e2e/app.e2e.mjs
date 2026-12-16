@@ -379,3 +379,28 @@ test('Mode Mur: an old calibration is offered the precise one; then the finger f
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test('Fichier → Rapport de diagnostic downloads a text report of numbers', async () => {
+  const page = await openApp();
+  await page.evaluate(() => {
+    const hb = window.handboard;
+    hb.settings.wall = { v: 2, H: [[1 / 1280, 0, 0], [0, 1 / 720, 0], [0, 0, 1]], dist: null, fix: [1, 0, 0, 0, 1, 0], fingerRms: 0.001, fingerBefore: 0.006, quad: null, frame: { w: 1280, h: 720 }, rms: 0.002, used: 20, date: Date.now() };
+    hb.fakeCamera(1280, 720, 'wall');
+  });
+  await drive(page, [
+    { pose: 'OPEN', at: [500, 400], ms: 600 },
+    { pose: 'POINT', from: [500, 400], to: [800, 420], ms: 600 },
+    { pose: 'OPEN', at: [800, 420], ms: 400 },
+  ]);
+  await page.evaluate(() => document.querySelector('[data-action="file"]').click());
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-file="diag"]')]);
+  assert.match(dl.suggestedFilename(), /^handboard-diagnostic_\d+\.txt$/);
+  const text = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
+  assert.match(text, /RAPPORT DE DIAGNOSTIC/);
+  assert.match(text, /Main vue \.+ 100 %/);
+  assert.match(text, /Traits écrits \.+ 1 /);
+  assert.match(text, /Affiné au doigt \.+ oui/);
+  assert.match(text, /version du|Version \.+ \d\d\/\d\d\/\d{4}/);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

@@ -93,6 +93,7 @@ on the page in the same colours. The keys can also be pinched, clicked or typed 
 | `boardmodel.js` | the document: pages of immutable objects, partial erasing, undo / redo |
 | `board.js` | drawing on three canvases; hand, mouse, touch and pen input |
 | `files.js` | PDF / picture import, PNG and PDF export, picture cache |
+| `diag.js` | diagnostic report (File menu): speed, webcam delay, hand size, jitter, poses, calibration; numbers only, never a picture |
 | `store.js`, `sound.js`, `icons.js`, `ui.js` | storage, feedback sounds, Lucide icons, panels, help, settings, cursor, camera preview |
 | `main.js` | wires everything; URL options for tests (`?test=1&mode=…&delegate=CPU|GPU&camera=1`) |
 | `synth.js` | synthetic 3D hands for tests and demos |

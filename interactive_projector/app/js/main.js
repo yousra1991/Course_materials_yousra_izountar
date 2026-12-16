@@ -12,6 +12,7 @@ import { BoardModel, H, makeText, newPage } from './boardmodel.js';
 import { BoardView } from './board.js';
 import { Engine } from './engine.js';
 import { PointFilter } from './filters.js';
+import { Diag } from './diag.js';
 import { Calculator, OPS, EQUALS_COLOR } from './calc.js';
 import { Tracker, startCamera, stopCamera, listCameras, cameraError } from './tracker.js';
 import {
@@ -49,6 +50,7 @@ setSound(S.sound && !TEST);
 const model = new BoardModel();
 const board = new BoardView(model, { board: $('#board'), bg: $('#bgCanvas'), ink: $('#inkCanvas'), live: $('#liveCanvas') });
 const cache = new ImageCache(board);
+const diag = new Diag();
 const engine = new Engine({ hover: SMOOTHING[S.smoothing] || SMOOTHING.normal });
 const calc = new Calculator();
 const tracker = new Tracker();
@@ -243,8 +245,14 @@ function onVideoFrame(md) {
   const t = performance.now();
   const det = tracker.detect(video, t);
   app.lastDet = det;
-  processHands(t, det.hands);
+  const out = processHands(t, det.hands);
   cameraTiming(md, t);
+  const last = engine.rawHist.items[engine.rawHist.items.length - 1];
+  diag.frame({
+    t, ms: det.ms, m: out.active ? out.active.m : null, raw: out.active && last ? last.p : null,
+    palm: out.active ? out.active.m.palm : null, events: out.events,
+    camFps: app.camTiming && app.camTiming.fps, delay: app.camTiming && app.camTiming.delay,
+  });
   if (app.previewOpen) drawPreview();
   checkPerformance(det);
 }
@@ -365,6 +373,7 @@ async function startCam() {
   if (app.starting) return false;
   app.starting = true;
   app.camTiming = null;
+  diag.reset();
   ui.setStatus({ dot: 'warn', text: 'Démarrage de la caméra…', mode: modeBadge() });
   showLoading('Démarrage de la caméra…');
   try {
@@ -1292,6 +1301,39 @@ async function newBoard() {
   ui.toast('Nouveau tableau', { emo: '✨' });
 }
 
+// ------------------------------------------------------------------ diagnostic report
+function diagnosticText() {
+  const track = video.srcObject && video.srcObject.getVideoTracks ? video.srcObject.getVideoTracks()[0] : null;
+  const keys = ['mode', 'resolution', 'smoothing', 'delegate', 'wallPen', 'mirror', 'zoneSize', 'cameraId', 'sound', 'lang'];
+  const settings = {};
+  for (const k of keys) if (S[k] !== undefined) settings[k] = k === 'cameraId' ? (S[k] ? 'choisie' : 'par défaut') : S[k];
+  return diag.report({
+    version: VERSION,
+    date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    ua: navigator.userAgent,
+    screen: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1, full: !!document.fullscreenElement },
+    mode: S.mode,
+    camera: app.camOn ? (track && track.label) || 'oui' : 'éteinte',
+    frame: app.camOn ? `${app.fw} x ${app.fh}` : '—',
+    delegate: tracker.delegate,
+    trackerFps: tracker.fps,
+    settings,
+    wall: S.mode === 'wall' || S.wall ? S.wall : null,
+  });
+}
+
+function saveDiagnostic() {
+  const text = diagnosticText();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  a.download = `handboard-diagnostic_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.txt`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  ui.toast('Rapport enregistré (dossier Téléchargements) : envoyez-le pour régler le tableau. Il ne contient que des nombres, aucune image.', { emo: '📋', kind: 'good', ms: 6000 });
+}
+
 $('#fileMenu').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-file]');
   if (!b) return;
@@ -1317,6 +1359,8 @@ $('#fileMenu').addEventListener('click', async (e) => {
     } finally {
       hideLoading();
     }
+  } else if (f === 'diag') {
+    saveDiagnostic();
   } else if (f === 'new') {
     const now = performance.now();
     if (app.newAsked && now - app.newAsked < 5000) {
@@ -1569,9 +1613,11 @@ function snapshot() {
 
 function exposeTestHook() {
   window.handboard = {
-    model, board, engine, calc, tracker, settings: S, app,
+    model, board, engine, calc, tracker, settings: S, app, diag, diagnosticText,
     feed(t, hands) {
-      processHands(t, hands);
+      const out = processHands(t, hands);
+      const last = engine.rawHist.items[engine.rawHist.items.length - 1];
+      diag.frame({ t, ms: 12, m: out.active ? out.active.m : null, raw: out.active && last ? last.p : null, palm: out.active ? out.active.m.palm : null, events: out.events });
       return snapshot();
     },
     // simulated camera of fw x fh pixels (gesture tests without a webcam)
