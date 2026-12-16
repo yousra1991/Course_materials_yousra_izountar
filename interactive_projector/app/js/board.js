@@ -2,22 +2,23 @@
 // pointer input (hand, mouse, touch, pen) into strokes, erasing, shapes and laser trails.
 
 import { W, H, makeStroke, makeShape, makeText } from './boardmodel.js';
+import { tr, N_ } from './i18n.js';
 
 // First swatch = "ink": black on light pages, white chalk on dark pages.
 export const COLORS = [
-  { id: 'ink', name: 'Noir / blanc', value: null },
-  { id: 'red', name: 'Rouge', value: '#dc2626' },
-  { id: 'blue', name: 'Bleu', value: '#2563eb' },
-  { id: 'green', name: 'Vert', value: '#16a34a' },
-  { id: 'orange', name: 'Orange', value: '#ea580c' },
-  { id: 'purple', name: 'Violet', value: '#9333ea' },
-  { id: 'yellow', name: 'Jaune', value: '#eab308' },
-  { id: 'pink', name: 'Rose', value: '#db2777' },
+  { id: 'ink', name: N_('Noir / blanc'), value: null },
+  { id: 'red', name: N_('Rouge'), value: '#dc2626' },
+  { id: 'blue', name: N_('Bleu'), value: '#2563eb' },
+  { id: 'green', name: N_('Vert'), value: '#16a34a' },
+  { id: 'orange', name: N_('Orange'), value: '#ea580c' },
+  { id: 'purple', name: N_('Violet'), value: '#9333ea' },
+  { id: 'yellow', name: N_('Jaune'), value: '#eab308' },
+  { id: 'pink', name: N_('Rose'), value: '#db2777' },
 ];
 export const SIZES = [
-  { name: 'Fin', pen: 4, highlighter: 18, eraser: 26 },
-  { name: 'Moyen', pen: 8, highlighter: 30, eraser: 44 },
-  { name: 'Épais', pen: 15, highlighter: 46, eraser: 72 },
+  { name: N_('Fin'), pen: 4, highlighter: 18, eraser: 26 },
+  { name: N_('Moyen'), pen: 8, highlighter: 30, eraser: 44 },
+  { name: N_('Épais'), pen: 15, highlighter: 46, eraser: 72 },
 ];
 const DARK = new Set(['black', 'green']);
 export const isDark = (bg) => DARK.has(bg && bg.type);
@@ -64,6 +65,9 @@ export function drawObject(ctx, o, bg, images) {
   } else if (o.type === 'text') {
     ctx.font = `700 ${o.size}px ${FONT}`;
     ctx.textBaseline = 'alphabetic';
+    // runs go left to right from x (a calculation); one run of Arabic text is shaped right to left
+    ctx.textAlign = 'left';
+    ctx.direction = o.runs.length === 1 && /[\u0590-\u08ff]/.test(o.runs[0].text) ? 'rtl' : 'ltr';
     let x = o.x;
     for (const r of o.runs) {
       ctx.fillStyle = r.color === 'ink' ? (dark ? '#f8fafc' : '#111827') : r.color;
@@ -158,7 +162,7 @@ export function drawBackground(ctx, bg, images) {
       ctx.fillStyle = '#94a3b8';
       ctx.font = `600 28px ${FONT}`;
       ctx.textAlign = 'center';
-      ctx.fillText('Chargement de la page…', W / 2, H / 2);
+      ctx.fillText(tr('Chargement de la page…'), W / 2, H / 2);
     }
   }
   ctx.restore();

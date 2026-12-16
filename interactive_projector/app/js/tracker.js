@@ -10,6 +10,7 @@
 // Frames are only drawn into a canvas for the landmarker: nothing is stored or sent.
 
 import { fromMediaPipe, palmSize2d } from './hands.js';
+import { tr } from './i18n.js';
 
 const MODEL = 'models/hand_landmarker.task';
 const WASM = 'vendor/mediapipe/wasm';
@@ -34,7 +35,7 @@ export class Tracker {
   }
 
   async init(pref = 'auto', onStatus = () => {}) {
-    onStatus('Chargement du modèle de la main…');
+    onStatus(tr('Chargement du modèle de la main…'));
     const { FilesetResolver, HandLandmarker } = await import('../vendor/mediapipe/vision_bundle.mjs');
     this.HandLandmarker = HandLandmarker;
     const fileset = await FilesetResolver.forVisionTasks(WASM);
@@ -50,7 +51,7 @@ export class Tracker {
     let err = null;
     for (const d of order) {
       try {
-        onStatus(d === 'GPU' ? 'Démarrage (carte graphique)…' : 'Démarrage (processeur)…');
+        onStatus(d === 'GPU' ? tr('Démarrage (carte graphique)…') : tr('Démarrage (processeur)…'));
         this.landmarker = await make(d);
         this.delegate = d;
         break;
@@ -248,9 +249,9 @@ export function stopCamera(video) {
 // French message for a camera error.
 export function cameraError(e) {
   const n = e && e.name;
-  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Accès à la caméra refusé. Cliquez sur l’icône de caméra dans la barre d’adresse et choisissez « Autoriser ».';
-  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Aucune webcam trouvée. Branchez la webcam puis rechargez la page.';
-  if (n === 'NotReadableError') return 'La webcam est déjà utilisée par une autre application (Teams, Zoom…). Fermez-la puis réessayez.';
+  if (n === 'NotAllowedError' || n === 'SecurityError') return tr('Accès à la caméra refusé. Cliquez sur l’icône de caméra dans la barre d’adresse et choisissez « Autoriser ».');
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return tr('Aucune webcam trouvée. Branchez la webcam puis rechargez la page.');
+  if (n === 'NotReadableError') return tr('La webcam est déjà utilisée par une autre application (Teams, Zoom…). Fermez-la puis réessayez.');
   if (!window.isSecureContext) return 'La caméra demande une adresse sûre : ouvrez Hand Board avec HandBoard.exe ou par http://localhost.';
-  return 'La caméra n’a pas pu démarrer : ' + (e && e.message ? e.message : e);
+  return tr('La caméra n’a pas pu démarrer : {e}', { e: e && e.message ? e.message : e });
 }

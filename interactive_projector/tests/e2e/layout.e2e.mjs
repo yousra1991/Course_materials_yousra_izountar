@@ -52,12 +52,14 @@ const inside = (b, W, H, what) => {
 };
 const apart = (a, b, what) => assert.ok(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t, `${what} do not overlap`);
 
+// the Arabic interface is tested on every screen too: its texts have other lengths
+for (const lang of ['fr', 'ar'])
 for (const [W, H] of SCREENS) {
-  test(`everything fits on a ${W} x ${H} screen`, async () => {
+  test(`everything fits on a ${W} x ${H} screen (${lang})`, async () => {
     const page = await browser.newPage({ viewport: { width: W, height: H } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${PORT}/?test=1&fresh=1`);
+    await page.goto(`http://127.0.0.1:${PORT}/?test=1&fresh=1&lang=${lang}`);
     await page.waitForFunction(() => window.handboard);
     const m = await measure(page);
     inside(m.tools, W, H, 'toolbar');
@@ -81,7 +83,8 @@ for (const [W, H] of SCREENS) {
 
     // the step banner (writing zone) beside the camera preview; the calibration message above its buttons
     const extra = await page.evaluate(() => {
-      document.getElementById('bannerText').textContent = '✋ Mettez la main en HAUT À GAUCHE de la zone où vous voulez écrire, puis pincez (pouce + index).';
+      const tr = window.handboard.tr;
+      document.getElementById('bannerText').textContent = tr('✋ Mettez la main en HAUT À GAUCHE de la zone où vous voulez écrire, puis pincez (pouce + index).');
       document.getElementById('banner').classList.remove('hidden');
       document.getElementById('preview').classList.remove('hidden');
       const box = (id) => {
@@ -92,8 +95,9 @@ for (const [W, H] of SCREENS) {
       document.getElementById('banner').classList.add('hidden');
       document.getElementById('preview').classList.add('hidden');
       document.getElementById('calib').classList.remove('hidden');
-      document.getElementById('calibMsg').innerHTML = 'La calibration n’a pas réussi : la webcam n’a pas vu assez de points (0 points vus sur 9).<br><small>Vérifiez que la webcam voit toute l’image projetée, qu’elle ne bouge pas et que personne ne passe devant. Baissez la lumière si l’image est pâle.</small>';
-      document.getElementById('calibButtons').innerHTML = '<button class="primary">Réessayer</button><button>4 coins à la souris</button><button>Annuler</button>';
+      const why = tr('La calibration n’a pas réussi : {why}{seen}.', { why: tr('la webcam n’a pas vu assez de points'), seen: tr(' ({n} points vus sur {all})', { n: 0, all: 20 }) });
+      document.getElementById('calibMsg').innerHTML = `${why}<br><small>${tr('Vérifiez que la webcam voit toute l’image projetée, qu’elle ne bouge pas et que personne ne passe devant. Baissez la lumière si l’image est pâle.')}</small>`;
+      document.getElementById('calibButtons').innerHTML = `<button class="primary">${tr('Réessayer')}</button><button>${tr('4 coins à la souris')}</button><button>${tr('cancel|Annuler')}</button>`;
       out.msg = box('calibMsg');
       out.buttons = box('calibButtons');
       document.getElementById('calib').classList.add('hidden');

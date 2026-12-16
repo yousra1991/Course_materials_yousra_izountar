@@ -9,6 +9,7 @@
 //             (where the hand model puts the finger tip, camera beside the projector).
 
 import { robustHomography, homography, reprojectionErrors, applyH, invert3, isConvexQuad, solve } from './homography.js';
+import { tr, N_ } from './i18n.js';
 
 // ------------------------------------------------------------------ mappers (camera px -> 0..1)
 export function defaultZone(fw, fh, size = 'medium', screenAspect = 16 / 9) {
@@ -173,11 +174,11 @@ export function findBlob(diff, gw, gh, { minPeak = 22, maxAreaFrac = 0.06, maxSh
 // enough dots (>= 12), the webcam's lens distortion is measured too (k1, k2) and kept only when
 // it makes the fit clearly better.
 export function solveWall(pairs, frame = null) {
-  if (pairs.length < 4) return { ok: false, reason: 'pas assez de points' };
+  if (pairs.length < 4) return { ok: false, reason: N_('pas assez de points') };
   const cam = pairs.map((p) => p.cam);
   const scr = pairs.map((p) => p.scr);
   let r = robustHomography(cam, scr, 0.015);
-  if (!r) return { ok: false, reason: 'calcul impossible' };
+  if (!r) return { ok: false, reason: N_('calcul impossible') };
   let dist = null;
   if (frame && r.inliers.length >= 12) {
     const base = { cx: frame.w / 2, cy: frame.h / 2, r0: Math.hypot(frame.w, frame.h) / 2, k1: 0, k2: 0 };
@@ -219,9 +220,9 @@ export function solveWall(pairs, frame = null) {
     }
   }
   const quad = screenQuad(r.H, dist);
-  if (!quad || !isConvexQuad(quad)) return { ok: false, reason: 'image projetée mal vue' };
+  if (!quad || !isConvexQuad(quad)) return { ok: false, reason: N_('image projetée mal vue') };
   const ok = r.inliers.length >= 4 && r.rms < 0.01;
-  return { ok, H: r.H, dist, rms: r.rms, used: r.inliers.length, quad, reason: ok ? '' : 'points imprécis' };
+  return { ok, H: r.H, dist, rms: r.rms, used: r.inliers.length, quad, reason: ok ? '' : N_('points imprécis') };
 }
 
 // "Affiner au doigt": the finger pointed at a few targets. measured / target: screen 0..1 points.
@@ -229,7 +230,7 @@ export function solveWall(pairs, frame = null) {
 // (aimed beside the targets, or a calibration far off: redo the dots instead).
 export function solveFingerFix(measured, targets) {
   const n = measured.length;
-  if (n < 3) return { ok: false, reason: 'pas assez de cibles' };
+  if (n < 3) return { ok: false, reason: N_('pas assez de cibles') };
   const AtA = Array.from({ length: 3 }, () => [0, 0, 0]);
   const bx = [0, 0, 0];
   const by = [0, 0, 0];
@@ -243,7 +244,7 @@ export function solveFingerFix(measured, targets) {
   }
   const X = solve(AtA, bx);
   const Y = solve(AtA, by);
-  if (!X || !Y) return { ok: false, reason: 'cibles mal placées' };
+  if (!X || !Y) return { ok: false, reason: N_('cibles mal placées') };
   const fix = [X[0], X[1], X[2], Y[0], Y[1], Y[2]];
   const errs = measured.map((p, i) => {
     const q = applyAffine(fix, p);
@@ -257,8 +258,8 @@ export function solveFingerFix(measured, targets) {
     return Math.hypot(q[0] - p[0], q[1] - p[1]);
   }));
   const scaleOk = [fix[0], fix[4]].every((v) => v > 0.85 && v < 1.18) && Math.abs(fix[1]) < 0.12 && Math.abs(fix[3]) < 0.12;
-  if (!scaleOk || shift > 0.12) return { ok: false, reason: 'correction trop grande : refaites la calibration', fix, rms, rmsBefore };
-  if (rms > 0.025) return { ok: false, reason: 'visez bien le centre des cibles', fix, rms, rmsBefore };
+  if (!scaleOk || shift > 0.12) return { ok: false, reason: N_('correction trop grande : refaites la calibration'), fix, rms, rmsBefore };
+  if (rms > 0.025) return { ok: false, reason: N_('visez bien le centre des cibles'), fix, rms, rmsBefore };
   return { ok: true, fix, rms, rmsBefore };
 }
 
@@ -323,7 +324,7 @@ export async function autoCalibrateWall(video, ui) {
   };
   const g = grabber(video);
   black();
-  ui.say('Calibration : ne bougez pas la caméra et restez hors de l’image…');
+  ui.say(tr('Calibration : ne bougez pas la caméra et restez hors de l’image…'));
   await wait(1000);
   let ref = await g.avg(5);
   const pairs = [];
@@ -344,7 +345,7 @@ export async function autoCalibrateWall(video, ui) {
     let b = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       dot(u, v);
-      ui.say(`Point ${i + 1} / ${DOT_GRID.length}`);
+      ui.say(tr('Point {i} / {n}', { i: i + 1, n: DOT_GRID.length }));
       await wait(420);
       const img = await g.avg(3);
       const diff = new Float32Array(img.length);

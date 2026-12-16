@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   smoothing: 'normal', // fast | normal | steady
   delegate: 'auto', // auto | GPU | CPU
   sound: true,
+  lang: 'fr', // interface language: 'fr' | 'ar'
   preview: false,
 };
 

@@ -334,3 +334,18 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; border-radius: 6
   .set > label br { display: none; }
   .set > label small::before { content: " · "; }
 }
+
+/* Arabic (dir="rtl"): the panels stay where they are; numbers and the calculator read left to right */
+[dir="rtl"] { font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, Arial, sans-serif; }
+[dir="rtl"] .sheet, [dir="rtl"] .seg button, [dir="rtl"] #banner, [dir="rtl"] .toastItem { line-height: 1.3; }
+[dir="rtl"] #calcScreen, [dir="rtl"] #calcKeys, [dir="rtl"] #calcLegend, [dir="rtl"] #calcHistory,
+[dir="rtl"] #pageInfo, [dir="rtl"] .seeGlyph { direction: ltr; }
+[dir="rtl"] .modeCard { text-align: right; }
+[dir="rtl"] .setupList { padding-left: 0; padding-right: 20px; }
+[dir="rtl"] .keys kbd { direction: ltr; unicode-bidi: isolate; }
+/* the bottom bar keeps the order of the arrow keys: ← previous page on the left, → next on the right */
+[dir="rtl"] #bar { direction: ltr; }
+[dir="rtl"] #bar button span { direction: rtl; }
+/* Arabic letters are not written sideways */
+[dir="rtl"] .seeLabel { writing-mode: horizontal-tb; transform: none; letter-spacing: 0; font-size: 14px; }
+[dir="rtl"] .keyCombo { unicode-bidi: isolate; direction: ltr; }

@@ -5,6 +5,7 @@
 import { W, H, newId, newPage } from './boardmodel.js';
 import { drawPage } from './board.js';
 import { saveImage, loadImage } from './store.js';
+import { tr } from './i18n.js';
 
 const MAX_PAGES = 120;
 const PAGE_PX = 2048; // longest side of an imported page picture
@@ -105,7 +106,7 @@ async function pictureToPage(blob, cache) {
 export async function importFile(file, cache, progress = () => {}) {
   const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
   if (!isPdf) {
-    if (!file.type.startsWith('image/')) throw new Error('Format non pris en charge : choisissez un PDF ou une image.');
+    if (!file.type.startsWith('image/')) throw new Error(tr('Format non pris en charge : choisissez un PDF ou une image.'));
     // pictures bigger than PAGE_PX are reduced (memory)
     const bmp = await createImageBitmap(file);
     const k = Math.min(1, PAGE_PX / Math.max(bmp.width, bmp.height));
@@ -183,7 +184,7 @@ export async function exportPNG(model, cache) {
 
 export async function exportPDF(model, cache, progress = () => {}) {
   const jsPDF = window.jspdf && window.jspdf.jsPDF;
-  if (!jsPDF) throw new Error('Module PDF non chargé.');
+  if (!jsPDF) throw new Error(tr('Module PDF non chargé.'));
   // 960 x 540 pt = the usual 16:9 slide size
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540], compress: true });
   for (let i = 0; i < model.pages.length; i++) {

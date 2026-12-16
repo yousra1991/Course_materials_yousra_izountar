@@ -27,6 +27,7 @@ import { loadSettings, saveSettings, DEFAULT_SETTINGS, loadDoc, AutoSave, pruneI
 import { play, setSound, unlockOnFirstGesture } from './sound.js';
 import { ImageCache, importFile, exportPNG, exportPDF } from './files.js';
 import * as ui from './ui.js';
+import { tr, N_, setLang, applyStatic, missingKeys } from './i18n.js';
 
 const { $, $$ } = ui;
 const params = new URLSearchParams(location.search);
@@ -43,6 +44,9 @@ const SMOOTHING = {
 
 // ------------------------------------------------------------------ state
 const S = loadSettings();
+// interface language: Settings → Langue (or ?lang=ar for the tests and the manual)
+setLang(params.get('lang') || S.lang);
+applyStatic();
 if (params.get('mode')) S.mode = params.get('mode');
 if (params.get('delegate')) S.delegate = params.get('delegate');
 setSound(S.sound && !TEST);
@@ -304,7 +308,7 @@ function cameraTiming(md, t) {
     else c.slow = 0;
     if (c.slow >= 4 && !app.darkWarned) {
       app.darkWarned = true;
-      ui.toast(`La webcam ne donne que ${Math.round(c.fps)} images par seconde : le trait sera en retard. Éclairez la salle ou votre main (dans le noir, la webcam ralentit).`, { emo: '💡', ms: 9000 });
+      ui.toast(tr('La webcam ne donne que {n} images par seconde : le trait sera en retard. Éclairez la salle ou votre main (dans le noir, la webcam ralentit).', { n: Math.round(c.fps) }), { emo: '💡', ms: 9000 });
     }
   }
 }
@@ -319,43 +323,43 @@ function checkPerformance(det) {
     const med = s[s.length >> 1] || 0;
     if (tracker.delegate === 'GPU' && S.delegate === 'auto' && med > 45) {
       tracker.fallbackToCpu().then((ok) => {
-        if (ok) ui.toast('Suivi de la main sur le processeur (plus rapide sur ce PC)', { emo: '⚙️' });
+        if (ok) ui.toast(tr('Suivi de la main sur le processeur (plus rapide sur ce PC)'), { emo: '⚙️' });
       });
     }
   }
   if (app.frames % 450 === 0 && tracker.fps > 0 && tracker.fps < 12 && !app.slowWarned) {
     app.slowWarned = true;
-    ui.toast('Le suivi est lent sur ce PC : Réglages → Qualité vidéo 480p, et fermez les autres applications.', { emo: '🐢', ms: 8000 });
+    ui.toast(tr('Le suivi est lent sur ce PC : Réglages → Qualité vidéo 480p, et fermez les autres applications.'), { emo: '🐢', ms: 8000 });
   }
 }
 
 // ------------------------------------------------------------------ status chip
-const modeBadge = () => (app.calcOpen ? 'Calcul' : S.mode === 'air' ? 'Air' : S.mode === 'wall' ? 'Mur' : 'Souris');
+const modeBadge = () => (app.calcOpen ? tr('Calcul') : S.mode === 'air' ? tr('Air') : S.mode === 'wall' ? tr('Mur') : tr('Souris'));
 
 function updateStatus(out, t) {
   if (t - app.statusAt < 150) return;
   app.statusAt = t;
   const n = out.hands.length;
   if (S.mode === 'wall' && !app.mapper) {
-    ui.setStatus({ dot: 'warn', text: 'Calibration nécessaire', pose: null, mode: modeBadge() });
+    ui.setStatus({ dot: 'warn', text: tr('Calibration nécessaire'), pose: null, mode: modeBadge() });
     return;
   }
   if (!n) {
-    ui.setStatus({ dot: 'on', text: app.zoneSetup ? 'Montrez la main pour définir la zone' : 'Montrez la main ✋', pose: null, mode: modeBadge() });
+    ui.setStatus({ dot: 'on', text: app.zoneSetup ? tr('Montrez la main pour définir la zone') : tr('Montrez la main ✋'), pose: null, mode: modeBadge() });
     return;
   }
   const m = out.active ? out.active.m : null;
-  let text = app.calcOpen ? (n > 1 ? '2 mains' : '1 main') : 'Main détectée';
+  let text = app.calcOpen ? (n > 1 ? tr('2 mains') : tr('1 main')) : tr('Main détectée');
   let dot = 'hand';
   if (m && m.size2 < 26) {
-    text = 'Main trop petite : approchez-vous';
+    text = tr('Main trop petite : approchez-vous');
     dot = 'warn';
   }
   ui.setStatus({ dot, text, pose: out.cursor && out.cursor.pose, mode: modeBadge() });
   if (!app.handHintShown && !TEST) {
     app.handHintShown = true;
-    if (engine.pointWrites) ui.toast('Main détectée — tendez l’index pour écrire, ouvrez la main pour lever le stylo', { emo: '☝️', ms: 4500 });
-    else ui.toast('Main détectée — pincez le pouce et l’index pour écrire', { emo: '🤏', ms: 3500 });
+    if (engine.pointWrites) ui.toast(tr('Main détectée — tendez l’index pour écrire, ouvrez la main pour lever le stylo'), { emo: '☝️', ms: 4500 });
+    else ui.toast(tr('Main détectée — pincez le pouce et l’index pour écrire'), { emo: '🤏', ms: 3500 });
   }
 }
 
@@ -374,8 +378,8 @@ async function startCam() {
   app.starting = true;
   app.camTiming = null;
   diag.reset();
-  ui.setStatus({ dot: 'warn', text: 'Démarrage de la caméra…', mode: modeBadge() });
-  showLoading('Démarrage de la caméra…');
+  ui.setStatus({ dot: 'warn', text: tr('Démarrage de la caméra…'), mode: modeBadge() });
+  showLoading(tr('Démarrage de la caméra…'));
   try {
     await startCamera(video, { deviceId: S.cameraId, height: S.resolution });
     app.fw = video.videoWidth;
@@ -385,16 +389,16 @@ async function startCam() {
     setMapping();
     engine.reset();
     startLoop();
-    ui.setStatus({ dot: 'on', text: 'Montrez la main ✋', mode: modeBadge() });
+    ui.setStatus({ dot: 'on', text: tr('Montrez la main ✋'), mode: modeBadge() });
     listCameras().then((c) => (app.cameras = c));
     return true;
   } catch (e) {
     console.warn(e);
     stopCamera(video);
     app.camOn = false;
-    const msg = e && e.name && /Error$/.test(e.name) && e.name !== 'Error' ? cameraError(e) : 'Le suivi de la main n’a pas pu démarrer : ' + ((e && e.message) || e);
+    const msg = e && e.name && /Error$/.test(e.name) && e.name !== 'Error' ? cameraError(e) : tr('Le suivi de la main n’a pas pu démarrer : {e}', { e: (e && e.message) || e });
     ui.toast(msg, { emo: '📷', kind: 'bad', ms: 10000 });
-    ui.setStatus({ dot: 'off', text: 'Caméra éteinte', pose: null, mode: modeBadge() });
+    ui.setStatus({ dot: 'off', text: tr('Caméra éteinte'), pose: null, mode: modeBadge() });
     return false;
   } finally {
     hideLoading();
@@ -411,7 +415,7 @@ function stopCam() {
   updateHover(null);
   setMapping();
   closePreview();
-  ui.setStatus({ dot: 'off', text: 'Caméra éteinte', pose: null, mode: modeBadge() });
+  ui.setStatus({ dot: 'off', text: tr('Caméra éteinte'), pose: null, mode: modeBadge() });
 }
 
 async function restartCam() {
@@ -426,14 +430,14 @@ async function restartTracker() {
     tracker.landmarker = null;
   }
   if (!app.camOn) return;
-  showLoading('Redémarrage du suivi de la main…');
+  showLoading(tr('Redémarrage du suivi de la main…'));
   try {
     await tracker.init(S.delegate === 'auto' ? 'auto' : S.delegate, showLoading);
     app.frames = 0;
     app.perf = [];
     app.perfChecked = false;
   } catch (e) {
-    ui.toast('Le suivi de la main n’a pas pu redémarrer : ' + e.message, { kind: 'bad', emo: '⚠️' });
+    ui.toast(tr('Le suivi de la main n’a pas pu redémarrer : {e}', { e: e.message }), { kind: 'bad', emo: '⚠️' });
   } finally {
     hideLoading();
   }
@@ -456,7 +460,7 @@ async function togglePreview() {
     return;
   }
   if (!app.camOn && S.mode === 'mouse') {
-    ui.toast('Choisissez d’abord le Mode Air ou le Mode Mur (Réglages)', { emo: '📷' });
+    ui.toast(tr('Choisissez d’abord le Mode Air ou le Mode Mur (Réglages)'), { emo: '📷' });
     openSettings();
     return;
   }
@@ -466,15 +470,15 @@ async function togglePreview() {
 
 const delayText = () => {
   const c = app.camTiming;
-  return c && c.delay ? ` · retard ≈ ${Math.round(c.delay)} ms` : '';
+  return c && c.delay ? tr(' · retard ≈ {ms} ms', { ms: Math.round(c.delay) }) : '';
 };
 
 function drawPreview() {
   const det = app.lastDet || {};
   preview.draw(video, { hands: det.hands || [], window: det.window, zone: app.zone, quad: app.quad, activeId: engine.activeId, tracked: engine.tracked });
   if (app.frames % 10 === 0) {
-    const d = tracker.delegate === 'GPU' ? 'Carte graphique' : 'Processeur';
-    $('#previewInfo').innerHTML = `<span>${d} · ${Math.round(tracker.ms)} ms · ${Math.round(tracker.fps)} i/s${delayText()}</span><span>${app.fw}×${app.fh}</span>`;
+    const d = tracker.delegate === 'GPU' ? tr('Carte graphique') : tr('Processeur');
+    $('#previewInfo').innerHTML = `<span>${d} · ${Math.round(tracker.ms)} ms · ${Math.round(tracker.fps)} ${tr('i/s')}${delayText()}</span><span>${app.fw}×${app.fh}</span>`;
   }
 }
 
@@ -494,10 +498,10 @@ function setColor(i) {
 function nextPage() {
   if (model.current < model.pages.length - 1) {
     model.next();
-    ui.toast(`Page ${model.current + 1} / ${model.pages.length}`, { emo: '📄', key: 'page', ms: 1100 });
+    ui.toast(tr('Page {i} / {n}', { i: model.current + 1, n: model.pages.length }), { emo: '📄', key: 'page', ms: 1100 });
   } else {
     model.addPage();
-    ui.toast(`Nouvelle page ${model.current + 1}`, { emo: '📄', key: 'page', ms: 1300 });
+    ui.toast(tr('Nouvelle page {i}', { i: model.current + 1 }), { emo: '📄', key: 'page', ms: 1300 });
   }
   play('page');
 }
@@ -505,8 +509,8 @@ function nextPage() {
 function prevPage() {
   if (model.prev()) {
     play('page');
-    ui.toast(`Page ${model.current + 1} / ${model.pages.length}`, { emo: '📄', key: 'page', ms: 1100 });
-  } else ui.toast('Vous êtes sur la première page', { emo: '📄', key: 'page', ms: 1300 });
+    ui.toast(tr('Page {i} / {n}', { i: model.current + 1, n: model.pages.length }), { emo: '📄', key: 'page', ms: 1100 });
+  } else ui.toast(tr('Vous êtes sur la première page'), { emo: '📄', key: 'page', ms: 1300 });
 }
 
 let refreshQueued = false;
@@ -527,19 +531,19 @@ function doAction(name, { gesture = false, repeat = false } = {}) {
     case 'undo':
       if (model.undo()) {
         play('undo');
-        if (gesture) ui.toast('Annulé', { emo: '👎', key: 'undo', ms: 900 });
-      } else if (!repeat) ui.toast('Rien à annuler', { emo: '👎', key: 'undo', ms: 1200 });
+        if (gesture) ui.toast(tr('Annulé'), { emo: '👎', key: 'undo', ms: 900 });
+      } else if (!repeat) ui.toast(tr('Rien à annuler'), { emo: '👎', key: 'undo', ms: 1200 });
       break;
     case 'redo':
       if (model.redo()) {
         play('redo');
-        if (gesture) ui.toast('Rétabli', { emo: '👍', key: 'undo', ms: 900 });
-      } else if (!repeat) ui.toast('Rien à rétablir', { emo: '👍', key: 'undo', ms: 1200 });
+        if (gesture) ui.toast(tr('Rétabli'), { emo: '👍', key: 'undo', ms: 900 });
+      } else if (!repeat) ui.toast(tr('Rien à rétablir'), { emo: '👍', key: 'undo', ms: 1200 });
       break;
     case 'toggleEraser':
       setTool(board.tool === 'eraser' ? app.lastDrawTool : 'eraser');
       play('done');
-      ui.toast(board.tool === 'eraser' ? 'Gomme : pincez pour effacer' : 'Stylo', { emo: board.tool === 'eraser' ? '🧽' : '✏️', key: 'tool', ms: 1400 });
+      ui.toast(board.tool === 'eraser' ? tr('Gomme : pincez pour effacer') : tr('Stylo'), { emo: board.tool === 'eraser' ? '🧽' : '✏️', key: 'tool', ms: 1400 });
       break;
     case 'colorWheel':
       openWheel();
@@ -557,10 +561,10 @@ function doAction(name, { gesture = false, repeat = false } = {}) {
     case 'addPage':
       model.addPage();
       play('page');
-      ui.toast(`Nouvelle page ${model.current + 1}`, { emo: '📄', key: 'page', ms: 1300 });
+      ui.toast(tr('Nouvelle page {i}', { i: model.current + 1 }), { emo: '📄', key: 'page', ms: 1300 });
       break;
     case 'clearPage':
-      if (model.clearPage()) ui.toast('Page effacée — 👎 ou Ctrl+Z pour annuler', { emo: '🧹', ms: 2800 });
+      if (model.clearPage()) ui.toast(tr('Page effacée — 👎 ou Ctrl+Z pour annuler'), { emo: '🧹', ms: 2800 });
       break;
     case 'backgrounds':
       ui.toggleFlyout($('#bgMenu'), $('[data-action="backgrounds"]'));
@@ -591,7 +595,7 @@ function toggleFullscreen() {
     return;
   }
   const p = document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject();
-  p.catch(() => ui.toast('Appuyez sur la touche F11 (ou F) pour le plein écran', { emo: '🖥️', ms: 3500 }));
+  p.catch(() => ui.toast(tr('Appuyez sur la touche F11 (ou F) pour le plein écran'), { emo: '🖥️', ms: 3500 }));
 }
 
 // ------------------------------------------------------------------ colour wheel
@@ -600,7 +604,7 @@ function openWheel() {
   ui.openWheel(c.x, c.y, board, (i) => {
     setColor(i);
     play('done');
-    ui.toast('Couleur choisie', { emo: '🎨', key: 'tool', ms: 1000 });
+    ui.toast(tr('Couleur choisie'), { emo: '🎨', key: 'tool', ms: 1000 });
   });
   app.wheelFar = 0;
 }
@@ -673,7 +677,7 @@ function writeCalcToBoard() {
     if (p !== null) result = p;
   }
   if (!tokens.length) {
-    ui.toast('Rien à écrire : faites d’abord un calcul', { emo: '🧮' });
+    ui.toast(tr('Rien à écrire : faites d’abord un calcul'), { emo: '🧮' });
     return;
   }
   const runs = tokens.map((t) => (t.type === 'op' ? { text: ` ${t.op} `, color: OPS[t.op].color } : { text: t.text, color: 'ink' }));
@@ -688,7 +692,7 @@ function writeCalcToBoard() {
   const x = model.page.bg.type === 'seyes' ? 190 : 70;
   model.add({ ...makeText(x, y, runs, { size }), calc: true });
   play('done');
-  ui.toast('Calcul écrit au tableau', { emo: '📝', kind: 'good' });
+  ui.toast(tr('Calcul écrit au tableau'), { emo: '📝', kind: 'good' });
 }
 
 // ------------------------------------------------------------------ Mode Air: writing zone set by hand
@@ -701,7 +705,7 @@ function banner(text, cancel = false, action = null) {
     return;
   }
   $('#bannerText').textContent = text;
-  $('#bannerCancel').textContent = cancel && typeof cancel === 'object' ? cancel.label : 'Annuler';
+  $('#bannerCancel').textContent = cancel && typeof cancel === 'object' ? cancel.label : tr('cancel|Annuler');
   $('#bannerCancel').classList.toggle('hidden', !cancel);
   $('#bannerAction').classList.toggle('hidden', !action);
   if (action) $('#bannerAction').textContent = action.label;
@@ -714,23 +718,23 @@ function wallBanner() {
   const need = S.mode === 'wall' && app.camOn && !app.mapper && !app.calibrating && !app.zoneSetup;
   if (need) {
     const text = S.wall
-      ? '🎯 Mode Mur : la caméra a changé depuis la calibration. Refaites-la pour écrire.'
-      : '🎯 Mode Mur : la webcam ne sait pas encore où est l’image projetée. Calibrez (15 s) pour écrire.';
-    banner(text, false, { label: 'Calibrer maintenant', warn: true, fn: () => calibrateWall() });
+      ? tr('🎯 Mode Mur : la caméra a changé depuis la calibration. Refaites-la pour écrire.')
+      : tr('🎯 Mode Mur : la webcam ne sait pas encore où est l’image projetée. Calibrez (15 s) pour écrire.');
+    banner(text, false, { label: tr('Calibrer maintenant'), warn: true, fn: () => calibrateWall() });
     app.wallBannerOn = true;
     return;
   }
   // calibrated, but not with the precise method of this version (20 dots + lens, then the finger)
-  const later = { label: 'Plus tard', fn: () => {
+  const later = { label: tr('Plus tard'), fn: () => {
     app.precisionLater = true;
     wallBanner();
   } };
   const idle = S.mode === 'wall' && app.camOn && app.mapper && S.wall && !app.calibrating && !app.zoneSetup && !app.fingerTune && !app.precisionLater;
   if (idle && !S.wall.v) {
-    banner('✨ Nouvelle version plus précise : refaites la calibration (20 points, puis 5 cibles au doigt).', later, { label: 'Calibrer maintenant', fn: () => calibrateWall() });
+    banner(tr('✨ Nouvelle version plus précise : refaites la calibration (20 points, puis 5 cibles au doigt).'), later, { label: tr('Calibrer maintenant'), fn: () => calibrateWall() });
     app.wallBannerOn = true;
   } else if (idle && !S.wall.fix) {
-    banner('☝️ Pour que le trait tombe sous le doigt : affinez au doigt (5 cibles, 20 s).', later, { label: 'Affiner maintenant', fn: () => fingerTune() });
+    banner(tr('☝️ Pour que le trait tombe sous le doigt : affinez au doigt (5 cibles, 20 s).'), later, { label: tr('Affiner maintenant'), fn: () => fingerTune() });
     app.wallBannerOn = true;
   } else if (app.wallBannerOn) {
     app.wallBannerOn = false;
@@ -748,7 +752,7 @@ async function startZoneSetup() {
   app.zoneSetup = { pts: [], t0: performance.now() };
   engine.setMode('zone');
   openPreview();
-  banner('✋ Mettez la main en HAUT À GAUCHE de la zone où vous voulez écrire, puis pincez (pouce + index).', true);
+  banner(tr('✋ Mettez la main en HAUT À GAUCHE de la zone où vous voulez écrire, puis pincez (pouce + index).'), true);
 }
 
 function zonePinch(cam) {
@@ -757,14 +761,14 @@ function zonePinch(cam) {
   z.pts.push(cam);
   play('tick');
   if (z.pts.length === 1) {
-    banner('👍 Maintenant en BAS À DROITE de la zone, puis pincez.', true);
+    banner(tr('👍 Maintenant en BAS À DROITE de la zone, puis pincez.'), true);
     return;
   }
   const zone = zoneFromCorners(z.pts[0], z.pts[1], app.fw, app.fh, innerWidth / innerHeight);
   if (!zone) {
     z.pts = [];
     play('error');
-    banner('Zone trop petite : recommencez en écartant plus les mains. HAUT À GAUCHE, puis pincez.', true);
+    banner(tr('Zone trop petite : recommencez en écartant plus les mains. HAUT À GAUCHE, puis pincez.'), true);
     return;
   }
   S.zone = zoneToRel(zone, app.fw, app.fh);
@@ -773,7 +777,7 @@ function zonePinch(cam) {
   endZoneSetup();
   setMapping();
   play('equals');
-  ui.toast('Zone d’écriture enregistrée', { emo: '✅', kind: 'good', ms: 3000 });
+  ui.toast(tr('Zone d’écriture enregistrée'), { emo: '✅', kind: 'good', ms: 3000 });
 }
 
 function endZoneSetup() {
@@ -785,10 +789,10 @@ function endZoneSetup() {
 
 // ------------------------------------------------------------------ Mode Mur: calibration
 const CALIB_REASONS = {
-  'pas assez de points': 'la webcam n’a pas vu assez de points',
-  'calcul impossible': 'les points vus ne vont pas ensemble',
-  'image projetée mal vue': 'l’image projetée est mal vue',
-  'points imprécis': 'les points vus sont imprécis',
+  'pas assez de points': N_('la webcam n’a pas vu assez de points'),
+  'calcul impossible': N_('les points vus ne vont pas ensemble'),
+  'image projetée mal vue': N_('l’image projetée est mal vue'),
+  'points imprécis': N_('les points vus sont imprécis'),
 };
 
 function closeAllModals() {
@@ -839,20 +843,20 @@ async function calibrateWall() {
     setMapping();
     el.classList.add('hidden');
     play('equals');
-    ui.toast(`Calibration réussie — précision ≈ ${Math.max(1, Math.round(res.rms * innerWidth))} px${res.dist ? ' (objectif de la webcam corrigé)' : ''}. Dernière étape : affiner au doigt.`, { emo: '🎯', kind: 'good', ms: 5000 });
+    ui.toast(tr('Calibration réussie — précision ≈ {px} px{lens}. Dernière étape : affiner au doigt.', { px: Math.max(1, Math.round(res.rms * innerWidth)), lens: res.dist ? tr(' (objectif de la webcam corrigé)') : '' }), { emo: '🎯', kind: 'good', ms: 5000 });
     fingerTune();
   } else {
     play('error');
     wallBanner();
-    const seen = res.pairs ? ` (${res.pairs.length} points vus sur ${DOT_COUNT})` : '';
-    calibFailure(`La calibration n’a pas réussi : ${CALIB_REASONS[res.reason] || res.reason}${seen}.`);
+    const seen = res.pairs ? tr(' ({n} points vus sur {all})', { n: res.pairs.length, all: DOT_COUNT }) : '';
+    calibFailure(tr('La calibration n’a pas réussi : {why}{seen}.', { why: tr(CALIB_REASONS[res.reason] || res.reason), seen }));
   }
 }
 
 function calibFailure(text) {
   $('#calib').classList.remove('hidden');
-  $('#calibMsg').innerHTML = `${text}<br><small>Vérifiez que la webcam voit toute l’image projetée, qu’elle ne bouge pas et que personne ne passe devant. Baissez la lumière si l’image est pâle.</small>`;
-  $('#calibButtons').innerHTML = '<button class="primary" data-c="retry">Réessayer</button><button data-c="corners">4 coins à la souris</button><button data-c="cancel">Annuler</button>';
+  $('#calibMsg').innerHTML = `${text}<br><small>${tr('Vérifiez que la webcam voit toute l’image projetée, qu’elle ne bouge pas et que personne ne passe devant. Baissez la lumière si l’image est pâle.')}</small>`;
+  $('#calibButtons').innerHTML = `<button class="primary" data-c="retry">${tr('Réessayer')}</button><button data-c="corners">${tr('4 coins à la souris')}</button><button data-c="cancel">${tr('cancel|Annuler')}</button>`;
 }
 
 $('#calibButtons').addEventListener('click', (e) => {
@@ -890,7 +894,7 @@ function fingerTune() {
   const el = $('#calib');
   el.classList.remove('hidden');
   el.classList.add('light');
-  $('#calibButtons').innerHTML = '<button data-c="restartTune">Recommencer</button><button data-c="skipTune">Passer</button>';
+  $('#calibButtons').innerHTML = `<button data-c="restartTune">${tr('Recommencer')}</button><button data-c="skipTune">${tr('Passer')}</button>`;
   fingerTuneSay();
   const draw = () => {
     const ft = app.fingerTune;
@@ -950,7 +954,7 @@ function fingerTune() {
 
 function fingerTuneSay() {
   const ft = app.fingerTune;
-  $('#calibMsg').innerHTML = `Affiner au doigt — cible <b>${ft.measured.length + 1} / ${TUNE_TARGETS.length}</b> : posez le <b>bout de l’index</b> au centre de la cible, sur le mur, et ne bougez plus (le cercle violet se remplit).<br><small>Tenez-vous sur le côté, comme pour écrire.</small>`;
+  $('#calibMsg').innerHTML = tr('Affiner au doigt — cible <b>{i} / {n}</b> : posez le <b>bout de l’index</b> au centre de la cible, sur le mur, et ne bougez plus (le cercle violet se remplit).<br><small>Tenez-vous sur le côté, comme pour écrire.</small>', { i: ft.measured.length + 1, n: TUNE_TARGETS.length });
 }
 
 // One camera frame during the fine-tuning (from processHands).
@@ -1005,14 +1009,14 @@ function fingerTuneEnd(finished, quiet = false) {
       S.wall = { ...S.wall, fix: r.fix, fingerRms: r.rms, fingerBefore: r.rmsBefore };
       saveSettings(S);
       play('equals');
-      ui.toast(`Affiné au doigt — écart ≈ ${Math.max(1, Math.round(r.rms * innerWidth))} px (avant : ${Math.round(r.rmsBefore * innerWidth)} px)`, { emo: '☝️', kind: 'good', ms: 5000 });
+      ui.toast(tr('Affiné au doigt — écart ≈ {px} px (avant : {before} px)', { px: Math.max(1, Math.round(r.rms * innerWidth)), before: Math.round(r.rmsBefore * innerWidth) }), { emo: '☝️', kind: 'good', ms: 5000 });
     } else {
       play('error');
-      ui.toast(`Affinage non retenu : ${r.reason}. Réglages → Mode Mur → ✨ Affiner pour recommencer.`, { emo: '☝️', ms: 7000 });
+      ui.toast(tr('Affinage non retenu : {why}. Réglages → Mode Mur → ✨ Affiner pour recommencer.', { why: tr(r.reason) }), { emo: '☝️', ms: 7000 });
     }
   } else if (!quiet) {
     app.precisionLater = true;
-    ui.toast('Affinage passé. Réglages → Mode Mur → ✨ Affiner, quand vous voulez.', { emo: '☝️', ms: 4500 });
+    ui.toast(tr('Affinage passé. Réglages → Mode Mur → ✨ Affiner, quand vous voulez.'), { emo: '☝️', ms: 4500 });
   }
   setMapping();
 }
@@ -1036,10 +1040,10 @@ async function manualCorners() {
   let raf = 0;
   const say = () => {
     $('#calibMsg').innerHTML = pts.length < 4
-      ? `Dans l’image de la caméra, cliquez sur la marque <b style="color:${colors[pts.length]}">${pts.length + 1}</b> (${['en haut à gauche', 'en haut à droite', 'en bas à droite', 'en bas à gauche'][pts.length]}).`
+      ? tr('Dans l’image de la caméra, cliquez sur la marque <b style="color:{c}">{i}</b> ({where}).', { c: colors[pts.length], i: pts.length + 1, where: [tr('en haut à gauche'), tr('en haut à droite'), tr('en bas à droite'), tr('en bas à gauche')][pts.length] })
       : '';
   };
-  $('#calibButtons').innerHTML = '<button data-c="restart">Recommencer</button><button data-c="cancel">Annuler</button>';
+  $('#calibButtons').innerHTML = `<button data-c="restart">${tr('Recommencer')}</button><button data-c="cancel">${tr('cancel|Annuler')}</button>`;
   const draw = () => {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const Wd = innerWidth;
@@ -1107,7 +1111,7 @@ async function manualCorners() {
     if (pts.length === 4) {
       if (!isConvexQuad(pts)) {
         play('error');
-        $('#calibMsg').textContent = 'Les points se croisent : cliquez les marques dans l’ordre 1, 2, 3, 4. Recommencez.';
+        $('#calibMsg').textContent = tr('Les points se croisent : cliquez les marques dans l’ordre 1, 2, 3, 4. Recommencez.');
         pts.length = 0;
         setTimeout(say, 2500);
         return;
@@ -1119,7 +1123,7 @@ async function manualCorners() {
       setMapping();
       $('#calib').classList.add('hidden');
       play('equals');
-      ui.toast('Calibration enregistrée. Dernière étape : affiner au doigt.', { emo: '🎯', kind: 'good', ms: 3500 });
+      ui.toast(tr('Calibration enregistrée. Dernière étape : affiner au doigt.'), { emo: '🎯', kind: 'good', ms: 3500 });
       fingerTune();
     }
   };
@@ -1166,7 +1170,7 @@ async function changeSetting(key, raw) {
       else {
         if (!app.camOn) await startCam();
         setMapping();
-        if (v === 'wall' && !S.wall) ui.toast('Mode Mur : lancez la calibration automatique', { emo: '🎯', ms: 4000 });
+        if (v === 'wall' && !S.wall) ui.toast(tr('Mode Mur : lancez la calibration automatique'), { emo: '🎯', ms: 4000 });
       }
       ui.setStatus({ mode: modeBadge() });
       break;
@@ -1176,7 +1180,7 @@ async function changeSetting(key, raw) {
       break;
     case 'wallPen':
       setMapping();
-      ui.toast(v === 'pinch' ? 'Mode Mur : pincez le pouce et l’index pour écrire' : 'Mode Mur : tendez l’index pour écrire, ouvrez la main pour lever le stylo', { emo: v === 'pinch' ? '🤏' : '☝️', ms: 4500 });
+      ui.toast(v === 'pinch' ? tr('Mode Mur : pincez le pouce et l’index pour écrire') : tr('Mode Mur : tendez l’index pour écrire, ouvrez la main pour lever le stylo'), { emo: v === 'pinch' ? '🤏' : '☝️', ms: 4500 });
       break;
     case 'zoneSize':
     case 'mirror':
@@ -1193,6 +1197,14 @@ async function changeSetting(key, raw) {
       setSound(v);
       play('done');
       break;
+    case 'lang': {
+      // the whole page is drawn again in the new language (the board is saved first)
+      await autosave.flush();
+      const u = new URL(location.href);
+      u.searchParams.delete('lang');
+      location.replace(u.href);
+      break;
+    }
     default:
   }
 }
@@ -1228,20 +1240,20 @@ $('#settingsBody').addEventListener('click', async (e) => {
   } else if (d === 'tune') {
     ui.closeModal('settings');
     if (S.mode !== 'wall' || !S.wall) {
-      ui.toast('Mode Mur : calibrez d’abord (🎯 Calibrer)', { emo: '🎯' });
+      ui.toast(tr('Mode Mur : calibrez d’abord (🎯 Calibrer)'), { emo: '🎯' });
       return;
     }
     if (!app.camOn && !(await startCam())) return;
     fingerTune();
     return;
   } else if (d === 'resetSettings') {
-    const keep = { mode: S.mode, wall: S.wall };
+    const keep = { mode: S.mode, wall: S.wall, lang: S.lang };
     Object.assign(S, DEFAULT_SETTINGS, keep);
     saveSettings(S);
     setSound(S.sound);
     applySmoothing();
     setMapping();
-    ui.toast('Réglages par défaut', { emo: '↺' });
+    ui.toast(tr('Réglages par défaut'), { emo: '↺' });
   }
   if (ui.isOpen('settings')) renderSettingsNow();
 });
@@ -1254,35 +1266,35 @@ $('#welcome').addEventListener('click', async (e) => {
   ui.closeModal('welcome');
   ui.setStatus({ mode: modeBadge() });
   if (S.mode === 'mouse') {
-    ui.toast('Écrivez à la souris, au stylet ou au doigt sur écran tactile. Réglages → Mode pour la caméra.', { emo: '🖱️', ms: 5000 });
+    ui.toast(tr('Écrivez à la souris, au stylet ou au doigt sur écran tactile. Réglages → Mode pour la caméra.'), { emo: '🖱️', ms: 5000 });
     return;
   }
   if (!(await startCam())) return;
   if (S.mode === 'wall') {
     if (!S.wall) {
       openPreview();
-      ui.toast('Placez la webcam face à l’image projetée, puis Réglages → Calibration automatique', { emo: '🎯', ms: 7000 });
+      ui.toast(tr('Placez la webcam face à l’image projetée, puis Réglages → Calibration automatique'), { emo: '🎯', ms: 7000 });
     }
   } else {
     openPreview();
-    ui.toast('Le rectangle bleu de l’aperçu est votre zone d’écriture', { emo: '🖐️', ms: 5000 });
+    ui.toast(tr('Le rectangle bleu de l’aperçu est votre zone d’écriture'), { emo: '🖐️', ms: 5000 });
   }
 });
 
 // ------------------------------------------------------------------ files
 async function importFlow(file) {
   if (!file) return;
-  showLoading('Ouverture du fichier…');
+  showLoading(tr('Ouverture du fichier…'));
   try {
-    const r = await importFile(file, cache, (i, n) => showLoading(`Import du PDF : page ${i} / ${n}`));
+    const r = await importFile(file, cache, (i, n) => showLoading(tr('Import du PDF : page {i} / {n}', { i, n })));
     model.insertPages(r.pages);
     await cache.ensure(model.pages, model.current);
     board.renderAll();
-    const msg = r.total > r.kept ? `${r.kept} pages importées (sur ${r.total})` : r.pages.length > 1 ? `${r.pages.length} pages importées` : 'Page importée';
-    ui.toast(msg + ' — écrivez dessus !', { emo: '📄', kind: 'good', ms: 3500 });
+    const msg = r.total > r.kept ? tr('{k} pages importées (sur {n})', { k: r.kept, n: r.total }) : r.pages.length > 1 ? tr('{n} pages importées', { n: r.pages.length }) : tr('Page importée');
+    ui.toast(tr('{msg} — écrivez dessus !', { msg }), { emo: '📄', kind: 'good', ms: 3500 });
   } catch (e) {
     console.warn(e);
-    ui.toast('Impossible d’ouvrir ce fichier : ' + ((e && e.message) || e), { emo: '⚠️', kind: 'bad', ms: 6000 });
+    ui.toast(tr('Impossible d’ouvrir ce fichier : {e}', { e: (e && e.message) || e }), { emo: '⚠️', kind: 'bad', ms: 6000 });
   } finally {
     hideLoading();
   }
@@ -1298,7 +1310,7 @@ async function newBoard() {
   cache.order = [];
   await autosave.flush();
   pruneImages([]).catch(() => {});
-  ui.toast('Nouveau tableau', { emo: '✨' });
+  ui.toast(tr('Nouveau tableau'), { emo: '✨' });
 }
 
 // ------------------------------------------------------------------ diagnostic report
@@ -1331,7 +1343,7 @@ function saveDiagnostic() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  ui.toast('Rapport enregistré (dossier Téléchargements) : envoyez-le pour régler le tableau. Il ne contient que des nombres, aucune image.', { emo: '📋', kind: 'good', ms: 6000 });
+  ui.toast(tr('Rapport enregistré (dossier Téléchargements) : envoyez-le pour régler le tableau. Il ne contient que des nombres, aucune image.'), { emo: '📋', kind: 'good', ms: 6000 });
 }
 
 $('#fileMenu').addEventListener('click', async (e) => {
@@ -1340,22 +1352,22 @@ $('#fileMenu').addEventListener('click', async (e) => {
   ui.closeFlyouts();
   const f = b.dataset.file;
   if (f === 'import') {
-    if (app.handClick) ui.toast('Pour choisir un fichier, cliquez avec la souris (ou glissez le fichier sur le tableau)', { emo: '🖱️', ms: 4500 });
+    if (app.handClick) ui.toast(tr('Pour choisir un fichier, cliquez avec la souris (ou glissez le fichier sur le tableau)'), { emo: '🖱️', ms: 4500 });
     $('#fileInput').click();
   } else if (f === 'png') {
     try {
       await exportPNG(model, cache);
-      ui.toast('Page enregistrée en PNG (dossier Téléchargements)', { emo: '💾', kind: 'good', ms: 3500 });
+      ui.toast(tr('Page enregistrée en PNG (dossier Téléchargements)'), { emo: '💾', kind: 'good', ms: 3500 });
     } catch (err) {
-      ui.toast('Enregistrement impossible : ' + err.message, { emo: '⚠️', kind: 'bad' });
+      ui.toast(tr('Enregistrement impossible : {e}', { e: err.message }), { emo: '⚠️', kind: 'bad' });
     }
   } else if (f === 'pdf') {
-    showLoading('Création du PDF…');
+    showLoading(tr('Création du PDF…'));
     try {
-      await exportPDF(model, cache, (i, n) => showLoading(`Création du PDF : page ${i} / ${n}`));
-      ui.toast('Tableau enregistré en PDF (dossier Téléchargements)', { emo: '💾', kind: 'good', ms: 3500 });
+      await exportPDF(model, cache, (i, n) => showLoading(tr('Création du PDF : page {i} / {n}', { i, n })));
+      ui.toast(tr('Tableau enregistré en PDF (dossier Téléchargements)'), { emo: '💾', kind: 'good', ms: 3500 });
     } catch (err) {
-      ui.toast('Enregistrement impossible : ' + err.message, { emo: '⚠️', kind: 'bad' });
+      ui.toast(tr('Enregistrement impossible : {e}', { e: err.message }), { emo: '⚠️', kind: 'bad' });
     } finally {
       hideLoading();
     }
@@ -1368,7 +1380,7 @@ $('#fileMenu').addEventListener('click', async (e) => {
       newBoard();
     } else {
       app.newAsked = now;
-      ui.toast('Tout le tableau sera effacé. Choisissez encore « Nouveau tableau » pour confirmer.', { emo: '⚠️', ms: 5000 });
+      ui.toast(tr('Tout le tableau sera effacé. Choisissez encore « Nouveau tableau » pour confirmer.'), { emo: '⚠️', ms: 5000 });
     }
   }
 });
@@ -1398,7 +1410,7 @@ $('#tools').addEventListener('click', (e) => {
 $('#sizeBtn').addEventListener('click', () => {
   board.sizeIndex = (board.sizeIndex + 1) % 3;
   ui.updateToolbar(board);
-  ui.toast('Épaisseur : ' + board.size.name, { key: 'tool', ms: 1000 });
+  ui.toast(tr('Épaisseur : {s}', { s: tr(board.size.name) }), { key: 'tool', ms: 1000 });
 });
 $('#shapeMenu').addEventListener('click', (e) => {
   const b = e.target.closest('[data-shape]');
@@ -1578,7 +1590,7 @@ async function start() {
   ui.updateFullscreenButton();
   refreshUI();
   requestAnimationFrame(renderLoop);
-  ui.setStatus({ dot: 'off', text: 'Caméra éteinte', mode: S.mode ? modeBadge() : '' });
+  ui.setStatus({ dot: 'off', text: tr('Caméra éteinte'), mode: S.mode ? modeBadge() : '' });
   if ((!TEST || params.has('keep')) && !params.has('fresh')) await restore();
   if (TEST) {
     exposeTestHook();
@@ -1587,7 +1599,7 @@ async function start() {
   if (!S.mode) ui.openModal('welcome');
   else if (S.mode !== 'mouse') {
     const ok = await startCam();
-    if (ok && S.mode === 'wall' && !app.mapper) ui.toast('Mode Mur : Réglages → Calibration automatique', { emo: '🎯', ms: 6000 });
+    if (ok && S.mode === 'wall' && !app.mapper) ui.toast(tr('Mode Mur : Réglages → Calibration automatique'), { emo: '🎯', ms: 6000 });
   }
 }
 
@@ -1613,7 +1625,7 @@ function snapshot() {
 
 function exposeTestHook() {
   window.handboard = {
-    model, board, engine, calc, tracker, settings: S, app, diag, diagnosticText,
+    model, board, engine, calc, tracker, settings: S, app, diag, diagnosticText, tr, missingKeys,
     feed(t, hands) {
       const out = processHands(t, hands);
       const last = engine.rawHist.items[engine.rawHist.items.length - 1];

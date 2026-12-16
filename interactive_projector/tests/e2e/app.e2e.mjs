@@ -404,3 +404,50 @@ test('Fichier → Rapport de diagnostic downloads a text report of numbers', asy
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+test('Réglages → Langue → العربية: the whole interface is in Arabic, right to left, and back', async () => {
+  const page = await openApp('&keep=1');
+  await page.evaluate(() => window.handboard.openSettings());
+  await Promise.all([page.waitForNavigation(), page.click('[data-set="lang"][data-val="ar"]')]);
+  await page.waitForFunction(() => window.handboard);
+  assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-action="undo"] span').textContent), 'تراجع');
+  // every panel, then every text the user can see: no French sentence is left
+  const leftovers = await page.evaluate(async () => {
+    const hb = window.handboard;
+    const seen = [];
+    const look = () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        const el = n.parentElement;
+        if (!el || el.closest('.hidden, script, style, kbd, [lang="fr"]') || !el.getClientRects().length) continue;
+        if (/\b(le|la|les|de|des|du|un|une|et|pour|avec|sur|vous|est|pas)\b/i.test(n.nodeValue)) seen.push(n.nodeValue.trim());
+      }
+      for (const el of document.querySelectorAll('[title], [placeholder]')) {
+        const v = el.getAttribute('title') || el.getAttribute('placeholder');
+        if (/[a-zà-ÿ]{4,}/i.test(v) && !/Hand Board|Ctrl|Échap|Entrée/.test(v)) seen.push(v);
+      }
+    };
+    look();
+    for (const open of [() => hb.openSettings(), () => hb.openHelp('board'), () => hb.openHelp('calc'), () => hb.openHelp('setup'), () => hb.openCalc(), () => document.getElementById('welcome').classList.remove('hidden')]) {
+      document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
+      open();
+      await new Promise((r) => setTimeout(r, 50));
+      look();
+    }
+    return { seen: [...new Set(seen)], missing: hb.missingKeys() };
+  });
+  assert.deepEqual(leftovers, { seen: [], missing: [] });
+  // and back to French
+  await page.evaluate(() => {
+    document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
+    window.handboard.openSettings();
+  });
+  await Promise.all([page.waitForNavigation(), page.click('[data-set="lang"][data-val="fr"]')]);
+  await page.waitForFunction(() => window.handboard);
+  assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-action="undo"] span').textContent), 'Annuler');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
