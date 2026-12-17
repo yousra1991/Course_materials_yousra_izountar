@@ -23,6 +23,7 @@
 \algrenewcommand\algorithmiccomment[1]{\hfill{\footnotesize$\triangleright$~#1}}
 
 \begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
 
 \title{Hand Board: A Low-Cost, Webcam-Only Interactive\\Whiteboard Driven by Hand Gestures}
 
@@ -123,7 +124,7 @@ one unmodified webcam.
 
 \subsection{Webcam Whiteboards with Hand Landmarks}
 Table~\ref{tab:related} compares recent systems. Soroni et al.~\cite{soroni2021blackboard}
-segment the hand by skin colour and need a well-lit room; Kushbu et al.~\cite{kushbu2025gestureart}
+segment the hand by skin colour and need a well-lit room; Gesture Art Board~\cite{kushbu2025gestureart}
 classify MediaPipe landmarks with a random forest (91\,\%); Pandey et al.~\cite{pandey2026touchless}
 use rules and a smoothing filter for air writing (93.7\,\%). ShadowBoard~\cite{methusahan2026shadowboard}
 suppresses shadows in YUV space before MediaPipe, reduces landmark jitter from 6.8 to 2.1\,px and
@@ -143,7 +144,7 @@ System & Sensor, extra hardware & Writing surface & Recognition & Reported resul
 Wii whiteboard~\cite{lee2008wii}, 2008 & Wii remote, infrared pen & projection & pen tip, no hand & -- \\
 Lech et al.~\cite{lech2012virtual}, 2012 & webcam, projector & projection & hand tracking, Kalman filter & gesture efficacy \\
 Soroni et al.~\cite{soroni2021blackboard}, 2021 & webcam & in the air & skin colour, contours & needs a well-lit room \\
-Kushbu et al.~\cite{kushbu2025gestureart}, 2025 & webcam & in the air & MediaPipe + random forest & 91\,\% gestures, 24\,fps \\
+Gesture Art Board~\cite{kushbu2025gestureart}, 2025 & webcam & in the air & MediaPipe + random forest & 91\,\% gestures, 24\,fps \\
 Pandey et al.~\cite{pandey2026touchless}, 2026 & RGB camera & in the air & MediaPipe + rules & 93.7\,\% gestures \\
 ShadowBoard~\cite{methusahan2026shadowboard}, 2026 & laptop webcam & in the air$^{\ast}$ & shadow filter + MediaPipe & 96.2\,\% gestures, 2.1\,px jitter \\
 \textbf{Hand Board} (ours) & webcam, projector optional & air and projection & MediaPipe + 14 rule poses, & $\ge$99.1\,\% poses, 0.58\,px jitter$^{\dagger}$, \\
