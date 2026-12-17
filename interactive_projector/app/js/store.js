@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS = {
   delegate: 'auto', // auto | GPU | CPU
   sound: true,
   beautify: true, // "Formes nettes": hand-drawn lines, circles, boxes... become clean shapes
+  neatInk: false, // "Écriture nette": handwritten digits and letters become typed text after a pause
   twoHands: 'zoom', // both hands: 'zoom' (pinch with both to zoom) | 'writers' (two people write) | 'off'
   lang: 'fr', // interface language: 'fr' | 'ar'
   preview: false,

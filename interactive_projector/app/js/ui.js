@@ -248,7 +248,8 @@ export function renderSettings(s, info) {
       <div class="hint">${tr('En ce moment : {engine}', { engine })}</div></div>
     <div class="set"><label>${tr('Options')}</label><div class="seg">
       <button data-set="sound" data-val="${!s.sound}" class="${s.sound ? 'on' : ''}">${tr('🔊 Sons')}</button>
-      <button data-set="beautify" data-val="${s.beautify === false}" class="${s.beautify !== false ? 'on' : ''}">${tr('✨ Formes nettes')}</button></div></div>
+      <button data-set="beautify" data-val="${s.beautify === false}" class="${s.beautify !== false ? 'on' : ''}">${tr('✨ Formes nettes')}</button>
+      <button data-set="neatInk" data-val="${s.neatInk !== true}" class="${s.neatInk === true ? 'on' : ''}" title="${esc(tr('Écriture nette : après une pause, les chiffres et les lettres écrits à la main deviennent du texte. 👎 rend l’écriture.'))}">${tr('✍️ Écriture nette')}</button></div></div>
     <div class="set"><label>${tr('Deux mains')}</label>${seg('twoHands', s.twoHands || 'zoom', [['zoom', tr('🔍 Zoom')], ['writers', tr('👥 À deux')], ['off', tr('✋ 1 main')]])}</div>
     <p class="small">${tr('Hand Board, version du {v} — sans Internet ; les images de la caméra ne sont ni enregistrées ni envoyées.', { v: esc(info.version || '') })}
       <button data-do="resetSettings" class="push">${tr('↺ Réglages par défaut')}</button></p>`;

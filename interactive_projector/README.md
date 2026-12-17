@@ -85,6 +85,13 @@ the fingers, then 👌, and a score is kept.
   Arabic, digits and maths signs); the text is previewed live on the page.
 - **Formes nettes** (on by default): a hand-drawn line, arrow, circle or ellipse, rectangle,
   triangle or other polygon becomes a clean shape (`shapes.js`); one undo brings the stroke back.
+- **Écriture nette** (off by default, Réglages → Options): after a 1.1 s pause, the digits, signs
+  (+ − × ÷ = ( )) and Latin letters (with French accents) just written with the pen become typed
+  text, at the same place, size and colour. `handwriting.js` splits the strokes into lines and
+  characters and matches each one with the $P point-cloud recognizer; height on the line and
+  neighbours settle look-alikes (o/0, l/1, x/×, c/C). A line changes only when every character is
+  recognised; scribbles stay. One undo brings the hand writing back. `node tools/ink_eval.mjs`
+  measures it on synthetic handwriting (97 % of lines exact, 1 % wrong).
 - **Maths:** a ruler (the pen follows its edge), a protractor, a compass, and curves y = f(x) typed
   on the keyboard and drawn on the axes (`expr.js`: a recursive-descent parser, no `eval`).
 - **Two hands** (*Réglages → Deux mains*): zoom and pan, or two people writing at once, each with a
@@ -110,6 +117,7 @@ the fingers, then 👌, and a score is kept.
 | `tracker.js` | webcam and MediaPipe Hand Landmarker (GPU or CPU), smart crop: search tiles, then a square that follows the hand |
 | `calc.js` | calculator tokens, precedence, French number format, exact fractions, exercises, tables |
 | `shapes.js` | Formes nettes: recognises a line, arrow, ellipse, rectangle or polygon in a stroke (pure) |
+| `handwriting.js` | Écriture nette: handwritten digits, signs and letters to text ($P recognizer, pure) |
 | `expr.js` | y = f(x) parser (implicit products, ² ³ √, sin cos tan ln log exp…) and curve sampling (pure) |
 | `keyboard.js` | the on-board keyboard (French, Arabic, digits and maths) |
 | `instruments.js` | ruler and protractor: drawing, dragging, turning, snapping the pen to the ruler edge |

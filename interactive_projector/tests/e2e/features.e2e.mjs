@@ -1,5 +1,5 @@
 // End-to-end tests of the newer board features with synthetic hands: the keyboard on the board,
-// "Formes nettes", the two-hand zoom, two writers, the maths tools (plot, ruler, compass), the
+// "Formes nettes", "Écriture nette", the two-hand zoom, two writers, the maths tools (plot, ruler, compass), the
 // calculator's fractions, tables and exercises, and filming the lesson.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { startServer } from '../../tools/serve.mjs';
+import { writeLine } from '../js/handwriting-synth.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -107,6 +108,41 @@ test('Formes nettes: a hand-drawn box becomes a rectangle, one undo brings the h
   await drive(page, path2([[400, 700], [1100, 705]]));
   objs = await objects(page);
   assert.equal(objs[objs.length - 1].type, 'stroke');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Écriture nette: a calculation written by hand becomes text after a pause; one undo brings the hand writing back', async () => {
+  const page = await openApp();
+  await page.evaluate(() => window.handboard.changeSetting('neatInk', 'true'));
+  // the strokes of the line, in board units, written by the hand through the gesture engine
+  const strokes = writeLine('12 + 7 = 19', { seed: 5, x: 260, baseline: 360, h: 90, wobble: 0.02 });
+  const steps = [];
+  for (const st of strokes) {
+    const pts = await page.evaluate((bp) => bp.filter((_, i) => i % 2 === 0 || i === bp.length - 1).map((p) => window.handboard.board.toScreen(p[0], p[1])), st.pts);
+    steps.push({ pose: 'PINCH_OPEN', at: pts[0], ms: 200 }, { pose: 'PINCH', at: pts[0], ms: 100 });
+    for (let i = 1; i < pts.length; i++) steps.push({ pose: 'PINCH', from: pts[i - 1], to: pts[i], ms: 40 });
+    steps.push({ pose: 'PINCH', at: pts[pts.length - 1], ms: 100 }, { pose: 'PINCH_OPEN', at: pts[pts.length - 1], ms: 150 });
+  }
+  await drive(page, steps);
+  let objs = await objects(page);
+  assert.ok(objs.length >= 8 && objs.every((o) => o.type === 'stroke'), 'still hand writing while the hand writes');
+  // the hand rests: after the pause, one line of text
+  await drive(page, [{ pose: 'OPEN', at: [800, 700], ms: 1400 }]);
+  objs = await objects(page);
+  assert.equal(objs.length, 1, JSON.stringify(objs.map((o) => o.type)));
+  assert.equal(objs[0].type, 'text');
+  assert.equal(objs[0].runs[0].text, '12 + 7 = 19');
+  const [x0] = await page.evaluate(() => window.handboard.board.toBoard(0, 0));
+  assert.ok(Math.abs(objs[0].x - 260) < 40 + Math.abs(x0), `text at the hand writing (${objs[0].x})`);
+  await page.evaluate(() => window.handboard.doAction('undo'));
+  objs = await objects(page);
+  assert.ok(objs.length >= 8 && objs.every((o) => o.type === 'stroke'), 'one undo: the hand writing is back');
+  // off (the default): nothing changes
+  await page.evaluate(() => window.handboard.changeSetting('neatInk', 'false'));
+  await drive(page, steps.slice(0, 6));
+  await drive(page, [{ pose: 'OPEN', at: [800, 700], ms: 1400 }]);
+  assert.ok((await objects(page)).every((o) => o.type === 'stroke'));
   assert.deepEqual(page.errors, []);
   await page.close();
 });

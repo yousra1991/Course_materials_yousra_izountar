@@ -70,6 +70,7 @@ const autosave = new AutoSave(model);
 const instruments = new Instruments();
 board.instruments = instruments;
 board.beautify = S.beautify !== false;
+board.neatInk = S.neatInk === true;
 const kb = new Keyboard($('#keyboard'));
 const recorder = new LessonRecorder(board);
 // the second writer ("2 personnes"): its own engine, fed with the other hand; pen only
@@ -277,6 +278,7 @@ function processHands(t, hands) {
   if (app.calcOpen) ui.renderCalcSee(out.calc, { handsVisible: out.hands.length > 0 });
   if (!$('#wheel').classList.contains('hidden')) wheelWatch(out.cursor, t);
   updateStatus(out, t);
+  board.settleInk(t, 'hand');
   return out;
 }
 
@@ -1422,6 +1424,11 @@ async function changeSetting(key, raw) {
       board.beautify = v;
       ui.toast(v ? tr('Formes nettes : un cercle, un trait, un rectangle… dessinés à la main deviennent nets') : tr('Formes nettes désactivées'), { emo: '✨', ms: 3500 });
       break;
+    case 'neatInk':
+      board.neatInk = v;
+      if (!v) board.ink = null;
+      ui.toast(v ? tr('Écriture nette : après une courte pause, les chiffres et les lettres écrits à la main deviennent du texte net (👎 pour revenir à l’écriture)') : tr('Écriture nette désactivée'), { emo: '✍️', ms: 4500 });
+      break;
     case 'twoHands':
       setMapping();
       ui.toast(v === 'writers' ? tr('Deux personnes écrivent en même temps : la 2e main écrit en bleu (ou en rouge)') : v === 'zoom' ? tr('Pincez avec les deux mains pour zoomer') : tr('Une seule main suivie : précision maximale'), { emo: v === 'writers' ? '👥' : v === 'zoom' ? '🔍' : '✋', ms: 4000 });
@@ -1656,7 +1663,14 @@ board.on((ev) => {
     $('#zoomBadge').classList.toggle('hidden', ev.k <= 1.001);
     $('#zoomText').textContent = `${Math.round(ev.k * 100)} %`;
   } else if (ev.kind === 'beautify') play('done');
+  else if (ev.kind === 'handwriting') {
+    play('done');
+    // the first times, say what happened and how to go back
+    if ((app.inkToasts = (app.inkToasts || 0) + 1) <= 3) ui.toast(tr('Écriture nette : « {t} » — 👎 pour garder l’écriture à la main', { t: ev.text }), { emo: '✍️', ms: 3500 });
+  }
 });
+// "Écriture nette" with the mouse or a stylus: the page clock
+setInterval(() => board.settleInk(performance.now(), 'pointer'), 200);
 $('#zoomBadge').addEventListener('click', () => board.resetZoom());
 window.addEventListener('wheel', (e) => {
   if (!e.ctrlKey || !board.view) return;

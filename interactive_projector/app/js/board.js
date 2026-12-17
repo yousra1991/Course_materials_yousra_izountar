@@ -4,6 +4,7 @@
 import { W, H, makeStroke, makeShape, makeText } from './boardmodel.js';
 import { tr, N_ } from './i18n.js';
 import { recognize } from './shapes.js';
+import { recognizeInk, INK_OPTIONS } from './handwriting.js';
 
 // First swatch = "ink": black on light pages, white chalk on dark pages.
 export const COLORS = [
@@ -249,6 +250,10 @@ export class BoardView {
     this.textPreview = null; // {p, text, color, size}: the text being typed on the keyboard
     this.instruments = null; // ruler and protractor (instruments.js), set by the app
     this.beautify = true; // "Formes nettes": a hand-drawn circle, line, box... becomes a clean shape
+    this.neatInk = false; // "Écriture nette": handwritten digits and letters become typed text after a pause
+    this.ink = null; // the strokes written since the last pause: {page, src, ids, t}
+    this.lastT = 0;
+    this.pointerDown = false;
     this.live2 = null; // the second writer's stroke ("2 personnes")
     this.zk = 1; // zoom (two hands): scale and shift of the page in the view, board units
     this.zt = [0, 0];
@@ -510,6 +515,7 @@ export class BoardView {
   }
 
   begin(x, y, t = performance.now()) {
+    this.lastT = t;
     this.liveTip = null;
     const p = this.toBoard(x, y);
     const tool = this.tool;
@@ -540,6 +546,7 @@ export class BoardView {
   }
 
   move(x, y, t = performance.now()) {
+    this.lastT = t;
     const p = this.toBoard(x, y);
     if (this.active === 'pen' || this.active === 'highlighter') {
       if (this.live) this.live.pts.push(this.live.snap ? this.instruments.project(this.live.snap, p) : p);
@@ -591,6 +598,7 @@ export class BoardView {
   addStroke(l) {
     const stroke = makeStroke(l.pts, { color: l.color, width: l.width, tool: l.tool });
     this.model.add(stroke);
+    if (this.neatInk && l.tool === 'pen') this.noteInk(stroke.id);
     if (!this.beautify || l.tool !== 'pen') return;
     const r = recognize(l.pts);
     if (!r) return;
@@ -598,6 +606,48 @@ export class BoardView {
     if (objs[objs.length - 1] !== stroke) return;
     this.model.commit(this.model.current, [...objs.slice(0, -1), makeShape(r.kind, r.a, r.b, { color: l.color, width: l.width, pts: r.pts || null })], 'beautify');
     this.emit('beautify', { kind: r.kind });
+  }
+
+  // ---------------------------------------------------------------- "Écriture nette"
+  // The strokes written by hand (or mouse) since the last pause; a new source or page first
+  // settles the previous ones.
+  noteInk(id) {
+    const src = this.pointerDown ? 'pointer' : 'hand';
+    if (this.ink && (this.ink.src !== src || this.ink.page !== this.model.current)) this.convertInk();
+    if (!this.ink) this.ink = { page: this.model.current, src, ids: [], t: 0 };
+    this.ink.ids.push(id);
+    this.ink.t = this.lastT;
+  }
+
+  // Called with the clock of each source (hand frames, or the page clock for the mouse): after a
+  // pause, the lines of digits and letters just written become typed text.
+  settleInk(now, src) {
+    const k = this.ink;
+    if (!k || k.src !== src || this.active) return;
+    if (now - k.t >= INK_OPTIONS.pause || now < k.t) this.convertInk();
+  }
+
+  convertInk() {
+    const k = this.ink;
+    this.ink = null;
+    if (!k || !this.neatInk || k.page !== this.model.current) return null;
+    const objs = this.model.page.objects;
+    const ids = new Set(k.ids);
+    const strokes = objs.filter((o) => ids.has(o.id) && o.type === 'stroke');
+    if (!strokes.length) return null;
+    const lines = [];
+    // one colour at a time: each line keeps its colour
+    for (const color of new Set(strokes.map((o) => o.color))) {
+      const group = strokes.filter((o) => o.color === color).map((o) => ({ id: o.id, pts: o.pts }));
+      for (const r of recognizeInk(group)) lines.push({ ...r, color });
+    }
+    if (!lines.length) return null;
+    const gone = new Set(lines.flatMap((l) => l.ids));
+    const texts = lines.map((l) => makeText(l.x, l.baseline, [{ text: l.text, color: l.color }], { size: Math.round(l.size) }));
+    this.model.commit(this.model.current, [...objs.filter((o) => !gone.has(o.id)), ...texts], 'handwriting');
+    const text = lines.map((l) => l.text).join(' · ');
+    this.emit('handwriting', { text });
+    return text;
   }
 
   cancel() {
@@ -634,6 +684,7 @@ export class BoardView {
       if (id !== null) return;
       id = e.pointerId;
       el.setPointerCapture(id);
+      this.pointerDown = true;
       this.begin(e.clientX, e.clientY, e.timeStamp);
       this.emit('pointer', { down: true });
     });
@@ -646,6 +697,7 @@ export class BoardView {
       if (e.pointerId !== id) return;
       id = null;
       this.end();
+      this.pointerDown = false;
       this.emit('pointer', { down: false });
     };
     el.addEventListener('pointerup', up);
