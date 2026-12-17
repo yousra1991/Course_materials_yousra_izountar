@@ -32,7 +32,7 @@ import { loadSettings, saveSettings, DEFAULT_SETTINGS, loadDoc, AutoSave, pruneI
 import { play, setSound, unlockOnFirstGesture } from './sound.js';
 import { ImageCache, importFile, exportPNG, exportPDF } from './files.js';
 import * as ui from './ui.js';
-import { tr, N_, setLang, applyStatic, missingKeys } from './i18n.js';
+import { tr, N_, setLang, getLang, applyStatic, missingKeys } from './i18n.js';
 
 const { $, $$ } = ui;
 const params = new URLSearchParams(location.search);
@@ -1705,7 +1705,7 @@ $('#calcWrite').addEventListener('click', () => writeCalcToBoard());
 
 // ------------------------------------------------------------------ the keyboard on the board
 // Texte tool: pinch where the text goes, type it on the keyboard (hand, mouse or real keyboard).
-const letters = () => (S.lang === 'ar' ? 'ar' : 'fr');
+const letters = () => (getLang() === 'ar' ? 'ar' : 'fr');
 board.onText = (p) => {
   ui.closeFlyouts();
   if (kb.isOpen && kb.target && kb.target.kind === 'text') {

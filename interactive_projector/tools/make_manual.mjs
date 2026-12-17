@@ -33,7 +33,14 @@ function setLang(l) {
   IMG = path.join(OUT, LANGS[l].img);
 }
 // texts written on the board in the screenshots
-const BOARD_AR = { 'Révision : les 4 opérations': 'مراجعة: العمليات الأربع', 'Sur la droite des nombres': 'على مستقيم الأعداد' };
+const BOARD_AR = {
+  'Révision : les 4 opérations': 'مراجعة: العمليات الأربع',
+  'Sur la droite des nombres': 'على مستقيم الأعداد',
+  'À main levée': 'باليد',
+  'Formes nettes': 'الأشكال المرتبة',
+  'Bonjour à tous': 'مرحباً بالجميع',
+  'Le triangle ABC': 'المثلث ABC',
+};
 const bt = (s) => (LANG === 'ar' ? BOARD_AR[s] : s);
 const TMP = path.join(OUT, '.tmp');
 const PORT = 8840 + Math.floor(Math.random() * 50);
@@ -419,6 +426,135 @@ async function scenesNoCamera(browser) {
   await page.close();
 }
 
+// The newer tools: the keyboard on the board, Formes nettes, the maths tools, the calculator's
+// fractions, tables and exercises, two writers and filming the lesson.
+async function scenesTools(browser) {
+  console.log('newer tools');
+  const hb = 'window.handboard';
+  let page = await openPage(browser, '&fresh=1');
+  await page.evaluate(() => window.handboard.fakeCamera(1280, 720, 'air'));
+
+  // keyboard: a title already written, a second text being typed, the hand over a key
+  await addText(page, 90, 120, [{ text: bt('Le triangle ABC'), color: '#2563eb' }], 56);
+  await page.evaluate(`${hb}.setTool('text')`);
+  const [tx, ty] = await page.evaluate(() => window.handboard.board.toScreen(90, 250));
+  await drive(page, [{ pose: 'PINCH_OPEN', at: [tx, ty], ms: 260 }]);
+  await page.evaluate(() => window.handboard.board.onText([90, 250])); // as a pinch on the page does
+  const typed = bt('Bonjour à tous');
+  await page.evaluate((t) => window.handboard.kb.type(t.slice(0, -1)), typed);
+  const key = LANG === 'ar' ? 'ع' : 's';
+  const kp = await page.evaluate((k) => {
+    const r = document.querySelector(`#keyboard [data-key="${k}"]`).getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2];
+  }, key);
+  await drive(page, [{ pose: 'PINCH_OPEN', from: [tx, ty], to: kp, ms: 500 }, { pose: 'PINCH_OPEN', at: kp, ms: 300 }]);
+  await settle(page, { ms: 600 });
+  await shot(page, 'clavier.jpg');
+  await page.evaluate(() => window.handboard.kb.close());
+  await page.close();
+
+  // Formes nettes: the same shapes drawn by hand, without and with the option
+  page = await openPage(browser, '&fresh=1');
+  await page.evaluate(() => window.handboard.fakeCamera(1280, 720, 'air'));
+  await page.evaluate(`${hb}.setTool('pen'); ${hb}.setColor(2)`);
+  const shapes = (dy) => [
+    wobble(arc(250, 330 + dy, 140, 110, -Math.PI / 2, Math.PI * 1.5, 56), 5),
+    wobble([...line([540, 220 + dy], [900, 228 + dy], 14), ...line([900, 228 + dy], [895, 430 + dy], 10), ...line([895, 430 + dy], [545, 424 + dy], 14), ...line([545, 424 + dy], [540, 232 + dy], 10)], 4),
+    wobble([...line([1030, 430 + dy], [1240, 222 + dy], 10), ...line([1240, 222 + dy], [1450, 426 + dy], 10), ...line([1450, 426 + dy], [1040, 432 + dy], 14)], 4),
+  ];
+  await page.evaluate(() => window.handboard.changeSetting('beautify', 'false'));
+  await addText(page, 60, 90, [{ text: bt('À main levée'), color: 'ink' }], 44);
+  for (const s of shapes(0)) await writeByHand(page, s, { speed: 900 });
+  await page.evaluate(() => window.handboard.changeSetting('beautify', 'true'));
+  await page.evaluate(`${hb}.setColor(3)`);
+  await addText(page, 60, 540, [{ text: '✨ ' + bt('Formes nettes'), color: 'ink' }], 44);
+  for (const s of shapes(400)) await writeByHand(page, s, { speed: 900 });
+  await addShape(page, 'line', [40, 488], [1560, 488], '#94a3b8', 2);
+  const [fx, fy] = await page.evaluate(() => window.handboard.board.toScreen(1500, 560));
+  await drive(page, [{ pose: 'OPEN', at: [fx, fy], ms: 300 }]);
+  await settle(page, { ms: 300 });
+  await shot(page, 'formes-nettes.jpg');
+  await page.close();
+
+  // maths: two curves on the "Repère", the ruler and the protractor, the maths menu open
+  page = await openPage(browser, '&fresh=1');
+  await page.evaluate(() => window.handboard.fakeCamera(1280, 720, 'air'));
+  await page.evaluate(() => {
+    const h = window.handboard;
+    h.setColor(4);
+    h.plotFunction('x² − 2');
+    h.setColor(2);
+    h.plotFunction('2sin(x)');
+    h.instruments.toggle('ruler');
+    Object.assign(h.instruments.ruler, { x: 300, y: 820, angle: -0.2 });
+    h.instruments.toggle('prot');
+    Object.assign(h.instruments.prot, { x: 1260, y: 330, angle: 0 });
+  });
+  await page.click('#mathBtn');
+  await drive(page, [{ pose: 'PINCH_OPEN', at: '#mathMenu [data-math="compass"]', ms: 400 }]);
+  await settle(page, { ms: 300 });
+  await shot(page, 'maths.jpg');
+  await shot(page, 'menu-maths.jpg', { el: '#mathMenu', pad: 8 });
+  await page.close();
+
+  // calculator: a fraction, then an exercise; the table of 7 on the board
+  page = await openPage(browser, '&fresh=1');
+  await page.evaluate(() => window.handboard.fakeCamera(1280, 720, 'air'));
+  await page.evaluate(() => {
+    const h = window.handboard;
+    h.openCalc();
+    for (const k of ['1', '÷', '3', '+', '1', '÷', '6', '=']) h.calcKey(k);
+  });
+  await settle(page, { ms: 500 });
+  await shot(page, 'calc-fraction.jpg', { el: '#calc', pad: 4 });
+  await page.evaluate(() => {
+    const h = window.handboard;
+    h.calcKey('C');
+    h.calcKey('7');
+  });
+  await page.click('#calcTable');
+  await page.evaluate(() => window.handboard.closeCalc());
+  await settle(page, { ms: 300 });
+  await shot(page, 'table.jpg');
+  await page.evaluate(() => {
+    const h = window.handboard;
+    h.openCalc();
+    h.exoStart('mul');
+    h.app.exo.q = { a: 6, op: '×', b: 7, answer: 42, text: '6 × 7', level: 'mul' };
+    h.app.exo.ok = 3;
+    h.app.exo.tries = 4;
+    h.calcKey('4');
+  });
+  await settle(page, { ms: 400 });
+  await shot(page, 'calc-exercice.jpg', { el: '#calc', pad: 4 });
+  await page.close();
+
+  // two writers: each hand writes in its colour; then the recording badge
+  page = await openPage(browser, '&fresh=1');
+  await page.evaluate(() => window.handboard.fakeCamera(1280, 720, 'air'));
+  await page.evaluate(() => {
+    window.handboard.changeSetting('beautify', 'false');
+    window.handboard.changeSetting('twoHands', 'writers');
+  });
+  const two = [];
+  const A = (i) => [300 + i * 22, 430 + 90 * Math.sin(i * 0.5)];
+  const B = (i) => [900 + i * 22, 430 + 90 * Math.cos(i * 0.5)];
+  two.push({ pose: 'PINCH_OPEN', pose2: 'PINCH_OPEN', at: A(0), at2: B(0), ms: 400 });
+  two.push({ pose: 'PINCH', pose2: 'PINCH', at: A(0), at2: B(0), ms: 150 });
+  for (let i = 1; i <= 16; i++) two.push({ pose: 'PINCH', pose2: 'PINCH', from: A(i - 1), to: A(i), from2: B(i - 1), to2: B(i), ms: 70 });
+  // both hands open at the end: the two cursor rings show, each in its writer's colour
+  two.push({ pose: 'PINCH_OPEN', pose2: 'PINCH_OPEN', at: A(16), at2: B(16), ms: 500 });
+  await drive(page, two);
+  await page.evaluate(() => (document.getElementById('toast').innerHTML = ''));
+  await shot(page, 'a-deux.jpg');
+  await page.evaluate(() => window.handboard.toggleRecording());
+  await page.waitForTimeout(2300);
+  await settle(page, { ms: 200 });
+  await shot(page, 'video-badge.jpg', { el: '#recBadge', pad: 8 });
+  await page.evaluate(() => window.handboard.stopRecording());
+  await page.close();
+}
+
 async function scenesCamera(browser) {
   console.log('screens with the hand photo as webcam');
   const page = await openPage(browser, '&camera=1&mode=air&delegate=CPU');
@@ -516,6 +652,7 @@ async function shots() {
 
     let browser = await chromium.launch();
     await scenesNoCamera(browser);
+    await scenesTools(browser);
     await browser.close();
 
     const fake = (file) => ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${file}`];

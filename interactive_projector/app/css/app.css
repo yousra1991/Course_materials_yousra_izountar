@@ -375,9 +375,11 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; border-radius: 6
 #cursor2 { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; }
 
 /* calculator: exercises */
-#calcExo { display: flex; flex-direction: column; gap: 6px; }
-#calcExo .exoLevels { display: flex; gap: 6px; flex-wrap: wrap; }
-#calcExo .exoLevels button { border: 1px solid var(--line); border-radius: 999px; background: rgba(148, 163, 184, 0.12); color: var(--text); padding: 6px 12px; font: inherit; font-size: 15px; }
+#calcExo { display: flex; flex-direction: column; gap: 4px; }
+#calcExo .exoLevels { display: flex; gap: 5px; }
+#calcExo .exoLevels button { flex: 1 1 0; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 12px; background: rgba(148, 163, 184, 0.12); color: var(--text); padding: 4px 4px; font: inherit; font-size: 14px; line-height: 1.15; }
+/* during exercises the gesture legend makes room for the levels (it is in the help, tab Calculatrice) */
+#calc:has(#calcExo:not(.hidden)) :is(#calcLegend, #calcHistory) { display: none; }
 #calcExo .exoLevels button.on { box-shadow: 0 0 0 2px var(--accent) inset; color: var(--accent); }
 #calcExo .exoScore { font-size: 16px; color: var(--muted); }
 .exoAnswer { color: var(--accent); }

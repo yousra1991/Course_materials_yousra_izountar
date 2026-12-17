@@ -68,17 +68,20 @@ for (const [W, H] of SCREENS) {
     apart(m.tools, m.bar, 'toolbar and bottom bar');
     apart(m.status, m.bar, 'status and bottom bar');
 
-    // calculator: every key and the "write on the board" button above the bottom bar
+    // calculator, then its exercises: every key and button above the bottom bar
     await page.evaluate(() => window.handboard.openCalc());
-    const calc = await page.evaluate(() => {
-      const r = (el) => el.getBoundingClientRect();
-      const panel = r(document.getElementById('calc'));
-      const items = [...document.querySelectorAll('#calcKeys button, #calcWrite, #calcScreen, #calcSee, [data-calc-close]')].map(r);
-      return { panel: { l: panel.left, t: panel.top, r: panel.right, b: panel.bottom }, lowest: Math.max(...items.map((b) => b.bottom)), bar: r(document.getElementById('bar')).top };
-    });
-    inside(calc.panel, W, H, 'calculator');
-    assert.ok(calc.lowest <= calc.panel.b - 4, `calculator content (${calc.lowest}) inside its panel (${calc.panel.b})`);
-    assert.ok(calc.panel.b <= calc.bar, 'calculator above the bottom bar');
+    for (const mode of ['calculator', 'exercises']) {
+      if (mode === 'exercises') await page.evaluate(() => window.handboard.exoStart('mul'));
+      const calc = await page.evaluate(() => {
+        const r = (el) => el.getBoundingClientRect();
+        const panel = r(document.getElementById('calc'));
+        const items = [...document.querySelectorAll('#calcKeys button, .calcFoot button, #calcScreen, #calcSee, [data-calc-close], #calcExo:not(.hidden) button')].map(r);
+        return { panel: { l: panel.left, t: panel.top, r: panel.right, b: panel.bottom }, lowest: Math.max(...items.map((b) => b.bottom)), bar: r(document.getElementById('bar')).top };
+      });
+      inside(calc.panel, W, H, mode);
+      assert.ok(calc.lowest <= calc.panel.b - 4, `${mode}: content (${calc.lowest}) inside its panel (${calc.panel.b})`);
+      assert.ok(calc.panel.b <= calc.bar, `${mode} above the bottom bar`);
+    }
     await page.evaluate(() => window.handboard.closeCalc());
 
     // the step banner (writing zone) beside the camera preview; the calibration message above its buttons

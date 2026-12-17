@@ -82,6 +82,15 @@ test('the keyboard on the board: the hand and the real keyboard type a text', as
   await page.close();
 });
 
+test('in the Arabic interface the keyboard opens on Arabic letters', async () => {
+  const page = await openApp('&lang=ar');
+  await page.evaluate(() => window.handboard.setTool('text'));
+  await drive(page, tap([700, 380]));
+  assert.equal(await page.getAttribute('#keyboard .kbKeys', 'data-layout'), 'ar');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test('Formes nettes: a hand-drawn box becomes a rectangle, one undo brings the hand line back', async () => {
   const page = await openApp();
   await drive(page, path2([[500, 250], [1000, 255], [995, 600], [505, 595], [500, 262]]));

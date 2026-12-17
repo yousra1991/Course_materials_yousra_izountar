@@ -43,6 +43,7 @@ address: the board is saved per browser and per address. No camera frame is stor
 | ✌️ fast to the left / right | next / previous page |
 | 3 fingers held 0.8 s | colour wheel (8 colours; aim and pinch) |
 | 🤙 held 1 s | gesture calculator |
+| 🤏🤏 both hands pinch (setting *Deux mains → Zoom*, default) | zoom (×1 to ×5) and pan the page; nothing is drawn |
 
 A held pose fills a ring around the cursor and acts when the ring is full; moving the hand cancels
 it. The in-app help (button **Gestes**, key `?`) shows the same table.
@@ -66,17 +67,32 @@ To type the same digit twice, lower the hand in between. × and ÷ come before +
 and division by zero gives an error instead of a result. **Écrire au tableau** writes the calculation
 on the page in the same colours. The keys can also be pinched, clicked or typed on the keyboard.
 
+Divisions also give the exact fraction (`1 ÷ 3 + 1 ÷ 6 = 1/2`, BigInt arithmetic). **Table ×**
+writes the multiplication table of the number shown (1 to 20) on a new page. **Exercices** asks
+questions at 5 levels (+ to 10, + to 20, − to 20, × tables, mixed); the pupil shows the answer with
+the fingers, then 👌, and a score is kept.
+
 ## Board features
 - **Modes:** Mode Air (a zone of the camera picture is stretched over the screen, mirrored; three
   sizes or set with two pinches), Mode Mur (20 dots: homography plus the webcam lens distortion, then a finger fine-tuning on 5 targets;
   automatic calibration with 20 projected dots in about 15 s, or the 4 corners clicked with the
   mouse), and a no-camera mode for mouse, pen and touch.
 - **Tools:** pen, highlighter, eraser (partial erasing), shapes (line, arrow, rectangle, ellipse),
-  text, laser pointer; 8 colours and 3 widths; backgrounds white, grid, Seyès, dots, black, chalk green.
+  text, laser pointer; 8 colours and 3 widths; backgrounds white, grid, Seyès, dots, black, chalk
+  green, axes ("Repère").
+- **Keyboard on the board:** the Text tool opens a keyboard typed with the hand (French AZERTY,
+  Arabic, digits and maths signs); the text is previewed live on the page.
+- **Formes nettes** (on by default): a hand-drawn line, arrow, circle or ellipse, rectangle,
+  triangle or other polygon becomes a clean shape (`shapes.js`); one undo brings the stroke back.
+- **Maths:** a ruler (the pen follows its edge), a protractor, a compass, and curves y = f(x) typed
+  on the keyboard and drawn on the axes (`expr.js`: a recursive-descent parser, no `eval`).
+- **Two hands** (*Réglages → Deux mains*): zoom and pan, or two people writing at once, each with a
+  cursor and a colour, or one hand only (the fastest).
+- **Filmer la leçon:** records the board (never the camera) and the microphone as a WebM video.
 - **Pages and files:** 300 undo steps; open a PDF (PDF.js, up to 120 pages) or a picture as pages;
   save a page as PNG or the whole board as PDF (jsPDF); automatic saving in IndexedDB.
 - **Keyboard:** `P H E S T L` tools, `1`–`8` colours, `W` width, `←/→` and Page Up/Down pages (a
-  presentation clicker works), `N` new page, `C` calculator, `V` camera preview, `F` full screen,
+  presentation clicker works), `N` new page, `C` calculator, `K` keyboard on the board, `M` maths menu, `V` camera preview, `F` full screen, `Ctrl`+wheel zoom,
   `?`/`F1` help, `Ctrl+Z`/`Ctrl+Y` undo/redo, `Ctrl+S` save as PDF.
 - **Privacy:** the camera preview blurs everything outside the hand; frames are only drawn into a
   canvas for the landmarker. Settings live in localStorage and the board in IndexedDB.
@@ -91,7 +107,12 @@ on the page in the same colours. The keys can also be pinched, clicked or typed 
 | `homography.js` | normalised DLT with outlier rejection |
 | `calibration.js` | Mode Air zone and mirrored mapper; Mode Mur dot detection, auto and 4-corner calibration |
 | `tracker.js` | webcam and MediaPipe Hand Landmarker (GPU or CPU), smart crop: search tiles, then a square that follows the hand |
-| `calc.js` | calculator tokens, precedence, French number format |
+| `calc.js` | calculator tokens, precedence, French number format, exact fractions, exercises, tables |
+| `shapes.js` | Formes nettes: recognises a line, arrow, ellipse, rectangle or polygon in a stroke (pure) |
+| `expr.js` | y = f(x) parser (implicit products, ² ³ √, sin cos tan ln log exp…) and curve sampling (pure) |
+| `keyboard.js` | the on-board keyboard (French, Arabic, digits and maths) |
+| `instruments.js` | ruler and protractor: drawing, dragging, turning, snapping the pen to the ruler edge |
+| `recorder.js` | lesson video: board canvases + microphone → MediaRecorder WebM |
 | `boardmodel.js` | the document: pages of immutable objects, partial erasing, undo / redo |
 | `board.js` | drawing on three canvases; hand, mouse, touch and pen input |
 | `files.js` | PDF / picture import, PNG and PDF export, picture cache |
@@ -114,8 +135,8 @@ licence) and the model in `app/models/hand_landmarker.task`.
 
 ## Tests
 ```bash
-npm test             # unit tests: hands, engine, calculator, filters, homography, board model, calibration, Arabic texts
-npm run test:e2e     # Chromium (Playwright): gestures, calculator, files, real hand photos seen by a fake webcam, layout
+npm test             # unit tests: hands, engine, calculator, filters, homography, board model, calibration, shapes, curves, Arabic texts
+npm run test:e2e     # Chromium (Playwright): gestures, calculator, files, keyboard, shapes, zoom, two writers, maths, video, real hand photos seen by a fake webcam, layout
 pytest               # Python package
 ```
 There is no camera in cloud sessions. The end-to-end tests drive the app with synthetic hands, and
@@ -178,7 +199,8 @@ In `--demo` mouse control can never be turned on.
 - [x] 3. Web board: gestures, colour calculator, PDF annotation, Mode Air / Mode Mur with automatic calibration, launchers, French and Arabic interface and manual
 - [ ] 4. Test in a real classroom (webcam + projector) and tune the thresholds with the measurements
 - [ ] 5. Python driver: ArUco auto-calibration, ROI tracking, `tools/evaluate.py`
-- [ ] 6. Optional: two-hand zoom, touch detection via the finger's shadow
+- [x] 6. Board extras: keyboard on the board, Formes nettes, maths tools, lesson video, two-hand zoom, two writers, fractions, tables and exercises
+- [ ] 7. Optional: touch detection via the finger's shadow
 
 `demo/make_hand_demo.py` renders the hand-only concept video (`python make_hand_demo.py out.mp4`).
 `demo/make_board_demo.py` renders the concept video of the earlier Pose + Hand design, which is no longer used.

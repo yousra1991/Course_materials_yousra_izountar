@@ -59,7 +59,12 @@ board.js strokes, button clicks, actions, calc.js keys`
 | `homography.js` | normalised DLT, least squares, outlier rejection |
 | `calibration.js` | Mode Air zone (`defaultZone` sizes 0.42 / 0.56 / 0.72 of the frame width, `zoneFromCorners`, mirrored `airMapper`); Mode Mur `wallMapper(H, dist, fix)`, dot detection `findBlob`, `autoCalibrateWall` (20 dots 5 x 4, ~12 s, grabbed at 960 px), `solveWall` (homography + webcam lens distortion k1/k2, kept when it cuts the RMS by 15 %), `solveCorners` (4 clicked corners), `solveFingerFix` (affine from 5 finger targets, refused if implausible) |
 | `tracker.js` | webcam, Hand Landmarker (GPU or CPU delegate), smart crop |
-| `calc.js` | calculator tokens, precedence without `eval`, French format `1 234,5`, errors |
+| `calc.js` | calculator tokens, precedence without `eval`, French format `1 234,5`, errors; `evaluateFraction`/`fractionText` (BigInt), `makeExercise` (levels add10 add20 sub20 mul mix), `tableLines` |
+| `shapes.js` | Formes nettes: `recognize(pts)` → line / arrow / ellipse / rect / poly or null (only strokes ≥ 140 units; `SHAPE_OPTIONS`); `board.addStroke` commits the clean shape as a separate undo step |
+| `expr.js` | `compile(src)` y = f(x) recursive-descent parser (no `eval`; implicit products, ² ³ √, sin cos tan sqrt abs ln log exp, π e), `sample` splits curves at poles; errors carry an `N_` key |
+| `keyboard.js` | on-board keyboard (`fr` AZERTY, `ar`, `num`); `open({kind:'text'|'plot'})`, `onChange`/`onSubmit`/`onClose`; the letters follow `getLang()` |
+| `instruments.js` | ruler (pen snaps to its edge, a stroke along it becomes a line) and protractor; drag, turn handles, 15° snap |
+| `recorder.js` | `LessonRecorder`: copies the board canvases (never the camera) to a 1600×900 stream + optional mic → WebM |
 | `boardmodel.js` | the document: 16:9 pages of immutable objects, partial erasing, undo / redo (300 steps) |
 | `board.js` | three canvases (background, ink, live); hand, mouse, touch, pen input; shapes, text, laser |
 | `files.js` | PDF (max 120 pages, `PAGE_PX` 2048) and picture import, PNG / PDF export, picture cache |
@@ -86,6 +91,8 @@ URL options: `?test=1` (test hook, no welcome, fresh board), `&mode=air|wall|mou
 | TWO fast sideways | moves ≥ 0.22 screen width in 380 ms, horizontal ≥ 1.8 × vertical, cooldown 900 ms | to the left next page, to the right previous page |
 | THREE held 800 ms | ring fills | colour wheel (8 colours, pinch to pick) |
 | SHAKA held 1000 ms | ring fills | calculator |
+| PINCH with both hands (`twoHands: 'zoom'`, default) | `engine.zoomStep`, ≥ 2 pinched hands for `pinchOnFrames` | zoom ×1–×5 and pan (`board.zoomStart/Move/End`); cancels a stroke begun by the first hand; nothing drawn |
+| second hand PINCH (`twoHands: 'writers'`) | `engine2` fed by `splitWriters` | second writer, colour `board.color2`, own cursor `#cursor2` |
 
 A pose counts after 3 identical frames; a held pose only fills while the hand moves less than
 1.6 hand sizes per second, and the ring shows after 180 ms.
@@ -135,10 +142,13 @@ and a row in the manual (`docs/manuel/manuel.html`, chapters 6–7) followed by 
 ## Tests
 - `npm test` — `node --test tests/js/*.test.mjs`: `hands.test` (real MediaPipe hands from
   `tests/fixtures/real_hands.json` + synthetic hands), `engine.test`, `core.test` (calc, filters,
-  homography), `board.test`, `calibration.test`, `i18n.test` (every French key has its Arabic text).
+  homography), `board.test`, `calibration.test`, `features.test` (shapes, expr, fractions,
+  exercises), `i18n.test` (every French key has its Arabic text, no unused key).
 - `npm run test:e2e` — Playwright + Chromium: `app.e2e.mjs` drives the real page with synthetic
   hands through `window.handboard` and `tests/e2e/driver.js` (drawing, clicks, undo/redo,
   calculator 12 + 7 × 3 = 33, colour wheel, swipe, zone, saving, PDF round trip);
+  `features.e2e.mjs` covers the keyboard (FR and AR), Formes nettes + undo, two-hand zoom, two
+  writers, ruler / compass / plot, fractions / table / exercise and the lesson video;
   `camera.e2e.mjs` feeds real photos (`tests/fixtures/photos/`) to Chromium's fake webcam
   (`--use-file-for-fake-video-capture`, `tools/y4m.mjs`) so the real landmarker runs in the page;
   `layout.e2e.mjs` checks 7 screen sizes for overlaps and scrolling, in French and in Arabic.
@@ -188,4 +198,6 @@ click error < 10 px, latency < 80 ms, no false clicks in 60 s.
    automatic calibration, launchers, French and Arabic UI and manuals, e2e and layout tests
 4. Test in a real classroom (webcam + projector); tune `engine.js DEFAULTS` with measurements
 5. Python driver: ArUco auto-calibration, ROI tracking, `tools/evaluate.py`
-6. Optional: two-hand zoom, touch detection through the finger's shadow
+6. done: keyboard on the board, Formes nettes, maths tools, lesson video, two-hand zoom, two
+   writers, calculator fractions / tables / exercises
+7. Optional: touch detection through the finger's shadow
