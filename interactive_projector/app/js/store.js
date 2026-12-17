@@ -17,6 +17,8 @@ export const DEFAULT_SETTINGS = {
   smoothing: 'normal', // fast | normal | steady
   delegate: 'auto', // auto | GPU | CPU
   sound: true,
+  beautify: true, // "Formes nettes": hand-drawn lines, circles, boxes... become clean shapes
+  twoHands: 'zoom', // both hands: 'zoom' (pinch with both to zoom) | 'writers' (two people write) | 'off'
   lang: 'fr', // interface language: 'fr' | 'ar'
   preview: false,
 };

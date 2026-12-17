@@ -1,6 +1,7 @@
 // In-page gesture driver for the end-to-end tests: synthetic hands (app/js/synth.js) are placed
 // so that the cursor lands on given screen points, then fed to the app through window.handboard.
-// steps: [{pose, at | from + to, ms, pose2}] — `at`/`from`/`to` are [x, y] screen px or a CSS selector.
+// steps: [{pose, at | from + to, ms, pose2, at2 | from2 + to2}] — `at`/`from`/`to` are [x, y] screen px
+// or a CSS selector; the second hand (pose2) is 520 px left of the first unless at2 / from2 + to2 place it.
 export async function drive(steps) {
   const hb = window.handboard;
   const { synthHand, distanceForSize } = await import('/js/synth.js');
@@ -41,7 +42,13 @@ export async function drive(steps) {
       const p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
       const hands = [];
       if (s.pose) hands.push(handAt(s.pose, p));
-      if (s.pose2) hands.push(handAt(s.pose2, [p[0] - 520, p[1]], { mirror: true }));
+      if (s.pose2) {
+        // the second hand: 520 px left of the first, or its own place (at2, or from2 -> to2)
+        const a2 = s.at2 || s.from2;
+        const b2 = s.to2 || a2;
+        const p2 = a2 ? [a2[0] + (b2[0] - a2[0]) * f, a2[1] + (b2[1] - a2[1]) * f] : [p[0] - 520, p[1]];
+        hands.push(handAt(s.pose2, p2, { mirror: true }));
+      }
       snap = hb.feed(t, hands);
       t += 33;
     }

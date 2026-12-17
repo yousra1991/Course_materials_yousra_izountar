@@ -113,6 +113,12 @@ export function updateToolbar(board) {
   Object.assign(dot.style, { width: px + 'px', height: px + 'px', background: board.displayColor() });
   $('#sizeBtn').title = tr('Épaisseur : {s} (W)', { s: tr(SIZES[board.sizeIndex].name) });
   for (const b of $$('#shapeMenu [data-shape]')) b.classList.toggle('on', b.dataset.shape === board.shapeKind);
+  const ins = board.instruments;
+  $('#mathBtn').classList.toggle('on', board.tool === 'compass' || !!(ins && ins.any));
+  for (const b of $$('#mathMenu [data-math]')) {
+    const m = b.dataset.math;
+    b.classList.toggle('on', m === 'compass' ? board.tool === 'compass' : m === 'ruler' ? !!(ins && ins.ruler.on) : m === 'prot' ? !!(ins && ins.prot.on) : false);
+  }
   const sb = $('#shapeBtn [data-icon]');
   if (sb && sb.dataset.icon !== board.shapeKind) {
     sb.dataset.icon = board.shapeKind;
@@ -240,10 +246,14 @@ export function renderSettings(s, info) {
       <div class="hint">${tr('Très stable : idéal pour écrire, un peu plus lent.')}</div></div>
     <div class="set"><label>${tr('Calcul de la main')}</label>${seg('delegate', s.delegate, [['auto', tr('Automatique')], ['GPU', tr('Carte graphique')], ['CPU', tr('Processeur')]])}
       <div class="hint">${tr('En ce moment : {engine}', { engine })}</div></div>
-    <div class="set"><label>${tr('Sons')}</label>${seg('sound', s.sound, [[true, tr('🔊 Oui')], [false, tr('🔇 Non')]])}</div>
-    <div class="set"><label>${tr('Langue')}</label><div class="seg">${[['fr', 'Français'], ['ar', 'العربية']].map(([v, l]) => `<button data-set="lang" data-val="${v}" lang="${v}" class="${lang === v ? 'on' : ''}">${l}</button>`).join('')}
-      <button data-do="resetSettings" class="push">${tr('↺ Réglages par défaut')}</button></div></div>
-    <p class="small">${tr('Hand Board, version du {v} — sans Internet ; les images de la caméra ne sont ni enregistrées ni envoyées.', { v: esc(info.version || '') })}</p>`;
+    <div class="set"><label>${tr('Options')}</label><div class="seg">
+      <button data-set="sound" data-val="${!s.sound}" class="${s.sound ? 'on' : ''}">${tr('🔊 Sons')}</button>
+      <button data-set="beautify" data-val="${s.beautify === false}" class="${s.beautify !== false ? 'on' : ''}">${tr('✨ Formes nettes')}</button></div></div>
+    <div class="set"><label>${tr('Deux mains')}</label>${seg('twoHands', s.twoHands || 'zoom', [['zoom', tr('🔍 Zoom')], ['writers', tr('👥 À deux')], ['off', tr('✋ 1 main')]])}</div>
+    <p class="small">${tr('Hand Board, version du {v} — sans Internet ; les images de la caméra ne sont ni enregistrées ni envoyées.', { v: esc(info.version || '') })}
+      <button data-do="resetSettings" class="push">${tr('↺ Réglages par défaut')}</button></p>`;
+  // the language, next to the title
+  $('#settings .langSeg').innerHTML = [['fr', 'Français'], ['ar', 'العربية']].map(([v, l]) => `<button data-set="lang" data-val="${v}" lang="${v}" class="${lang === v ? 'on' : ''}">${l}</button>`).join('');
 }
 
 // ------------------------------------------------------------------ calculator panel
@@ -288,7 +298,7 @@ export function renderCalc(calc) {
     r.textContent = calc.error === 'division par zéro' ? tr('Division par zéro impossible') : tr('Calcul incomplet');
   } else if (calc.done && calc.result) {
     r.className = 'result final';
-    r.textContent = '= ' + calc.result.text;
+    r.textContent = calc.result.frac ? `= ${calc.result.frac} = ${calc.result.text}` : '= ' + calc.result.text;
   } else {
     r.className = 'result';
     const p = calc.preview();
@@ -425,6 +435,9 @@ export class CursorView {
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(x - 6, y - 7, 4, 14);
       ctx.fillRect(x + 2, y - 7, 4, 14);
+    } else if (st === 'zoom') {
+      ring(24, '#a78bfa', 4);
+      ring(9, '#a78bfa', 3);
     } else if (st === 'press') {
       ring(15, '#22d3ee', 5);
       ctx.globalAlpha = 0.35;

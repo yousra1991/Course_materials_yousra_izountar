@@ -7,7 +7,7 @@ export const H = 900;
 let idCounter = 1;
 export const newId = (p = 'o') => `${p}${Date.now().toString(36)}${(idCounter++).toString(36)}`;
 
-export const BACKGROUNDS = ['white', 'grid', 'seyes', 'dots', 'black', 'green'];
+export const BACKGROUNDS = ['white', 'grid', 'seyes', 'dots', 'axes', 'black', 'green'];
 
 export function newPage(bg = 'white') {
   return { id: newId('p'), bg: { type: bg }, objects: [] };
@@ -66,8 +66,11 @@ export function makeStroke(pts, { color = '#111827', width = 6, tool = 'pen' } =
   return { id: newId('s'), type: 'stroke', tool, color, width, pts: p, box: bbox(p, width / 2) };
 }
 
-export function makeShape(kind, a, b, { color = '#111827', width = 6 } = {}) {
-  return { id: newId('h'), type: 'shape', kind, color, width, a, b, box: bbox([a, b], width / 2 + 2) };
+// kind: line | arrow | rect | ellipse | poly (closed polygon through `pts`: triangles, quadrilaterals)
+export function makeShape(kind, a, b, { color = '#111827', width = 6, pts = null } = {}) {
+  const o = { id: newId('h'), type: 'shape', kind, color, width, a, b, box: bbox(pts || [a, b], width / 2 + 2) };
+  if (pts) o.pts = pts;
+  return o;
 }
 
 // Text: `runs` = [{text, color}], drawn on one line from (x, y) = left baseline.
@@ -88,6 +91,7 @@ export function shapeOutline(s) {
   const [ax, ay] = s.a;
   const [bx, by] = s.b;
   if (s.kind === 'rect') return [[ax, ay], [bx, ay], [bx, by], [ax, by], [ax, ay]];
+  if (s.kind === 'poly' && s.pts) return [...s.pts, s.pts[0]];
   if (s.kind === 'ellipse') {
     const cx = (ax + bx) / 2;
     const cy = (ay + by) / 2;

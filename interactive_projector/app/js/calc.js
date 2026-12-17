@@ -59,6 +59,105 @@ export function evaluate(tokens) {
   return { value: Number(v.toPrecision(12)) };
 }
 
+// ------------------------------------------------------------------ exact fractions
+const babs = (a) => (a < 0n ? -a : a);
+function gcd(a, b) {
+  a = babs(a);
+  b = babs(b);
+  while (b) [a, b] = [b, a % b];
+  return a || 1n;
+}
+function frac(n, d) {
+  if (d < 0n) [n, d] = [-n, -d];
+  const g = gcd(n, d);
+  return [n / g, d / g];
+}
+// "12,25" -> [49n, 4n]
+function textFraction(text) {
+  const t = text.replace('−', '-');
+  const [i, f = ''] = t.split(',');
+  const d = 10n ** BigInt(f.length);
+  const sign = t.startsWith('-') ? -1n : 1n;
+  return frac(sign * (babs(BigInt(i.replace('-', '') || '0')) * d + BigInt(f || '0')), d);
+}
+
+// The exact value of [num, op, num...] as an irreducible fraction [num, den] (BigInt), or null
+// (division by zero, bad expression). Same precedence as evaluate().
+export function evaluateFraction(tokens) {
+  if (!tokens.length || tokens.length % 2 === 0) return null;
+  const nums = [];
+  const ops = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const tk = tokens[i];
+    if (i % 2 === 0) {
+      if (tk.type !== 'num' || !/^−?\d*(,\d*)?$/.test(tk.text) || tk.text === '−') return null;
+      nums.push(textFraction(tk.text.endsWith(',') ? tk.text.slice(0, -1) : tk.text));
+    } else ops.push(tk.op);
+  }
+  const n2 = [nums[0]];
+  const o2 = [];
+  for (let i = 0; i < ops.length; i++) {
+    const [bn, bd] = nums[i + 1];
+    if (ops[i] === '×' || ops[i] === '÷') {
+      const [an, ad] = n2.pop();
+      if (ops[i] === '÷' && bn === 0n) return null;
+      n2.push(ops[i] === '×' ? frac(an * bn, ad * bd) : frac(an * bd, ad * bn));
+    } else {
+      o2.push(ops[i]);
+      n2.push([bn, bd]);
+    }
+  }
+  let [vn, vd] = n2[0];
+  for (let i = 0; i < o2.length; i++) {
+    const [bn, bd] = n2[i + 1];
+    [vn, vd] = frac(o2[i] === '+' ? vn * bd + bn * vd : vn * bd - bn * vd, vd * bd);
+  }
+  return [vn, vd];
+}
+
+// "1/3" for a result that is not a whole number and whose denominator stays readable, else null.
+export function fractionText(tokens, maxDen = 1000n) {
+  const f = evaluateFraction(tokens);
+  if (!f || f[1] === 1n || f[1] > maxDen) return null;
+  return `${f[0] < 0n ? '−' : ''}${babs(f[0])}/${f[1]}`;
+}
+
+// ------------------------------------------------------------------ exercises (answer with the fingers)
+export const EXERCISE_LEVELS = ['add10', 'add20', 'sub20', 'mul', 'mix'];
+
+// A question for the level: {a, op, b, answer, text}. rnd() in [0, 1).
+export function makeExercise(level, rnd = Math.random) {
+  const int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  if (level === 'mix') level = EXERCISE_LEVELS[int(0, 3)];
+  let a, b, op;
+  if (level === 'add10') {
+    a = int(0, 10);
+    b = int(0, 10 - a);
+    op = '+';
+  } else if (level === 'add20') {
+    a = int(1, 19);
+    b = int(1, 20 - a);
+    op = '+';
+  } else if (level === 'sub20') {
+    a = int(2, 20);
+    b = int(0, a);
+    op = '−';
+  } else {
+    a = int(2, 9);
+    b = int(1, 10);
+    op = '×';
+  }
+  const answer = op === '+' ? a + b : op === '−' ? a - b : a * b;
+  return { a, op, b, answer, text: `${a} ${op} ${b}`, level };
+}
+
+// "7 × 1 = 7" ... "7 × 10 = 70"
+export function tableLines(n, upTo = 10) {
+  const out = [];
+  for (let i = 1; i <= upTo; i++) out.push({ a: n, b: i, value: n * i, text: `${n} × ${i} = ${n * i}` });
+  return out;
+}
+
 export class Calculator {
   constructor() {
     this.history = [];
@@ -155,7 +254,7 @@ export class Calculator {
       this.error = r.error;
       return true;
     }
-    this.result = { value: r.value, text: formatNumber(r.value) };
+    this.result = { value: r.value, text: formatNumber(r.value), frac: fractionText(this.tokens) };
     this.history.unshift({ expr: this.expression(), tokens: this.tokens.map((t) => ({ ...t })), ...this.result });
     if (this.history.length > 30) this.history.pop();
     this.done = true;

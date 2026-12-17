@@ -177,7 +177,6 @@ video.feed { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opaci
 select { font: inherit; padding: 12px; border-radius: 12px; background: #0f172a; color: var(--text); border: 1px solid var(--line); min-height: 50px; max-width: 100%; }
 input[type="range"] { width: 100%; accent-color: var(--accent); }
 .row { display: flex; gap: 10px; margin-top: 12px; }
-#textInput { width: 100%; font-size: 24px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #020617; color: var(--text); }
 
 /* welcome */
 .welcome { width: min(980px, 94vw); }
@@ -329,8 +328,9 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; border-radius: 6
 @media (max-width: 1180px) and (min-width: 900px) {
   #settings .sheet { width: 96vw; }
   #settingsBody { grid-template-columns: 1fr 1fr; }
-  .set { grid-template-columns: 1fr; gap: 6px; }
+  .set { grid-template-columns: 1fr; gap: 5px; padding: 7px 0; }
   .set .hint { grid-column: 1; margin-top: 0; }
+  #settings .seg button { padding: 7px 10px; min-height: 40px; }
   .set > label br { display: none; }
   .set > label small::before { content: " · "; }
 }
@@ -349,3 +349,41 @@ kbd { display: inline-block; min-width: 26px; padding: 2px 7px; border-radius: 6
 /* Arabic letters are not written sideways */
 [dir="rtl"] .seeLabel { writing-mode: horizontal-tb; transform: none; letter-spacing: 0; font-size: 14px; }
 [dir="rtl"] .keyCombo { unicode-bidi: isolate; direction: ltr; }
+
+/* ------------------------------------------------------------------ keyboard on the board */
+#keyboard { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(1060px, calc(100vw - 130px)); z-index: 45; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+#keyboard header { display: flex; align-items: center; gap: 12px; }
+#keyboard .kbTitle { font-size: 15px; color: var(--muted); white-space: nowrap; }
+#keyboard .kbLine { flex: 1; min-width: 0; background: #020617; border: 1px solid var(--line); border-radius: 12px; padding: 6px 14px; font-size: 30px; font-weight: 700; min-height: 46px; display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: pre; }
+#keyboard .kbPrefix { color: var(--accent); }
+#keyboard .kbText { unicode-bidi: isolate; }
+.kbKeys { display: flex; flex-direction: column; gap: 7px; }
+.kbRow { display: flex; gap: 7px; }
+.kbRow button { flex: 1; min-width: 0; height: clamp(46px, 7.2vh, 70px); border-radius: 12px; border: 1px solid var(--line); background: rgba(148, 163, 184, 0.14); color: var(--text); font-size: clamp(20px, 2.4vh, 28px); font-weight: 700; font-family: inherit; }
+.kbRow button.fn { background: rgba(148, 163, 184, 0.24); font-size: clamp(16px, 2vh, 22px); }
+.kbRow button.primary { background: var(--accent); color: #022c33; }
+.kbRow button.on { box-shadow: 0 0 0 2px var(--accent) inset; }
+.kbKeys[data-layout="ar"] button { font-family: "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; }
+
+/* ------------------------------------------------------------------ maths, recording, zoom, second writer */
+.bgSample.axes { background: #fff; background-image: linear-gradient(#334155, #334155), linear-gradient(#334155, #334155), linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px); background-size: 100% 2px, 2px 100%, 6px 6px, 6px 6px; background-position: 0 50%, 50% 0, 0 0, 0 0; background-repeat: no-repeat, no-repeat, repeat, repeat; }
+#recBadge { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 999px; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+#recBadge .recDot { width: 14px; height: 14px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: blink 1s steps(2) infinite; }
+#recBadge button { display: flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; background: rgba(239, 68, 68, 0.2); color: var(--text); padding: 6px 12px; font: inherit; font-size: 15px; }
+#zoomBadge { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; color: var(--text); font: inherit; font-weight: 800; font-size: 17px; }
+#recBadge:not(.hidden) ~ #zoomBadge { top: 64px; }
+#cursor2 { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 100; }
+
+/* calculator: exercises */
+#calcExo { display: flex; flex-direction: column; gap: 6px; }
+#calcExo .exoLevels { display: flex; gap: 6px; flex-wrap: wrap; }
+#calcExo .exoLevels button { border: 1px solid var(--line); border-radius: 999px; background: rgba(148, 163, 184, 0.12); color: var(--text); padding: 6px 12px; font: inherit; font-size: 15px; }
+#calcExo .exoLevels button.on { box-shadow: 0 0 0 2px var(--accent) inset; color: var(--accent); }
+#calcExo .exoScore { font-size: 16px; color: var(--muted); }
+.exoAnswer { color: var(--accent); }
+.calcFoot button { flex: 1 1 auto; }
+#calcExoBtn.on { box-shadow: 0 0 0 2px var(--accent) inset; }
+.calcFoot button:not(.primary) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(148, 163, 184, 0.14); font-weight: 700; font-size: 16px; }
+#mathMenu button { min-width: 200px; }
+#settings .sheet header .langSeg { margin-left: auto; margin-right: 14px; }
+#settings .sheet p.small .push { margin-left: 10px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(148, 163, 184, 0.14); font-size: 14px; }

@@ -20,6 +20,7 @@ export class Tracker {
     this.landmarker = null;
     this.delegate = null;
     this.numHands = 1;
+    this.probe = true; // see chooseWindow: the app turns it off while a line is being written
     this.canvas = document.createElement('canvas');
     this.ctx = this.canvas.getContext('2d', { willReadFrequently: false });
     this.region = null; // search region in camera px (Mode Mur) or null = whole frame
@@ -121,6 +122,12 @@ export class Tracker {
 
   chooseWindow(fw, fh, now) {
     const tracking = this.last.length && now - this.lastFound < 450;
+    // two hands wanted, one tracked: look at the whole picture 5 times a second for the other
+    // one (not while writing: the crop keeps the writing hand big and precise)
+    if (tracking && this.numHands > 1 && this.last.length < 2 && this.probe && now - (this.lastProbe || 0) > 200) {
+      this.lastProbe = now;
+      return { ...(this.region || { x: 0, y: 0, w: fw, h: fh }) };
+    }
     if (!tracking) {
       const list = this.searchWindows(fw, fh);
       return list[this.searchIdx++ % list.length];
@@ -142,7 +149,7 @@ export class Tracker {
     const cx = (x0 + x1) / 2;
     const cy = (y0 + y1) / 2;
     const extent = Math.max(x1 - x0, y1 - y0);
-    let side = Math.max(extent * 2.0, size * (this.numHands > 1 ? 9 : 5.5), 220);
+    let side = Math.max(extent * 2.0, size * (this.last.length > 1 ? 9 : 5.5), 220);
     side = Math.min(side, fw, fh);
     const w = this.window;
     if (w && w.w === w.h) {

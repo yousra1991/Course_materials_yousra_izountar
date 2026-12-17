@@ -12,6 +12,8 @@ const ICONS = {
   import: 'file-up', download: 'download', background: 'layout-grid', close: 'x', check: 'check', hand: 'hand',
   palette: 'palette', menu: 'menu', pause: 'pause', play: 'play', volume: 'volume-2', mute: 'volume-x',
   target: 'crosshair', image: 'image', write: 'notebook-pen', monitor: 'monitor', reset: 'rotate-ccw', backspace: 'delete',
+  maths: 'ruler-dimension-line', ruler: 'ruler', protractor: 'triangle-right', compass: 'drafting-compass', curve: 'chart-spline',
+  axes: 'move-3d', keyboard: 'keyboard', video: 'video', stop: 'circle-stop', zoom: 'zoom-in', users: 'users', table: 'square-function',
 };
 const out = {};
 for (const [k, f] of Object.entries(ICONS)) {

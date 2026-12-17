@@ -8,12 +8,17 @@
 // &mode=air|wall|mouse, &delegate=CPU|GPU, &fresh=1 (do not reopen the saved board),
 // &keep=1 (tests: save and reopen the board as usual), &camera=1 (tests: start the webcam).
 
-import { BoardModel, H, makeText, newPage } from './boardmodel.js';
-import { BoardView } from './board.js';
+import { BoardModel, W, H, makeText, makeStroke, newPage } from './boardmodel.js';
+import { BoardView, AXES } from './board.js';
+import { Keyboard } from './keyboard.js';
+import { Instruments } from './instruments.js';
+import { LessonRecorder } from './recorder.js';
+import { compile, sample } from './expr.js';
+import { d2 } from './hands.js';
 import { Engine } from './engine.js';
 import { PointFilter } from './filters.js';
 import { Diag } from './diag.js';
-import { Calculator, OPS, EQUALS_COLOR } from './calc.js';
+import { Calculator, OPS, EQUALS_COLOR, tableLines, makeExercise, EXERCISE_LEVELS } from './calc.js';
 import { Tracker, startCamera, stopCamera, listCameras, cameraError } from './tracker.js';
 import {
   defaultZone, airMapper, wallMapper, screenQuad, quadRegion, autoCalibrateWall,
@@ -62,6 +67,16 @@ const video = $('#video');
 const cursorView = new ui.CursorView($('#cursor'));
 const preview = new ui.PreviewView($('#previewCanvas'));
 const autosave = new AutoSave(model);
+const instruments = new Instruments();
+board.instruments = instruments;
+board.beautify = S.beautify !== false;
+const kb = new Keyboard($('#keyboard'));
+const recorder = new LessonRecorder(board);
+// the second writer ("2 personnes"): its own engine, fed with the other hand; pen only
+const engine2 = new Engine({ hover: SMOOTHING[S.smoothing] || SMOOTHING.normal });
+engine2.o.holds = {};
+engine2.o.swipe = { ...engine2.o.swipe, minDist: 99 };
+const cursorView2 = new ui.CursorView($('#cursor2'));
 if (TEST && !params.has('keep')) autosave.enabled = false;
 
 const app = {
@@ -129,6 +144,8 @@ function setMapping() {
   const m = app.mapper;
   engine.enabled = !!m;
   engine.pointWrites = S.mode === 'wall' && S.wallPen !== 'pinch';
+  engine.twoHandZoom = (S.twoHands || 'zoom') === 'zoom';
+  if (!app.calcOpen) tracker.setNumHands(boardHands()).catch(() => {});
   wallBanner();
   engine.map = (p) => {
     if (!m) return [p[0], p[1]];
@@ -136,6 +153,15 @@ function setMapping() {
     return [clamp(uv[0], -0.02, 1.02) * innerWidth, clamp(uv[1], -0.02, 1.02) * innerHeight];
   };
   $('#preview').classList.toggle('mirror', S.mode !== 'wall' && S.mirror);
+  // the second writer's engine follows the same mapping
+  Object.assign(engine2, { screen: engine.screen, anchor: engine.anchor, enabled: engine.enabled, pointWrites: engine.pointWrites, map: engine.map, hitTest: hitTarget });
+  engine2.o.predictMs = engine.o.predictMs;
+  $('#cursor2').classList.toggle('hidden', S.twoHands !== 'writers');
+}
+
+// hands looked for in board mode: two for the zoom and for two writers, one otherwise
+function boardHands() {
+  return S.twoHands === 'off' ? 1 : 2;
 }
 
 function applySmoothing() {
@@ -164,7 +190,7 @@ function activate(el) {
   }
   const btn = el.closest('button, [data-hand]');
   if (!btn || btn.disabled) return;
-  if (!btn.closest('.flyout') && !btn.matches('[data-action="backgrounds"], [data-action="file"], #shapeBtn')) ui.closeFlyouts();
+  if (!btn.closest('.flyout') && !btn.matches('[data-action="backgrounds"], [data-action="file"], #shapeBtn, #mathBtn')) ui.closeFlyouts();
   if (!btn.closest('#calcKeys')) play('click');
   app.handClick = true;
   try {
@@ -196,9 +222,48 @@ function setPress(el) {
 }
 
 // ------------------------------------------------------------------ one camera frame
+// "2 personnes": each hand keeps its writer from frame to frame (nearest wrist)
+function splitWriters(hands, t) {
+  const slots = app.slots || (app.slots = [null, null]);
+  const live = slots.map((sl) => (sl && t - sl.t < 800 ? sl : null));
+  const wr = (h) => h.image[0];
+  const cost = (h, sl) => (sl ? d2(wr(h), sl.p) : 0);
+  let a = [];
+  let b = [];
+  if (hands.length >= 2) {
+    const [x, y] = hands;
+    [a, b] = cost(x, live[0]) + cost(y, live[1]) <= cost(y, live[0]) + cost(x, live[1]) ? [[x], [y]] : [[y], [x]];
+  } else if (hands.length === 1) {
+    const h = hands[0];
+    if (live[1] && (!live[0] || cost(h, live[1]) < cost(h, live[0]))) b = [h];
+    else a = [h];
+  }
+  if (a.length) slots[0] = { p: wr(a[0]), t };
+  if (b.length) slots[1] = { p: wr(b[0]), t };
+  return [a, b];
+}
+
+function writersOn() {
+  return S.twoHands === 'writers' && engine.mode === 'board' && !app.zoneSetup && !app.fingerTune;
+}
+
 function processHands(t, hands) {
-  const out = engine.update(t, hands);
+  let mine = hands;
+  app.out2 = null;
+  if (writersOn()) {
+    const [a, b] = splitWriters(hands, t);
+    mine = a;
+    const out2 = engine2.update(t, b);
+    app.out2 = out2;
+    for (const ev of out2.events) handleEvent2(ev);
+  } else if (engine2.stroke) {
+    engine2.update(t, []);
+    board.live2 = null;
+  }
+  const out = engine.update(t, mine);
   app.lastOut = out;
+  // look for a second hand only while no line is being written (see Tracker.chooseWindow)
+  tracker.probe = !(out.cursor && out.cursor.state === 'draw') && !(app.out2 && app.out2.cursor && app.out2.cursor.state === 'draw');
   if (app.fingerTune) fingerTuneFrame(out, t);
   app.cursor = out.cursor;
   for (const ev of out.events) handleEvent(ev);
@@ -222,6 +287,16 @@ function handleEvent(ev) {
     case 'strokeEnd':
       board.end();
       break;
+    case 'strokeCancel':
+      board.cancel();
+      break;
+    case 'zoom':
+      if (ev.phase === 'start') {
+        ui.closeFlyouts();
+        board.zoomStart(ev.a, ev.b);
+      } else if (ev.phase === 'move') board.zoomMove(ev.a, ev.b);
+      else board.zoomEnd();
+      break;
     case 'uiDown':
       setPress(ev.target);
       break;
@@ -240,6 +315,28 @@ function handleEvent(ev) {
       break;
     case 'zonePinch':
       zonePinch(ev.cam);
+      break;
+    default:
+  }
+}
+
+// the second writer: pen strokes in the second colour; it can also press buttons
+function handleEvent2(ev) {
+  switch (ev.type) {
+    case 'strokeStart':
+      board.begin2(ev.x, ev.y);
+      break;
+    case 'strokeMove':
+      board.move2(ev.x, ev.y);
+      break;
+    case 'strokeEnd':
+      board.end2();
+      break;
+    case 'strokeCancel':
+      board.live2 = null;
+      break;
+    case 'uiClick':
+      activate(ev.target);
       break;
     default:
   }
@@ -643,7 +740,8 @@ function closeCalc() {
   app.calcOpen = false;
   $('#calc').classList.add('hidden');
   if (!app.zoneSetup) engine.setMode('board');
-  tracker.setNumHands(1).catch(() => {});
+  exoStop(true);
+  tracker.setNumHands(boardHands()).catch(() => {});
   refreshUI();
 }
 
@@ -653,6 +751,7 @@ function toggleCalc() {
 }
 
 function calcKey(key) {
+  if (app.exo) return exoKey(key);
   const changed = calc.input(key);
   ui.flashKey(key);
   if (calc.error) play('error');
@@ -668,7 +767,7 @@ function calcKey(key) {
 function writeCalcToBoard() {
   let tokens = calc.tokens;
   let result = null;
-  if (calc.done && calc.result) result = calc.result.text;
+  if (calc.done && calc.result) result = calc.result.frac ? `${calc.result.frac} = ${calc.result.text}` : calc.result.text;
   else if (!tokens.length && calc.history.length) {
     tokens = calc.history[0].tokens;
     result = calc.history[0].text;
@@ -694,6 +793,102 @@ function writeCalcToBoard() {
   play('done');
   ui.toast(tr('Calcul écrit au tableau'), { emo: '📝', kind: 'good' });
 }
+
+// The multiplication table of the last number shown (1 to 20), written in colour on a new page.
+function writeTable() {
+  let n = null;
+  const last = calc.tokens.filter((t) => t.type === 'num').pop();
+  if (calc.done && calc.result) n = calc.result.value;
+  else if (last) n = Number(last.text.replace(',', '.'));
+  else if (calc.history.length) n = calc.history[0].value;
+  if (!Number.isInteger(n) || n < 1 || n > 20) {
+    ui.toast(tr('Montrez d’abord un nombre de 1 à 20, puis « Table × »'), { emo: '✖️', ms: 4000 });
+    return;
+  }
+  if (model.page.objects.length) model.addPage(model.page.bg.type);
+  const objs = [{ ...makeText(70, 110, [{ text: tr('Table de {n}', { n }), color: EQUALS_COLOR }], { size: 70 }) }];
+  tableLines(n).forEach((l, i) => {
+    const x = i < 5 ? 110 : 860;
+    const y = 240 + (i % 5) * 120;
+    objs.push(makeText(x, y, [
+      { text: String(l.a), color: 'ink' }, { text: ' × ', color: OPS['×'].color }, { text: String(l.b), color: 'ink' },
+      { text: ' = ', color: EQUALS_COLOR }, { text: String(l.value), color: EQUALS_COLOR },
+    ], { size: 72 }));
+  });
+  model.commit(model.current, objs, 'table');
+  play('done');
+  ui.toast(tr('Table de {n} écrite au tableau', { n }), { emo: '✖️', kind: 'good' });
+}
+
+// Exercises: a question, the pupil shows the answer with the fingers, 👌 checks it.
+function exoStart(level = (app.exo && app.exo.level) || 'add10') {
+  app.exo = { level, q: makeExercise(level), answer: '', ok: 0, tries: 0, feedback: null };
+  $('#calcExo').classList.remove('hidden');
+  $('#calcExoBtn').classList.add('on');
+  renderExo();
+}
+
+function exoStop(quiet = false) {
+  if (!app.exo) return;
+  app.exo = null;
+  $('#calcExo').classList.add('hidden');
+  $('#calcExoBtn').classList.remove('on');
+  if (!quiet) ui.renderCalc(calc);
+}
+
+const EXO_LEVEL_NAMES = { add10: N_('+ jusqu’à 10'), add20: N_('+ jusqu’à 20'), sub20: N_('− jusqu’à 20'), mul: N_('× tables'), mix: N_('Mélange') };
+function renderExo() {
+  const x = app.exo;
+  if (!x) return;
+  $('#calcExo .exoLevels').innerHTML = EXERCISE_LEVELS.map((l) => `<button data-level="${l}" class="${l === x.level ? 'on' : ''}">${tr(EXO_LEVEL_NAMES[l])}</button>`).join('');
+  $('#calcExo .exoScore').textContent = tr('Bonnes réponses : {ok} / {n}', { ok: x.ok, n: x.tries });
+  const op = x.q.op;
+  $('#calcExpr').innerHTML = `<span>${x.q.a}</span><span class="op" style="color:${OPS[op].color}"> ${op} </span><span>${x.q.b}</span><span class="op" style="color:${EQUALS_COLOR}"> = </span><span class="exoAnswer">${x.answer || '?'}</span>`;
+  const r = $('#calcResult');
+  r.className = 'result ' + (x.feedback === 'good' ? 'final' : x.feedback === 'bad' ? 'error' : '');
+  r.textContent = x.feedback === 'good' ? tr('✓ Bravo !') : x.feedback === 'bad' ? tr('Pas encore : essayez encore') : tr('Montrez la réponse avec les doigts, puis 👌');
+}
+
+function exoKey(key) {
+  const x = app.exo;
+  ui.flashKey(key);
+  if (/^[0-9]$/.test(key)) {
+    if (x.answer.length < 3) x.answer += key;
+    x.feedback = null;
+    play('digit', Number(key));
+  } else if (key === '⌫') x.answer = x.answer.slice(0, -1);
+  else if (key === 'C') x.answer = '';
+  else if (key === '=') {
+    if (!x.answer) return renderExo();
+    x.tries++;
+    if (Number(x.answer) === x.q.answer) {
+      x.ok++;
+      x.feedback = 'good';
+      play('equals');
+      const q = x.q;
+      setTimeout(() => {
+        if (app.exo === x && x.q === q) {
+          x.q = makeExercise(x.level);
+          x.answer = '';
+          x.feedback = null;
+          renderExo();
+        }
+      }, 1400);
+    } else {
+      x.feedback = 'bad';
+      x.answer = '';
+      play('error');
+    }
+  } else play('click');
+  return renderExo();
+}
+
+$('#calcTable').addEventListener('click', () => writeTable());
+$('#calcExoBtn').addEventListener('click', () => (app.exo ? exoStop() : exoStart()));
+$('#calcExo').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-level]');
+  if (b) exoStart(b.dataset.level);
+});
 
 // ------------------------------------------------------------------ Mode Air: writing zone set by hand
 function banner(text, cancel = false, action = null) {
@@ -1197,6 +1392,14 @@ async function changeSetting(key, raw) {
       setSound(v);
       play('done');
       break;
+    case 'beautify':
+      board.beautify = v;
+      ui.toast(v ? tr('Formes nettes : un cercle, un trait, un rectangle… dessinés à la main deviennent nets') : tr('Formes nettes désactivées'), { emo: '✨', ms: 3500 });
+      break;
+    case 'twoHands':
+      setMapping();
+      ui.toast(v === 'writers' ? tr('Deux personnes écrivent en même temps : la 2e main écrit en bleu (ou en rouge)') : v === 'zoom' ? tr('Pincez avec les deux mains pour zoomer') : tr('Une seule main suivie : précision maximale'), { emo: v === 'writers' ? '👥' : v === 'zoom' ? '🔍' : '✋', ms: 4000 });
+      break;
     case 'lang': {
       // the whole page is drawn again in the new language (the board is saved first)
       await autosave.flush();
@@ -1209,7 +1412,7 @@ async function changeSetting(key, raw) {
   }
 }
 
-$('#settingsBody').addEventListener('click', async (e) => {
+$('#settings .sheet').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.set) {
@@ -1371,6 +1574,8 @@ $('#fileMenu').addEventListener('click', async (e) => {
     } finally {
       hideLoading();
     }
+  } else if (f === 'video') {
+    toggleRecording();
   } else if (f === 'diag') {
     saveDiagnostic();
   } else if (f === 'new') {
@@ -1384,6 +1589,54 @@ $('#fileMenu').addEventListener('click', async (e) => {
     }
   }
 });
+
+// ------------------------------------------------------------------ filming the lesson (board only)
+const two = (n) => String(n).padStart(2, '0');
+async function toggleRecording() {
+  if (recorder.on) return stopRecording();
+  try {
+    const { sound } = await recorder.start({ mic: !TEST });
+    $('#recBadge').classList.remove('hidden');
+    $('[data-file="video"] span').textContent = tr('Arrêter le film');
+    ui.toast(sound ? tr('Le film de la leçon commence : le tableau et votre voix (jamais la caméra)') : tr('Le film de la leçon commence : le tableau, sans le son (micro non autorisé)'), { emo: '🎬', kind: 'good', ms: 4500 });
+  } catch (err) {
+    ui.toast(tr('Ce navigateur ne peut pas filmer le tableau'), { emo: '⚠️', kind: 'bad' });
+  }
+  return undefined;
+}
+
+async function stopRecording() {
+  const ms = recorder.elapsed();
+  const blob = await recorder.stop();
+  $('#recBadge').classList.add('hidden');
+  $('[data-file="video"] span').textContent = tr('Filmer la leçon (vidéo)');
+  if (!blob || !blob.size) return;
+  const d = new Date();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `lecon-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}h${two(d.getMinutes())}.webm`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  app.lastVideo = { size: blob.size, ms, type: blob.type };
+  ui.toast(tr('Film enregistré ({m} min {s} s) dans Téléchargements', { m: Math.floor(ms / 60000), s: Math.floor(ms / 1000) % 60 }), { emo: '🎬', kind: 'good', ms: 4500 });
+}
+$('#recStop').addEventListener('click', () => stopRecording());
+
+// ------------------------------------------------------------------ zoom badge, Ctrl + wheel
+board.on((ev) => {
+  if (ev.kind === 'zoom') {
+    $('#zoomBadge').classList.toggle('hidden', ev.k <= 1.001);
+    $('#zoomText').textContent = `${Math.round(ev.k * 100)} %`;
+  } else if (ev.kind === 'beautify') play('done');
+});
+$('#zoomBadge').addEventListener('click', () => board.resetZoom());
+window.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey || !board.view) return;
+  e.preventDefault();
+  board.zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY);
+}, { passive: false });
 
 $('#fileInput').addEventListener('change', () => {
   const f = $('#fileInput').files[0];
@@ -1450,27 +1703,110 @@ ui.buildCalcPanel((k) => calcKey(k));
 $('[data-calc-close]').addEventListener('click', () => closeCalc());
 $('#calcWrite').addEventListener('click', () => writeCalcToBoard());
 
-// text tool
+// ------------------------------------------------------------------ the keyboard on the board
+// Texte tool: pinch where the text goes, type it on the keyboard (hand, mouse or real keyboard).
+const letters = () => (S.lang === 'ar' ? 'ar' : 'fr');
 board.onText = (p) => {
-  app.textAt = p;
-  $('#textInput').value = '';
-  ui.openModal('textBox');
-  setTimeout(() => $('#textInput').focus(), 60);
+  ui.closeFlyouts();
+  if (kb.isOpen && kb.target && kb.target.kind === 'text') {
+    kb.target.p = p; // a new pinch moves the text
+    kb.changed();
+    return;
+  }
+  kb.open({ kind: 'text', p, title: tr('Texte au tableau'), layout: letters() });
 };
-function placeText() {
-  const t = $('#textInput').value;
-  ui.closeModal('textBox');
-  if (t.trim() && app.textAt) board.addText(app.textAt, t);
+kb.onChange = (text, t) => {
+  board.textPreview = t && t.kind === 'text' ? { p: t.p, text, color: board.color, size: 56 } : null;
+};
+kb.onClose = () => {
+  board.textPreview = null;
+};
+kb.onSubmit = (text, t) => {
+  board.textPreview = null;
+  if (!t) return;
+  if (t.kind === 'text') {
+    if (text.trim()) {
+      board.addText(t.p, text);
+      play('done');
+    }
+  } else if (t.kind === 'plot') plotFunction(text);
+};
+
+function openKeyboard() {
+  if (kb.isOpen) return kb.close();
+  setTool('text');
+  ui.toast(tr('Pincez sur la page à l’endroit du texte'), { emo: '⌨️', ms: 3000 });
+  return undefined;
 }
-$('#textOk').addEventListener('click', placeText);
-$('#textInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') placeText();
+
+// ------------------------------------------------------------------ maths: ruler, protractor, compass, plots
+function openPlot(text = app.lastPlot || '') {
+  kb.open({ kind: 'plot', title: tr('Courbe : tapez une fonction de x'), prefix: 'y =', text, layout: 'num' });
+}
+
+// Draws y = f(x) on the "Repère" background, in the current colour, with its name.
+function plotFunction(src) {
+  if (!src.trim()) return;
+  let f;
+  try {
+    f = compile(src);
+  } catch (e) {
+    ui.toast(tr(e.key || 'Expression mal écrite', e.vars), { emo: '⚠️', kind: 'bad', ms: 4500 });
+    openPlot(src);
+    return;
+  }
+  app.lastPlot = src;
+  if (model.page.bg.type !== 'axes') model.setBackground('axes');
+  const { ox, oy, unit } = AXES;
+  const runs = sample(f, -ox / unit, (W - ox) / unit, -(H - oy) / unit, oy / unit, 900);
+  const color = board.color === 'ink' ? '#2563eb' : board.color;
+  const strokes = runs
+    .map((r) => r.map(([x, y]) => [ox + x * unit, oy - y * unit]))
+    .map((pts) => pts.filter((p) => p[1] > -60 && p[1] < H + 60))
+    .filter((pts) => pts.length > 1)
+    .map((pts) => ({ ...makeStroke(pts, { color, width: 5, tool: 'pen' }), plot: true }));
+  if (!strokes.length) {
+    ui.toast(tr('Aucun point de cette courbe n’est visible sur le repère'), { emo: '📈', ms: 4000 });
+    return;
+  }
+  const n = model.page.objects.filter((o) => o.plotLabel).length;
+  const name = src.trim().replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i, '');
+  const label = { ...makeText(40, 60 + 58 * n, [{ text: 'y = ' + name, color }], { size: 44 }), plotLabel: true };
+  model.commit(model.current, [...model.page.objects, ...strokes, label], 'plot');
+  play('done');
+  ui.toast(tr('Courbe tracée : y = {f}', { f: name }), { emo: '📈', kind: 'good' });
+}
+
+function toggleInstrument(name) {
+  const on = instruments.toggle(name);
+  if (on && ['eraser', 'laser', 'text', 'compass'].includes(board.tool)) setTool('pen');
+  if (name === 'ruler') ui.toast(on ? tr('Règle posée : pincez-la pour la déplacer, pincez ⟳ pour la tourner. Un trait le long du bord est droit.') : tr('Règle rangée'), { emo: '📏', ms: on ? 5000 : 1500 });
+  else ui.toast(on ? tr('Rapporteur posé : pincez-le pour le déplacer, pincez ⟳ pour le tourner') : tr('Rapporteur rangé'), { emo: '📐', ms: on ? 4500 : 1500 });
+  refreshUI();
+}
+
+$('#mathBtn').addEventListener('click', () => ui.toggleFlyout($('#mathMenu'), $('#mathBtn')));
+$('#mathMenu').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-math]');
+  if (!b) return;
+  ui.closeFlyouts();
+  const m = b.dataset.math;
+  if (m === 'ruler' || m === 'prot') toggleInstrument(m);
+  else if (m === 'compass') {
+    setTool('compass');
+    ui.toast(tr('Compas : pincez au centre, écartez jusqu’au rayon, ouvrez la main'), { emo: '🧭', ms: 4500 });
+  } else if (m === 'plot') openPlot();
+  else if (m === 'axes') {
+    model.setBackground('axes');
+    refreshUI();
+  }
 });
 
 // ------------------------------------------------------------------ keyboard
 const CALC_KEYS = { Enter: '=', '=': '=', Backspace: '⌫', Delete: 'C', c: 'C', C: 'C', '+': '+', '-': '−', '*': '×', x: '×', '/': '÷', ',': ',', '.': ',' };
 
 function escape() {
+  if (kb.isOpen) return kb.close();
   if (app.zoneSetup) return endZoneSetup();
   if (!$('#calib').classList.contains('hidden') && !app.calibrating) {
     $('#calib').classList.add('hidden');
@@ -1492,6 +1828,15 @@ window.addEventListener('keydown', (e) => {
   const k = e.key;
   if (k === 'Escape') {
     escape();
+    return;
+  }
+  // the board keyboard is open: the real keyboard types into it too
+  if (kb.isOpen && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (k === 'Enter') kb.press('⏎');
+    else if (k === 'Backspace') kb.backspace();
+    else if (k.length === 1) kb.type(k);
+    else return;
+    e.preventDefault();
     return;
   }
   if (e.ctrlKey || e.metaKey) {
@@ -1518,6 +1863,8 @@ window.addEventListener('keydown', (e) => {
     case 's': return setTool('shape');
     case 't': return setTool('text');
     case 'l': return setTool('laser');
+    case 'm': return ui.toggleFlyout($('#mathMenu'), $('#mathBtn'));
+    case 'k': return openKeyboard();
     case 'w': return $('#sizeBtn').click();
     case 'arrowright': case 'pagedown': return nextPage();
     case 'arrowleft': case 'pageup': return prevPage();
@@ -1536,6 +1883,7 @@ window.addEventListener('keydown', (e) => {
 
 // ------------------------------------------------------------------ board events, layout, render loop
 model.on((ev) => {
+  if ((ev.kind === 'page' || ev.kind === 'pages') && board.zk > 1) board.resetZoom();
   if (ev.kind === 'page' || ev.kind === 'pages' || ev.kind === 'bg') {
     cache.ensure(model.pages, model.current).then((loaded) => {
       if (loaded) board.renderAll();
@@ -1547,6 +1895,7 @@ model.on((ev) => {
 window.addEventListener('resize', () => {
   board.layout();
   cursorView.resize();
+  cursorView2.resize();
   setMapping();
 });
 document.addEventListener('fullscreenchange', () => ui.updateFullscreenButton());
@@ -1564,6 +1913,18 @@ function renderLoop(now) {
     eraserPx: sz.eraser * s,
     calcOpen: app.calcOpen,
   });
+  if (S.twoHands === 'writers') {
+    const c2 = app.out2 ? app.out2.cursor : null;
+    cursorView2.draw(c2 && c2.state === 'draw' && c2.tip ? { ...c2, x: c2.tip[0], y: c2.tip[1] } : c2, {
+      tool: 'pen', color: board.color2, penPx: sz.pen * s, eraserPx: 0, calcOpen: false,
+    });
+  }
+  if (recorder.on) {
+    recorder.frame(c);
+    const sec = Math.floor(recorder.elapsed() / 1000);
+    const txt = `${two(Math.floor(sec / 60))}:${two(sec % 60)}`;
+    if ($('#recTime').textContent !== txt) $('#recTime').textContent = txt;
+  }
   requestAnimationFrame(renderLoop);
 }
 
@@ -1625,7 +1986,8 @@ function snapshot() {
 
 function exposeTestHook() {
   window.handboard = {
-    model, board, engine, calc, tracker, settings: S, app, diag, diagnosticText, tr, missingKeys,
+    model, board, engine, engine2, calc, tracker, settings: S, app, diag, diagnosticText, tr, missingKeys,
+    kb, instruments, recorder, plotFunction, openPlot, writeTable, exoStart, exoStop, toggleRecording, stopRecording, changeSetting,
     feed(t, hands) {
       const out = processHands(t, hands);
       const last = engine.rawHist.items[engine.rawHist.items.length - 1];

@@ -10,6 +10,8 @@
 //                               on a button it clicks at once, like a finger on a touch screen
 //   ✌️ fast sideways ......... next / previous page (like a two-finger swipe on a touchpad)
 //   held poses (ring fills) .. 👎 undo, 👍 redo, ✌️ eraser <-> pen, 3 fingers colours, 🤙 calculator
+//   both hands pinching ....... zoom and move the page (twoHandZoom): spread the hands to zoom in;
+//                               a stroke the first hand had begun is cancelled (strokeCancel)
 // Calculator mode
 //   fingers 0-9 (one or two hands, held) type a digit; 👍 + 👎 − 🤘 × 🤙 ÷ 👌 =; both hands open C
 // Zone mode (Mode Air setup)
@@ -84,6 +86,7 @@ export class Engine {
     this.mode = 'board';
     this.anchor = 'knuckles'; // 'knuckles' (Mode Air) or 'indexTip' (Mode Mur)
     this.pointWrites = false; // Mode Mur option: the index alone writes (see DEFAULTS.pointOnFrames)
+    this.twoHandZoom = false; // both hands pinching zoom the page (events 'zoom' start / move / end)
     this.map = (p) => p; // camera px -> screen px
     this.hitTest = () => null; // screen px -> button target (null = board)
     this.screen = { w: 1920, h: 1080 };
@@ -121,12 +124,16 @@ export class Engine {
     this.hold = null; // {pose, t0, fired, lastFire}
     this.swipeUntil = 0;
     this.calc = { symbol: null, since: 0, locked: null, progress: 0 };
+    this.zoomFrames = 0;
+    this.zooming = null; // {ids, off}
     this.events = [];
   }
 
   setMode(mode) {
     if (mode === this.mode) return;
     this.endInteractions(performanceNow());
+    if (this.zooming) this.events.push({ type: 'zoom', phase: 'end', t: performanceNow() });
+    this.zooming = null;
     this.mode = mode;
     this.hold = null;
     this.calc = { symbol: null, since: 0, locked: null, progress: 0 };
@@ -190,6 +197,10 @@ export class Engine {
   update(t, hands) {
     this.events = [];
     const visible = this.enabled ? this.track(hands, t) : [];
+    if (this.mode === 'board' && (this.twoHandZoom || this.zooming)) {
+      const z = this.zoomStep(t, visible);
+      if (z) return z;
+    }
     const active = this.pickActive(visible);
     if (!active) return this.noHand(t, visible);
     this.lastSeen = t;
@@ -290,6 +301,56 @@ export class Engine {
       hands: visible,
       active,
       calc: this.mode === 'calc' ? { symbol: this.calc.symbol, progress: this.calc.progress, locked: this.calc.locked } : null,
+    };
+  }
+
+  // Two hands pinching: zoom. Returns the frame output while zooming, else null.
+  zoomStep(t, visible) {
+    const pinched = visible.filter((h) => h.m.pinched);
+    this.zoomFrames = pinched.length >= 2 ? this.zoomFrames + 1 : 0;
+    const pt = (h) => this.map(h.m.pinchPoint);
+    let pair;
+    if (!this.zooming) {
+      if (this.zoomFrames < this.o.pinchOnFrames || !this.twoHandZoom) return null;
+      if (this.stroke) this.events.push({ type: 'strokeCancel', t });
+      if (this.press) this.events.push({ type: 'uiCancel', target: this.press.target });
+      this.stroke = null;
+      this.press = null;
+      this.hold = null;
+      pair = pinched.slice(0, 2);
+      this.zooming = { ids: pair.map((h) => h.id), off: 0 };
+      const [a, b] = pair.map(pt);
+      this.events.push({ type: 'zoom', phase: 'start', a, b, t });
+    } else {
+      pair = this.zooming.ids.map((id) => visible.find((h) => h.id === id));
+      if (pair.every((h) => h && h.m.pinched)) {
+        this.zooming.off = 0;
+        const [a, b] = pair.map(pt);
+        this.events.push({ type: 'zoom', phase: 'move', a, b, t });
+      } else if (++this.zooming.off >= this.o.pinchOffFrames) {
+        // a hand opened: the zoom ends; no line until the other hand opens too
+        this.events.push({ type: 'zoom', phase: 'end', t });
+        this.zooming = null;
+        this.zoomFrames = 0;
+        this.pinch = false;
+        this.pinchFrames = 0;
+        this.pointDown = false;
+        this.holdPenUntilOpen();
+        this.hover.reset();
+        return null;
+      }
+    }
+    const ps = pair.filter(Boolean).map(pt);
+    const mid = ps.length ? [ps.reduce((a, p) => a + p[0], 0) / ps.length, ps.reduce((a, p) => a + p[1], 0) / ps.length] : this.cursor || [0, 0];
+    this.cursor = mid;
+    this.lastSeen = t;
+    this.state = 'zoom';
+    return {
+      cursor: { x: mid[0], y: mid[1], visible: true, state: 'zoom', progress: null, pose: 'PINCH' },
+      events: this.events,
+      hands: visible,
+      active: null,
+      calc: null,
     };
   }
 
