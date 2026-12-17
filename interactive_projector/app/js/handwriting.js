@@ -352,10 +352,21 @@ function add(c, s) {
 // scores of every symbol for one character: best distance per symbol
 function scores(c) {
   const cl = cloud(c.strokes.map((s) => s.pts));
+  // one stroke: how far apart its ends are, for its size
+  let open = null;
+  if (c.strokes.length === 1 && c.strokes[0].pts.length > 4) {
+    const q = c.strokes[0].pts;
+    open = Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) / Math.max(1, c.box[2] - c.box[0], c.box[3] - c.box[1]);
+  }
   const best = {};
   for (const t of TEMPLATES) {
     // a dot (i, j, ÷) must be there when the symbol has one, and only then
-    const pen = (t.dots > 0) !== (c.dots > 0) ? 1.2 : 0;
+    let pen = (t.dots > 0) !== (c.dots > 0) ? 1.2 : 0;
+    // c / o: an o is closed (its ends meet), a c is open on the right
+    if (open !== null) {
+      if ('oO0'.includes(t.k) && open > 0.3) pen += 0.6;
+      if ('cC'.includes(t.k) && open < 0.12) pen += 0.6;
+    }
     const d = pDistance(cl, t.cloud, (best[t.k] ?? Infinity) - pen) + pen;
     if (d < (best[t.k] ?? Infinity)) best[t.k] = d;
   }

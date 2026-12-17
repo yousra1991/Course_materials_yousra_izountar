@@ -91,7 +91,7 @@ the fingers, then 👌, and a score is kept.
   characters and matches each one with the $P point-cloud recognizer; height on the line and
   neighbours settle look-alikes (o/0, l/1, x/×, c/C). A line changes only when every character is
   recognised; scribbles stay. One undo brings the hand writing back. `node tools/ink_eval.mjs`
-  measures it on synthetic handwriting (97 % of lines exact, 1 % wrong).
+  measures it on synthetic handwriting (98 % of lines exact, none wrong).
 - **Maths:** a ruler (the pen follows its edge), a protractor, a compass, and curves y = f(x) typed
   on the keyboard and drawn on the axes (`expr.js`: a recursive-descent parser, no `eval`).
 - **Two hands** (*Réglages → Deux mains*): zoom and pan, or two people writing at once, each with a
