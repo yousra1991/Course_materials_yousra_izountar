@@ -152,6 +152,12 @@ One language only: `node tools/make_manual.mjs all|shots|pdf fr|ar`. Real classr
 replace the pictures (same names), then run `npm run manual:pdf`. The Arabic PDF needs an Arabic
 font (on Linux: `apt-get install fonts-noto-core`).
 
+## Conference paper
+`docs/paper/handboard-ieee.tex` (IEEEtran), committed as `docs/paper/HandBoard-IEEE.pdf`. Build in `docs/paper/`:
+`pdflatex handboard-ieee && bibtex handboard-ieee && pdflatex handboard-ieee && pdflatex handboard-ieee`
+(Linux: `texlive-publishers texlive-latex-extra texlive-science`). Every number of its evaluation comes from
+`node tools/paper_eval.mjs` (deterministic, no camera), which writes `docs/paper/results.json`.
+
 ## Mouse driver (`hand_board/`, Python)
 Drives the real mouse and keyboard, so it works with any application (slides, browser).
 ```bash

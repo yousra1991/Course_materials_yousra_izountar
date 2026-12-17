@@ -1,0 +1,447 @@
+% Hand Board: IEEE conference paper (IEEEtran, two columns).
+% Build: pdflatex handboard-ieee && bibtex handboard-ieee && pdflatex handboard-ieee && pdflatex handboard-ieee
+% Every number in the evaluation comes from tools/paper_eval.mjs (results.json in this folder).
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{url}
+\usepackage{eurosym}
+\graphicspath{{../manuel/img/}}
+
+\begin{document}
+
+\title{Hand Board: A Low-Cost, Webcam-Only Interactive\\Whiteboard Driven by Hand Gestures}
+
+\author{\IEEEauthorblockN{Yousra Izountar}
+\IEEEauthorblockA{\textit{École Nationale Supérieure d'Intelligence Artificielle (ENSIA)}\\
+Algiers, Algeria}}
+% TODO before submission: check the affiliation and add the contact e-mail.
+
+\maketitle
+
+\begin{abstract}
+Interactive whiteboards help teachers, but their cost keeps them out of most classrooms in
+developing countries. We present \emph{Hand Board}, an interactive whiteboard that needs only an
+ordinary webcam and the teacher's PC, with or without a video projector. The hand is the only
+input: a 21-point hand landmark model runs in the browser, a pose classifier and a gesture engine
+turn the landmarks into writing, clicks, undo, page turns, a colour calculator operated with the
+fingers, two-hand zoom and two simultaneous writers. Two set-ups are supported: \emph{Air mode},
+where the teacher writes in the air in front of the webcam, and \emph{Wall mode}, where the
+teacher writes directly on the projected image; Wall mode is calibrated automatically from 20
+projected dots with a homography plus a two-parameter radial lens model, then refined by an affine
+correction measured with the finger. The board adds hand-typed text, sketch beautification,
+mathematics instruments, function plots and lesson recording. Everything runs offline and no
+camera frame is ever stored or sent. An offline evaluation shows 100\,\% pose accuracy on 62 real
+landmark sets and at least 99.1\,\% on 12\,600 rotated, noisy synthetic hands; a Wall-mode mapping
+error of 1.4\,px (mean, 1080p screen) under strong lens distortion, against 11\,px for a
+homography alone; a 2.6$\times$ smaller click error thanks to a 90\,ms position freeze; and a
+34\,\% smaller visible lag with stroke-tip prediction.
+\end{abstract}
+
+\begin{IEEEkeywords}
+interactive whiteboard, hand gesture recognition, projector--camera calibration, MediaPipe,
+human--computer interaction, educational technology
+\end{IEEEkeywords}
+
+% ------------------------------------------------------------------------------------------
+\section{Introduction}
+Interactive whiteboards (IWBs) let a teacher write over slides, annotate exercises and keep the
+board as a document. Reviews of their use in schools report gains in presentation and
+interactivity~\cite{smith2005iwb}, but a commercial IWB costs several times the price of a PC and
+a projector, needs a fixed installation, and breaks down in rooms that are shared or moved. In
+many Algerian schools and universities the equipment that is actually available is a laptop, an
+inexpensive USB webcam, and sometimes a projector.
+
+Camera-based alternatives have existed for a long time, from the DigitalDesk~\cite{wellner1993digitaldesk}
+and projector--camera systems that use homographies~\cite{sukthankar2001smarter} to the popular
+Wii-remote whiteboard~\cite{lee2008wii}. Most of them need an infrared pen, a special camera or a
+marker. Real-time hand landmark models such as MediaPipe Hands~\cite{zhang2020mediapipe} now make
+it possible to use the bare hand as the pen with an ordinary webcam.
+
+This paper describes Hand Board, a complete, open, offline interactive whiteboard that uses
+\emph{only the hand} (no body, head or face model) as input. Its contributions are:
+\begin{itemize}
+\item a gesture engine for writing with the hand: debounced pinch with hysteresis, a click-position
+freeze that cancels the motion of the pinch itself, stroke-end correction and stroke-tip
+prediction against camera latency (Section~\ref{sec:engine});
+\item a Wall-mode calibration that combines an automatically measured homography, a radial lens
+distortion model and an affine correction measured with the finger (Section~\ref{sec:calib});
+\item classroom tools designed for the hand: a colour gesture calculator with fractions and
+exercises answered with the fingers, an on-board keyboard, sketch beautification, mathematics
+instruments, two-hand zoom, two writers and lesson recording (Section~\ref{sec:tools});
+\item a reproducible offline evaluation with real and synthetic hands
+(Section~\ref{sec:eval}).
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------
+\section{Related Work}
+\emph{Camera-based boards.} The DigitalDesk~\cite{wellner1993digitaldesk} projected onto a desk and
+tracked fingers with a camera; Sukthankar et al.~\cite{sukthankar2001smarter} used a homography to
+relate camera and projector; PlayAnywhere~\cite{wilson2005playanywhere} detected touch from the
+finger's shadow. Lee's Wii-remote whiteboard~\cite{lee2008wii} made IWBs cheap but needed an infrared
+pen. Hand Board keeps the low cost and removes the pen.
+
+\emph{Hand tracking and gestures.} Surveys of vision-based gesture recognition~\cite{mitra2007gesture,rautaray2015survey}
+describe a long line of skin-colour and depth-camera methods. MediaPipe~\cite{lugaresi2019mediapipe,zhang2020mediapipe}
+provides 21 hand landmarks in real time on CPUs and in browsers. We build on its Hand Landmarker
+and contribute the engine that turns landmarks into reliable whiteboard input.
+
+\emph{Filtering and latency.} The One-Euro filter~\cite{casiez2012oneeuro} trades jitter for lag
+with a speed-adaptive cut-off. Latency studies of direct-touch input~\cite{ng2012latency,jota2013fast}
+show that users perceive delays far below 100\,ms; webcam pipelines exceed this, which motivates
+the prediction of Section~\ref{sec:engine}.
+
+\emph{Calibration.} Homographies are estimated with the normalised DLT~\cite{hartley1997defense,hartley2004mvg}
+and made robust with consensus methods~\cite{fischler1981ransac}; radial distortion follows the
+polynomial model of Brown~\cite{brown1966decentering} and Zhang~\cite{zhang2000calib}.
+
+\emph{Sketch beautification.} Interactive beautification~\cite{igarashi1997beautification},
+PaleoSketch~\cite{paulson2008paleosketch}, the \$1 recogniser~\cite{wobbrock2007dollar} and
+ShortStraw~\cite{wolin2008shortstraw} recognise primitives in pen strokes. Hand strokes drawn in
+the air are noisier; our recogniser is deliberately conservative so that handwriting is never
+changed.
+
+% ------------------------------------------------------------------------------------------
+\section{System Overview}
+Hand Board is a web application served by a small launcher on \texttt{localhost} and opened in
+Edge or Chrome (Fig.~\ref{fig:arch}). All dependencies (MediaPipe Tasks Vision, the hand model, PDF
+libraries) are bundled, so the board works without Internet. The board model is a sequence of
+16:9 pages of immutable objects (strokes, shapes, texts, pictures) in board units
+($1600\times900$), with 300 undo steps, partial erasing, PDF import for annotation and PDF export.
+The interface exists in French and in Arabic (right to left).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, node distance=4mm and 2.5mm,
+  box/.style={draw, rounded corners=2pt, fill=#1, align=center, minimum height=10.5mm, inner sep=1.5pt, text width=18mm},
+  box/.default={blue!6},
+  arr/.style={-{Stealth[length=1.5mm]}, semithick}]
+\node[box=gray!12] (cam) {Webcam\\720p, 30\,fps};
+\node[box, right=of cam] (crop) {Smart crop\\search / follow};
+\node[box, right=of crop] (lm) {Hand\\Landmarker\\21 points};
+\node[box, right=of lm] (pose) {Pose classifier\\14 poses, pinch};
+\node[box, below=of crop] (map) {Mapping: Air\\zone or Wall\\$H$, $k_1,k_2$, $A$};
+\node[box, below=of lm] (eng) {Gesture engine\\stabilise, filter,\\freeze, predict};
+\node[box=orange!10, below=of pose] (ev) {Events: stroke,\\click, hold, swipe,\\zoom, symbol};
+\node[box=green!8, below=of eng] (board) {Board model\\pages, undo, PDF};
+\node[box=green!8, below=of ev] (tools) {Tools: keyboard,\\shapes, maths,\\calculator, video};
+\draw[arr] (cam) -- (crop);
+\draw[arr] (crop) -- (lm);
+\draw[arr] (lm) -- (pose);
+\draw[arr] (pose.south west) -- (eng.north east);
+\draw[arr] (map) -- (eng);
+\draw[arr] (eng) -- (ev);
+\draw[arr] (ev) -- (board);
+\draw[arr] (ev) -- (tools);
+\draw[arr, dashed] (lm.north) -- ++(0,2.5mm) -| node[pos=0.25, above, font=\tiny]{crop of the next frame} (crop.north);
+\begin{scope}[on background layer]
+\node[draw=gray!60, dashed, rounded corners, fit=(cam)(crop)(pose)(board)(tools), inner xsep=1.5mm, inner ysep=5mm] (frame) {};
+\end{scope}
+\node[font=\scriptsize\itshape, anchor=south west] at (frame.south west) {in the browser, offline};
+\end{tikzpicture}
+\caption{Pipeline. Only the 21 landmarks of the hand leave the tracker; frames are never stored.}
+\label{fig:arch}
+\end{figure}
+
+\emph{Tracking.} The Hand Landmarker runs in \texttt{VIDEO} mode with the GPU delegate when
+available, else on the CPU. To give the model more pixels per finger, the tracker does not feed
+the whole frame: while searching it cycles through overlapping tiles, and once a hand is found it
+feeds a square crop that follows the last hand. When two hands are wanted (calculator digits 6--9,
+zoom, two writers) and only one is tracked, the whole frame is probed five times a second, except
+while a line is being written.
+
+\emph{Privacy.} Only landmark coordinates leave the tracker. The optional camera preview blurs
+everything outside the hand box, and the lesson recorder copies the board canvases, never the
+camera.
+
+\emph{Set-ups.} In \emph{Air mode} the webcam faces the teacher; a rectangle of the camera image
+(three preset sizes, or two pinches to set it) is mapped, mirrored, onto the screen, and the
+cursor follows the middle of the index and middle knuckles, which do not move when the fingers
+pinch. In \emph{Wall mode} the webcam sits next to the projector and watches the projected image;
+the cursor is the index fingertip, mapped by the calibration of Section~\ref{sec:calib}. Because a
+pinch is hard to see from behind, the default Wall-mode pen is the extended index finger.
+
+% ------------------------------------------------------------------------------------------
+\section{Poses and Gesture Engine}\label{sec:engine}
+\emph{Pose classifier.} For each finger, a curl measure is computed from both the image and the
+metric (world) landmarks, so that it holds under rotation and for the back of the hand. Fourteen
+poses are recognised: point, two, three, four, open, fist, thumb up and down, horns, shaka, ILY,
+L, OK and pinch. The pinch ratio is the thumb-tip--index-tip distance divided by the hand size;
+it closes below 0.30 and opens above 0.42 (hysteresis), so a hand about to pinch is not read as a
+pinch.
+
+\emph{Stabilisation.} A pose counts after 3 identical frames; the pen goes down after 2 pinched
+frames and up after 2 open frames; a hand lost for less than 350\,ms keeps its state, so a
+dropped frame does not break a line. The cursor is smoothed by a One-Euro
+filter~\cite{casiez2012oneeuro} with a stiff setting while hovering (minimum cut-off 1.1\,Hz,
+$\beta=0.008$, 1.2\,px dead zone) and a responsive one while writing (2.2\,Hz, $\beta=0.02$).
+
+\emph{Click freeze.} Closing the fingers pulls the index tip towards the thumb. A click or the
+start of a line therefore uses the filtered cursor of 90\,ms \emph{before} the pinch was
+detected (a ring buffer of cursor positions). Symmetrically, a line ends at the mean raw position
+of the 100\,ms that precede the opening of the fingers by 110\,ms, which removes the hook that
+opening the hand would draw.
+
+\emph{Held poses and swipes.} Board commands use poses held still (speed below 1.6 hand sizes per
+second): thumb down 0.8\,s undo (repeating), thumb up redo, two fingers eraser, three fingers
+colour wheel, shaka 1\,s calculator; a progress ring fills around the cursor. A fast two-finger
+swipe (0.22 screen width within 380\,ms, mostly horizontal) turns the page.
+
+\emph{Stroke-tip prediction.} Webcam exposure, processing and projection make the line trail
+behind the finger. In Wall mode, where the line is drawn under the finger, the displayed end of
+the line is extrapolated by $\Delta=60$\,ms along the recent velocity $v_1$ (last 55\,ms). The
+step is damped by a turn factor $\tau=\mathrm{clip}((\cos\theta-0.2)/0.7,0,1)$, where $\theta$ is
+the angle between $v_1$ and the previous velocity $v_0$, and by a slow-down factor
+$\min(1,|v_1|/|v_0|)$, and is capped at 70\,px. The prediction is drawn but never stored: the
+saved stroke is the measured one.
+
+\emph{Two hands.} When two pinched hands are seen for two frames, the engine cancels any line just
+started by the first hand and emits zoom events: the scale is the ratio of the hand distances
+($1\times$--$5\times$) and the page point under the midpoint of the hands stays under it. In
+\emph{two-writer} mode, a second engine instance receives the second hand; hands are assigned to
+writers by the nearest wrist from the previous frames, and the second writer uses its own colour
+and cursor.
+
+% ------------------------------------------------------------------------------------------
+\section{Wall-Mode Calibration}\label{sec:calib}
+The mapping from camera pixels $\mathbf{p}$ to screen coordinates $\mathbf{s}\in[0,1]^2$ is
+\begin{equation}
+\mathbf{s} = A\big(H\,u(\mathbf{p})\big),\quad
+u(\mathbf{p}) = \mathbf{c} + (\mathbf{p}-\mathbf{c})\,(1 + k_1 r^2 + k_2 r^4),
+\label{eq:map}
+\end{equation}
+with $r=\lVert\mathbf{p}-\mathbf{c}\rVert/r_0$, $\mathbf{c}$ the frame centre and $r_0$ the half
+diagonal; $H$ is a homography and $A$ an affine correction.
+
+\emph{Dots.} Twenty dots ($5\times4$) are projected one after another; each is found by frame
+differencing and a weighted blob centroid, with checks on peak contrast, area and position; the
+procedure takes about 12\,s. If it fails (e.g., a very bright room), the teacher can click the
+four corners of the projected image in the camera view instead.
+
+\emph{Homography and lens.} $H$ is estimated by the normalised DLT~\cite{hartley1997defense} with
+iterative outlier rejection. With at least 12 inliers, $(k_1,k_2)$ are found by a pattern search
+that minimises the reprojection RMS of the homography fitted to the undistorted points; the lens
+model is kept only if it lowers the RMS by at least 15\,\%, which avoids over-fitting good lenses.
+
+\emph{Finger refinement.} The fingertip landmark is not exactly the point that touches the wall,
+and the hand's depth adds a parallax. The teacher points at five targets; a least-squares affine
+$A$ maps the measured points to the targets. $A$ is rejected if it is implausible (scales outside
+$[0.85,1.18]$, shear above 0.12, shifts above 12\,\% of the screen) or if the residual stays
+large, in which case the dot calibration should be redone.
+
+% ------------------------------------------------------------------------------------------
+\section{Classroom Tools Designed for the Hand}\label{sec:tools}
+\emph{Gesture calculator.} Digits are shown with the fingers (fist 0, one hand 1--5, two hands
+6--9 as a sum), operators with symbolic poses, each with a colour: thumb up $+$ (green), thumb
+down $-$ (red), horns $\times$ (blue), shaka $\div$ (purple), OK $=$ (orange), two open hands
+clear. A symbol is accepted after 750\,ms; lowering the hand allows repeated digits. Expressions
+are evaluated with operator precedence by a small parser (no \texttt{eval}); divisions also give
+the exact fraction (BigInt arithmetic). The result is written on the board in the same colours.
+A multiplication-table button writes the table of the number shown, and an exercise mode asks
+questions at five levels that pupils answer with their fingers.
+
+\emph{Keyboard on the board.} The text tool opens a large keyboard (French AZERTY, Arabic, and a
+digits-and-mathematics page) typed by pinching keys; the text is previewed live where it will be
+placed (Fig.~\ref{fig:shots}c).
+
+\emph{Sketch beautification.} Strokes drawn with the pen whose bounding box exceeds 140 board
+units are tested, in order, as a line (maximum deviation $\le 6\,\%$ of the chord and length
+$\le 1.12\times$ chord, snapped to the axes within $7^\circ$), an arrow (Douglas--Peucker
+simplification~\cite{douglas1973reduction}: a long shaft followed by a short head), and, for
+closed strokes (gap $\le 0.22$ of the diagonal), an ellipse (mean normalised radial deviation
+$\le 0.085$; a circle when the axis ratio is below 1.22), a triangle, a rectangle (four corners
+with sides within $13^\circ$ of the axes) or another polygon, from corners found as turning points
+above $32^\circ$ on a smoothed path. If nothing fits well, the stroke is kept as drawn. The clean
+shape is committed as a separate undo step, so one undo restores the hand-drawn stroke
+(Fig.~\ref{fig:shots}d).
+
+\emph{Mathematics.} A ruler (the pen snaps to its edge, and a stroke along it becomes a segment),
+a protractor, a compass (pinch at the centre, open to the radius) and an axes background are
+moved and turned with the hand. Functions $y=f(x)$ typed on the keyboard are parsed by a
+recursive-descent parser (implicit products, powers, roots, trigonometric, logarithmic and
+exponential functions) and sampled into curves split at poles (Fig.~\ref{fig:shots}b).
+
+\emph{Lesson video.} The board canvases are copied to a $1600\times900$ canvas stream at 30\,fps,
+mixed with the microphone and encoded as WebM, so absent pupils can watch the lesson.
+
+\begin{figure*}[t]
+\centering
+\subfloat[A lesson written with the hand (Air mode).]{\includegraphics[width=0.245\textwidth]{tableau.jpg}}\hfill
+\subfloat[Curves, ruler, protractor, mathematics menu.]{\includegraphics[width=0.245\textwidth]{maths.jpg}}\hfill
+\subfloat[Keyboard typed by pinching keys.]{\includegraphics[width=0.245\textwidth]{clavier.jpg}}\hfill
+\subfloat[Beautification: drawn (top) and result (bottom).]{\includegraphics[width=0.245\textwidth]{formes-nettes.jpg}}
+\caption{Screens of the board (French interface), produced by the real application driven by synthetic hands.}
+\label{fig:shots}
+\end{figure*}
+
+% ------------------------------------------------------------------------------------------
+\section{Evaluation}\label{sec:eval}
+We evaluate the components offline, without a camera, with a deterministic script
+(\texttt{tools/paper\_eval.mjs}) that calls the same modules as the application. Real hands are
+the MediaPipe landmarks of 48 public test photos (62 labelled hands); synthetic hands come from a
+kinematic hand model projected by a pinhole camera, with random rotation, joint jitter, image
+noise and size.
+
+\emph{Poses.} All 62 real labelled hands are classified correctly (point, two, thumb up and down,
+fist, open, OK). Table~\ref{tab:poses} gives the accuracy on 14 synthetic poses, 100 hands per pose
+and cell, with roll $\pm35^\circ$, pitch $\pm30^\circ$, landmark noise of 1\,\% of the hand size
+and 5$^\circ$ joint jitter. Small hands (30--45\,px, a teacher far from the camera) are recognised
+as well as large ones. No synthetic hand about to pinch (thumb close to the index, 900 hands) was read as a pinch,
+so approaching a pinch does not click.
+
+\begin{table}[t]
+\centering
+\caption{Pose accuracy (\%) on synthetic hands (14 poses $\times$ 100 per cell)}
+\label{tab:poses}
+\begin{tabular}{lccc}
+\toprule
+View (yaw) & 30--45\,px & 45--70\,px & 70--140\,px \\
+\midrule
+Palm ($\pm45^\circ$) & 100.0 & 99.9 & 100.0 \\
+Back ($180^\circ\pm40^\circ$) & 100.0 & 100.0 & 100.0 \\
+Side ($-75^\circ$ to $-45^\circ$) & 99.5 & 99.1 & 99.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Wall-mode calibration.} A $1280\times720$ camera sees the projected screen in perspective
+(the quadrilateral of our manual's simulated classroom). Dots are detected with Gaussian noise
+$\sigma$ and the camera has no, mild ($k_1=-0.08$, $k_2=0.01$) or strong ($k_1=-0.18$, $k_2=0.04$)
+barrel distortion. Over 40 trials per case, the error is measured on 627 test points on a
+$1920\times1080$ screen (Table~\ref{tab:calib}). Without lens model, distortion alone causes
+4.6--11\,px of systematic error; with it, the error returns to the noise floor (0.4\,px at
+$\sigma=0.3$, 1.4\,px at $\sigma=1$\,px), and the 15\,\% rule leaves distortion-free lenses
+unchanged. The finger refinement was simulated with a fingertip bias of $(0.010, 0.018)$ screen
+units ($\pm0.006$), a 2\,\% scale error and pointing noise of 0.003: the mean error over the
+screen drops from 30.1\,px to 3.8\,px (95th percentile 50.8 to 8.2\,px).
+
+\begin{table}[t]
+\centering
+\caption{Wall-mode mapping error on a 1080p screen (px), mean / 95th percentile}
+\label{tab:calib}
+\begin{tabular}{llcc}
+\toprule
+Lens & Dot noise & Homography only & + lens model \\
+\midrule
+\multirow{2}{*}{None}   & 0.3\,px & 0.38 / 0.82 & 0.38 / 0.82 \\
+                        & 1.0\,px & 1.28 / 2.72 & 1.28 / 2.72 \\
+\multirow{2}{*}{Mild}   & 0.3\,px & 4.59 / 6.95 & 0.41 / 0.90 \\
+                        & 1.0\,px & 4.77 / 7.69 & 1.44 / 3.12 \\
+\multirow{2}{*}{Strong} & 0.3\,px & 10.93 / 16.20 & 0.44 / 0.94 \\
+                        & 1.0\,px & 11.00 / 17.25 & 1.42 / 3.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Click freeze.} A hand (60--120\,px) aims at a button with the index tip in Wall mode, then
+pinches; the click point is compared with the aimed point (200 trials, screen gain 1.5). Using the
+position at the moment of the pinch gives a mean error of 40.2\,px (95th percentile 69.1\,px);
+the 90\,ms freeze reduces it to 15.2\,px (29.0\,px), a 2.6$\times$ improvement.
+
+\emph{Stroke-tip prediction.} A cursive-like path at a mean speed of 334\,px/s (about 0.35\,m/s on
+a 2\,m wide projection) is seen through a 100 or 150\,ms delay at 30\,fps. The visible lag is the
+distance between the drawn end of the line and the true finger (Fig.~\ref{fig:pred}). With the
+default 60\,ms prediction it falls from 40.4 to 26.8\,px at 100\,ms delay ($-34\,\%$) and from
+55.5 to 43.7\,px at 150\,ms ($-21\,\%$). A longer horizon gains little more because the damping
+deliberately stops extrapolating on turns, where overshoot would draw past the finger.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=10pt, width=0.95\columnwidth, height=42mm,
+  ylabel={Visible lag (px)}, ymin=0, ymax=68,
+  symbolic x coords={100 ms, 150 ms}, xtick=data,
+  xlabel={Camera and processing delay},
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none},
+  nodes near coords, every node near coord/.append style={font=\tiny},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize}, enlarge x limits=0.5]
+\addplot[fill=gray!40] coordinates {(100 ms,40.4) (150 ms,55.5)};
+\addplot[fill=blue!40] coordinates {(100 ms,26.8) (150 ms,43.7)};
+\addplot[fill=blue!70] coordinates {(100 ms,23.1) (150 ms,39.0)};
+\legend{no prediction, 60 ms, 100 ms}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean distance between the drawn end of the line and the finger.}
+\label{fig:pred}
+\end{figure}
+
+\emph{Sketch beautification.} Table~\ref{tab:shapes} reports, for 300 strokes per cell, the
+recognition rate of five shapes drawn with a smooth wobble whose RMS amplitude is 1.4, 2.9, 5.2
+and 9.2 board units, and the rate at which free strokes (waves similar to \emph{m} and \emph{w},
+spirals, open arcs such as \emph{C} and \emph{U}, the letter \emph{S}, zigzags such as \emph{N},
+\emph{Z}, \emph{M}, and check marks) were changed. Up to 5.2 units, at least 96\,\% of the shapes
+are recognised; at 9.2 units the rate falls to 55--89\,\%, but a miss almost always leaves the
+stroke as drawn (a wrong shape in at most 4\,\% of the strokes). No free stroke was ever changed,
+which matches the design goal of never altering handwriting.
+
+\begin{table}[t]
+\centering
+\caption{Beautification: recognised shapes and changed free strokes (\%)}
+\label{tab:shapes}
+\begin{tabular}{lcccc}
+\toprule
+Wobble RMS (units) & 1.4 & 2.9 & 5.2 & 9.2 \\
+\midrule
+Line      & 100 & 100 & 98.3 & 73.0 \\
+Arrow     & 100 & 100 & 96.0 & 55.0 \\
+Ellipse / circle & 100 & 100 & 100 & 89.0 \\
+Rectangle & 100 & 100 & 100 & 82.0 \\
+Triangle  & 100 & 100 & 100 & 83.7 \\
+\midrule
+Free strokes changed (6 kinds) & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Cost.} On one core of a 2.3\,GHz Xeon (Node.js~22), classifying a hand takes 4.4\,\textmu s,
+an engine frame 5.6\,\textmu s, recognising a 200-point stroke 22\,\textmu s, and compiling and
+sampling a function at 900 points 36\,\textmu s; the time per frame is thus dominated by the
+landmark model, which the application measures and reports in its settings and diagnostic report.
+
+\emph{Software tests.} The application is covered by 82 unit tests, 41 end-to-end browser tests
+(Playwright with synthetic hands, plus real hand photos fed to Chromium's fake webcam so that the
+real landmark model runs) and layout tests on seven screen sizes in both languages, so that every
+control remains reachable without scrolling, which a hand cannot do.
+
+% ------------------------------------------------------------------------------------------
+\section{Discussion and Limitations}
+The evaluation isolates each component and is reproducible, but it is not a substitute for a
+classroom study. The real end-to-end latency depends on the webcam, the PC and the projector; we
+model it as a 100--150\,ms delay. Wall mode assumes the hand is close to the wall: the affine
+refinement corrects a constant parallax but not one that changes with the hand's distance. Hand
+Board cannot sense touch: in Wall mode the extended index finger acts as the pen, and the
+finger-shadow cue of PlayAnywhere~\cite{wilson2005playanywhere} is a natural extension. Finally,
+landmark quality drops in dark rooms, where webcams also lower their frame rate; the board warns
+the teacher when the hand looks too small and reports the measured frame rate and delay.
+
+% ------------------------------------------------------------------------------------------
+\section{Conclusion and Future Work}
+Hand Board turns a laptop and an ordinary webcam into an interactive whiteboard operated with the
+bare hand, in the air or on the projected image, offline and without storing any image. Careful
+engine design (hysteresis, a click-position freeze, stroke-end correction and stroke-tip
+prediction) and a three-stage Wall-mode calibration make writing usable, and hand-friendly tools
+(the colour calculator, the keyboard, beautification, mathematics instruments, two-hand zoom, two
+writers and recording) cover common lesson activities. The next steps are a study in Algerian
+classrooms measuring writing speed, accuracy and teacher acceptance against a chalkboard and a
+commercial IWB, on-device latency measurements, and shadow-based touch detection.
+
+\section*{Availability}
+The source code, the French and Arabic user manuals, and the evaluation script are available in
+the project repository.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
