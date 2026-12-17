@@ -50,6 +50,12 @@ export const DEFAULTS = {
   // only, never saved). Less on turns, none when the hand stops; at most predictMaxPx.
   predictMs: 0,
   predictMaxPx: 70,
+  // Size-aware smoothing (Mode Mur). The landmark noise grows with the size of the hand in the
+  // picture, so a hand close to the camera makes a shaky cursor. When the hand looks bigger on the
+  // screen than smoothRefPx, the filters get stronger in proportion (up to smoothMaxScale).
+  // null = off (Mode Air keeps the tuned behaviour).
+  smoothRefPx: null,
+  smoothMaxScale: 6,
 };
 
 // One-hand symbols of the calculator.
@@ -115,6 +121,7 @@ export class Engine {
     this.cursor = null;
     this.hover = new PointFilter(this.o.hover);
     this.strokeF = new PointFilter(this.o.stroke);
+    this.handScreen = 0; // size of the hand (wrist to middle knuckle) on the screen, px, smoothed
     this.strokeRaw = new History(1200); // unfiltered stroke points (end of stroke)
     this.screenHist = new History(1200); // filtered cursor (freeze)
     this.rawHist = new History(1200); // unfiltered mapped point (swipes)
@@ -188,6 +195,20 @@ export class Engine {
     this.penHeld = true;
   }
 
+  // Size of the hand on the screen through the current mapping (both axes), smoothed over a few
+  // frames; sets the smoothing scale of the cursor filters.
+  measureHandOnScreen(a, raw, size2) {
+    const s = Math.max(1, size2 || 0);
+    const px = this.map([a[0] + s, a[1]]);
+    const py = this.map([a[0], a[1] + s]);
+    const hs = (Math.hypot(px[0] - raw[0], px[1] - raw[1]) + Math.hypot(py[0] - raw[0], py[1] - raw[1])) / 2;
+    if (Number.isFinite(hs)) this.handScreen = this.handScreen ? 0.8 * this.handScreen + 0.2 * hs : hs;
+    const ref = this.o.smoothRefPx;
+    const k = ref ? Math.min(this.o.smoothMaxScale, Math.max(1, this.handScreen / ref)) : 1;
+    this.hover.setScale(k);
+    this.strokeF.setScale(k);
+  }
+
   anchorPoint(m) {
     if (this.anchor === 'indexTip') return this.stroke && this.penBy === 'pinch' ? m.pinchPoint : m.indexTip;
     return m.knuckles;
@@ -251,6 +272,7 @@ export class Engine {
     const a = this.anchorPoint(m);
     this.lastCam = a;
     const raw = this.map(a);
+    this.measureHandOnScreen(a, raw, m.size2);
     this.rawHist.push(t, raw);
     this.camHist.push(t, m.palm);
     const camSpeed = this.camHist.speed(200) / Math.max(1, m.size2); // hand sizes per second

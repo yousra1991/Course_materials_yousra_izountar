@@ -119,6 +119,9 @@ function setMapping() {
     if (S.mode === 'wall') {
       engine.anchor = 'indexTip';
       engine.o.predictMs = 60; // the line is drawn on the finger: draw its end a little ahead
+      // a hand against the wall looks about 5 % of the board wide; a bigger one (closer to the
+      // camera) is noisier, so the cursor filters grow with it
+      engine.o.smoothRefPx = 0.08 * innerWidth;
       const w = S.wall;
       if (w && Math.abs(w.frame.w / w.frame.h - fw / fh) < 0.02) {
         const s = w.frame.w / fw; // a calibration made at another resolution still works
@@ -134,6 +137,7 @@ function setMapping() {
     } else {
       engine.anchor = 'knuckles';
       engine.o.predictMs = 0;
+      engine.o.smoothRefPx = null;
       app.zone = S.zoneSize === 'custom' && S.zone
         ? zoneFromRel(S.zone, fw, fh)
         : defaultZone(fw, fh, S.zoneSize === 'custom' ? 'medium' : S.zoneSize, innerWidth / innerHeight);
@@ -156,6 +160,7 @@ function setMapping() {
   // the second writer's engine follows the same mapping
   Object.assign(engine2, { screen: engine.screen, anchor: engine.anchor, enabled: engine.enabled, pointWrites: engine.pointWrites, map: engine.map, hitTest: hitTarget });
   engine2.o.predictMs = engine.o.predictMs;
+  engine2.o.smoothRefPx = engine.o.smoothRefPx;
   $('#cursor2').classList.toggle('hidden', S.twoHands !== 'writers');
 }
 
@@ -422,12 +427,30 @@ function checkPerformance(det) {
       tracker.fallbackToCpu().then((ok) => {
         if (ok) ui.toast(tr('Suivi de la main sur le processeur (plus rapide sur ce PC)'), { emo: '⚙️' });
       });
+    } else if (tracker.delegate === 'GPU' && S.delegate === 'GPU' && med > 45) {
+      ui.toast(tr('La carte graphique est lente sur ce PC ({ms} ms par image) : essayez Réglages → Calcul de la main → Processeur.', { ms: Math.round(med) }), { emo: '🐢', ms: 9000 });
     }
   }
   if (app.frames % 450 === 0 && tracker.fps > 0 && tracker.fps < 12 && !app.slowWarned) {
     app.slowWarned = true;
     ui.toast(tr('Le suivi est lent sur ce PC : Réglages → Qualité vidéo 480p, et fermez les autres applications.'), { emo: '🐢', ms: 8000 });
   }
+}
+
+// Mode Mur: the hand should be against the projected image. A hand that looks more than ~16 % of
+// the board wide is close to the camera: its tip moves a lot in the picture and the cursor shakes.
+function handTooClose(t) {
+  const close = S.mode === 'wall' && !app.calcOpen && engine.handScreen > 0.16 * innerWidth;
+  if (!close) {
+    app.closeSince = null;
+    return false;
+  }
+  if (app.closeSince == null) app.closeSince = t;
+  if (t - app.closeSince > 1200 && !app.closeWarned) {
+    app.closeWarned = true;
+    ui.toast(tr('Mode Mur : la main doit être contre l’image projetée, loin de la caméra. Pour écrire assis devant la webcam, passez en Mode Air (Réglages).'), { emo: '✋', ms: 9000 });
+  }
+  return true;
 }
 
 // ------------------------------------------------------------------ status chip
@@ -450,6 +473,9 @@ function updateStatus(out, t) {
   let dot = 'hand';
   if (m && m.size2 < 26) {
     text = tr('Main trop petite : approchez-vous');
+    dot = 'warn';
+  } else if (handTooClose(t)) {
+    text = tr('Main trop près de la caméra');
     dot = 'warn';
   }
   ui.setStatus({ dot, text, pose: out.cursor && out.cursor.pose, mode: modeBadge() });

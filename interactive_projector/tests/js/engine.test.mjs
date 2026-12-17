@@ -411,3 +411,30 @@ test('holdPenUntilOpen: a finger still on the wall writes nothing until the hand
   assert.equal(starts.length, 1, 'only after the hand opened');
   assert.ok(starts[0].t >= 790, `start at ${starts[0].t} ms`);
 });
+
+test('Mode Mur size-aware smoothing: a hand close to the camera shakes much less; off by default', () => {
+  const jitter = (ref, size) => {
+    const e = new Engine({ smoothRefPx: ref });
+    e.anchor = 'indexTip';
+    e.map = (p) => [p[0] * 3, p[1] * 3]; // projection seen small: gain 3
+    e.screen = { w: 1920, h: 1080 };
+    const rng = makeRng(11);
+    const pts = [];
+    for (let k = 0; k < 120; k++) {
+      const h = synthHand('POINT', { center: [420, 300], distance: distanceForSize(size), noise2: 0.012 * size, rng });
+      const o = e.update(k * DT, [h]);
+      if (k >= 40 && o.cursor) pts.push([o.cursor.x, o.cursor.y]);
+    }
+    const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+    const my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    return { j: Math.sqrt(pts.reduce((a, p) => a + (p[0] - mx) ** 2 + (p[1] - my) ** 2, 0) / pts.length), hs: e.handScreen };
+  };
+  const off = jitter(null, 220);
+  const on = jitter(154, 220);
+  assert.ok(off.hs > 500, `hand on screen ${off.hs}`); // 220 px hand x gain 3
+  assert.ok(on.j < off.j / 2, `with ${on.j} vs without ${off.j}`);
+  // a hand of normal size (against the wall) is not affected
+  const normalOff = jitter(null, 40);
+  const normalOn = jitter(154, 40);
+  assert.equal(normalOn.j, normalOff.j);
+});

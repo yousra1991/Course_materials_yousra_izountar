@@ -140,3 +140,26 @@ test('Calculator: leading zeros, comma, digit limit', () => {
   for (let i = 0; i < 12; i++) d.input('9');
   assert.equal(d.expression(), '999999999');
 });
+
+test('PointFilter scale: a noisier input (bigger hand) is held as still; scale 1 is unchanged', () => {
+  const run = (scale, amp) => {
+    const rng = makeRng(7);
+    const p = new PointFilter({ minCutoff: 1.1, beta: 0.008, deadZone: 1.2 });
+    p.setScale(scale);
+    const out = [];
+    for (let i = 0; i < 120; i++) out.push(p.filter([500 + amp * (rng() - 0.5), 300 + amp * (rng() - 0.5)], i * 33));
+    const tail = out.slice(30);
+    const mx = tail.reduce((a, q) => a + q[0], 0) / tail.length;
+    return Math.sqrt(tail.reduce((a, q) => a + (q[0] - mx) ** 2, 0) / tail.length);
+  };
+  const plain = new PointFilter({ minCutoff: 1.1, beta: 0.008, deadZone: 1.2 });
+  const scaled1 = new PointFilter({ minCutoff: 1.1, beta: 0.008, deadZone: 1.2 });
+  scaled1.setScale(1);
+  for (let i = 0; i < 20; i++) assert.deepEqual(scaled1.filter([i * 7, 3], i * 33), plain.filter([i * 7, 3], i * 33));
+  // 5x the noise: without scaling the cursor shakes, with scale 5 it is about as calm as before
+  const small = run(1, 4);
+  const bigUnscaled = run(1, 20);
+  const bigScaled = run(5, 20);
+  assert.ok(bigScaled < bigUnscaled / 2, `scaled ${bigScaled} vs unscaled ${bigUnscaled}`);
+  assert.ok(bigScaled < small * 2.5, `scaled ${bigScaled} vs small hand ${small}`);
+});

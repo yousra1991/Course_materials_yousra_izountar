@@ -20,8 +20,10 @@ export class OneEuro {
     this.t = t;
   }
 
-  // t in milliseconds
-  filter(value, t) {
+  // t in milliseconds. scale >= 1 means the input is that many times noisier than the tuning
+  // (a hand that looks bigger): the speed term is divided by it and the base cut-off by its
+  // square root, so the filter is calmer (and a little slower). scale 1 is the plain filter.
+  filter(value, t, scale = 1) {
     if (this.x === null || this.t === null) {
       this.x = value;
       this.dx = 0;
@@ -32,7 +34,7 @@ export class OneEuro {
     this.t = t;
     const dRaw = (value - this.x) / dt;
     this.dx += alpha(this.dCutoff, dt) * (dRaw - this.dx);
-    const cutoff = this.minCutoff + this.beta * Math.abs(this.dx);
+    const cutoff = this.minCutoff / Math.sqrt(scale) + (this.beta * Math.abs(this.dx)) / scale;
     this.x += alpha(cutoff, dt) * (value - this.x);
     return this.x;
   }
@@ -45,7 +47,12 @@ export class PointFilter {
     this.fx = new OneEuro({ minCutoff, beta, dCutoff });
     this.fy = new OneEuro({ minCutoff, beta, dCutoff });
     this.deadZone = deadZone;
+    this.scale = 1; // see OneEuro.filter; the dead zone grows with it too (x1 at 1, x5.5 at 4)
     this.out = null;
+  }
+
+  setScale(k) {
+    this.scale = Math.max(1, k || 1);
   }
 
   reset(p = null, t = null) {
@@ -55,8 +62,8 @@ export class PointFilter {
   }
 
   filter(p, t) {
-    const q = [this.fx.filter(p[0], t), this.fy.filter(p[1], t)];
-    if (this.out && this.deadZone > 0 && Math.hypot(q[0] - this.out[0], q[1] - this.out[1]) < this.deadZone) {
+    const q = [this.fx.filter(p[0], t, this.scale), this.fy.filter(p[1], t, this.scale)];
+    if (this.out && this.deadZone > 0 && Math.hypot(q[0] - this.out[0], q[1] - this.out[1]) < this.deadZone * (1.5 * this.scale - 0.5)) {
       return this.out;
     }
     this.out = q;
