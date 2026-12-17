@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Hand Board — دليل التركيب والاستعمال</title>
+<!-- Source of Manuel-HandBoard-AR.pdf (Arabic manual). Rebuild with: node tools/make_manual.mjs pdf ar
+     (node tools/make_manual.mjs all ar also retakes the screenshots of img-ar/ from the Arabic interface).
+     Same chapters as manuel.html; keep both in step. -->
+<link rel="stylesheet" href="manuel.css">
+<style>
+@page {
+  size: A4;
+  margin: 15mm 16mm 17mm;
+  @bottom-right { content: "Hand Board — دليل التركيب والاستعمال"; font: 500 7.5pt "Noto Sans Arabic", Inter, sans-serif; color: #94a3b8; }
+  @bottom-left { content: counter(page) " / " counter(pages); font: 700 8pt Inter, sans-serif; color: #64748b; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+/* right to left: what manuel.css places on the left goes to the right */
+html { font-family: "Noto Sans Arabic", Inter, "Noto Color Emoji", sans-serif; font-size: 9.6pt; }
+h1, .cover h1, .cover .claim, .kicker { letter-spacing: 0; }
+.kicker { font-size: 8.6pt; }
+p, li, .box { line-height: 1.6; }
+ul, ol { padding-left: 0; padding-right: 5mm; }
+.steps { padding: 0; }
+.steps > li { padding: 0.7mm 10.5mm 0 0; }
+.steps > li::before { left: auto; right: 0; }
+th { text-align: right; }
+th:first-child { border-top-left-radius: 0; border-top-right-radius: 2mm; }
+th:last-child { border-top-right-radius: 0; border-top-left-radius: 2mm; }
+.check li { padding: 2.2mm 10mm 2.2mm 3mm; }
+.check li::before { left: auto; right: 3mm; }
+.toc .d { margin-left: 0; margin-right: 2mm; }
+.toc .p { text-align: left; }
+.sim { margin-left: 0; margin-right: 1mm; letter-spacing: 0; }
+.pill { margin-left: 0; margin-right: 1.5mm; }
+/* drawings keep their own layout; Latin code, keys and sums read left to right */
+svg.art { direction: ltr; }
+code, kbd, .ltr { direction: ltr; unicode-bidi: isolate; }
+.calcline, .op { direction: ltr; }
+</style>
+</head>
+<body>
+
+<!-- shared drawings -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="hand" viewBox="0 0 24 24"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></g></symbol>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <marker id="arrc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0891b2"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e2e8f0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/></pattern>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde047" stop-opacity="0.55"/><stop offset="1" stop-color="#fde047" stop-opacity="0.12"/></linearGradient>
+    <linearGradient id="screenG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f5f9"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <div class="brand">
+    <img src="../../app/icons/icon.svg" alt="">
+    <div>
+      <h1>Hand Board</h1>
+      <p class="sub">دليل التركيب والاستعمال</p>
+    </div>
+  </div>
+  <p class="claim">سبورة تفاعلية <em>باليد</em>،<br>بكاميرا ويب بسيطة وحاسوب.</p>
+  <p class="what">اكتب، ارسم، علّق على ملفات PDF واحسب بإشارات اليد — على شاشة الحاسوب، أو بجهاز العرض، أو مباشرة على الجدار. لا شيء للشراء، لا شيء للتثبيت، ولا حاجة إلى الإنترنت.</p>
+  <figure class="hero"><img src="img-ar/tableau.jpg" alt="سبورة Hand Board مع عمليات حسابية ملوّنة"></figure>
+  <div class="badges">
+    <span class="badge"><span class="emo">🖐️</span> باليد وحدها، بدون قلم</span>
+    <span class="badge"><span class="emo">🧮</span> آلة حاسبة بالإشارات وبالألوان</span>
+    <span class="badge"><span class="emo">📄</span> التعليق على ملفات PDF</span>
+    <span class="badge"><span class="emo">🔌</span> بدون إنترنت</span>
+    <span class="badge"><span class="emo">🔒</span> لا تُحفظ أي صورة</span>
+  </div>
+  <div class="foot"><span>الإصدار 1.0 — ديسمبر 2026</span><span class="ltr">Windows 10 / 11 · macOS · Linux</span></div>
+</section>
+
+<!-- ============================================================ CONTENTS -->
+<section class="chapter">
+  <p class="kicker">المحتويات</p>
+  <h1>ماذا يحتوي هذا الدليل</h1>
+  <ol class="toc">
+    <li data-ch="1"><span class="n">1</span><span class="t">ما تحتاجه<span class="d">العتاد، بدون أي شراء خاص</span></span><span class="p"></span></li>
+    <li data-ch="2"><span class="n">2</span><span class="t">التركيب في 3 دقائق<span class="d">التنزيل، التشغيل، السماح بالكاميرا</span></span><span class="p"></span></li>
+    <li data-ch="3"><span class="n">3</span><span class="t">وضع الهواء أم وضع الجدار؟<span class="d">الاختيار حسب قاعتك</span></span><span class="p"></span></li>
+    <li data-ch="4"><span class="n">4</span><span class="t">تحضير وضع الهواء<span class="d">كاميرا الويب تنظر إليك</span></span><span class="p"></span></li>
+    <li data-ch="5"><span class="n">5</span><span class="t">تحضير وضع الجدار<span class="d">الكتابة على الصورة المعروضة، المعايرة</span></span><span class="p"></span></li>
+    <li data-ch="6"><span class="n">6</span><span class="t">إشارات السبورة<span class="d">الكتابة، النقر، التراجع، الألوان، الصفحات</span></span><span class="p"></span></li>
+    <li data-ch="7"><span class="n">7</span><span class="t">الآلة الحاسبة بالإشارات وبالألوان<span class="d">الأرقام والعلامات بالأصابع</span></span><span class="p"></span></li>
+    <li data-ch="8"><span class="n">8</span><span class="t">الأدوات والصفحات والملفات<span class="d">الأشكال، الخلفيات، PDF، الحفظ</span></span><span class="p"></span></li>
+    <li data-ch="9"><span class="n">9</span><span class="t">الإعدادات</span><span class="p"></span></li>
+    <li data-ch="10"><span class="n">10</span><span class="t">نصائح لخط دقيق</span><span class="p"></span></li>
+    <li data-ch="11"><span class="n">11</span><span class="t">حلّ المشاكل<span class="d">أسئلة متكررة</span></span><span class="p"></span></li>
+    <li data-ch="12"><span class="n">12</span><span class="t">اختصارات لوحة المفاتيح، الخصوصية، طريقة العمل</span><span class="p"></span></li>
+  </ol>
+
+  <h2>البدء السريع</h2>
+  <div class="express">
+    <div><span class="num">1</span><b>نزّل</b>مجلد المشروع وفكّ ضغطه.</div>
+    <div><span class="num">2</span><b>انقر مرتين</b><code style="background:#1e293b;color:#e2e8f0;border-color:#334155">HandBoard.exe</code></div>
+    <div><span class="num">3</span><b>اسمح</b>بالكاميرا عندما يطلب المتصفح ذلك.</div>
+    <div><span class="num">4</span><b>اختر</b>وضع الهواء (الأبسط) أو وضع الجدار.</div>
+    <div><span class="num">5</span><b>اضمم</b>الإبهام والسبّابة لتكتب!</div>
+  </div>
+  <div class="box tip" style="margin-top:5mm">
+    <h4><span class="emo">💡</span> المبدأ في جملة واحدة</h4>
+    تصوّر كاميرا الويب يدك؛ ويحدّد الحاسوب 21 نقطة على اليد (مفاصل الأصابع) حتى 30 مرة في الثانية، ويحوّل إشاراتك إلى أوامر على السبورة. تظهر السبورة على شاشة الحاسوب، وعلى جهاز العرض إن وُجد.
+  </div>
+  <div class="box warn">
+    <h4><span class="emo">📷</span> عن صور هذا الدليل</h4>
+    لقطات الشاشة مأخوذة من التطبيق الحقيقي، بواجهته العربية. معاينة الكاميرا في الفصل 4 تستعمل صورة حقيقية ليد؛ أما منظر «كاميرا الويب مقابل الجدار» في الفصل 5 فهو صورة محاكاة (عليها علامة <span class="sim">محاكاة</span>). ورسوم التركيب رسوم توضيحية.
+  </div>
+</section>
+
+<!-- ============================================================ 1. WHAT YOU NEED -->
+<section class="chapter">
+  <p class="kicker">الفصل 1</p>
+  <h1>ما تحتاجه</h1>
+  <p class="lead">العتاد العادي لقاعة الدرس يكفي. لا قلم إلكتروني، ولا مستشعر، ولا سبورة خاصة.</p>
+  <figure>
+    <svg class="art" viewBox="0 0 720 230" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="230" rx="14" fill="#f8fafc"/>
+      <!-- laptop -->
+      <g transform="translate(28 34)">
+        <rect x="14" y="0" width="132" height="88" rx="7" fill="#1e293b"/>
+        <rect x="22" y="9" width="116" height="70" rx="3" fill="#fff"/>
+        <path d="M34 58c10-16 18 4 28-6s12-16 22-6" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+        <text x="92" y="44" font-weight="800" font-size="14" fill="#0f172a">2<tspan fill="#16a34a">+</tspan>3<tspan fill="#ea580c">=5</tspan></text>
+        <circle cx="80" cy="4.5" r="2.4" fill="#22d3ee"/>
+        <path d="M0 98h160l-10-10H10z" fill="#475569"/>
+        <text x="80" y="128" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">حاسوب</text>
+        <text x="80" y="146" text-anchor="middle" font-size="11" fill="#64748b">محمول أو مكتبي</text>
+        <text x="80" y="161" text-anchor="middle" font-size="11" fill="#64748b">Windows 10/11, Mac, Linux</text>
+      </g>
+      <!-- webcam -->
+      <g transform="translate(222 50)">
+        <rect x="10" y="14" width="96" height="50" rx="25" fill="#1e293b"/>
+        <circle cx="58" cy="39" r="17" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+        <circle cx="58" cy="39" r="8" fill="#1d4ed8"/>
+        <circle cx="54" cy="35" r="3" fill="#bfdbfe"/>
+        <circle cx="93" cy="27" r="3" fill="#22c55e"/>
+        <path d="M48 64h20l8 18H40z" fill="#334155"/>
+        <path d="M76 76c30 4 40-20 60-12" fill="none" stroke="#64748b" stroke-width="3"/>
+        <rect x="134" y="58" width="16" height="10" rx="2" fill="#64748b"/>
+        <text x="58" y="112" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">كاميرا ويب</text>
+        <text x="58" y="130" text-anchor="middle" font-size="11" fill="#64748b">كاميرا المحمول أو كاميرا USB</text>
+        <text x="58" y="145" text-anchor="middle" font-size="11" fill="#64748b">720p أو 1080p</text>
+      </g>
+      <!-- projector -->
+      <g transform="translate(408 40)">
+        <rect x="6" y="40" width="126" height="56" rx="12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="100" cy="68" r="18" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+        <circle cx="100" cy="68" r="8" fill="#fde047"/>
+        <rect x="20" y="52" width="40" height="6" rx="3" fill="#94a3b8"/>
+        <rect x="20" y="64" width="28" height="6" rx="3" fill="#cbd5e1"/>
+        <rect x="16" y="96" width="14" height="6" rx="2" fill="#64748b"/>
+        <rect x="108" y="96" width="14" height="6" rx="2" fill="#64748b"/>
+        <path d="M118 62l62-40v94z" fill="#fde047" opacity="0.25"/>
+        <text x="70" y="132" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">جهاز عرض</text>
+        <text x="70" y="150" text-anchor="middle" font-size="11" fill="#64748b">أو شاشة كبيرة / تلفاز</text>
+        <text x="70" y="165" text-anchor="middle" font-size="11" fill="#64748b">(اختياري في وضع الهواء)</text>
+      </g>
+      <!-- tripod -->
+      <g transform="translate(600 34)">
+        <rect x="22" y="14" width="56" height="30" rx="15" fill="#1e293b"/>
+        <circle cx="50" cy="29" r="10" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+        <circle cx="50" cy="29" r="4.5" fill="#1d4ed8"/>
+        <rect x="46" y="44" width="8" height="14" fill="#475569"/>
+        <path d="M50 58L22 112M50 58v56M50 58l28 54" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        <text x="50" y="144" text-anchor="middle" font-weight="800" font-size="14" fill="#0f172a">حامل</text>
+        <text x="50" y="162" text-anchor="middle" font-size="11" fill="#64748b">حامل ثلاثي صغير أو ملقط</text>
+        <text x="50" y="177" text-anchor="middle" font-size="11" fill="#64748b">(وضع الجدار)</text>
+      </g>
+      <text x="360" y="214" text-anchor="middle" font-size="11.5" fill="#0891b2" font-weight="700">+ متصفح Microsoft Edge (موجود في Windows) أو Google Chrome</text>
+    </svg>
+  </figure>
+
+  <div class="grid2">
+    <div>
+      <h2>الحد الأدنى</h2>
+      <ul>
+        <li><b>حاسوب</b> بنظام Windows 10 أو 11 (أو macOS أو Linux)، بذاكرة 4 جيغابايت. معالج عمره أقل من 8 سنوات يعطي خطاً سلساً.</li>
+        <li><b>كاميرا ويب</b>: كاميرا المحمول تكفي في وضع الهواء. كاميرا USB بدقة 1080p أدق ويمكن وضعها حيث نشاء.</li>
+        <li><b>متصفح</b>: Edge أو Chrome (حديث). لا يُنصح بـ Firefox.</li>
+        <li><b>العرض</b>: شاشة الحاسوب، أو تلفاز، أو جهاز عرض (كابل HDMI أو VGA).</li>
+      </ul>
+    </div>
+    <div>
+      <h2>لوضع الجدار، إضافة إلى ذلك</h2>
+      <ul>
+        <li><b>كاميرا ويب USB</b> (كاميرا المحمول لا يمكنها النظر إلى الجدار).</li>
+        <li><b>حامل ثابت</b>: حامل ثلاثي صغير، ملقط، أو ببساطة شريط لاصق على جهاز العرض.</li>
+        <li>إذا كان جهاز العرض بعيداً عن الحاسوب: <b>كابل تمديد USB نشط</b> (5 م).</li>
+      </ul>
+      <div class="box ok">
+        <h4><span class="emo">✅</span> لا حاجة إلى…</h4>
+        اتصال بالإنترنت، أو حساب، أو تثبيت، أو صلاحيات المسؤول، أو قلم إلكتروني، أو سبورة بيضاء تفاعلية.
+      </div>
+    </div>
+  </div>
+
+  <h2>قائمة التحقق قبل الدرس الأول</h2>
+  <ul class="check">
+    <li><b>مجلد Hand Board مفكوك الضغط</b> على الحاسوب أو على مفتاح USB (الفصل 2).</li>
+    <li><b>كاميرا الويب تعمل</b>: تطبيق «الكاميرا» في Windows يُظهر الصورة. Teams وZoom وMeet مغلقة.</li>
+    <li><b>المحمول موصول بالكهرباء</b>: على البطارية، تتباطأ أجهزة كثيرة.</li>
+    <li><b>جهاز العرض يُظهر شاشة الحاسوب</b>: <span class="nowrap ltr"><kbd>⊞</kbd> + <kbd>P</kbd> → Dupliquer</span> (نسخ).</li>
+    <li><b>القاعة مضاءة</b>، دون نافذة أو شمس خلفك (الفصل 10).</li>
+    <li><b>تجربة 5 دقائق</b> في القاعة: اكتب كلمة، تراجع، غيّر اللون، افتح الآلة الحاسبة.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 2. INSTALL -->
+<section class="chapter">
+  <p class="kicker">الفصل 2</p>
+  <h1>التركيب في 3 دقائق</h1>
+  <p class="lead">Hand Board مجلد يُنسخ: يعمل من قرص الحاسوب أو من مفتاح USB. البرنامج <code>HandBoard.exe</code> يفتح السبورة في متصفحك.</p>
+
+  <ol class="steps">
+    <li><b>نزّل المجلد</b>
+      في صفحة المشروع على GitHub، انقر على الزر الأخضر <b>Code</b> ثم <b>Download ZIP</b>. السبورة في المجلد <code>interactive_projector</code>. يمكنك أيضاً استلام هذا المجلد على مفتاح USB.</li>
+    <li><b>فكّ الضغط</b>
+      انقر بالزر الأيمن على ملف ZIP ← <b>Extraire tout…</b> (استخراج الكل) ← <b>Extraire</b>. لا تشغّل البرنامج من داخل ملف ZIP: لن يجد ملفاته.
+      <figure style="margin-top:2.5mm">
+        <svg class="art" viewBox="0 0 720 196" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Inter, sans-serif">
+          <rect x="1" y="1" width="718" height="194" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="1" y="1" width="718" height="30" rx="10" fill="#f1f5f9"/>
+          <rect x="1" y="20" width="718" height="11" fill="#f1f5f9"/>
+          <text x="16" y="21" font-size="12" fill="#334155" font-weight="600">📁  interactive_projector</text>
+          <g font-size="12.5" fill="#0f172a">
+            <g transform="translate(16 54)"><text>📁  app</text><text x="300" fill="#64748b">السبورة (صفحات الويب، نموذج اليد)</text></g>
+            <g transform="translate(16 76)"><text>📁  docs</text><text x="300" fill="#64748b">هذا الدليل</text></g>
+            <g transform="translate(16 98)"><text>📁  launcher</text><text x="300" fill="#64748b">مشغّلات احتياطية</text></g>
+            <rect x="8" y="106" width="704" height="26" rx="6" fill="#ecfeff" stroke="#22d3ee" stroke-width="2"/>
+            <g transform="translate(16 124)"><text font-weight="800">▶  HandBoard.exe</text><text x="300" fill="#0e7490" font-weight="700">انقر هنا مرتين (Windows)</text></g>
+            <g transform="translate(16 152)"><text>⚙  HandBoard-secours.bat</text><text x="300" fill="#64748b">إذا كان HandBoard.exe محظوراً (انظر أدناه)</text></g>
+            <g transform="translate(16 176)"><text>⚙  handboard.sh</text><text x="300" fill="#64748b">macOS و Linux</text></g>
+          </g>
+        </svg>
+      </figure>
+    </li>
+    <li><b>شغّل HandBoard.exe</b>
+      انقر مرتين على <code>HandBoard.exe</code>. في المرة الأولى، قد يُظهر Windows تحذيراً أزرق لأن البرنامج غير موقَّع من ناشر معروف: انقر على <b>Informations complémentaires</b> (معلومات إضافية)، ثم على <b>Exécuter quand même</b> (التشغيل على أي حال).
+      <div class="grid2" style="margin-top:2.5mm">
+        <figure style="margin:0">
+          <svg class="art" viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+            <rect x="0" y="0" width="360" height="214" rx="8" fill="#1d4ed8"/>
+            <text x="18" y="34" font-size="15" font-weight="700" fill="#fff">Windows a protégé votre ordinateur</text>
+            <text x="18" y="60" font-size="10" fill="#dbeafe">Microsoft Defender SmartScreen a empêché le</text>
+            <text x="18" y="74" font-size="10" fill="#dbeafe">démarrage d’une application non reconnue…</text>
+            <text x="18" y="100" font-size="10.5" fill="#fff" text-decoration="underline">Informations complémentaires</text>
+            <ellipse cx="94" cy="96" rx="86" ry="14" fill="none" stroke="#facc15" stroke-width="3"/>
+            <circle cx="196" cy="90" r="11" fill="#facc15"/><text x="196" y="94.5" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">1</text>
+            <text x="18" y="128" font-size="10" fill="#dbeafe">Application : HandBoard.exe</text>
+            <text x="18" y="143" font-size="10" fill="#dbeafe">Éditeur : Éditeur inconnu</text>
+            <rect x="96" y="166" width="124" height="30" fill="#e2e8f0"/>
+            <text x="158" y="185" text-anchor="middle" font-size="10.5" fill="#0f172a">Exécuter quand même</text>
+            <rect x="92" y="162" width="132" height="38" rx="4" fill="none" stroke="#facc15" stroke-width="3"/>
+            <circle cx="236" cy="168" r="11" fill="#facc15"/><text x="236" y="172.5" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">2</text>
+            <rect x="252" y="166" width="94" height="30" fill="#1e40af" stroke="#93c5fd"/>
+            <text x="299" y="185" text-anchor="middle" font-size="10.5" fill="#fff">Ne pas exécuter</text>
+          </svg>
+          <figcaption>تحذير Windows (في المرة الأولى فقط): <b>1</b> ثم <b>2</b>. يظهر بلغة نظام Windows.</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <svg class="art" viewBox="0 0 360 214" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans Mono, monospace">
+            <rect x="0" y="0" width="360" height="214" rx="8" fill="#0c0c0c" stroke="#334155" stroke-width="2"/>
+            <rect x="0" y="0" width="360" height="26" rx="8" fill="#1f2937"/>
+            <rect x="0" y="16" width="360" height="10" fill="#1f2937"/>
+            <text x="12" y="18" font-size="10" fill="#e5e7eb" font-family="Inter, sans-serif">HandBoard.exe</text>
+            <g font-size="9.6" fill="#e5e7eb">
+              <text x="12" y="52">=====================================</text>
+              <text x="12" y="70">  Hand Board — tableau interactif</text>
+              <text x="12" y="85">  à la main</text>
+              <text x="12" y="103">  Ouvert sur <tspan fill="#67e8f9">http://localhost:8765/</tspan></text>
+              <text x="12" y="121" fill="#fde047">  Laissez cette fenêtre ouverte</text>
+              <text x="12" y="136" fill="#fde047">  pendant le cours.</text>
+              <text x="12" y="154">  Fermez-la pour arrêter Hand Board.</text>
+              <text x="12" y="172">=====================================</text>
+            </g>
+            <text x="348" y="200" text-anchor="end" font-size="10.5" fill="#94a3b8" font-family="Noto Sans Arabic, sans-serif">… ثم تُفتح السبورة في Edge أو Chrome.</text>
+          </svg>
+          <figcaption>تُفتح نافذة سوداء صغيرة: <b>اتركها مفتوحة</b> (يمكنك تصغيرها). إغلاقها يوقف السبورة.</figcaption>
+        </figure>
+      </div>
+    </li>
+    <li><b>اسمح بالكاميرا</b>
+      تُفتح السبورة بملء الشاشة في Edge أو Chrome. يطلب المتصفح الوصول إلى الكاميرا: انقر على <b>Autoriser</b> (السماح) أو <b>Autoriser lors de la visite</b>. يُحفظ هذا الاختيار للمرات القادمة.
+      <figure style="margin-top:2.5mm; width: 62%">
+        <svg class="art" viewBox="0 0 420 124" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+          <rect x="1" y="1" width="418" height="122" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="18" y="30" font-size="13" font-weight="700" fill="#0f172a">localhost:8765 souhaite</text>
+          <text x="18" y="54" font-size="12" fill="#334155">📷  Utiliser vos caméras</text>
+          <rect x="18" y="74" width="150" height="32" rx="16" fill="#1d4ed8"/>
+          <text x="93" y="94.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Autoriser</text>
+          <rect x="13" y="69" width="160" height="42" rx="21" fill="none" stroke="#facc15" stroke-width="3"/>
+          <rect x="184" y="74" width="120" height="32" rx="16" fill="#e2e8f0"/>
+          <text x="244" y="94.5" text-anchor="middle" font-size="12" fill="#0f172a">Bloquer</text>
+        </svg>
+      </figure>
+    </li>
+    <li><b>اختر الوضع واللغة</b>
+      عند التشغيل الأول، يسأل Hand Board أين توجد كاميرا الويب. اختر <b>وضع الهواء</b> للبداية (انظر الفصل 3). تختار العربية من <b>الإعدادات ← اللغة ← العربية</b>؛ ويمكن تغيير الوضع لاحقاً من <b>الإعدادات</b> أيضاً.
+      <figure style="margin-top:2.5mm"><img src="img-ar/accueil.jpg" alt="شاشة الترحيب"><figcaption>شاشة الترحيب. «المتابعة بدون كاميرا» تسمح أيضاً باستعمال السبورة بالفأرة أو بالقلم الإلكتروني أو على شاشة لمس.</figcaption></figure>
+    </li>
+  </ol>
+
+  <div class="side">
+    <div>
+      <div class="box warn">
+        <h4><span class="emo">🛟</span> إذا لم يشتغل HandBoard.exe</h4>
+        في بعض حواسيب المؤسسات، يحظر مضاد الفيروسات البرامج المجهولة. انقر عندئذ مرتين على <code>HandBoard-secours.bat</code>: يقوم بالشيء نفسه بواسطة PowerShell، الموجود أصلاً في Windows. على <b>Mac أو Linux</b>، افتح طرفية (Terminal) في المجلد واكتب <code>./handboard.sh</code> (يتطلب Python&nbsp;3). في كل الحالات، السبورة على العنوان <code>http://localhost:8765</code> في Edge أو Chrome.
+      </div>
+      <div class="box tip">
+        <h4><span class="emo">💾</span> صفحاتك محفوظة تلقائياً</h4>
+        تُحفظ السبورة وحدها في هذا الحاسوب، بعد لحظات من كل خط. في التشغيل التالي، تجد صفحاتك. لأخذ نسخة معك، استعمل <b>ملف ← حفظ الكل (PDF)</b>.
+      </div>
+    </div>
+    <figure style="margin-top:3mm"><img src="img-ar/aide-installation.jpg" alt="المساعدة المدمجة: التركيب"><figcaption>هذه الخطوات مذكورة أيضاً في السبورة نفسها: زر <b>الإشارات</b> (<span class="nowrap">المفتاح <kbd>?</kbd>)</span>، تبويب <b>التركيب</b>.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================ 3. WHICH MODE -->
+<section class="chapter">
+  <p class="kicker">الفصل 3</p>
+  <h1>وضع الهواء أم وضع الجدار؟</h1>
+  <p class="lead">الوضعان يستعملان الإشارات نفسها. يختلفان في مكان كاميرا الويب.</p>
+  <div class="grid2">
+    <div class="modecard">
+      <img src="../../app/icons/mode-air.svg" alt="">
+      <h3>🖐️ وضع الهواء <span class="pill">يُنصح به للبداية</span></h3>
+      <p>كاميرا الويب <b>تنظر إليك</b>. تكتب في الهواء، أمامك، فيتحرك المؤشر على الشاشة أو على الصورة المعروضة.</p>
+      <ul class="small">
+        <li>بدون أي ضبط: جاهز في 10 ثوانٍ.</li>
+        <li>كاميرا المحمول تكفي.</li>
+        <li>تبقى مواجهاً للقسم.</li>
+      </ul>
+    </div>
+    <div class="modecard">
+      <img src="../../app/icons/mode-wall.svg" alt="">
+      <h3>🧱 وضع الجدار <span class="pill v">مثل السبورة التفاعلية</span></h3>
+      <p>كاميرا الويب <b>تنظر إلى الصورة المعروضة</b>. تكتب بإصبعك مباشرة على الجدار أو على السبورة البيضاء، حيث توجد الصورة.</p>
+      <ul class="small">
+        <li>معايرة تلقائية في 15 ثانية.</li>
+        <li>يلزم كاميرا ويب USB موضوعة قرب جهاز العرض.</li>
+        <li>الحركة طبيعية: نكتب حيث ننظر.</li>
+      </ul>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th style="width:30%"></th><th>🖐️ وضع الهواء</th><th>🧱 وضع الجدار</th></tr></thead>
+    <tbody>
+      <tr><td class="k">مكان كاميرا الويب</td><td>مقابلك (على الحاسوب أو الشاشة)</td><td>قرب جهاز العرض، موجّهة نحو الصورة</td></tr>
+      <tr><td class="k">أين نكتب</td><td>في الهواء، في منطقة أمامنا</td><td>على الصورة المعروضة، بطرف السبّابة</td></tr>
+      <tr><td class="k">التحضير</td><td>لا شيء (المنطقة تُضبط باليد)</td><td>معايرة تلقائية (15 ثانية)</td></tr>
+      <tr><td class="k">المؤشر يتبع</td><td>وسط اليد</td><td>طرف السبّابة</td></tr>
+      <tr><td class="k">إذا تحركت الكاميرا</td><td>لا شيء يُعاد</td><td>إعادة المعايرة</td></tr>
+      <tr><td class="k">مثالي لـ</td><td>المحمول، التلفاز، قاعة صغيرة، التعليم عن بعد</td><td>قاعة بجهاز عرض ثابت، سبورة بيضاء</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><span class="emo">🔁</span> يمكنك تغيير الوضع في أي وقت: <b>الإعدادات ← الوضع</b>. ووضع <b>بدون كاميرا</b> يسمح باستعمال السبورة نفسها بالفأرة أو بالقلم الإلكتروني أو بالإصبع على شاشة لمس.</div>
+</section>
+
+<!-- ============================================================ 4. MODE AIR -->
+<section class="chapter">
+  <p class="kicker">الفصل 4</p>
+  <h1>تحضير وضع الهواء</h1>
+  <p class="lead">كاميرا الويب تنظر إليك من الأمام. منطقة غير مرئية أمامك تمثّل السبورة كلها: عندما تكون يدك في أعلى يسار هذه المنطقة، يكون المؤشر في أعلى يسار السبورة.</p>
+  <figure>
+    <svg class="art" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="300" rx="14" fill="#f8fafc"/>
+      <text x="16" y="24" font-size="11.5" font-weight="800" fill="#0891b2">منظر من الأعلى</text>
+      <rect x="0" y="34" width="720" height="16" fill="url(#hatch)"/>
+      <text x="704" y="46" text-anchor="end" font-size="10" fill="#64748b">الجدار</text>
+      <rect x="380" y="44" width="230" height="8" rx="2" fill="#fde68a" stroke="#f59e0b"/>
+      <text x="495" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">الصورة المعروضة</text>
+      <path d="M484 214L384 52h222L506 214z" fill="url(#beam)"/>
+      <rect x="474" y="212" width="42" height="30" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="495" cy="214" r="7" fill="#0f172a"/>
+      <text x="530" y="236" font-size="11" fill="#475569">جهاز العرض</text>
+      <g transform="translate(190 112)">
+        <ellipse cx="0" cy="0" rx="30" ry="13" fill="#7c3aed"/>
+        <circle cx="0" cy="0" r="12" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M-5 11l5 7 5-7" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <circle cx="22" cy="24" r="6" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M22 9v10" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <text x="150" y="117" text-anchor="end" font-size="12" font-weight="800" fill="#0f172a">أنت</text>
+      <path d="M150 142h84" stroke="#22d3ee" stroke-width="5" stroke-dasharray="7 5" stroke-linecap="round"/>
+      <text x="118" y="150" text-anchor="end" font-size="11" font-weight="700" fill="#0e7490">منطقة الكتابة</text>
+      <text x="118" y="166" text-anchor="end" font-size="10.5" fill="#0e7490">(في الهواء)</text>
+      <path d="M192 236L140 146h104z" fill="#22d3ee" opacity="0.16"/>
+      <path d="M192 236L140 146M192 236L244 146" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="130" y="236" width="124" height="44" rx="5" fill="#d6b48c" stroke="#a16207" stroke-width="1.5"/>
+      <rect x="164" y="240" width="56" height="26" rx="3" fill="#1e293b"/>
+      <circle cx="192" cy="238" r="3.5" fill="#22d3ee"/>
+      <text x="120" y="254" text-anchor="end" font-size="11" fill="#475569">حاسوب + كاميرا ويب</text>
+      <text x="120" y="270" text-anchor="end" font-size="11" fill="#475569">موجّهة نحوك</text>
+      <path d="M222 254C300 262 420 250 474 232" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="360" y="244" font-size="10" fill="#94a3b8">HDMI</text>
+      <path d="M272 128v100" stroke="#475569" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="282" y="182" font-size="12.5" font-weight="800" fill="#0f172a">من 1 إلى 2 م</text>
+      <g fill="#cbd5e1">
+        <rect x="600" y="230" width="34" height="20" rx="4"/><rect x="646" y="230" width="34" height="20" rx="4"/>
+        <rect x="600" y="262" width="34" height="20" rx="4"/><rect x="646" y="262" width="34" height="20" rx="4"/>
+      </g>
+      <text x="640" y="222" text-anchor="middle" font-size="11" fill="#64748b">التلاميذ</text>
+    </svg>
+    <figcaption>ترتيب ممكن: أنت بجانب الصورة المعروضة، مواجهاً للقسم؛ والحاسوب أمامك، وكاميرته تنظر إليك. ترى السبورة على شاشة الحاسوب وعلى الجدار.</figcaption>
+  </figure>
+
+  <div class="side wide">
+    <div>
+      <ol class="steps">
+        <li><b>ضع كاميرا الويب مقابلك</b>كاميرا المحمول، أو كاميرا USB موضوعة على الشاشة، في مستوى الصدر إن أمكن. قف على بعد <b>1 إلى 2 م</b>.</li>
+        <li><b>وصّل جهاز العرض وانسخ الشاشة</b><span class="nowrap ltr"><kbd>⊞ Windows</kbd> + <kbd>P</kbd></span> ← <b>Dupliquer</b> (نسخ): السبورة نفسها على الحاسوب وعلى الجدار.</li>
+        <li><b>تحقق من معاينة الكاميرا</b>زر <b>الكاميرا</b> في الشريط (<span class="nowrap">المفتاح <kbd>V</kbd>)</span>. تظهر يدك واضحة مع هيكلها؛ وبقية الصورة ضبابية. الإطار الأزرق هو منطقة الكتابة.</li>
+        <li><b>اكتب</b>أظهر يدك مفتوحة، ثم <b>اضمم</b> الإبهام والسبّابة: يتبع الخط يدك. افتح الأصابع لترفع القلم.</li>
+      </ol>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img src="img-ar/apercu-panneau.jpg" alt="معاينة الكاميرا"><figcaption><b>معاينة الكاميرا</b> (صورة حقيقية ليد): يد واضحة بنقاطها الـ 21، خلفية ضبابية، <span style="color:#0891b2;font-weight:700">منطقة الكتابة</span> بالأزرق، ومنطقة البحث بنقاط صفراء.</figcaption></figure>
+      <figure><img src="img-ar/statut.jpg" alt="الحالة"><figcaption>في الأعلى على اليمين: <b>تم اكتشاف اليد</b>، والإشارة المرئية، والوضع.</figcaption></figure>
+    </div>
+  </div>
+
+  <h2>منطقة الكتابة</h2>
+  <figure>
+    <svg class="art" viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="210" rx="14" fill="#f8fafc"/>
+      <text x="16" y="24" font-size="11.5" font-weight="800" fill="#0891b2">ما تراه كاميرا الويب</text>
+      <g transform="translate(140 30)">
+        <circle cx="70" cy="34" r="22" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M22 176v-80c0-22 18-36 48-36s48 14 48 36v80z" fill="#7c3aed"/>
+        <path d="M112 86c14 2 24 4 34-14" stroke="#7c3aed" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <use href="#hand" x="132" y="44" width="34" height="34" stroke="#b45309" stroke-width="1.6" fill="#fcd9b6"/>
+      </g>
+      <rect x="236" y="54" width="120" height="78" rx="4" fill="#22d3ee" fill-opacity="0.12" stroke="#0891b2" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <circle cx="236" cy="54" r="6" fill="#0891b2"/><text x="244" y="47" font-size="12" font-weight="800" fill="#0891b2">A</text>
+      <circle cx="356" cy="132" r="6" fill="#0891b2"/><text x="364" y="148" font-size="12" font-weight="800" fill="#0891b2">B</text>
+      <text x="296" y="161" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">منطقة الكتابة</text>
+      <path d="M400 96h70" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+      <text x="435" y="86" text-anchor="middle" font-size="10.5" fill="#0e7490">تصبح</text>
+      <rect x="490" y="40" width="200" height="112" rx="6" fill="#fff" stroke="#334155" stroke-width="3"/>
+      <circle cx="490" cy="40" r="6" fill="#0891b2"/><text x="482" y="34" text-anchor="end" font-size="12" font-weight="800" fill="#0891b2">A</text>
+      <circle cx="690" cy="152" r="6" fill="#0891b2"/><text x="698" y="168" font-size="12" font-weight="800" fill="#0891b2">B</text>
+      <path d="M512 118c16-30 30 6 46-14s22-28 40-12" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+      <text x="590" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">السبورة كلها</text>
+    </svg>
+  </figure>
+  <div class="grid2">
+    <div>
+      <p><b>الإعدادات ← منطقة الكتابة</b> تقترح ثلاثة أحجام: <b>صغيرة</b> (حركات صغيرة، مؤشر سريع)، <b>متوسطة</b> (الافتراضي) و<b>كبيرة</b> (حركات واسعة، أدق).</p>
+      <p>لوضع المنطقة حيث تقف تماماً، اختر <b>✋ التحديد باليد</b>: يرشدك شريط في الأعلى. ضع يدك <b>في أعلى يسار</b> المكان الذي تريد الكتابة فيه واضمم الأصابع، ثم <b>في أسفل يمينه</b> واضمم. تُحفظ المنطقة.</p>
+    </div>
+    <figure style="margin-top:0"><img src="img-ar/zone-etape1.jpg" alt="تحديد المنطقة باليد"><figcaption>تحديد المنطقة باليد: يُشير الشريط إلى كل خطوة؛ <b>إلغاء</b> (أو <kbd>Échap</kbd>) للتوقف.</figcaption></figure>
+  </div>
+  <div class="box tip"><span class="emo">🪞</span> <b>تأثير المرآة</b> (مفعّل افتراضياً) يحرّك المؤشر كما في المرآة: يدك نحو يمينك ← المؤشر نحو يمين الشاشة. احتفظ به، فهو الأكثر طبيعية عندما تواجهك الكاميرا.</div>
+</section>
+
+<!-- ============================================================ 5. MODE MUR -->
+<section class="chapter">
+  <p class="kicker">الفصل 5</p>
+  <h1>تحضير وضع الجدار</h1>
+  <p class="lead">كاميرا الويب تنظر إلى الصورة المعروضة. تُعلّمها المعايرة أين توجد الصورة؛ بعد ذلك، يصبح طرف سبّابتك على الجدار هو المؤشر.</p>
+  <figure>
+    <svg class="art" viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Inter, sans-serif">
+      <rect x="0" y="0" width="720" height="280" rx="14" fill="#f8fafc"/>
+      <text x="16" y="24" font-size="11.5" font-weight="800" fill="#0891b2">منظر من الأعلى</text>
+      <rect x="0" y="34" width="720" height="16" fill="url(#hatch)"/>
+      <text x="704" y="46" text-anchor="end" font-size="10" fill="#64748b">جدار أو سبورة بيضاء</text>
+      <rect x="220" y="44" width="280" height="8" rx="2" fill="#fde68a" stroke="#f59e0b"/>
+      <path d="M392 222L196 52h328z" fill="#22d3ee" opacity="0.13"/>
+      <path d="M392 222L196 52M392 222L524 52" stroke="#0891b2" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <path d="M352 220L224 52h272L372 220z" fill="url(#beam)"/>
+      <rect x="338" y="218" width="42" height="30" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <circle cx="359" cy="220" r="7" fill="#0f172a"/>
+      <rect x="384" y="222" width="18" height="14" rx="4" fill="#1e293b"/>
+      <circle cx="393" cy="223" r="3" fill="#22d3ee"/>
+      <text x="398" y="256" font-size="11" fill="#0e7490" font-weight="700">كاميرا ويب ملاصقة</text>
+      <text x="398" y="271" font-size="11" fill="#0e7490" font-weight="700">لجهاز العرض</text>
+      <text x="336" y="268" text-anchor="end" font-size="11" fill="#475569">جهاز العرض</text>
+      <g transform="translate(196 92)">
+        <ellipse cx="0" cy="0" rx="28" ry="12" fill="#7c3aed"/>
+        <circle cx="0" cy="0" r="11" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M18 -6L44 -36" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="46" cy="-38" r="5.5" fill="#fcd9b6" stroke="#b45309" stroke-width="1.5"/>
+      </g>
+      <text x="150" y="120" text-anchor="end" font-size="12" font-weight="800" fill="#0f172a">أنت، على الجانب</text>
+      <text x="150" y="137" text-anchor="end" font-size="10.5" fill="#475569">السبّابة على الصورة</text>
+      <rect x="560" y="200" width="110" height="44" rx="5" fill="#d6b48c" stroke="#a16207" stroke-width="1.5"/>
+      <rect x="586" y="206" width="56" height="26" rx="3" fill="#1e293b"/>
+      <path d="M586 222C520 236 440 236 402 232" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="610" y="264" text-anchor="middle" font-size="11" fill="#475569">حاسوب (HDMI + USB)</text>
+      <text x="600" y="86" font-size="11" fill="#0e7490" font-weight="700">كاميرا الويب ترى</text>
+      <text x="600" y="102" font-size="11" fill="#0e7490" font-weight="700">الصورة كلها</text>
+      <path d="M596 92L512 70" stroke="#0891b2" stroke-width="1.5" marker-end="url(#arrc)"/>
+    </svg>
+    <figcaption>توضع كاميرا الويب <b>ملاصقة لجهاز العرض</b> (على حامل ثلاثي صغير أو بشريط لاصق)، موجّهة نحو الصورة. قف على جانب الصورة كي لا تصنع ظلاً.</figcaption>
+  </figure>
+
+  <div class="side wide">
+    <div>
+      <ol class="steps">
+        <li><b>ضع كاميرا الويب وثبّتها</b>أقرب ما يمكن من جهاز العرض، موجّهة نحو الصورة المعروضة. يجب ألا تتحرك بعد ذلك.</li>
+        <li><b>تحقق مما تراه</b>شغّل Hand Board في <b>وضع الجدار</b>، وافتح معاينة الكاميرا (<kbd>V</kbd>): يجب أن تظهر <b>الصورة المعروضة كلها</b>، مع هامش صغير حولها.</li>
+        <li><b>انتقل إلى ملء الشاشة</b>زر <b>الشاشة</b> أو <span class="nowrap">المفتاح <kbd>F</kbd>.</span> يجب أن يُظهر جهاز العرض شاشة الحاسوب (<span class="nowrap ltr"><kbd>⊞</kbd> + <kbd>P</kbd> → Dupliquer</span>).</li>
+        <li><b>شغّل المعايرة</b><b>الإعدادات ← 🎯 معايرة.</b> تظهر عشرون نقطة بيضاء الواحدة بعد الأخرى (نحو 15 ثانية)؛ وهي تقيس أيضاً تشوّه عدسة كاميرا الويب. لا تمرّ أمام الصورة.</li>
+        <li><b>اضبط بالإصبع</b>تبدأ الخطوة التالية وحدها (انظر أدناه). بعدها، كل شيء جاهز: اكتب <b>بالسبّابة الممدودة</b> (والأصابع الأخرى مطوية)، واقفاً على جانب الصورة؛ و<b>افتح يدك</b> لترفع القلم.</li>
+      </ol>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img src="img-ar/vue-camera-mur.jpg" alt="منظر كاميرا الويب"><figcaption><b>ما تراه كاميرا الويب</b> <span class="sim">محاكاة</span>: الصورة المعروضة كاملة، بمنظور مائل قليلاً. هذا طبيعي: المعايرة تصحّح المنظور.</figcaption></figure>
+      <figure><img src="img-ar/calibration-points.jpg" alt="المعايرة"><figcaption>أثناء المعايرة: نقطة بيضاء واحدة في كل مرة على خلفية سوداء.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <figure><img src="img-ar/mur-avant-calibration.jpg" alt="قبل المعايرة"><figcaption><b>قبل</b>: تُظهر الحالة «المعايرة مطلوبة»؛ والمعاينة تُظهر ما تراه كاميرا الويب.</figcaption></figure>
+    <figure><img src="img-ar/mur-apercu-panneau.jpg" alt="المعاينة بعد المعايرة"><figcaption><b>بعد</b>: تحيط المعاينة بالبنفسجي بالصورة المعروضة، كما تراها كاميرا الويب <span class="sim">كاميرا محاكاة</span>.</figcaption></figure>
+  </div>
+  <div class="side wide">
+    <div>
+      <h3 style="margin-top:0">إذا فشلت المعايرة</h3>
+      <p>تقول الرسالة كم نقطة رأت كاميرا الويب. تأكد أنها ترى الصورة كلها، وأنها لا تتحرك، وأن لا أحد يمر أمامها، وخفّف الإضاءة إذا كانت الصورة باهتة، ثم <b>أعد المحاولة</b>.</p>
+      <h3>الخطة البديلة: الزوايا الأربع بالفأرة</h3>
+      <p>في رسالة الفشل، اختر <b>4 زوايا بالفأرة</b>. تظهر أربع علامات ملوّنة مرقّمة في زوايا الشاشة، وصورة كاميرا الويب في الوسط. انقر في هذه الصورة على العلامات <b>1، 2، 3، 4</b> بالترتيب (أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار). تؤكد ذلك رسالة «تم حفظ المعايرة».</p>
+      <div class="box tip"><span class="emo">🎯</span> <b>لم تتم المعايرة بعد؟</b> في وضع الجدار، تُتجاهل اليد ما دامت المعايرة ناقصة: يقول ذلك شريط أصفر، مع زر <b>المعايرة الآن</b>.</div>
+      <div class="box warn"><span class="emo">📌</span> <b>أعد المعايرة</b> إذا تحركت كاميرا الويب أو جهاز العرض، أو إذا لم يعد المؤشر يقع تحت الإصبع.</div>
+    </div>
+    <div>
+      <figure style="margin-top:0"><img class="crop-echec" src="img-ar/calibration-echec.jpg" alt="فشل المعايرة"><figcaption>رسالة الفشل وأزرارها الثلاثة.</figcaption></figure>
+      <figure><img src="img-ar/calibration-coins.jpg" alt="4 زوايا بالفأرة"><figcaption>الزوايا الأربع: العلامتان 1 و2 تم النقر عليهما <span class="sim">كاميرا محاكاة</span>.</figcaption></figure>
+    </div>
+  </div>
+  <div class="side wide">
+    <div>
+      <h3 style="margin-top:0">الخطوة الأخيرة: الضبط بالإصبع</h3>
+      <p>النقاط تقول أين الصورة؛ ويبقى الإصبع نفسه. تظهر خمسة أهداف الواحد بعد الآخر. ضع <b>طرف السبّابة</b> في مركز الهدف، على الجدار، ولا تتحرك: تمتلئ الدائرة البنفسجية، ويصير الهدف أخضر. قف على الجانب، كما تفعل عند الكتابة.</p>
+      <p>تعطي الرسالة «تم الضبط بالإصبع — الفارق ≈ … بكسل (قبل: … بكسل)» مقدار التحسّن. عندها يقع الخط تحت الإصبع. <b>تخطٍّ</b> يتجاوز هذه الخطوة؛ و<b>الإعدادات ← وضع الجدار ← ✨ ضبط دقيق</b> يعيدها متى شئت.</p>
+    </div>
+    <figure style="margin-top:0"><img src="img-ar/affiner-doigt.jpg" alt="الضبط بالإصبع"><figcaption>الضبط بالإصبع: الهدف 1 تمّ (أخضر)، والهدف 2 ينتظر السبّابة.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================ 6. GESTURES -->
+<section class="chapter">
+  <p class="kicker">الفصل 6</p>
+  <h1>إشارات السبورة</h1>
+  <p class="lead">إشارة واحدة تكتب: <b>ضمّ الإبهام والسبّابة</b> (وفي وضع الجدار، السبّابة الممدودة أيضاً). كل ما عدا ذلك يتم <b>بإمساك وضعية لمدة ثانية</b>: تمتلئ دائرة حول المؤشر، وينطلق الأمر عندما تمتلئ. يمكنك إذن أن تتكلم بيديك دون أن تكتب شيئاً بالخطأ.</p>
+  <table>
+    <thead><tr><th style="width:15mm">الإشارة</th><th style="width:30%">الأمر</th><th>كيف تقوم بها</th></tr></thead>
+    <tbody>
+      <tr><td class="g">🖐️</td><td class="k">تحريك المؤشر</td><td>أظهر يدك للكاميرا. يتبع المؤشر وسط اليد (وضع الهواء) أو طرف السبّابة (وضع الجدار).</td></tr>
+      <tr><td class="g">🤏</td><td class="k">الكتابة، الرسم</td><td>اضمم الإبهام والسبّابة: يتبع الخط يدك ما دامت الأصابع مضمومة. افتح الأصابع لترفع القلم. <b>وضع الجدار</b>: السبّابة الممدودة وحدها تكتب أيضاً، واليد المفتوحة ترفع القلم.</td></tr>
+      <tr><td class="g">👆</td><td class="k">النقر على زر</td><td>ضع المؤشر على زر (يحيط به إطار أزرق)، ثم اضمم الأصابع ضمّة قصيرة.</td></tr>
+      <tr><td class="g">✊</td><td class="k">إيقاف مؤقت</td><td>أغلق قبضتك: يتوقف المؤشر. أعد وضع يدك دون أن تكتب شيئاً، ثم افتحها (كما نرفع الفأرة).</td></tr>
+      <tr><td class="g">👎</td><td class="k" style="color:#ea580c">تراجع</td><td>الإبهام إلى الأسفل، لمدة ثانية. إن أبقيته، يتراجع مرة أخرى كل 0,6 ثانية.</td></tr>
+      <tr><td class="g">👍</td><td class="k" style="color:#16a34a">إعادة</td><td>الإبهام إلى الأعلى، لمدة ثانية.</td></tr>
+      <tr><td class="g">✌️</td><td class="k" style="color:#db2777">الممحاة ⇄ القلم</td><td>إصبعان مرفوعان لمدة ثانية دون حركة. مع الممحاة، اضمم الأصابع لتمسح.</td></tr>
+      <tr><td class="g" style="white-space:nowrap;font-size:14pt">✌️💨</td><td class="k" style="color:#0284c7">تغيير الصفحة</td><td>إصبعان وحركة سريعة نحو اليسار: الصفحة التالية. نحو اليمين: الصفحة السابقة.</td></tr>
+      <tr><td class="g">🎨</td><td class="k" style="color:#ca8a04">الألوان</td><td>ثلاثة أصابع مرفوعة لمدة ثانية: تنفتح عجلة الألوان. صوّب نحو لون واضمم الأصابع.</td></tr>
+      <tr><td class="g">🤙</td><td class="k" style="color:#7c3aed">الآلة الحاسبة</td><td>الإبهام والخنصر («الهاتف»)، لمدة ثانية.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>المؤشر يخبرك بما سيفعله</h2>
+  <div class="grid6">
+    <figure><img src="img-ar/curseur-survol.jpg" alt=""><figcaption>يد مفتوحة: <b>تحليق</b></figcaption></figure>
+    <figure><img src="img-ar/curseur-bouton.jpg" alt=""><figcaption>فوق <b>زر</b></figcaption></figure>
+    <figure><img src="img-ar/curseur-ecrire.jpg" alt=""><figcaption>مضمومة: <b>كتابة</b></figcaption></figure>
+    <figure><img src="img-ar/curseur-pause.jpg" alt=""><figcaption>قبضة: <b>إيقاف</b></figcaption></figure>
+    <figure><img src="img-ar/curseur-annuler.jpg" alt=""><figcaption>👎 ممسَكة: الدائرة تمتلئ</figcaption></figure>
+    <figure><img src="img-ar/curseur-gomme.jpg" alt=""><figcaption><b>الممحاة</b>: حلقة وردية</figcaption></figure>
+  </div>
+
+  <div class="side" style="margin-top:5mm">
+    <div>
+      <h2 style="margin-top:0">عجلة الألوان</h2>
+      <p>ثلاثة أصابع لمدة ثانية تفتح عجلة من 8 ألوان حول المؤشر. صوّب نحو لون (يكبر) واضمم الأصابع. العلامة × في الوسط تغلق العجلة؛ وتنغلق أيضاً إذا ابتعدت اليد.</p>
+      <p>الألوان موجودة أيضاً على يسار الشاشة، في شريط الأدوات: صوّب واضمم.</p>
+      <div class="box tip"><span class="emo">⏳</span> <b>لإيقاف</b> إشارة ممسَكة قبل نهايتها، حرّك يدك ببساطة: تختفي الدائرة.</div>
+    </div>
+    <figure style="margin-top:0"><img src="img-ar/roue-couleurs.jpg" alt="عجلة الألوان"><figcaption>عجلة الألوان، والمؤشر على الأزرق.</figcaption></figure>
+  </div>
+  <h2>المساعدة داخل السبورة</h2>
+  <p>زر <b>الإشارات</b> في الشريط السفلي (<span class="nowrap">المفتاح <kbd>?</kbd>)</span> يفتح هذا التذكير، في ثلاثة تبويبات: <b>السبورة</b> و<b>الآلة الحاسبة</b> و<b>التركيب</b>. مفيد لعرضه على التلاميذ.</p>
+  <figure><img src="img-ar/aide-gestes.jpg" alt="مساعدة الإشارات"></figure>
+</section>
+
+<!-- ============================================================ 7. CALCULATOR -->
+<section class="chapter">
+  <p class="kicker">الفصل 7</p>
+  <h1>الآلة الحاسبة بالإشارات وبالألوان</h1>
+  <p class="lead">التلاميذ يعدّون بأصابعهم: والآلة الحاسبة أيضاً. لكل عملية لونها، على الشاشة كما على السبورة.</p>
+  <figure><img src="img-ar/calculatrice.jpg" alt="الآلة الحاسبة بالإشارات"><figcaption>الآلة الحاسبة مفتوحة على يمين السبورة. العملية <b class="ltr">12 + 7 × 3</b> مكتوبة؛ اليد تصنع 👌 والدائرة البرتقالية تمتلئ حول المؤشر وفي «أرى»: ستُكتب العلامة <b>=</b> وتعطي 33.</figcaption></figure>
+
+  <div class="side wide">
+    <div>
+      <h2 style="margin-top:0">الفتح والإغلاق</h2>
+      <p>زر <b>الحساب</b> في الشريط السفلي، أو الإشارة <span class="emo">🤙</span> لمدة ثانية، أو <span class="nowrap">المفتاح <kbd>C</kbd>.</span> نغلقها بالعلامة × أو بـ <kbd>Échap</kbd>.</p>
+      <h2>المبدأ</h2>
+      <p>أظهر رقماً أو علامة و<b>أمسكها ثلاثة أرباع ثانية</b>: تمتلئ دائرة «أرى»، ثم يُكتب الرمز مع صوت خفيف. تظهر النتيجة المؤقتة بالرمادي أثناء الكتابة.</p>
+      <p>لكتابة <b>الرقم نفسه مرتين</b> (22)، أنزل يدك بين المرتين. أزرار الآلة الحاسبة تُنقر أيضاً بضمّ الأصابع، وبلوحة المفاتيح.</p>
+    </div>
+    <div>
+      <table style="margin-top:0">
+        <thead><tr><th>العلامة</th><th>الإشارة</th></tr></thead>
+        <tbody>
+          <tr><td><span class="op digit">0</span></td><td><span class="emo">✊</span> قبضة مغلقة</td></tr>
+          <tr><td><span class="op digit">1–5</span></td><td><span class="emo">☝️ ✌️ 🖐️</span> أصابع يد واحدة</td></tr>
+          <tr><td><span class="op digit">6–9</span></td><td><span class="emo">🖐️+✌️</span> يدان: <span class="ltr">5 + 2 = 7</span></td></tr>
+          <tr><td><span class="op plus">+</span></td><td><span class="emo">👍</span> الإبهام إلى الأعلى — <b style="color:var(--plus)">أخضر</b></td></tr>
+          <tr><td><span class="op minus">−</span></td><td><span class="emo">👎</span> الإبهام إلى الأسفل — <b style="color:var(--minus)">أحمر</b></td></tr>
+          <tr><td><span class="op times">×</span></td><td><span class="emo">🤘</span> القرنان — <b style="color:var(--times)">أزرق</b></td></tr>
+          <tr><td><span class="op divide">÷</span></td><td><span class="emo">🤙</span> الهاتف — <b style="color:var(--divide)">بنفسجي</b></td></tr>
+          <tr><td><span class="op equals">=</span></td><td><span class="emo">👌</span> إشارة OK — <b style="color:var(--equals)">برتقالي</b></td></tr>
+          <tr><td><span class="op clear">C</span></td><td><span class="emo">🙌</span> اليدان مفتوحتان: مسح</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 style="break-before:page">مثال: <span class="ltr">12 + 7 × 3</span></h2>
+  <div class="seq">
+    <div class="s"><span class="emo">☝️</span><b>1</b></div><span class="arrow">←</span>
+    <div class="s"><span class="emo">✌️</span><b>2</b></div><span class="arrow">←</span>
+    <div class="s"><span class="emo">👍</span><b style="color:var(--plus)">+</b></div><span class="arrow">←</span>
+    <div class="s"><span class="emo">🖐️✌️</span><b>7</b></div><span class="arrow">←</span>
+    <div class="s"><span class="emo">🤘</span><b style="color:var(--times)">×</b></div><span class="arrow">←</span>
+    <div class="s"><span class="emo">🤟</span><b>3</b><span class="small muted">3 أصابع</span></div><span class="arrow">←</span>
+    <div class="s"><span class="emo">👌</span><b style="color:var(--equals)">=</b></div><span class="arrow">←</span>
+    <div class="s" style="background:#fff7ed;border-color:#fdba74"><span class="calcline" style="color:var(--equals)">33</span></div>
+  </div>
+  <p>كما في الرياضيات، <b style="color:var(--times)">×</b> و<b style="color:var(--divide)">÷</b> قبل <b style="color:var(--plus)">+</b> و<b style="color:var(--minus)">−</b>: <span class="ltr">12 + 7 × 3 = 12 + 21 = <b style="color:var(--equals)">33</b></span>. القسمة على صفر تُظهر رسالة خطأ بدلاً من النتيجة.</p>
+
+  <div class="side">
+    <div>
+      <h2 style="margin-top:0">كتابة العملية على السبورة</h2>
+      <p>الزر <b>اكتب على السبورة</b> ينسخ العملية على الصفحة، بالألوان: الأعداد بالحبر، <b style="color:var(--plus)">+</b> بالأخضر، <b style="color:var(--minus)">−</b> بالأحمر، <b style="color:var(--times)">×</b> بالأزرق، <b style="color:var(--divide)">÷</b> بالبنفسجي والنتيجة <b style="color:var(--equals)">بالبرتقالي</b>. تُكتب العمليات التالية تحتها، وتُنشأ صفحة جديدة عندما تمتلئ الصفحة.</p>
+      <div class="box tip"><span class="emo">🎓</span> <b>في القسم</b>: نادِ تلميذاً، «يُظهر» العملية بأصابعه أمام كاميرا الويب، ويتحقق القسم على السبورة. يساعد ترميز الألوان على تمييز العمليات.</div>
+    </div>
+    <figure style="margin-top:0"><img src="img-ar/calculatrice-panneau.jpg" alt="لوحة الآلة الحاسبة"><figcaption>اللوحة: الشاشة، «أرى»، الأزرار الملوّنة وتذكير الإشارات.</figcaption></figure>
+  </div>
+  <p class="small muted">بلوحة المفاتيح، عندما تكون الآلة الحاسبة مفتوحة: الأرقام، <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd>، <kbd>Entrée</kbd> لـ =، <kbd>⌫</kbd> لمسح رقم، <kbd>Suppr</kbd> أو <kbd>C</kbd> لمسح الكل.</p>
+  <figure><img src="img-ar/aide-calculatrice.jpg" alt="مساعدة الآلة الحاسبة"><figcaption>تذكير إشارات الآلة الحاسبة، داخل السبورة: زر <b>الإشارات</b>، تبويب <b>الآلة الحاسبة</b>.</figcaption></figure>
+</section>
+
+<!-- ============================================================ 8. TOOLS -->
+<section class="chapter">
+  <p class="kicker">الفصل 8</p>
+  <h1>الأدوات والصفحات والملفات</h1>
+  <div class="side" style="grid-template-columns: 24mm 1fr">
+    <figure style="margin-top:0"><img class="flat" src="img-ar/outils.jpg" alt="شريط الأدوات"></figure>
+    <div>
+      <p class="lead" style="margin-bottom:2mm">شريط الأدوات، على اليسار. صوّب نحو أداة واضمم الأصابع (أو انقر بالفأرة).</p>
+      <table>
+        <tbody>
+          <tr><td class="k">القلم</td><td>الخط العادي. <span class="nowrap">المفتاح <kbd>P</kbd>.</span></td></tr>
+          <tr><td class="k">قلم التحديد</td><td>خط عريض وشفاف، لإبراز شيء. <kbd>H</kbd></td></tr>
+          <tr><td class="k">الممحاة</td><td>اضمم الأصابع ومرّ على ما يجب مسحه (الحلقة الوردية تُظهر حجمها). <kbd>E</kbd> — أو ✌️ لمدة ثانية.</td></tr>
+          <tr><td class="k">الأشكال</td><td>خط، سهم، مستطيل، دائرة: اضمم عند البداية، اسحب، ثم افتح. <kbd>S</kbd></td></tr>
+          <tr><td class="k">النص</td><td>اضمم في المكان المطلوب، اكتب النص بلوحة المفاتيح، ثم <kbd>Entrée</kbd>. <kbd>T</kbd></td></tr>
+          <tr><td class="k">الليزر</td><td>مؤشر أحمر يمّحي أثره وحده: للإشارة دون كتابة. <kbd>L</kbd></td></tr>
+          <tr><td class="k">الألوان</td><td>8 ألوان (أسود، أحمر، أزرق، أخضر، برتقالي، بنفسجي، أصفر، وردي). <span class="nowrap">المفاتيح <kbd>1</kbd></span> إلى <kbd>8</kbd>. الأسود يصير أبيض على خلفية داكنة.</td></tr>
+          <tr><td class="k">السُّمك</td><td>رفيع، متوسط، سميك: كل ضمّة تنتقل إلى الحجم التالي. <kbd>W</kbd></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>الشريط السفلي</h2>
+  <figure><img class="flat" src="img-ar/barre.jpg" alt="الشريط السفلي"></figure>
+  <table>
+    <tbody>
+      <tr><td class="k">تراجع · إعادة</td><td>إلغاء آخر عمل أو إعادته (أيضاً 👎 و👍 الممسَكتان، <span class="ltr"><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></span>).</td></tr>
+      <tr><td class="k">صفحة <span class="ltr">‹ 1 / 3 ›</span> · جديدة</td><td>الانتقال إلى الصفحة السابقة أو التالية (✌️ السريعة، الأسهم <kbd>←</kbd> <kbd>→</kbd>، أو جهاز تحكم العروض)؛ إضافة صفحة.</td></tr>
+      <tr><td class="k">الحساب</td><td>الآلة الحاسبة بالإشارات (الفصل 7).</td></tr>
+      <tr><td class="k">الخلفية</td><td>أبيض، مربعات، أسطر الكرّاس، نقاط، أسود، أخضر طباشيري.</td></tr>
+      <tr><td class="k">ملف</td><td>فتح ملف PDF أو صورة · حفظ الصفحة (PNG) · حفظ الكل (PDF) · <b>تقرير التشخيص</b> (ملف نصي من الأرقام، بدون صور، يُرسل لضبط السبورة) · سبورة جديدة.</td></tr>
+      <tr><td class="k">مسح</td><td>يُفرغ الصفحة الحالية (يمكن التراجع).</td></tr>
+      <tr><td class="k">الكاميرا · الإشارات · الإعدادات · الشاشة</td><td>معاينة الكاميرا (<kbd>V</kbd>)، مساعدة الإشارات (<kbd>?</kbd>)، الإعدادات، ملء الشاشة (<kbd>F</kbd>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>التعليق على ملف PDF أو صورة</h2>
+  <p><b>ملف ← فتح ملف PDF أو صورة</b> (بالفأرة)، أو اسحب الملف إلى السبورة. تصير كل صفحة من ملف PDF صفحة من السبورة، واضحة حتى على جهاز عرض 1080p (حتى 120 صفحة). اكتب، حدّد، وأحِط بدائرة فوقها بيدك. <b>ملف ← حفظ الكل (PDF)</b> ينشئ ملف PDF لكل الصفحات مع تعليقاتك، في مجلد <b>التنزيلات</b>؛ و<b>حفظ الصفحة (PNG)</b> يصنع صورة للصفحة المعروضة.</p>
+  <div class="grid2">
+    <figure style="margin:0"><img src="img-ar/menu-fichier.jpg" alt="قائمة ملف"><figcaption>قائمة <b>ملف</b>. <b>سبورة جديدة</b> تبدأ من صفحة بيضاء بعد التأكيد (نقرة ثانية خلال 5 ثوانٍ).</figcaption></figure>
+    <figure style="margin:0"><img src="img-ar/menu-fonds.jpg" alt="قائمة الخلفية"><figcaption>قائمة <b>الخلفية</b>: أبيض، مربعات، أسطر الكرّاس، نقاط، أسود أو أخضر طباشيري.</figcaption></figure>
+  </div>
+  <figure><img src="img-ar/pdf-annote.jpg" alt="ملف PDF مع تعليقات"><figcaption>ورقة تمارين بصيغة PDF، مصحّحة باليد: الأجوبة بالأحمر، علامات صحيحة بالأخضر، خطأ محاط بدائرة، والحيلة محدّدة.</figcaption></figure>
+</section>
+
+<!-- ============================================================ 9. SETTINGS -->
+<section class="chapter">
+  <p class="kicker">الفصل 9</p>
+  <h1>الإعدادات</h1>
+  <figure><img src="img-ar/reglages.jpg" alt="الإعدادات"><figcaption>زر <b>الإعدادات</b> في الشريط السفلي. كل شيء يظهر في شاشة واحدة، بدون تمرير، ليُضبط باليد.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:26%">الإعداد</th><th>فيمَ يُستعمل</th></tr></thead>
+    <tbody>
+      <tr><td class="k">الوضع</td><td><b>وضع الهواء</b>، <b>وضع الجدار</b> أو <b>بدون كاميرا</b> (فأرة، قلم إلكتروني، شاشة لمس).</td></tr>
+      <tr><td class="k">الكاميرا</td><td>اختيار كاميرا الويب عند وجود أكثر من واحدة (المحمول + USB)، وتشغيلها أو إيقافها.</td></tr>
+      <tr><td class="k">جودة الفيديو</td><td><b>720p</b> هي الأفضل. <b>480p</b> لحاسوب بطيء، و<b>1080p</b> إذا كانت اليد بعيدة عن الكاميرا (تبدو اليد أكبر).</td></tr>
+      <tr><td class="k">منطقة الكتابة <span class="muted small">(وضع الهواء)</span></td><td>صغيرة، متوسطة، كبيرة، أو <b>التحديد باليد</b> (الفصل 4).</td></tr>
+      <tr><td class="k">تأثير المرآة <span class="muted small">(وضع الهواء)</span></td><td>نعم (الأفضل): يتحرك المؤشر كما في المرآة.</td></tr>
+      <tr><td class="k">وضع الجدار</td><td><b>🎯 معايرة</b> (إذا فشلت: 4 زوايا بالفأرة)، <b>✨ ضبط دقيق</b> بالإصبع (الفصل 5)، <b>☝️ السبّابة</b> (الأفضل) أو <b>🤏 الضمّ</b> للكتابة؛ مع تاريخ آخر معايرة ودقّتها.</td></tr>
+      <tr><td class="k">المؤشر</td><td><b>سريع الاستجابة</b> (يتبع بسرعة)، <b>عادي</b>، <b>ثابت جداً</b> (يُنعّم الارتعاش: الأفضل لكتابة الكلمات).</td></tr>
+      <tr><td class="k">حساب اليد</td><td><b>تلقائي</b>: بطاقة الرسوميات إذا كانت سريعة، وإلا المعالج. يُظهر الزمن لكل صورة وعدد الصور في الثانية.</td></tr>
+      <tr><td class="k">الأصوات</td><td>أصوات تأكيد خفيفة (نقر، رقم، نتيجة، صفحة). يمكن إيقافها.</td></tr>
+      <tr><td class="k">اللغة</td><td><b>Français</b> أو <b>العربية</b>: تتغير لغة الواجهة كلها (تُحفظ السبورة). <b>↺ الإعدادات الافتراضية</b> يعيد الإعدادات الأصلية، دون مسح الصفحات.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 10. PRECISION -->
+<section class="chapter">
+  <p class="kicker">الفصل 10</p>
+  <h1>نصائح لخط دقيق</h1>
+  <p class="lead">يجب أن ترى كاميرا الويب الأصابع جيداً. ثلاثة أمور أهم من كل شيء: الإضاءة، وحجم اليد في الصورة، وثبات كاميرا الويب.</p>
+  <div class="grid2">
+    <div class="box ok">
+      <h4><span class="emo">💡</span> الإضاءة</h4>
+      <ul>
+        <li>غرفة مضاءة، والضوء <b>على اليد</b>.</li>
+        <li>لا نافذة ولا شمس <b>خلفك</b> (إضاءة خلفية): تصير اليد ظلاً.</li>
+        <li>وضع الجدار: خفّف الإضاءة <b>أثناء المعايرة</b> فقط، ثم أعد الإضاءة: في الظلام، تتباطأ كاميرا الويب ويتأخر الخط.</li>
+      </ul>
+    </div>
+    <div class="box ok">
+      <h4><span class="emo">📏</span> حجم اليد</h4>
+      <ul>
+        <li>إذا قالت الحالة <b>«اليد صغيرة جداً: اقترب»</b>، تقدّم أو انتقل إلى <b>1080p</b>.</li>
+        <li>في وضع الهواء، مسافة 1 إلى 2 م من الكاميرا مثالية.</li>
+        <li>يد واحدة في الصورة للكتابة (يدان فقط للآلة الحاسبة).</li>
+      </ul>
+    </div>
+    <div class="box ok">
+      <h4><span class="emo">✍️</span> الكتابة بوضوح</h4>
+      <ul>
+        <li>اختر <b>المؤشر ← ثابت جداً</b>.</li>
+        <li>اكتب أبطأ قليلاً وأكبر مما تكتب بالطباشير.</li>
+        <li>اضمم بوضوح: الإبهام على السبّابة.</li>
+        <li>استعمل <b>القبضة</b> لإعادة وضع اليد دون كتابة.</li>
+      </ul>
+    </div>
+    <div class="box ok">
+      <h4><span class="emo">🎯</span> وضع الجدار</h4>
+      <ul>
+        <li>كاميرا الويب <b>ملاصقة لجهاز العرض</b>، مثبّتة، ترى الصورة كلها.</li>
+        <li>طرف السبّابة <b>قريب من الجدار</b>: كلما اقترب الإصبع من الصورة، وقعت النقطة في مكانها بدقة أكبر.</li>
+        <li>اكتب <b>بالسبّابة الممدودة</b>، والأصابع الأخرى مطوية؛ واليد مفتوحة لرفع القلم.</li>
+        <li>قف على الجانب: يجب ألا يُخفي جسمك اليد عن الكاميرا.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="side wide">
+    <div class="box tip" style="margin-top:0">
+      <h4><span class="emo">⚡</span> السلاسة</h4>
+      تتبع السبورة اليد حتى 30 مرة في الثانية. تبقى لكاميرا الويب دائماً تأخّر صغير (نحو 0,1 إلى 0,2 ثانية)؛ وفي وضع الجدار، يُرسم طرف الخط متقدّماً قليلاً أمام الإصبع لتعويضه. لتقليل التأخّر، فعّل وضع <b>«Jeu / Game»</b> أو <b>«زمن استجابة منخفض»</b> في جهاز العرض إن وُجد. إذا كان المؤشر متقطعاً: وصّل المحمول بالكهرباء (تتباطأ الحواسيب على البطارية)، وأغلق البرامج الأخرى (مؤتمرات الفيديو، الألعاب) وجرّب <b>جودة الفيديو ← 480p</b>. يُظهر إعداد <b>حساب اليد</b> زمن الحساب لكل صورة (أقل من 30 مللي ثانية: كل شيء بخير)، وعدد صور كاميرا الويب في الثانية، والتأخّر من الكاميرا إلى الخط.
+    </div>
+    <figure style="margin-top:0"><img src="img-ar/apercu-camera.jpg" alt="معاينة الكاميرا"><figcaption>معاينة الكاميرا (<span class="nowrap">المفتاح <kbd>V</kbd>)</span>، في الأعلى على اليمين، تُظهر بنظرة واحدة إن كانت اليد مرئية جيداً.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================ 11. TROUBLESHOOTING -->
+<section class="chapter">
+  <p class="kicker">الفصل 11</p>
+  <h1>حلّ المشاكل</h1>
+  <table class="compact">
+    <thead><tr><th style="width:36%">المشكلة</th><th>الحل</th></tr></thead>
+    <tbody>
+      <tr><td class="k">«Windows a protégé votre ordinateur»</td><td>طبيعي في المرة الأولى: <b>Informations complémentaires</b> ← <b>Exécuter quand même</b>.</td></tr>
+      <tr><td class="k">HandBoard.exe محظور أو ينغلق فوراً</td><td>استعمل <code>HandBoard-secours.bat</code>. تأكد أن المجلد <b>استُخرج</b> من ملف ZIP وأن المجلد <code>app</code> بجانب البرنامج.</td></tr>
+      <tr><td class="k">«Hand Board est déjà lancé»</td><td>السبورة تعمل أصلاً: تُفتح نافذة المتصفح من جديد فقط. لإيقافها، أغلق النافذة السوداء.</td></tr>
+      <tr><td class="k">المتصفح لا يُفتح</td><td>افتح Edge أو Chrome واكتب العنوان <code>http://localhost:8765</code>.</td></tr>
+      <tr><td class="k">«تم رفض الوصول إلى الكاميرا» أو لا صورة</td><td>انقر على أيقونة الكاميرا في شريط العنوان ← <b>السماح</b>، ثم أعد التحميل (<kbd>F5</kbd>). في Windows: <b>Paramètres ← Confidentialité ← Caméra</b> (الإعدادات ← الخصوصية ← الكاميرا)، واسمح لتطبيقات سطح المكتب.</td></tr>
+      <tr><td class="k">«كاميرا الويب مستعملة من تطبيق آخر»</td><td>أغلق Teams أو Zoom أو Meet أو تطبيق الكاميرا، ثم <b>الإعدادات ← الكاميرا ← تشغيل</b>.</td></tr>
+      <tr><td class="k">ليست كاميرا الويب الصحيحة</td><td><b>الإعدادات ← الكاميرا</b>: اختر كاميرا USB.</td></tr>
+      <tr><td class="k">«اليد صغيرة جداً: اقترب»</td><td>اقترب من كاميرا الويب، أو انتقل إلى <b>جودة الفيديو ← 1080p</b>.</td></tr>
+      <tr><td class="k">المؤشر يرتعش</td><td><b>المؤشر ← ثابت جداً</b>، إضاءة أكثر على اليد، كاميرا ويب مثبّتة جيداً.</td></tr>
+      <tr><td class="k">المؤشر لا يصل إلى الحواف (وضع الهواء)</td><td>اختر منطقة <b>أصغر</b>، أو <b>التحديد باليد</b> في مكان وقوفك.</td></tr>
+      <tr><td class="k">لا شيء يُكتب</td><td>اضمم بوضوح (الإبهام على السبّابة)؛ في وضع الجدار، مُدّ السبّابة والأصابع الأخرى مطوية. تحقق من الأداة: الممحاة والليزر لا يكتبان. أغلق الآلة الحاسبة أو أي قائمة مفتوحة.</td></tr>
+      <tr><td class="k">الخط متأخر عن الإصبع</td><td>أضئ القاعة أو اليد (تتباطأ الكاميرا في الظلام)؛ وضع <b>«Jeu / Game»</b> في جهاز العرض؛ وصّل المحمول بالكهرباء. <b>الإعدادات ← حساب اليد</b> يُظهر التأخّر المقيس.</td></tr>
+      <tr><td class="k">خط ينطلق وحده</td><td>افتح يدك جيداً بين خطين؛ يد واحدة في الصورة؛ تجنّب خلفية بلون الجلد خلف اليد.</td></tr>
+      <tr><td class="k">وضع الجدار: اليد لا تفعل شيئاً</td><td>تقول الحالة «المعايرة مطلوبة»: انقر <b>المعايرة الآن</b> في الشريط الأصفر (تُعاد إذا تغيّرت الكاميرا). قف على جانب الصورة.</td></tr>
+      <tr><td class="k">المعايرة (وضع الجدار) تفشل</td><td>يجب أن ترى الكاميرا الصورة كلها، دون حركة، ولا أحد أمامها. خفّف الإضاءة، ثم <b>أعد المحاولة</b>؛ وإلا <b>4 زوايا بالفأرة</b>.</td></tr>
+      <tr><td class="k">النقطة تقع بجانب الإصبع (وضع الجدار)</td><td><b>الإعدادات ← وضع الجدار ← ✨ ضبط دقيق</b>. إذا تحركت الكاميرا أو جهاز العرض: أعد المعايرة. قرّب الكاميرا من جهاز العرض.</td></tr>
+      <tr><td class="k">السبورة ليست بملء الشاشة</td><td>زر <b>الشاشة</b>، أو <span class="nowrap">المفتاح <kbd>F</kbd></span> أو <kbd>F11</kbd>.</td></tr>
+      <tr><td class="k">اختفت صفحاتي</td><td>تُحفظ حسب المتصفح والعنوان: شغّل Hand Board دائماً بالطريقة نفسها (المتصفح نفسه، العنوان <code>localhost:8765</code>). احتفظ بنسخة عبر <b>حفظ الكل (PDF)</b>.</td></tr>
+      <tr><td class="k">Mac أو Linux</td><td>طرفية في المجلد: <code>./handboard.sh</code> (أو <code>python3 launcher/serve.py</code>)، ثم Chrome أو Edge.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 12. SHORTCUTS, PRIVACY, HOW IT WORKS -->
+<section class="chapter">
+  <p class="kicker">الفصل 12</p>
+  <h1>الاختصارات، الخصوصية، طريقة العمل</h1>
+  <h2 style="margin-top:2mm">اختصارات لوحة المفاتيح</h2>
+  <div class="grid2">
+    <table class="keys compact">
+      <tbody>
+        <tr><td class="k"><span class="ltr"><kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd></span></td><td>القلم، قلم التحديد، الممحاة</td></tr>
+        <tr><td class="k"><span class="ltr"><kbd>S</kbd> <kbd>T</kbd> <kbd>L</kbd></span></td><td>الأشكال، النص، الليزر</td></tr>
+        <tr><td class="k"><span class="ltr"><kbd>1</kbd> … <kbd>8</kbd></span></td><td>الألوان</td></tr>
+        <tr><td class="k"><kbd>W</kbd></td><td>السُّمك التالي</td></tr>
+        <tr><td class="k"><span class="ltr"><kbd>←</kbd> <kbd>→</kbd><br><kbd>Page ↑</kbd> <kbd>Page ↓</kbd></span></td><td>الصفحة السابقة / التالية (أيضاً بجهاز تحكم العروض)</td></tr>
+        <tr><td class="k"><kbd>N</kbd></td><td>صفحة جديدة</td></tr>
+      </tbody>
+    </table>
+    <table class="keys compact">
+      <tbody>
+        <tr><td class="k"><span class="ltr"><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd></span></td><td>تراجع · إعادة</td></tr>
+        <tr><td class="k"><span class="ltr"><kbd>Ctrl</kbd>+<kbd>S</kbd></span></td><td>حفظ الكل بصيغة PDF</td></tr>
+        <tr><td class="k"><kbd>C</kbd></td><td>الآلة الحاسبة</td></tr>
+        <tr><td class="k"><kbd>V</kbd></td><td>معاينة الكاميرا</td></tr>
+        <tr><td class="k"><kbd>F</kbd></td><td>ملء الشاشة</td></tr>
+        <tr><td class="k"><span class="ltr"><kbd>?</kbd> · <kbd>F1</kbd> · <kbd>Échap</kbd></span></td><td>مساعدة الإشارات · إغلاق</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>الخصوصية</h2>
+  <div class="box dark">
+    <ul style="margin:0">
+      <li><b>كل شيء يجري داخل الحاسوب.</b> لا يقدّم البرنامج السبورة إلا للحاسوب نفسه (العنوان <code style="background:#1e293b;color:#e2e8f0;border-color:#334155">localhost</code>)؛ ويعمل بدون إنترنت.</li>
+      <li><b>لا تُحفظ أي صورة من الكاميرا ولا تُرسل.</b> يُستعمل فقط موضع النقاط الـ 21 لليد، ثم يُنسى.</li>
+      <li><b>معاينة الكاميرا تجعل كل شيء ضبابياً</b> ما عدا اليد: وجوه التلاميذ لا تظهر على السبورة.</li>
+      <li>لا يُحفظ في هذا الحاسوب إلا <b>محتوى السبورة</b> (صفحاتك)، لتجدها في التشغيل التالي.</li>
+    </ul>
+  </div>
+
+  <h2>كيف يعمل</h2>
+  <figure>
+    <svg class="art" viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans Arabic, Inter, sans-serif">
+      <g font-size="11.5" text-anchor="middle">
+        <rect x="578" y="22" width="138" height="96" rx="12" fill="#0f172a"/>
+        <text x="647" y="58" font-size="24" font-family="Noto Color Emoji">📷</text>
+        <text x="647" y="84" fill="#fff" font-weight="800">كاميرا الويب</text>
+        <text x="647" y="101" fill="#94a3b8" font-size="10">حتى 30 صورة / ث</text>
+        <path d="M574 70h-26" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+        <rect x="380" y="22" width="160" height="96" rx="12" fill="#0f172a"/>
+        <text x="460" y="58" font-size="24" font-family="Noto Color Emoji">🖐️</text>
+        <text x="460" y="84" fill="#fff" font-weight="800">21 نقطة على اليد</text>
+        <text x="460" y="101" fill="#94a3b8" font-size="10">MediaPipe Hand Landmarker</text>
+        <path d="M376 70h-26" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+        <rect x="192" y="22" width="150" height="96" rx="12" fill="#0f172a"/>
+        <text x="267" y="58" font-size="24" font-family="Noto Color Emoji">🤏</text>
+        <text x="267" y="84" fill="#fff" font-weight="800">الإشارات</text>
+        <text x="267" y="101" fill="#94a3b8" font-size="10">الضمّ، القبضة، الإبهام…</text>
+        <path d="M188 70h-26" stroke="#0891b2" stroke-width="3" marker-end="url(#arrc)"/>
+        <rect x="4" y="22" width="150" height="96" rx="12" fill="url(#screenG)" stroke="#0891b2" stroke-width="2.5"/>
+        <text x="79" y="58" font-size="24" font-family="Noto Color Emoji">🖍️</text>
+        <text x="79" y="84" fill="#0f172a" font-weight="800">السبورة</text>
+        <text x="79" y="101" fill="#64748b" font-size="10">خطوط، أزرار، عمليات حسابية</text>
+      </g>
+      <text x="360" y="142" text-anchor="middle" font-size="10.5" fill="#64748b">لا تُحلَّل إلا اليد: لا الوجه ولا الجسم.</text>
+    </svg>
+  </figure>
+  <p>نموذج الرؤية <b>MediaPipe Hand Landmarker</b> (من Google، برخصة Apache 2.0) يحدّد 21 نقطة على كل يد: المعصم وأربعة مفاصل لكل إصبع. يستنتج Hand Board منها وضعية اليد (مفتوحة، ضمّ، قبضة، إبهام مرفوع…) بمقارنة المسافات بين هذه النقاط، وهذا يعمل مهما كان اتجاه اليد. يُنعَّم المؤشر بمرشّح يزيل الارتعاش دون أن يُبطئ الحركات الكبيرة؛ وعند بداية الضمّ، تؤخذ نقطة البداية قبل انغلاق الأصابع بلحظة، لأن الضمّ يحرّك اليد قليلاً.</p>
+  <p>في وضع الجدار، تحسب المعايرة <b>تحويلاً إسقاطياً (homographie)</b>: التحويل الذي ينقل من الصورة التي تراها كاميرا الويب بمنظور مائل إلى الشاشة. النقاط العشرون تصحّح أيضاً تشوّه العدسة وتعطي الدقة بالبكسل؛ والضبط بالإصبع يصحّح الفارق المتبقي عند طرف الإصبع.</p>
+  <p class="small muted">شيفرة Hand Board واختباراتها الآلية ومصدر هذا الدليل (الملف <code>docs/manuel/manuel-ar.html</code>) موجودة في مجلد المشروع.</p>
+</section>
+
+</body>
+</html>

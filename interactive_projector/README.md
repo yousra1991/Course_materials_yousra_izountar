@@ -11,7 +11,9 @@ The project has two parts:
 - **The mouse driver (`hand_board/`)**: a Python program that turns the hand into the real mouse
   and keyboard, to control any other application. Its control is OFF by default.
 
-**Manual (French, with screenshots): [`docs/manuel/Manuel-HandBoard.pdf`](docs/manuel/Manuel-HandBoard.pdf).**
+**Manual with screenshots: French [`docs/manuel/Manuel-HandBoard.pdf`](docs/manuel/Manuel-HandBoard.pdf),
+Arabic [`docs/manuel/Manuel-HandBoard-AR.pdf`](docs/manuel/Manuel-HandBoard-AR.pdf).**
+The board speaks French or Arabic (right to left): **Réglages → Langue → العربية**.
 Project rules, architecture and roadmap: [`.claude/skills/hand-board/SKILL.md`](.claude/skills/hand-board/SKILL.md).
 
 ## Quick start (Windows)
@@ -94,6 +96,7 @@ on the page in the same colours. The keys can also be pinched, clicked or typed 
 | `board.js` | drawing on three canvases; hand, mouse, touch and pen input |
 | `files.js` | PDF / picture import, PNG and PDF export, picture cache |
 | `diag.js` | diagnostic report (File menu): speed, webcam delay, hand size, jitter, poses, calibration; numbers only, never a picture |
+| `i18n.js`, `lang-ar.js` | interface language: `tr('French text')` returns the Arabic text when Arabic is on; `lang-ar.js` is the French → Arabic dictionary |
 | `store.js`, `sound.js`, `icons.js`, `ui.js` | storage, feedback sounds, Lucide icons, panels, help, settings, cursor, camera preview |
 | `main.js` | wires everything; URL options for tests (`?test=1&mode=…&delegate=CPU|GPU&camera=1`) |
 | `synth.js` | synthetic 3D hands for tests and demos |
@@ -111,7 +114,7 @@ licence) and the model in `app/models/hand_landmarker.task`.
 
 ## Tests
 ```bash
-npm test             # unit tests: hands, engine, calculator, filters, homography, board model, calibration
+npm test             # unit tests: hands, engine, calculator, filters, homography, board model, calibration, Arabic texts
 npm run test:e2e     # Chromium (Playwright): gestures, calculator, files, real hand photos seen by a fake webcam, layout
 pytest               # Python package
 ```
@@ -120,10 +123,13 @@ There is no camera in cloud sessions. The end-to-end tests drive the app with sy
 (`tools/y4m.mjs`). The e2e tests need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`).
 
 ## Manual
-`docs/manuel/manuel.html` is the source of the PDF manual. `npm run manual` retakes the screenshots
-from the real app (`docs/manuel/img/`, with synthetic hands, a real hand photo and a simulated wall
-camera) and prints the PDF; `npm run manual:pdf` only prints it. Real classroom photos can replace
-the pictures of `docs/manuel/img/` (same names), then run `npm run manual:pdf`.
+`docs/manuel/manuel.html` (French) and `docs/manuel/manuel-ar.html` (Arabic) are the sources of the
+PDF manuals; they share `manuel.css`. `npm run manual` retakes the screenshots from the real app
+(`docs/manuel/img/` in French, `docs/manuel/img-ar/` in Arabic, with synthetic hands, a real hand
+photo and a simulated wall camera) and prints both PDFs; `npm run manual:pdf` only prints them.
+One language only: `node tools/make_manual.mjs all|shots|pdf fr|ar`. Real classroom photos can
+replace the pictures (same names), then run `npm run manual:pdf`. The Arabic PDF needs an Arabic
+font (on Linux: `apt-get install fonts-noto-core`).
 
 ## Mouse driver (`hand_board/`, Python)
 Drives the real mouse and keyboard, so it works with any application (slides, browser).
@@ -169,7 +175,7 @@ In `--demo` mouse control can never be turned on.
 ## Roadmap
 - [x] 1. Single-file prototype (white wall; replaced by the package and removed)
 - [x] 2. `hand_board/` package on the MediaPipe Tasks API, config.json, capture thread, tests
-- [x] 3. Web board: gestures, colour calculator, PDF annotation, Mode Air / Mode Mur with automatic calibration, launchers, French manual
+- [x] 3. Web board: gestures, colour calculator, PDF annotation, Mode Air / Mode Mur with automatic calibration, launchers, French and Arabic interface and manual
 - [ ] 4. Test in a real classroom (webcam + projector) and tune the thresholds with the measurements
 - [ ] 5. Python driver: ArUco auto-calibration, ROI tracking, `tools/evaluate.py`
 - [ ] 6. Optional: two-hand zoom, touch detection via the finger's shadow

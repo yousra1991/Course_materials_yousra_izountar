@@ -1,7 +1,9 @@
-// Builds the French user manual (docs/manuel/Manuel-HandBoard.pdf).
-//   node tools/make_manual.mjs          screenshots of the real app, then the PDF
-//   node tools/make_manual.mjs shots    only the screenshots (docs/manuel/img/)
-//   node tools/make_manual.mjs pdf      only the PDF, from docs/manuel/manuel.html
+// Builds the user manuals: French (docs/manuel/Manuel-HandBoard.pdf, from manuel.html, pictures in
+// img/) and Arabic (Manuel-HandBoard-AR.pdf, from manuel-ar.html, pictures of the Arabic interface
+// in img-ar/). Both share manuel.css.
+//   node tools/make_manual.mjs [all|shots|pdf] [all|fr|ar]
+//   all = screenshots of the real app, then the PDF; shots or pdf alone; both languages by default.
+// The Arabic PDF needs a font with Arabic letters (Linux: apt-get install fonts-noto-core).
 // The screenshots come from the real page, driven by synthetic hands (tests/e2e/driver.js) and by
 // Chromium's fake webcam: a real hand photo (tests/fixtures/photos) and a simulated camera view of
 // a projected image on a wall (made below). Needs Playwright + Chromium.
@@ -18,7 +20,21 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'app');
 const OUT = path.join(ROOT, 'docs', 'manuel');
-const IMG = path.join(OUT, 'img');
+// set for each language by setLang()
+let LANG = 'fr';
+let IMG = path.join(OUT, 'img');
+const LANGS = {
+  fr: { img: 'img', html: 'manuel.html', pdf: 'Manuel-HandBoard.pdf', locale: 'fr-FR', query: '', kicker: /CHAPITRE(\d+)(?!\d)/ },
+  // pdftotext may give the digits before or after the Arabic word
+  ar: { img: 'img-ar', html: 'manuel-ar.html', pdf: 'Manuel-HandBoard-AR.pdf', locale: 'ar-DZ', query: '&lang=ar', kicker: /(?:الفصل(\d+)(?!\d)|(?<!\d)(\d+)الفصل)/ },
+};
+function setLang(l) {
+  LANG = l;
+  IMG = path.join(OUT, LANGS[l].img);
+}
+// texts written on the board in the screenshots
+const BOARD_AR = { 'Révision : les 4 opérations': 'مراجعة: العمليات الأربع', 'Sur la droite des nombres': 'على مستقيم الأعداد' };
+const bt = (s) => (LANG === 'ar' ? BOARD_AR[s] : s);
 const TMP = path.join(OUT, '.tmp');
 const PORT = 8840 + Math.floor(Math.random() * 50);
 const VIEW = { width: 1366, height: 768 }; // the most common laptop / projector size
@@ -28,12 +44,12 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ------------------------------------------------------------------ helpers
 async function openPage(browser, query, { dsf = DSF } = {}) {
-  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: dsf, locale: 'fr-FR' });
+  const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: dsf, locale: LANGS[LANG].locale });
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/TensorFlow Lite/.test(m.text()) && page.errors.push(m.text()));
-  await page.goto(`http://127.0.0.1:${PORT}/?test=1${query}`);
+  await page.goto(`http://127.0.0.1:${PORT}/?test=1${query}${LANGS[LANG].query}`);
   await page.waitForFunction(() => window.handboard);
   await page.addScriptTag({ content: DRIVER });
   return page;
@@ -196,12 +212,12 @@ function wallScene(W = 1280, H = 720) {
 async function lessonBoard(page, { hover = false } = {}) {
   await page.evaluate(() => window.handboard.fakeCamera(1280, 720, 'air'));
   // title, number line and notes typed with the text tool; calculations from the calculator
-  await addText(page, 70, 104, [{ text: 'Révision : les 4 opérations', color: 'ink' }], 54);
+  await addText(page, 70, 104, [{ text: bt('Révision : les 4 opérations'), color: 'ink' }], 54);
   await addCalc(page, 90, 232, '12 + 7 = 19');
   await addCalc(page, 90, 336, '45 − 18 = 27');
   await addCalc(page, 90, 440, '6 × 8 = 48');
   await addCalc(page, 90, 544, '56 ÷ 7 = 8');
-  await addText(page, 880, 226, [{ text: 'Sur la droite des nombres', color: '#2563eb' }], 38);
+  await addText(page, 880, 226, [{ text: bt('Sur la droite des nombres'), color: '#2563eb' }], 38);
   const X = (n) => 920 + (n - 10) * 56;
   await addShape(page, 'arrow', [890, 430], [1530, 430], '#111827', 5);
   for (let n = 10; n <= 20; n++) await addShape(page, 'line', [X(n), 414], [X(n), 446], '#111827', n % 5 === 0 ? 5 : 3);
@@ -209,7 +225,10 @@ async function lessonBoard(page, { hover = false } = {}) {
     await addText(page, X(n) - (n === 12 || n === 19 ? 20 : 19), 492, [{ text: String(n), color: n === 12 || n === 19 ? '#16a34a' : 'ink' }], 34);
   }
   await addText(page, 1190, 298, [{ text: '+ 7', color: '#16a34a' }], 44);
-  await addText(page, 90, 700, [{ text: '× et ÷ ', color: '#2563eb' }, { text: 'passent avant ', color: 'ink' }, { text: '+ et −', color: '#16a34a' }], 40);
+  const rule = LANG === 'ar'
+    ? [{ text: '− و +', color: '#16a34a' }, { text: ' قبل ', color: 'ink' }, { text: '÷ و ×', color: '#2563eb' }] // runs go left to right
+    : [{ text: '× et ÷ ', color: '#2563eb' }, { text: 'passent avant ', color: 'ink' }, { text: '+ et −', color: '#16a34a' }];
+  await addText(page, 90, 700, rule, 40);
   await addShape(page, 'rect', [70, 640], [760, 730], '#9333ea', 4);
   // what the hand wrote: underline, the jump on the number line, a highlight and a tick
   const hb = 'window.handboard';
@@ -529,14 +548,17 @@ function frenchSpaces() {
   }
 }
 
-// Page of each chapter, read back from a rendered PDF ("CHAPITRE N" kickers).
+// Page of each chapter, read back from a rendered PDF ("CHAPITRE N" or "الفصل N" kickers).
 function chapterPages(file) {
   const text = execFileSync('pdftotext', ['-enc', 'UTF-8', file, '-'], { encoding: 'utf8' });
-  const pages = text.split('\f').map((t) => t.replace(/\s+/g, ''));
+  // drop whitespace and the bidi marks pdftotext puts around Arabic runs
+  const pages = text.split('\f').map((t) => t.replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ''));
   const found = {};
   pages.forEach((t, i) => {
     if (i < 2) return; // cover and contents
-    for (const m of t.matchAll(/CHAPITRE(\d+)(?!\d)/g)) found[m[1]] ??= i + 1;
+    // the kicker opens its page; a "chapter N" cross-reference in the text must not count
+    const m = t.slice(0, 40).match(LANGS[LANG].kicker);
+    if (m) found[m[1] || m[2]] ??= i + 1;
   });
   return { found, count: pages.filter((t, i) => t || i < pages.length - 1).length };
 }
@@ -546,10 +568,10 @@ async function pdf() {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
-    await page.goto('file://' + path.join(OUT, 'manuel.html'));
+    await page.goto('file://' + path.join(OUT, LANGS[LANG].html));
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(frenchSpaces);
+    if (LANG === 'fr') await page.evaluate(frenchSpaces);
     const opts = { format: 'A4', printBackground: true, preferCSSPageSize: true, outline: true, tagged: true };
     // pass 1: find the page of each chapter, pass 2: print them in the contents
     const draft = path.join(TMP, 'draft.pdf');
@@ -561,7 +583,7 @@ async function pdf() {
     await page.evaluate((found) => {
       for (const li of document.querySelectorAll('.toc li[data-ch]')) li.querySelector('.p').textContent = found[li.dataset.ch];
     }, first.found);
-    const file = path.join(OUT, 'Manuel-HandBoard.pdf');
+    const file = path.join(OUT, LANGS[LANG].pdf);
     await page.pdf({ ...opts, path: file });
     const second = chapterPages(file);
     if (JSON.stringify(second.found) !== JSON.stringify(first.found)) throw new Error('page numbers moved between the two passes');
@@ -574,5 +596,10 @@ async function pdf() {
 }
 
 const what = process.argv[2] || 'all';
-if (what === 'shots' || what === 'all') await shots();
-if (what === 'pdf' || what === 'all') await pdf();
+const langs = !process.argv[3] || process.argv[3] === 'all' ? ['fr', 'ar'] : [process.argv[3]];
+for (const l of langs) {
+  setLang(l);
+  console.log(`== ${l}`);
+  if (what === 'shots' || what === 'all') await shots();
+  if (what === 'pdf' || what === 'all') await pdf();
+}

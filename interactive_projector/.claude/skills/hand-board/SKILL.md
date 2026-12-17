@@ -1,6 +1,6 @@
 ---
 name: hand-board
-description: Architecture, rules, gesture dictionary, tests, manual and roadmap of the Hand Board project, an interactive board driven by hand gestures only (MediaPipe Hand Landmarker, 21 points; no body, no head, no face) with just a webcam and a PC. Covers the web board in app/ (gestures, colour calculator, PDF annotation, Mode Air / Mode Mur calibration, launchers, French PDF manual) and the Python mouse driver in hand_board/. Use for any work on this project, including adding or tuning a gesture, calibration, cursor smoothing, the calculator, the UI, tests, the manual, or planning the next roadmap step.
+description: Architecture, rules, gesture dictionary, tests, manual and roadmap of the Hand Board project, an interactive board driven by hand gestures only (MediaPipe Hand Landmarker, 21 points; no body, no head, no face) with just a webcam and a PC. Covers the web board in app/ (gestures, colour calculator, PDF annotation, Mode Air / Mode Mur calibration, launchers, French and Arabic interface and PDF manuals) and the Python mouse driver in hand_board/. Use for any work on this project, including adding or tuning a gesture, calibration, cursor smoothing, the calculator, the UI, tests, the manual, or planning the next roadmap step.
 ---
 
 # Hand Board
@@ -15,8 +15,18 @@ the only input**. Two parts:
 2. **`hand_board/` — the Python mouse driver.** Moves the real OS mouse and keyboard, so the hand
    controls any application. Secondary; see the end of this file.
 
-The user (a teacher) reads French: UI text, toasts and the manual are in French; code, comments,
-README and this skill are in English.
+The user (a teacher) reads French and Arabic: the UI and the manual exist in both (French is the
+default; **Réglages → Langue** switches, Arabic is right to left); code, comments, README and this
+skill are in English.
+
+**Every new UI text goes through `tr()`** (`app/js/i18n.js`): the key is the French text,
+`tr('Page {n}', { n })` fills placeholders, `tr('cancel|Annuler')` gives a context when one French
+word needs two translations, `N_('…')` marks a text in a list built before the language is known.
+Static text of `index.html` is translated by `applyStatic()`. Then add the Arabic text to
+`app/js/lang-ar.js`: `tests/js/i18n.test.mjs` fails on a missing or unused entry and on
+placeholders or tags that differ. Keep Arabic texts short: the settings sheet must fit without
+scrolling down to 1024×768 (`layout.e2e.mjs` runs both languages). In RTL, `#bar`, the
+calculator, numbers and key combos stay left to right. The diagnostic report stays in French.
 
 ## Hard rules
 - **Hand only.** MediaPipe **Hand Landmarker** (tasks-vision, `hand_landmarker.task`, 21 points).
@@ -54,6 +64,7 @@ board.js strokes, button clicks, actions, calc.js keys`
 | `board.js` | three canvases (background, ink, live); hand, mouse, touch, pen input; shapes, text, laser |
 | `files.js` | PDF (max 120 pages, `PAGE_PX` 2048) and picture import, PNG / PDF export, picture cache |
 | `diag.js` | `Diag`: per-frame numbers (detection ms, webcam fps and delay, hand size, still-hand jitter, poses, strokes) and the text report of Fichier → Rapport de diagnostic. Never a picture. Ask the teacher for it before tuning thresholds |
+| `i18n.js` `lang-ar.js` | `tr`, `N_`, `setLang` (setting `lang`, URL `?lang=ar`), `applyStatic`, `missingKeys`; the French → Arabic dictionary |
 | `store.js` `sound.js` `icons.js` | storage, WebAudio feedback sounds, generated icons |
 | `ui.js` | toasts, modals, help, settings, calculator panel, colour wheel, hand cursor, camera preview |
 | `main.js` | wiring, actions (`doAction`), keyboard; test hook `window.handboard` with `?test=1` |
@@ -124,22 +135,26 @@ and a row in the manual (`docs/manuel/manuel.html`, chapters 6–7) followed by 
 ## Tests
 - `npm test` — `node --test tests/js/*.test.mjs`: `hands.test` (real MediaPipe hands from
   `tests/fixtures/real_hands.json` + synthetic hands), `engine.test`, `core.test` (calc, filters,
-  homography), `board.test`, `calibration.test`.
+  homography), `board.test`, `calibration.test`, `i18n.test` (every French key has its Arabic text).
 - `npm run test:e2e` — Playwright + Chromium: `app.e2e.mjs` drives the real page with synthetic
   hands through `window.handboard` and `tests/e2e/driver.js` (drawing, clicks, undo/redo,
   calculator 12 + 7 × 3 = 33, colour wheel, swipe, zone, saving, PDF round trip);
   `camera.e2e.mjs` feeds real photos (`tests/fixtures/photos/`) to Chromium's fake webcam
   (`--use-file-for-fake-video-capture`, `tools/y4m.mjs`) so the real landmarker runs in the page;
-  `layout.e2e.mjs` checks 7 screen sizes for overlaps and scrolling.
+  `layout.e2e.mjs` checks 7 screen sizes for overlaps and scrolling, in French and in Arabic.
 - `pytest` — the Python driver.
 - In cloud sessions `require('playwright')` works from any folder with the preinstalled Chromium:
   never run `playwright install` or install another Playwright.
 
 ## Manual (`docs/manuel/`)
-`manuel.html` (French, A4, inline SVG drawings) → `Manuel-HandBoard.pdf` with
-`tools/make_manual.mjs`: `shots` retakes the screenshots of `img/` from the real app (synthetic
-hands, a real hand photo, a simulated wall camera), `pdf` prints with French non-breaking spaces and
-fills the contents page numbers in two passes. After a UI change that shows in a screenshot, run
+`manuel.html` (French) → `Manuel-HandBoard.pdf` and `manuel-ar.html` (Arabic, RTL, same chapters
+and drawings) → `Manuel-HandBoard-AR.pdf`; both A4 with inline SVG drawings and the shared
+`manuel.css`. `tools/make_manual.mjs [all|shots|pdf] [all|fr|ar]`: `shots` retakes the screenshots
+of `img/` (French UI) and `img-ar/` (`?lang=ar`) from the real app (synthetic hands, a real hand
+photo, a simulated wall camera), `pdf` prints (French non-breaking spaces for French) and fills the
+contents page numbers in two passes from the "CHAPITRE N" / "الفصل N" kicker at the top of each
+page. A change to one manual goes into the other too. The Arabic PDF needs an Arabic font
+(`fonts-noto-core`). After a UI change that shows in a screenshot, run
 `npm run manual`, look at the pages (`pdftoppm`), and keep every chapter tidy on its pages.
 
 ## Launchers
@@ -170,7 +185,7 @@ click error < 10 px, latency < 80 ms, no false clicks in 60 s.
 1. done: single-file prototype (white wall, clicked-corner calibration)
 2. done: `hand_board/` package on the Tasks API, config.json, capture thread, synthetic tests
 3. done: web board — gestures, colour calculator, PDF annotation, Mode Air / Mode Mur with
-   automatic calibration, launchers, French manual, e2e and layout tests
+   automatic calibration, launchers, French and Arabic UI and manuals, e2e and layout tests
 4. Test in a real classroom (webcam + projector); tune `engine.js DEFAULTS` with measurements
 5. Python driver: ArUco auto-calibration, ROI tracking, `tools/evaluate.py`
 6. Optional: two-hand zoom, touch detection through the finger's shadow

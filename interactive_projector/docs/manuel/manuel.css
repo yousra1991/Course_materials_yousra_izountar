@@ -1,0 +1,123 @@
+/* Shared style of the Hand Board manuals (manuel.html, manuel-ar.html). */
+:root {
+  --ink: #0f172a; --text: #1e293b; --muted: #64748b; --line: #e2e8f0; --cyan: #0891b2; --violet: #7c3aed;
+  --plus: #16a34a; --minus: #dc2626; --times: #2563eb; --divide: #9333ea; --equals: #ea580c;
+}
+* { box-sizing: border-box; }
+html { font-family: Inter, "Noto Color Emoji", sans-serif; font-size: 9.8pt; color: var(--text); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.2; }
+h1 { font-size: 22pt; margin: 0 0 3mm; letter-spacing: -0.015em; }
+h2 { font-size: 13pt; margin: 5.5mm 0 2.2mm; break-after: avoid; }
+h3 { font-size: 10.8pt; margin: 3.5mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.3mm; line-height: 1.5; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; line-height: 1.5; }
+li { margin-bottom: 0.8mm; }
+b, strong { color: var(--ink); }
+.chapter { break-before: page; }
+.kicker { font-weight: 800; font-size: 7.8pt; letter-spacing: 0.16em; color: var(--cyan); margin: 0 0 1.5mm; }
+.lead { font-size: 11pt; color: #334155; line-height: 1.5; margin-bottom: 4mm; }
+.muted { color: var(--muted); }
+.small { font-size: 8.6pt; }
+.emo { font-family: "Noto Color Emoji", sans-serif; font-weight: 400; }
+code { font: 600 8.8pt "DejaVu Sans Mono", monospace; background: #f1f5f9; border: 0.25mm solid #e2e8f0; border-radius: 1mm; padding: 0.2mm 1.2mm; color: #0f172a; }
+kbd { display: inline-block; min-width: 5.5mm; padding: 0.2mm 1.6mm; border-radius: 1.2mm; background: #f8fafc; border: 0.3mm solid #94a3b8; border-bottom-width: 0.8mm; font: 700 8.4pt Inter, sans-serif; color: #0f172a; text-align: center; line-height: 1.5; }
+
+figure { margin: 2.5mm 0 3.5mm; break-inside: avoid; }
+figure img, figure svg.art { display: block; width: 100%; }
+figure img { border-radius: 2.2mm; border: 0.3mm solid #cbd5e1; box-shadow: 0 0.8mm 2.5mm rgba(15, 23, 42, 0.16); }
+figure img.flat { box-shadow: none; }
+figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 1.6mm; line-height: 1.4; }
+figcaption b { color: #334155; }
+.sim { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: 0.06em; color: #92400e; background: #fef3c7; border: 0.25mm solid #fcd34d; border-radius: 1mm; padding: 0 1.2mm; margin-left: 1mm; vertical-align: 0.3mm; }
+
+.box { border-radius: 2.8mm; padding: 2.8mm 3.8mm; margin: 3mm 0; break-inside: avoid; line-height: 1.5; }
+.box > :last-child { margin-bottom: 0; }
+.box h4 { margin: 0 0 1.2mm; font-size: 10pt; }
+.tip { background: #ecfeff; border: 0.3mm solid #67e8f9; }
+.warn { background: #fffbeb; border: 0.3mm solid #fcd34d; }
+.ok { background: #f0fdf4; border: 0.3mm solid #86efac; }
+.bad { background: #fef2f2; border: 0.3mm solid #fca5a5; }
+.dark { background: #0f172a; color: #e2e8f0; border: 0; }
+.dark b, .dark strong, .dark h4 { color: #fff; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 2mm 0 3mm; }
+.steps > li { counter-increment: s; position: relative; padding: 0.7mm 0 0 10.5mm; margin-bottom: 3mm; break-inside: avoid; line-height: 1.5; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 7mm; height: 7mm; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #7c3aed); color: #fff; font-weight: 800; font-size: 9.5pt; display: grid; place-items: center; }
+.steps > li > b:first-child { display: block; font-size: 10.3pt; margin-bottom: 0.6mm; }
+
+table { width: 100%; border-collapse: collapse; font-size: 8.9pt; margin: 2mm 0 3.5mm; line-height: 1.42; }
+th { text-align: left; background: #0f172a; color: #fff; padding: 1.8mm 2.4mm; font-weight: 700; }
+th:first-child { border-top-left-radius: 2mm; }
+th:last-child { border-top-right-radius: 2mm; }
+td { padding: 1.8mm 2.4mm; border-bottom: 0.3mm solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: #f8fafc; }
+td.g { font-size: 17pt; text-align: center; width: 15mm; vertical-align: middle; font-family: "Noto Color Emoji", sans-serif; }
+td.k { white-space: nowrap; font-weight: 700; color: var(--ink); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; align-items: start; }
+.grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.6mm; }
+.grid6 figure { margin: 0; }
+.grid6 figcaption { text-align: center; font-size: 7.6pt; margin-top: 1.2mm; }
+.side { display: grid; grid-template-columns: 1fr 62mm; gap: 5mm; align-items: start; }
+.side.wide { grid-template-columns: 1fr 78mm; }
+.nobreak { break-inside: avoid; }
+.nowrap { white-space: nowrap; }
+img.crop-echec { object-view-box: inset(69% 22% 1.5% 22%); }
+
+/* check-list */
+.check { list-style: none; padding: 0; margin: 2mm 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 5mm; }
+.check li { position: relative; margin: 0; padding: 2.2mm 3mm 2.2mm 10mm; border: 0.3mm solid var(--line); border-radius: 2.2mm; background: #f8fafc; line-height: 1.45; break-inside: avoid; }
+.check li::before { content: ""; position: absolute; left: 3mm; top: 2.6mm; width: 3.8mm; height: 3.8mm; border: 0.55mm solid var(--cyan); border-radius: 0.9mm; background: #fff; }
+
+/* compact tables (troubleshooting, shortcuts) */
+table.compact { font-size: 8.6pt; line-height: 1.36; }
+table.compact td, table.compact th { padding-top: 1.35mm; padding-bottom: 1.35mm; }
+table.keys td.k { width: 1%; }
+
+/* colour code of the calculator */
+.op { display: inline-grid; place-items: center; min-width: 6.5mm; height: 6.5mm; padding: 0 1.2mm; border-radius: 1.6mm; color: #fff; font-weight: 800; font-size: 10.5pt; vertical-align: -1.4mm; }
+.op.plus { background: var(--plus); } .op.minus { background: var(--minus); } .op.times { background: var(--times); }
+.op.divide { background: var(--divide); } .op.equals { background: var(--equals); } .op.clear { background: #ef4444; }
+.op.digit { background: #334155; }
+.calcline { font-size: 15pt; font-weight: 800; letter-spacing: 0.02em; }
+.seq { display: flex; flex-wrap: wrap; gap: 2mm; align-items: center; margin: 2mm 0 3mm; }
+.seq .s { display: flex; flex-direction: column; align-items: center; gap: 0.8mm; padding: 1.6mm 2.2mm; border: 0.3mm solid var(--line); border-radius: 2mm; background: #f8fafc; min-width: 15mm; }
+.seq .s .emo { font-size: 15pt; }
+.seq .arrow { color: #94a3b8; font-weight: 800; }
+
+/* cover */
+.cover { position: relative; height: 297mm; width: 210mm; padding: 27mm 17mm 16mm; color: #e2e8f0; overflow: hidden;
+  background: radial-gradient(120mm 90mm at 85% 8%, rgba(167, 139, 250, 0.35), transparent 70%), radial-gradient(130mm 100mm at 0% 100%, rgba(34, 211, 238, 0.22), transparent 70%), linear-gradient(160deg, #0b1220 0%, #111b33 55%, #1e1b4b 100%); }
+.cover .brand { display: flex; align-items: center; gap: 5mm; }
+.cover .brand img { width: 22mm; height: 22mm; }
+.cover h1 { color: #fff; font-size: 40pt; margin: 0; letter-spacing: -0.03em; }
+.cover .sub { font-size: 15pt; color: #a5f3fc; margin: 1mm 0 0; font-weight: 600; }
+.cover .claim { font-size: 21pt; font-weight: 800; color: #fff; margin: 16mm 0 3mm; line-height: 1.2; letter-spacing: -0.01em; }
+.cover .claim em { font-style: normal; color: #22d3ee; }
+.cover .what { font-size: 11pt; color: #cbd5e1; max-width: 150mm; line-height: 1.5; }
+.cover .hero { margin: 11mm 0 0; }
+.cover .hero img { width: 100%; border-radius: 3mm; border: 0.4mm solid rgba(148, 163, 184, 0.35); box-shadow: 0 4mm 12mm rgba(0, 0, 0, 0.55); }
+.cover .badges { display: flex; flex-wrap: wrap; gap: 2.5mm; margin-top: 10mm; }
+.cover .badge { padding: 1.8mm 3.6mm; border-radius: 99mm; background: rgba(148, 163, 184, 0.14); border: 0.3mm solid rgba(148, 163, 184, 0.35); font-weight: 700; font-size: 9.5pt; color: #f1f5f9; }
+.cover .foot { position: absolute; left: 17mm; right: 17mm; bottom: 13mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #94a3b8; border-top: 0.3mm solid rgba(148, 163, 184, 0.3); padding-top: 3mm; }
+
+/* contents */
+.toc { list-style: none; padding: 0; margin: 2mm 0 6mm; columns: 1; }
+.toc li { display: flex; align-items: baseline; gap: 2mm; padding: 1.6mm 0; border-bottom: 0.3mm dashed #e2e8f0; font-size: 10.4pt; }
+.toc .n { width: 8mm; font-weight: 800; color: var(--cyan); }
+.toc .t { flex: 1; font-weight: 600; color: var(--ink); }
+.toc .d { color: var(--muted); font-size: 8.8pt; font-weight: 400; margin-left: 2mm; }
+.toc .p { font-weight: 800; color: #334155; min-width: 6mm; text-align: right; }
+.express { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin-top: 3mm; }
+.express > div { background: #0f172a; color: #e2e8f0; border-radius: 2.5mm; padding: 3mm; font-size: 8.6pt; line-height: 1.4; }
+.express .num { display: block; font-size: 16pt; font-weight: 900; color: #22d3ee; }
+.express b { color: #fff; display: block; font-size: 9.6pt; margin: 0.5mm 0 1mm; }
+
+.modecard { border: 0.4mm solid var(--line); border-radius: 3mm; padding: 3.5mm; break-inside: avoid; }
+.modecard img { width: 100%; border-radius: 2mm; background: #0f172a; display: block; margin-bottom: 2.5mm; }
+.modecard h3 { margin: 0 0 1.5mm; }
+.pill { display: inline-block; font-size: 7.6pt; font-weight: 800; padding: 0.4mm 2mm; border-radius: 99mm; background: #cffafe; color: #155e75; margin-left: 1.5mm; vertical-align: 0.4mm; }
+.pill.v { background: #ede9fe; color: #5b21b6; }
