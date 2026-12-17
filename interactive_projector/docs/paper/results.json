@@ -346,11 +346,37 @@
       }
     }
   },
+  "cursorFilter": {
+    "handPx": 80,
+    "trials": 40,
+    "jitterPx": {
+      "no filter": {
+        "noise 0.5%": 0.85,
+        "noise 1%": 1.7,
+        "noise 2%": 3.39
+      },
+      "One-Euro": {
+        "noise 0.5%": 0.27,
+        "noise 1%": 0.56,
+        "noise 2%": 1.17
+      },
+      "One-Euro + dead zone (default)": {
+        "noise 0.5%": 0.08,
+        "noise 1%": 0.58,
+        "noise 2%": 1.19
+      }
+    },
+    "lagPxAt300pxPerS": {
+      "no filter": 1.51,
+      "One-Euro": 8.58,
+      "One-Euro + dead zone (default)": 8.58
+    }
+  },
   "runtimeMs": {
-    "analyzeHand": 0.0044,
-    "engineFrame": 0.0056,
-    "recogniseStroke200pts": 0.0218,
-    "compileAndSample900": 0.0361,
-    "evaluateOnce": 0.000016
+    "analyzeHand": 0.0055,
+    "engineFrame": 0.007,
+    "recogniseStroke200pts": 0.0326,
+    "compileAndSample900": 0.0433,
+    "evaluateOnce": 0.00002
   }
 }

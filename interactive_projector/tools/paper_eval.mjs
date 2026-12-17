@@ -376,6 +376,59 @@ const gauss = (rng) => {
   out.tipPrediction = { meanSpeedPxPerS: Math.round(stats(sp).mean), errorPx: pred };
 }
 
+// ------------------------------------------------------------------ E7 jitter and lag of the hover cursor
+// A pointing hand (Mode Mur mapping, gain 1.5 to a 1080p screen) is held still, then moved at a
+// constant speed. Jitter: RMS distance of the cursor to its mean while the hand is still.
+// Lag: mean distance between the cursor and the true point while the hand moves.
+{
+  const G = 1.5;
+  const configs = {
+    'no filter': { hover: { minCutoff: 1e9, beta: 0, deadZone: 0 } },
+    'One-Euro': { hover: { deadZone: 0 } },
+    'One-Euro + dead zone (default)': {},
+  };
+  const size = 80;
+  const off = (() => {
+    const h = synthHand('POINT', { center: [640, 360], distance: distanceForSize(size) });
+    return [h.image[8][0] - 640, h.image[8][1] - 360];
+  })();
+  const run = (cfg, noiseFrac, speed, seed) => {
+    const e = new Engine(cfg);
+    e.anchor = 'indexTip';
+    e.map = (p) => [p[0] * G, p[1] * G];
+    const rng = makeRng(seed);
+    const pts = [];
+    for (let k = 0; k < 150; k++) {
+      const t = k * (1000 / 30);
+      const tip = [500 + (speed / G) * (t / 1000), 360]; // camera px of the true index tip
+      const h = synthHand('POINT', { center: [tip[0] - off[0], tip[1] - off[1]], distance: distanceForSize(size), noise2: noiseFrac * size, rng });
+      const o = e.update(t, [h]);
+      if (k >= 30 && o.cursor) pts.push([o.cursor.x, o.cursor.y, tip[0] * G, tip[1] * G]);
+    }
+    return pts;
+  };
+  const noises = [0.005, 0.01, 0.02];
+  const jitter = {};
+  const lag = {};
+  for (const [name, cfg] of Object.entries(configs)) {
+    jitter[name] = {};
+    for (const nf of noises) {
+      const per = [];
+      for (let s = 0; s < 40; s++) {
+        const pts = run(cfg, nf, 0, 700 + s);
+        const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+        const my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        per.push(Math.sqrt(pts.reduce((a, p) => a + (p[0] - mx) ** 2 + (p[1] - my) ** 2, 0) / pts.length));
+      }
+      jitter[name][`noise ${nf * 100}%`] = +(per.reduce((a, b) => a + b, 0) / per.length).toFixed(2);
+    }
+    const errs = [];
+    for (let s = 0; s < 40; s++) for (const p of run(cfg, 0.01, 300, 900 + s)) errs.push(Math.hypot(p[0] - p[2], p[1] - p[3]));
+    lag[name] = +stats(errs).mean.toFixed(2);
+  }
+  out.cursorFilter = { handPx: size, trials: 40, jitterPx: jitter, lagPxAt300pxPerS: lag };
+}
+
 // ------------------------------------------------------------------ E6 run time of the pure parts
 {
   const time = (f, n) => {
