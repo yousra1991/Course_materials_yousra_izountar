@@ -165,7 +165,7 @@ export const WALL_QUAD = [[236, 112], [1050, 130], [1074, 596], [214, 578]]; // 
 const MARK = 0.045;
 const MARK_COLORS = [[239, 68, 68], [34, 197, 94], [59, 130, 246], [234, 179, 8]];
 
-function wallScene(W = 1280, H = 720) {
+export function wallScene(W = 1280, H = 720) {
   const toCam = homography([[0, 0], [1, 0], [1, 1], [0, 1]], WALL_QUAD);
   const toScr = homography(WALL_QUAD, [[0, 0], [1, 0], [1, 1], [0, 1]]);
   const rx = 23 / VIEW.width; // mark radius as on a 1366 x 768 screen
@@ -732,11 +732,14 @@ async function pdf() {
   }
 }
 
-const what = process.argv[2] || 'all';
-const langs = !process.argv[3] || process.argv[3] === 'all' ? ['fr', 'ar'] : [process.argv[3]];
-for (const l of langs) {
-  setLang(l);
-  console.log(`== ${l}`);
-  if (what === 'shots' || what === 'all') await shots();
-  if (what === 'pdf' || what === 'all') await pdf();
+// run only as a script (tools/make_video.mjs imports wallScene from here)
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const what = process.argv[2] || 'all';
+  const langs = !process.argv[3] || process.argv[3] === 'all' ? ['fr', 'ar'] : [process.argv[3]];
+  for (const l of langs) {
+    setLang(l);
+    console.log(`== ${l}`);
+    if (what === 'shots' || what === 'all') await shots();
+    if (what === 'pdf' || what === 'all') await pdf();
+  }
 }

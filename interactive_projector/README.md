@@ -12,7 +12,8 @@ The project has two parts:
   and keyboard, to control any other application. Its control is OFF by default.
 
 **Manual with screenshots: French [`docs/manuel/Manuel-HandBoard.pdf`](docs/manuel/Manuel-HandBoard.pdf),
-Arabic [`docs/manuel/Manuel-HandBoard-AR.pdf`](docs/manuel/Manuel-HandBoard-AR.pdf).**
+Arabic [`docs/manuel/Manuel-HandBoard-AR.pdf`](docs/manuel/Manuel-HandBoard-AR.pdf).
+Tutorial video (French captions): [`docs/video/Tutoriel-HandBoard.mp4`](docs/video/Tutoriel-HandBoard.mp4).**
 The board speaks French or Arabic (right to left): **Réglages → Langue → العربية**.
 Project rules, architecture and roadmap: [`.claude/skills/hand-board/SKILL.md`](.claude/skills/hand-board/SKILL.md).
 
@@ -151,6 +152,13 @@ photo and a simulated wall camera) and prints both PDFs; `npm run manual:pdf` on
 One language only: `node tools/make_manual.mjs all|shots|pdf fr|ar`. Real classroom photos can
 replace the pictures (same names), then run `npm run manual:pdf`. The Arabic PDF needs an Arabic
 font (on Linux: `apt-get install fonts-noto-core`).
+
+## Tutorial video
+`npm run video` films the real app driven by synthetic hands in real time (Chromium screencast,
+then ffmpeg) and writes `docs/video/Tutoriel-HandBoard.mp4`: 1280x720, silent, with French
+captions and an inset that shows the hand as the camera sees it. Eleven chapters, from launching
+the app to Mode Mur; `node tools/make_video.mjs 6` records chapter 6 alone (`test-6.mp4`). The
+script checks that every gesture shown really did its action, and stops if one did not.
 
 ## Conference paper
 `docs/paper/handboard-ieee.tex` (IEEEtran), committed as `docs/paper/HandBoard-IEEE.pdf`. Build in `docs/paper/`:
