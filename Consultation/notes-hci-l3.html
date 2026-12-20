@@ -53,6 +53,7 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
 .chip{border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700;background:var(--surface2);border:1px solid var(--line);color:var(--muted);min-width:64px;text-align:center}
 .chip b{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .chip.ok{background:var(--green-soft);color:var(--green);border-color:transparent}
+.chip.off{background:transparent;border-style:dashed;color:var(--muted);font-weight:400}
 .chip.no{background:var(--coral-soft);color:var(--coral);border-color:transparent}
 .rows{width:100%;border-collapse:collapse;font-size:16px}
 .rows td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:top}
@@ -78,7 +79,7 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
 <header class="top"><div class="in">
   <div class="uni">Prof. Izountar Yousra · HCI · L3 SI and L3 ISIL · Semester 5</div>
   <h1>My HCI marks: TD and TP</h1>
-  <p>Type your student ID to see your marks and how each one was calculated.</p>
+  <p>Type your student ID to see your marks and how each one was calculated. Marks are rounded to the nearest 0.25.</p>
 </div></header>
 
 <main class="main">
@@ -112,7 +113,7 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
   </section>
 </main>
 
-<script src="notes-hci-l3-config.js?v=2"></script>
+<script src="notes-hci-l3-config.js?v=3"></script>
 <script>
 (function () {
   var API = (window.NOTES_API || '').trim();
@@ -132,6 +133,7 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
     if (x == null) return '–';
     return String(Math.round(x * 100) / 100);
   }
+  function q(x) { return Math.round(x * 4) / 4; }   // rounded to the nearest 0.25
   function show(v) {            // value from the sheet, "1,5" -> "1.5"
     var x = n(v);
     return x == null ? (String(v || '').trim() || '–') : f(x);
@@ -220,22 +222,28 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
       var ch = el('div', 'chips');
       tp.reports.forEach(function (r) {
         var ok = /^rendu$/i.test(r.v), no = /non/i.test(r.v);
-        var c = el('div', 'chip' + (ok ? ' ok' : no ? ' no' : ''));
+        var off = r.counted === false;
+        var c = el('div', 'chip' + (off ? ' off' : ok ? ' ok' : no ? ' no' : ''));
         c.appendChild(el('b', '', r.n));
-        c.appendChild(document.createTextNode(ok ? 'Sent' : no ? 'Not sent' : '–'));
+        c.appendChild(document.createTextNode(off ? (ok ? 'Sent · not counted' : 'Not counted') : ok ? 'Sent' : no ? 'Not sent' : '–'));
         ch.appendChild(c);
       });
       box.appendChild(ch);
       var base = n(tp.base), done = n(tp.done);
       var t1 = el('table', 'rows'), b1 = el('tbody'); t1.appendChild(b1);
-      row(b1, 'Reports counted for your group', 'A report counts when more than half of your group sent it.', show(tp.base));
+      var nOff = tp.reports.filter(function (r) { return r.counted === false; }).length;
+      row(b1, 'Reports counted for your group',
+        'A report counts when more than half of your group sent it.' +
+        (nOff ? ' ' + nOff + ' report' + (nOff > 1 ? 's were' : ' was') + ' not given to your group, so ' + (nOff > 1 ? 'they do' : 'it does') + ' not count.' : ''),
+        show(tp.base));
       row(b1, 'Reports you sent', null, show(tp.done));
       var rc = null;
       if (base != null && done != null) {
         if (base === 0) rc = 'No report counted for your group';
         else {
           var r5 = done / base * 5;
-          rc = f(done) + ' ÷ ' + f(base) + ' × 5 = ' + f(r5) + (r5 > 5 ? ', maximum 5' : '');
+          rc = f(done) + ' ÷ ' + f(base) + ' × 5 = ' + f(r5) +
+            (r5 > 5 ? ', maximum 5' : (q(r5) !== Math.round(r5 * 100) / 100 ? ', rounded to 0.25 = ' + f(q(r5)) : ''));
         }
       }
       row(b1, 'Reports mark / 5', rc, show(tp.rep5), 'tot');
@@ -270,7 +278,10 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
         });
         var t2 = el('table', 'rows'), b2 = el('tbody'); t2.appendChild(b2);
         row(b2, 'Total of the criteria / 10', null, show(p.total10));
-        row(b2, 'Project mark / 15', p.adjusted ? 'Set by your teacher' : show(p.total10) + ' × 1.5', show(p.mark15), 'tot');
+        var c15 = n(p.computed15);
+        var pcalc = p.adjusted ? 'Set by your teacher' : show(p.total10) + ' × 1.5 = ' + String(c15) +
+          (c15 != null && q(c15) !== c15 ? ', rounded to 0.25 = ' + f(q(c15)) : '');
+        row(b2, 'Project mark / 15', pcalc, show(p.mark15), 'tot');
         t2.style.marginTop = '12px';
         box.appendChild(t2);
         if (p.opinion) { var o = el('div', 'note'); o.appendChild(el('b', '', 'Overall opinion')); o.appendChild(document.createTextNode(p.opinion)); box.appendChild(o); }
