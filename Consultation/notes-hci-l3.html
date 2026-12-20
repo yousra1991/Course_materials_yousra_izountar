@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My HCI marks – L3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EAF0F3;--surface:#fff;--surface2:#F3F7F9;--ink:#0E1D2A;--muted:#44586A;--line:#C8D4DC;
+  --blue:#0B4F72;--blue-soft:#D6E7F1;--coral:#B8341F;--coral-soft:#F9D9D2;--green:#1B7544;--green-soft:#D3EEDD}
+@media (prefers-color-scheme:dark){:root{--paper:#0B1620;--surface:#12212E;--surface2:#182B3A;--ink:#E7EEF3;--muted:#A3B5C3;
+  --line:#2A3F50;--blue:#78BDE6;--blue-soft:#12354A;--coral:#FF8A74;--coral-soft:#4A211B;--green:#6AD79A;--green-soft:#153D28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+h1,h2{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit}
+.top{background:linear-gradient(155deg,#0B4F72 0%,#083a54 60%,#066A5F 100%);color:#fff;padding:22px 16px 26px}
+.top .in{max-width:900px;margin:0 auto}
+.uni{font-size:13px;opacity:.85;letter-spacing:.04em}
+.top h1{font-size:clamp(26px,6vw,34px);margin-top:6px;line-height:1.15}
+.top p{margin:6px 0 0;opacity:.9;font-size:15px}
+.main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+body.wide .main{max-width:1500px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.narrow{max-width:520px;margin-left:auto;margin-right:auto}
+label{display:block;font-weight:700;font-size:15px;color:var(--muted);margin:0 0 6px}
+select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+textarea{min-height:130px;resize:vertical}
+select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);
+  font:700 24px/1.2 'Atkinson Hyperlegible',monospace;letter-spacing:.08em;text-align:center}
+input:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.btn{width:100%;margin-top:16px;background:var(--blue);color:var(--surface);border:0;border-radius:12px;padding:15px 20px;font-weight:700;font-size:18px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.msg{margin-top:14px;border-radius:12px;padding:12px 14px;font-weight:700}
+.msg.bad{background:var(--coral-soft);color:var(--coral)}
+.msg.wait{background:var(--surface2);color:var(--muted)}
+.who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.who h2{font-size:24px}
+.who .n{color:var(--muted);font-size:15px}
+.again{background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+.part .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:6px}
+.part h2{font-size:22px}
+.part .sub{color:var(--muted);font-size:15px;margin:2px 0 0}
+.big{font:800 34px/1 'Bricolage Grotesque',system-ui,sans-serif;color:var(--blue);white-space:nowrap}
+.big small{font-size:18px;color:var(--muted);font-weight:700}
+h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700;background:var(--surface2);border:1px solid var(--line);color:var(--muted);min-width:64px;text-align:center}
+.chip b{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.chip.ok{background:var(--green-soft);color:var(--green);border-color:transparent}
+.chip.no{background:var(--coral-soft);color:var(--coral);border-color:transparent}
+.rows{width:100%;border-collapse:collapse;font-size:16px}
+.rows td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rows td.v{text-align:right;font-weight:700;white-space:nowrap}
+.rows tr.tot td{border-top:2px solid var(--ink);font-weight:700}
+.calc{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.crit{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--surface2)}
+.crit .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.crit .h span:last-child{white-space:nowrap}
+.crit p{margin:6px 0 0;font-size:15px}
+.crit.full{border-left:5px solid var(--green)}
+.crit.part{border-left:5px solid var(--blue)}
+.crit.zero{border-left:5px solid var(--coral)}
+.note{border-left:4px solid var(--blue);background:var(--surface2);border-radius:0 10px 10px 0;padding:10px 12px;margin-top:12px;font-size:15px}
+.note b{display:block;margin-bottom:2px}
+.info{background:var(--blue-soft);color:var(--ink);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.fr{font-size:13px;color:var(--muted);margin-top:4px}
+[hidden]{display:none!important}
+@media print{.top{background:none;color:#000}.again,form{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="uni">Prof. Izountar Yousra · HCI · L3 SI and L3 ISIL · Semester 5</div>
+  <h1>My HCI marks: TD and TP</h1>
+  <p>Type your student ID to see your marks and how each one was calculated.</p>
+</div></header>
+
+<main class="main">
+  <div class="card narrow" id="notReady" hidden>
+    <h2 style="font-size:22px">The consultation is not open yet</h2>
+    <p class="hint">Come back when your teacher tells you.</p>
+  </div>
+
+  <form class="card narrow" id="form" hidden autocomplete="off" novalidate>
+    <label for="sid">Student ID (matricule)</label>
+    <input id="sid" maxlength="20" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="e.g. 31234567">
+    <p class="hint">The number on your student card. You will see only your own marks.</p>
+    <button class="btn" id="go" type="submit">Show my marks</button>
+    <div class="msg" id="msg" role="status" hidden></div>
+  </form>
+
+  <section id="result" hidden>
+    <div class="card who">
+      <div><h2 id="rName"></h2><div class="n" id="rInfo"></div></div>
+      <button class="again" id="again" type="button">Another ID</button>
+    </div>
+
+    <div class="card part" id="td"></div>
+    <div class="card part" id="tp"></div>
+
+    <div class="card">
+      <h2 style="font-size:20px">A mistake in your marks?</h2>
+      <p class="hint" style="font-size:15px">Talk to your teacher at the next session, with your student card.
+        Say which line is wrong (a session, a report, a criterion) and why.</p>
+    </div>
+  </section>
+</main>
+
+<script src="notes-hci-l3-config.js?v=1"></script>
+<script>
+(function () {
+  var API = (window.NOTES_API || '').trim();
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function n(v) {
+    var s = String(v == null ? '' : v).replace(',', '.').trim();
+    return s === '' || isNaN(Number(s)) ? null : Number(s);
+  }
+  function f(x) {               // 2.5 -> "2.5", 3.333 -> "3.33"
+    if (x == null) return '–';
+    return String(Math.round(x * 100) / 100);
+  }
+  function show(v) {            // value from the sheet, "1,5" -> "1.5"
+    var x = n(v);
+    return x == null ? (String(v || '').trim() || '–') : f(x);
+  }
+  function row(tbody, label, calc, value, cls) {
+    var tr = el('tr', cls || '');
+    var a = el('td'); a.appendChild(document.createTextNode(label));
+    if (calc) a.appendChild(el('span', 'calc', calc));
+    tr.appendChild(a);
+    tr.appendChild(el('td', 'v', value));
+    tbody.appendChild(tr);
+  }
+  function head(box, title, sub, mark, max) {
+    var h = el('div', 'head');
+    var l = el('div');
+    l.appendChild(el('h2', '', title));
+    if (sub) l.appendChild(el('p', 'sub', sub));
+    h.appendChild(l);
+    var b = el('div', 'big', mark);
+    b.appendChild(el('small', '', ' / ' + max));
+    h.appendChild(b);
+    box.appendChild(h);
+  }
+  function msg(text, kind) {
+    var m = $('msg'); m.hidden = !text; m.textContent = text || ''; m.className = 'msg ' + (kind || 'bad');
+  }
+
+  // ---------- TD ----------
+  function renderTD(td) {
+    var box = $('td'); box.innerHTML = '';
+    if (td.closed) { box.hidden = true; return; }
+    box.hidden = false;
+    if (td.missing) {
+      head(box, 'TD (tutorial)', 'Continuous assessment', '–', 20);
+      box.appendChild(el('div', 'info', 'Your name is not in the TD list yet. Tell your teacher.'));
+      return;
+    }
+    head(box, 'TD (tutorial)', 'Continuous assessment · group ' + td.group, show(td.cc), 20);
+
+    box.appendChild(el('h3', '', 'Attendance'));
+    if (td.direct) {
+      box.appendChild(el('div', 'info', 'Your teacher gave the attendance mark directly. There is no detail per session.'));
+    } else {
+      var ch = el('div', 'chips');
+      td.sessions.forEach(function (s) {
+        var c = el('div', 'chip' + (s.v === 'P' ? ' ok' : s.v === 'A' ? ' no' : ''));
+        c.appendChild(el('b', '', s.n));
+        c.appendChild(document.createTextNode(s.v === 'P' ? 'Present' : s.v === 'A' ? 'Absent' : '–'));
+        ch.appendChild(c);
+      });
+      box.appendChild(ch);
+    }
+
+    box.appendChild(el('h3', '', 'Marks'));
+    var t = el('table', 'rows'), b = el('tbody'); t.appendChild(b);
+    var abs = n(td.absences), pres = n(td.presence), part = n(td.participation), pp = n(td.pp5), test = n(td.test);
+    if (!td.direct) row(b, 'Absences', null, show(td.absences));
+    var pc = null;
+    if (!td.direct && abs != null) pc = abs > 3 ? 'More than 3 absences, so 0' : '1.5 − 0.25 × ' + abs + ' absence' + (abs === 1 ? '' : 's') + ' = ' + f(Math.max(0, 1.5 - 0.25 * abs));
+    row(b, 'Attendance / 1.5', pc, show(td.presence));
+    row(b, 'Participation / 2', null, show(td.participation));
+    var ppc = null;
+    if (pres != null && part != null) {
+      var raw = (pres + part) * 5 / 3.5;
+      ppc = '(' + f(pres) + ' + ' + f(part) + ') × 5 ÷ 3.5 = ' + f(raw) + ', rounded to 0.25 = ' + f(Math.round(raw * 4) / 4);
+    }
+    row(b, 'Attendance + participation / 5', ppc, show(td.pp5));
+    row(b, 'Test / 15', null, show(td.test));
+    row(b, 'TD mark / 20', (pp != null && test != null) ? f(pp) + ' + ' + f(test) : null, show(td.cc), 'tot');
+    box.appendChild(t);
+  }
+
+  // ---------- TP ----------
+  function renderTP(tp) {
+    var box = $('tp'); box.innerHTML = '';
+    if (tp.closed) { box.hidden = true; return; }
+    box.hidden = false;
+    var p = tp.project || { state: 'unknown' };
+    head(box, 'TP (lab)', 'Lab reports / 5 + HCI project / 15', tp.tp20 ? show(tp.tp20) : '–', 20);
+
+    // reports
+    box.appendChild(el('h3', '', 'Lab reports'));
+    if (tp.labMissing) {
+      box.appendChild(el('div', 'info', 'Your name is not in the lab list yet. Tell your teacher.'));
+    } else {
+      var ch = el('div', 'chips');
+      tp.reports.forEach(function (r) {
+        var ok = /^rendu$/i.test(r.v), no = /non/i.test(r.v);
+        var c = el('div', 'chip' + (ok ? ' ok' : no ? ' no' : ''));
+        c.appendChild(el('b', '', r.n));
+        c.appendChild(document.createTextNode(ok ? 'Sent' : no ? 'Not sent' : '–'));
+        ch.appendChild(c);
+      });
+      box.appendChild(ch);
+      var base = n(tp.base), done = n(tp.done);
+      var t1 = el('table', 'rows'), b1 = el('tbody'); t1.appendChild(b1);
+      row(b1, 'Reports counted for your group', 'A report counts when more than half of your group sent it.', show(tp.base));
+      row(b1, 'Reports you sent', null, show(tp.done));
+      var rc = null;
+      if (base != null && done != null) {
+        if (base === 0) rc = 'No report counted for your group';
+        else {
+          var r5 = done / base * 5;
+          rc = f(done) + ' ÷ ' + f(base) + ' × 5 = ' + f(r5) + (r5 > 5 ? ', maximum 5' : '');
+        }
+      }
+      row(b1, 'Reports mark / 5', rc, show(tp.rep5), 'tot');
+      box.appendChild(t1);
+    }
+
+    // project
+    box.appendChild(el('h3', '', 'HCI project (Lab 4)'));
+    if (p.state === 'notsent') {
+      box.appendChild(el('div', 'info', 'Your teacher did not receive a project from you, so the project mark is 0 / 15.'));
+    } else if (p.state === 'pending') {
+      box.appendChild(el('div', 'info', 'Your project is not marked yet. Come back later: your TP mark will appear then.'));
+    } else if (p.state === 'unknown') {
+      box.appendChild(el('div', 'info', 'Your name is not in the project list. Tell your teacher.'));
+    } else {
+      if (p.team) {
+        var tl = el('p', 'sub', 'Team ' + p.team + (p.site ? ' · ' + p.site : ''));
+        box.appendChild(tl);
+      }
+      if (p.criteria && p.criteria.length) {
+        box.appendChild(el('p', 'fr', 'The remarks are written in French by your teacher.'));
+        p.criteria.forEach(function (c) {
+          var m = n(c.mark), mx = n(c.max);
+          var k = m == null ? '' : m >= mx ? ' full' : m <= 0 ? ' zero' : ' part';
+          var d = el('div', 'crit' + k);
+          var h = el('div', 'h');
+          h.appendChild(el('span', '', c.name));
+          h.appendChild(el('span', '', show(c.mark) + ' / ' + show(c.max)));
+          d.appendChild(h);
+          if (c.remark) d.appendChild(el('p', '', c.remark));
+          box.appendChild(d);
+        });
+        var t2 = el('table', 'rows'), b2 = el('tbody'); t2.appendChild(b2);
+        row(b2, 'Total of the criteria / 10', null, show(p.total10));
+        row(b2, 'Project mark / 15', p.adjusted ? 'Set by your teacher' : show(p.total10) + ' × 1.5', show(p.mark15), 'tot');
+        t2.style.marginTop = '12px';
+        box.appendChild(t2);
+        if (p.opinion) { var o = el('div', 'note'); o.appendChild(el('b', '', 'Overall opinion')); o.appendChild(document.createTextNode(p.opinion)); box.appendChild(o); }
+        if (p.comment) { var cm = el('div', 'note'); cm.appendChild(el('b', '', 'Comment from your teacher')); cm.appendChild(document.createTextNode(p.comment)); box.appendChild(cm); }
+      } else {
+        var t3 = el('table', 'rows'), b3 = el('tbody'); t3.appendChild(b3);
+        row(b3, 'Project mark / 15', null, show(p.mark15), 'tot');
+        box.appendChild(t3);
+      }
+    }
+
+    // total
+    var t4 = el('table', 'rows'), b4 = el('tbody'); t4.appendChild(b4);
+    t4.style.marginTop = '18px';
+    var tc = (n(tp.rep5) != null && n(p.mark15) != null) ? show(tp.rep5) + ' + ' + show(p.mark15) : (p.state === 'pending' ? 'Waiting for the project mark' : null);
+    row(b4, 'TP mark / 20', tc, tp.tp20 ? show(tp.tp20) : '–', 'tot');
+    box.appendChild(t4);
+  }
+
+  function render(d) {
+    $('rName').textContent = d.name;
+    $('rInfo').textContent = d.section + ' · group ' + d.group;
+    renderTD(d.td || { closed: true });
+    renderTP(d.tp || { closed: true });
+    $('form').hidden = true;
+    $('result').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  if (!API) { $('notReady').hidden = false; return; }
+  $('form').hidden = false;
+  $('sid').focus();
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = $('sid').value.trim();
+    if (id.length < 5) { msg('Type your full student ID.'); return; }
+    $('go').disabled = true;
+    msg('Looking for your marks…', 'wait');
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'notes', id: id }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        $('go').disabled = false;
+        if (!d.ok) { msg(d.error || 'No student found with this ID.'); return; }
+        msg('');
+        render(d);
+      })
+      .catch(function () { $('go').disabled = false; msg('The server did not answer. Check your connection and try again.'); });
+  });
+
+  $('again').addEventListener('click', function () {
+    $('result').hidden = true; $('form').hidden = false; $('sid').value = ''; msg(''); $('sid').focus();
+  });
+})();
+</script>
+</body>
+</html>

@@ -142,3 +142,32 @@ Sous ses copies, l'étudiant voit « A problem with the correction? » : il choi
 - Limite : quelqu'un qui connaît le matricule d'un camarade peut voir sa copie.
   Le matricule n'est pas un mot de passe.
 - La feuille HTML s'affiche dans un cadre isolé : aucun script ne peut s'y exécuter.
+
+---
+
+## Notes TD et TP – HCI L3 SI et L3 ISIL (Alger 1)
+
+Page des étudiants : `notes-hci-l3.html` (lien GitHub Pages : `…/Consultation/notes-hci-l3.html`).
+L'étudiant tape son matricule et voit seulement ses notes, avec le détail de chaque calcul.
+
+**TD /20** : séances P/A (ou « présence donnée par l'enseignante » pour SI G3–G5), absences,
+présence /1,5, participation /2, présence + participation /5, test /15, note CC /20.
+
+**TP /20** = rapports /5 + projet /15 :
+- les 6 rapports (envoyé / non envoyé), le nombre de rapports comptés pour le groupe et le calcul ;
+- le projet : la note et la remarque de chaque critère, le total /10 × 1,5, l'avis général et votre commentaire.
+
+Jamais montré : « Points à vérifier », la colonne « Note » des onglets *submitted?*, les remarques sur la
+vidéo (notes de vérification), ni les phrases de travail (« à regarder », « à vérifier », « votre Drive »…).
+
+### Mise en place (une seule fois)
+1. Ouvrir <https://script.google.com> → **Nouveau projet**, le nommer « Notes HCI L3 ».
+2. Coller le fichier **privé** `Code.gs` (il n'est pas dans GitHub).
+3. Mettre un matricule dans `TEST_ID`, exécuter `testLookup` et accepter l'autorisation ; le journal montre la réponse.
+4. **Déployer → Nouveau déploiement → Application Web** : exécuter en tant que **Moi**, accès **Tout le monde**.
+5. Copier le lien `/exec` dans `notes-hci-l3-config.js` (`window.NOTES_API = '…'`), commit, push.
+
+Réglages en haut de `Code.gs` : `TD_OPEN`, `TP_OPEN`, `PROJECT_DETAILS_OPEN`, `ONLY_VALIDATED`
+(détail du projet seulement pour les équipes cochées « Validé » dans Review).
+Les notes sont lues en direct dans les feuilles : une correction dans le Sheet apparaît en 2 minutes.
+Après une modification de `Code.gs` : **Gérer les déploiements → crayon → Nouvelle version**.

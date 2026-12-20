@@ -1,0 +1,4 @@
+/* Address of the marks server (Apps Script web app) for HCI L3 SI and L3 ISIL.
+   Paste here the /exec link given by Deploy > New deployment > Web app.
+   While it is empty, the page says that the consultation is not open yet. */
+window.NOTES_API = '';
