@@ -71,6 +71,28 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
 .note b{display:block;margin-bottom:2px}
 .info{background:var(--blue-soft);color:var(--ink);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
 .fr{font-size:13px;color:var(--muted);margin-top:4px}
+select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+textarea{min-height:120px;resize:vertical}
+select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(--blue)}
+.claim label{margin-top:14px}
+.req{color:var(--coral)}
+.msg.good{background:var(--green-soft);color:var(--green)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.lbtn{display:inline-block;background:var(--surface);border:1.5px solid var(--blue);color:var(--blue);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+.lbtn:disabled{opacity:.55;cursor:default}
+.doc{margin-top:14px}
+.doc iframe{display:block;width:100%;height:75vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.doc pre{white-space:pre-wrap;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;max-height:75vh;overflow:auto}
+.cl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:var(--surface2)}
+.cl .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:700}
+.cl .d{color:var(--muted);font-size:14px;font-weight:400}
+.cl p{margin:6px 0 0;white-space:pre-wrap}
+.cl .rep{margin-top:10px;border-left:4px solid var(--blue);padding:6px 10px;background:var(--surface);border-radius:0 8px 8px 0}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.st.new{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.st.accepted{background:var(--green-soft);color:var(--green)}
+.st.partly{background:var(--blue-soft);color:var(--blue)}
+.st.refused{background:var(--coral-soft);color:var(--coral)}
 [hidden]{display:none!important}
 @media print{.top{background:none;color:#000}.again,form{display:none}}
 </style>
@@ -105,15 +127,32 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
     <div class="card part" id="td"></div>
     <div class="card part" id="tp"></div>
 
-    <div class="card">
-      <h2 style="font-size:20px">A mistake in your marks?</h2>
-      <p class="hint" style="font-size:15px">Talk to your teacher at the next session, with your student card.
-        Say which line is wrong (a session, a report, a criterion) and why.</p>
+    <form class="card claim" id="claim" autocomplete="off" novalidate>
+      <h2 style="font-size:20px">A problem with a mark?</h2>
+      <p class="hint" style="font-size:15px" id="cIntro">Read the detail of your marks first. If you think something is wrong,
+        choose what it is about and explain why. Your teacher will read it and answer you on this page. <span id="cLeft"></span></p>
+      <div id="cFields">
+        <label for="cPart">Which part? <span class="req">*</span></label>
+        <select id="cPart"></select>
+        <label for="cItem">What exactly? <span class="req">*</span></label>
+        <select id="cItem"></select>
+        <label for="cMsg">Why do you think it is wrong? <span class="req">*</span></label>
+        <textarea id="cMsg" maxlength="1000" placeholder="e.g. Session S4: I was present, I sat next to …  /  Personas: our report has two personas on page 3."></textarea>
+        <p class="hint">Say what you did and where your teacher can check it. A claim without a reason cannot be accepted.
+          <span id="cCount">0</span> / 1000</p>
+        <button class="btn" id="cSend" type="submit">Send my claim</button>
+      </div>
+      <div class="msg" id="cOut" role="status" hidden></div>
+    </form>
+
+    <div class="card" id="mine" hidden>
+      <h2 style="font-size:20px">My claims</h2>
+      <div id="mineList"></div>
     </div>
   </section>
 </main>
 
-<script src="notes-hci-l3-config.js?v=3"></script>
+<script src="notes-hci-l3-config.js?v=4"></script>
 <script>
 (function () {
   var API = (window.NOTES_API || '').trim();
@@ -278,6 +317,20 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
         });
         var t2 = el('table', 'rows'), b2 = el('tbody'); t2.appendChild(b2);
         row(b2, 'Total of the criteria / 10', null, show(p.total10));
+        var lk = el('div', 'links');
+        if (p.hasReport) {
+          var rb = el('button', 'lbtn', 'Show our project report');
+          rb.type = 'button';
+          rb.addEventListener('click', function () { loadReport(rb, docBox); });
+          lk.appendChild(rb);
+        }
+        [['figma', 'Our Figma prototype'], ['video', 'Our video']].forEach(function (x) {
+          if (p[x[0]] && /^https:\/\//.test(p[x[0]])) {
+            var a = el('a', 'lbtn', x[1]); a.href = p[x[0]]; a.target = '_blank'; a.rel = 'noopener noreferrer'; lk.appendChild(a);
+          }
+        });
+        var docBox = el('div', 'doc');
+        if (lk.children.length) { box.appendChild(lk); box.appendChild(docBox); }
         var c15 = n(p.computed15);
         var pcalc = p.adjusted ? 'Set by your teacher' : show(p.total10) + ' × 1.5 = ' + String(c15) +
           (c15 != null && q(c15) !== c15 ? ', rounded to 0.25 = ' + f(q(c15)) : '');
@@ -301,11 +354,109 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
     box.appendChild(t4);
   }
 
+  var CUR = '', DATA = null, urls = [];
+  function b64toBlob(b64, type) {
+    var bin = atob(b64), n = bin.length, a = new Uint8Array(n);
+    for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i);
+    return new Blob([a], { type: type });
+  }
+  function loadReport(btn, box) {
+    btn.disabled = true; btn.textContent = 'Loading the report…';
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'report', id: CUR }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        btn.hidden = true; box.innerHTML = '';
+        if (!r.ok) { box.appendChild(el('div', 'info', 'Your report cannot be shown here. Ask your teacher.')); return; }
+        box.appendChild(el('p', 'sub', 'File: ' + r.name));
+        if (r.kind === 'pdf') {
+          var u = URL.createObjectURL(b64toBlob(r.data, 'application/pdf')); urls.push(u);
+          var f = document.createElement('iframe'); f.src = u; f.title = r.name; box.appendChild(f);
+          var a = el('a', 'lbtn', 'Open the PDF in a new tab'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+          var w = el('div', 'links'); w.appendChild(a); box.appendChild(w);
+        } else if (r.kind === 'text') {
+          box.appendChild(el('pre', '', r.data));
+        } else if (r.kind === 'big') {
+          box.appendChild(el('div', 'info', 'Your file is too big to be shown here. Your teacher has it.'));
+        } else {
+          box.appendChild(el('div', 'info', 'Your file cannot be shown in the page (it is not a PDF). Your teacher has it.'));
+        }
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Show our project report'; box.appendChild(el('div', 'info', 'The server did not answer. Try again.')); });
+  }
+
+  // ----- claims -----
+  var CTEXT = {
+    closed: 'Claims are closed.', limit: 'You have already sent the maximum number of claims.',
+    short: 'Explain why in at least one full sentence.', item: 'Choose what your claim is about.',
+    notfound: 'Student not found.', network: 'The server did not answer. Check your connection and try again.'
+  };
+  function cSay(kind, text) { var m = $('cOut'); m.hidden = !text; m.className = 'msg ' + kind; m.textContent = text || ''; }
+  function claimItems(part) {
+    var d = DATA || {}, out = [];
+    if (part === 'TD' && d.td && !d.td.closed) {
+      if (d.td.sessions && d.td.sessions.length) d.td.sessions.forEach(function (s) { out.push('Attendance ' + s.n); });
+      else out.push('Attendance');
+      out.push('Participation', 'Test', 'TD mark (calculation)');
+    } else if (part === 'Lab reports' && d.tp && d.tp.reports) {
+      d.tp.reports.forEach(function (r) { out.push(r.n); });
+      out.push('Reports counted for my group');
+    } else if (part === 'Project') {
+      var p = d.tp && d.tp.project;
+      if (p && p.criteria) p.criteria.forEach(function (c) { out.push(c.name); });
+      out.push('Project mark (total)', 'My name is missing from the team', 'Project marked as not sent');
+    } else if (part === 'Other') {
+      out.push('Something else');
+    }
+    return out;
+  }
+  function fillItems() {
+    var sel = $('cItem'); sel.innerHTML = '';
+    var o0 = el('option', '', 'Choose…'); o0.value = ''; sel.appendChild(o0);
+    claimItems($('cPart').value).forEach(function (t) { var o = el('option', '', t); o.value = t; sel.appendChild(o); });
+  }
+  function setupClaims(d) {
+    var parts = [['TD', 'TD (tutorial)'], ['Lab reports', 'TP: lab reports'], ['Project', 'TP: HCI project'], ['Other', 'Other']];
+    var ps = $('cPart'); ps.innerHTML = '';
+    parts.forEach(function (x) {
+      if (x[0] === 'TD' && (!d.td || d.td.closed)) return;
+      if (x[0] !== 'TD' && x[0] !== 'Other' && (!d.tp || d.tp.closed)) return;
+      var o = el('option', '', x[1]); o.value = x[0]; ps.appendChild(o);
+    });
+    fillItems();
+    $('cMsg').value = ''; $('cCount').textContent = '0'; cSay('');
+    $('claim').hidden = !d.claimsOpen && !(d.claims && d.claims.length);
+    $('cFields').hidden = !d.claimsOpen;
+    if (!d.claimsOpen) cSay('wait', CTEXT.closed);
+    setLeft(d.claimsLeft);
+    showClaims(d.claims || []);
+  }
+  function setLeft(n) {
+    if (n == null) return;
+    $('cLeft').textContent = n > 0 ? 'You can send ' + n + (n > 1 ? ' more claims.' : ' more claim.') : '';
+    if (n <= 0 && !$('cFields').hidden) { $('cFields').hidden = true; cSay('wait', CTEXT.limit); }
+  }
+  var ST = { 'new': 'Waiting for your teacher', accepted: 'Accepted', partly: 'Partly accepted', refused: 'Refused' };
+  function showClaims(list) {
+    var box = $('mineList'); box.innerHTML = '';
+    $('mine').hidden = !list.length;
+    list.forEach(function (c) {
+      var d = el('div', 'cl'), h = el('div', 'h');
+      var l = el('span', '', c.part + ' · ' + c.item); h.appendChild(l);
+      h.appendChild(el('span', 'st ' + c.status, ST[c.status] || ST['new']));
+      d.appendChild(h);
+      if (c.date) d.appendChild(el('div', 'd', c.date));
+      d.appendChild(el('p', '', c.message));
+      if (c.reply) { var r = el('div', 'rep'); r.appendChild(el('b', '', 'Answer from your teacher: ')); r.appendChild(document.createTextNode(c.reply)); d.appendChild(r); }
+      box.appendChild(d);
+    });
+  }
+
   function render(d) {
     $('rName').textContent = d.name;
     $('rInfo').textContent = d.section + ' · group ' + d.group;
     renderTD(d.td || { closed: true });
     renderTP(d.tp || { closed: true });
+    setupClaims(d);
     $('form').hidden = true;
     $('result').hidden = false;
     window.scrollTo(0, 0);
@@ -327,12 +478,35 @@ h3{font-size:16px;margin:20px 0 8px;color:var(--muted);text-transform:uppercase;
         $('go').disabled = false;
         if (!d.ok) { msg(d.error || 'No student found with this ID.'); return; }
         msg('');
+        CUR = id; DATA = d;
         render(d);
       })
       .catch(function () { $('go').disabled = false; msg('The server did not answer. Check your connection and try again.'); });
   });
 
+  $('cPart').addEventListener('change', fillItems);
+  $('cMsg').addEventListener('input', function () { $('cCount').textContent = $('cMsg').value.length; });
+  $('claim').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var part = $('cPart').value, item = $('cItem').value, m = $('cMsg').value.trim();
+    if (!item) { cSay('bad', CTEXT.item); $('cItem').focus(); return; }
+    if (m.length < 15) { cSay('bad', CTEXT.short); $('cMsg').focus(); return; }
+    $('cSend').disabled = true; cSay('wait', 'Sending…');
+    fetch(API, { method: 'POST', body: JSON.stringify({ action: 'claim', id: CUR, part: part, item: item, message: m }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        $('cSend').disabled = false;
+        if (!r || !r.ok) { cSay('bad', CTEXT[r && r.error] || CTEXT.network); return; }
+        $('cMsg').value = ''; $('cCount').textContent = '0';
+        showClaims(r.claims || []);
+        cSay('good', 'Your claim was sent. Your teacher will read it and answer here.');
+        setLeft(r.claimsLeft);
+      })
+      .catch(function () { $('cSend').disabled = false; cSay('bad', CTEXT.network); });
+  });
+
   $('again').addEventListener('click', function () {
+    urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; CUR = ''; DATA = null;
     $('result').hidden = true; $('form').hidden = false; $('sid').value = ''; msg(''); $('sid').focus();
   });
 })();
