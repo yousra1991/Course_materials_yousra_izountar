@@ -97,13 +97,57 @@ label{font-weight:700;font-size:13.5px;color:var(--muted)}
 .grade div{display:flex;flex-direction:column;gap:4px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#10201A;color:#fff;padding:10px 16px;border-radius:12px;z-index:60}
 iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:8px}
+/* attendance */
+.atop{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:12px;margin-bottom:14px;align-items:start}
+@media (max-width:900px){.atop{grid-template-columns:1fr}}
+.atop h3{font-size:18px;margin-bottom:6px}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:7px 16px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--g);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:var(--surface);color:var(--ink);font-size:14px}
+.chips input{width:auto;padding:0;margin:0;accent-color:var(--g)}
+.f3{display:grid;grid-template-columns:1.6fr .7fr .9fr;gap:8px;margin:8px 0 12px}
+.f3 input{width:100%}
+.small{font-size:12.5px;margin:4px 0 0}
+.live{display:flex;flex-direction:column;gap:10px}
+.lc{background:var(--surface);border:2px solid var(--g);border-radius:16px;padding:14px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lc .code{font:800 40px var(--mono);letter-spacing:.14em;color:var(--g-dark)}
+.lc .info{flex:1;min-width:200px}
+.lc .info b{font-size:17px}
+.lc .acts{display:flex;gap:6px;flex-wrap:wrap}
+.lc.off{border-color:var(--line)}
+.slist{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.srow{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.srow:hover{border-color:var(--g)}
+.srow .l{flex:1;min-width:0}
+.tbl.att td.c{text-align:center;padding:4px;cursor:pointer;font:700 13px var(--mono);min-width:44px}
+.tbl.att td.c:hover{outline:2px solid var(--g);outline-offset:-2px}
+.tbl.att th.s{white-space:normal;min-width:56px;max-width:90px;text-align:center;font-size:11.5px;line-height:1.2;vertical-align:bottom}
+.tbl.att th.s small{display:block;font-weight:400}
+.c.P{background:var(--g-soft);color:var(--g-dark)}.c.E{background:var(--blue-soft);color:var(--blue)}.c.A{background:var(--red-soft);color:var(--red)}.c.O{color:var(--amber)}.c.N{color:#b8c4be}
+.tbl.att tfoot td{background:var(--surface2);font-weight:700;font-size:12.5px;text-align:center;position:sticky;bottom:0}
+.redn{color:var(--red);font-weight:800}
+.proj{position:fixed;inset:0;z-index:80;background:#fff;color:#10201A;display:flex;flex-direction:column}
+.proj .pin{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4vw;align-items:center;padding:4vh 5vw}
+.proj .plabel{font:800 clamp(22px,3.2vw,44px) 'Bricolage Grotesque',sans-serif;color:var(--g-dark)}
+.proj .pcode{font:800 clamp(80px,15vw,230px)/1 var(--mono);letter-spacing:.12em;margin:3vh 0;color:#10201A}
+.proj .purl{font-size:clamp(16px,1.8vw,26px);color:var(--muted);word-break:break-all}
+.proj .purl b{color:#10201A}
+.proj .pr{display:flex;flex-direction:column;gap:2vh;align-items:center}
+.proj #pQr img,.proj #pQr svg{width:clamp(160px,20vw,320px);height:auto;image-rendering:pixelated;display:block}
+.proj .pstat{text-align:center}
+.proj .pstat b{display:block;font:800 clamp(34px,4.5vw,64px) 'Bricolage Grotesque',sans-serif;color:var(--g)}
+.proj .pstat span{color:var(--muted);font-size:clamp(14px,1.4vw,20px)}
+.proj .pbar{display:flex;gap:8px;justify-content:center;padding:12px;border-top:1px solid var(--line);background:var(--surface2)}
+.proj.closed .pcode{color:#b8c4be;text-decoration:line-through}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div><b>SSD Labs · Teacher</b><br><span>Semi-structured data · follow-up of the labs</span></div>
   <div class="sp"></div>
-  <nav class="nav" id="nav" hidden><button data-v="vStu" class="on">Students</button><button data-v="vEx">Exercises</button><button data-v="vSet">Settings</button></nav>
+  <nav class="nav" id="nav" hidden><button data-v="vStu" class="on">Students</button><button data-v="vAtt">Attendance</button><button data-v="vEx">Exercises</button><button data-v="vSet">Settings</button></nav>
   <button class="ghost" id="refBtn" hidden>Refresh</button>
   <button class="ghost" id="outBtn" hidden>Lock</button>
 </div></header>
@@ -123,6 +167,37 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
     <div class="wrap"><table class="tbl" id="stuTbl"></table></div>
   </section>
 
+  <section id="vAtt" hidden>
+    <div class="atop">
+      <div class="card">
+        <h3>Open a session</h3>
+        <div class="seg" id="aType"><button data-t="Course" class="on">Course</button><button data-t="Lab">Lab</button></div>
+        <p class="muted" style="margin:10px 0 4px;font-weight:700;font-size:13.5px">Groups</p>
+        <div class="chips" id="aGroups"></div>
+        <p class="muted small" id="aGHint">None ticked = every group (normal for the course).</p>
+        <div class="f3">
+          <div><label>Name (optional)</label><input id="aLabel" placeholder="Course 3 · XML Schema"></div>
+          <div><label>Minutes</label><input id="aMin" type="number" min="1" max="240"></div>
+          <div><label>Code (empty = random)</label><input id="aCode" maxlength="8" style="text-transform:uppercase"></div>
+        </div>
+        <button class="btn" id="aOpen" style="width:100%">Open and show the code</button>
+      </div>
+      <div class="live">
+        <div id="attLive"></div>
+        <div class="card"><h3>Sessions</h3><div class="slist" id="sList"></div></div>
+      </div>
+    </div>
+    <div class="bar0">
+      <select id="mType"><option value="">Course and labs</option><option value="Course">Course only</option><option value="Lab">Labs only</option></select>
+      <select id="mGrp"></select>
+      <input id="mQ" placeholder="Search a name or a matricule" style="min-width:220px">
+      <span class="sp"></span>
+      <span class="muted small">Click a cell: absent → present → excused → absent</span>
+      <button class="btn light" id="attCsv">Export CSV</button>
+    </div>
+    <div class="wrap"><table class="tbl att" id="attTbl"></table></div>
+  </section>
+
   <section id="vEx" hidden>
     <div class="bar0"><select id="eTp"></select><select id="eGrp"></select><span class="sp"></span><span class="muted">Share of the students of the group who passed each exercise.</span></div>
     <div class="wrap"><table class="tbl" id="exTbl"></table></div>
@@ -135,11 +210,20 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
 
 <div class="drawer" id="drawer" hidden><div class="pane" id="pane"></div></div>
 
+<div class="proj" id="proj" hidden>
+  <div class="pin">
+    <div><div class="plabel" id="pLabel"></div><div class="pcode" id="pCode"></div><div class="purl">Open <b id="pUrl"></b><br>log in, then type the code in <b>Attendance</b>.</div></div>
+    <div class="pr"><div id="pQr"></div><div class="pstat"><b id="pLeft"></b><span>left</span></div><div class="pstat"><b id="pCount"></b><span>present</span></div></div>
+  </div>
+  <div class="pbar"><button class="btn light" data-pop="newcode">New code</button><button class="btn light" data-pop="add">+5 min</button><button class="btn light" data-pop="close" id="pClose">Close the session</button><button class="btn" id="pExit">Exit (Esc)</button></div>
+</div>
+
 <script src="vendor/codemirror/codemirror.js"></script>
 <script src="vendor/codemirror/xml.js"></script>
 <script src="vendor/codemirror/xquery.js"></script>
 <script src="vendor/codemirror/dtd.js"></script>
 <script src="vendor/whynot.js"></script><script src="vendor/xspattern.js"></script><script src="vendor/prsc.js"></script><script src="vendor/fontoxpath.js"></script>
+<script src="vendor/qrcode.js"></script>
 <script src="ssd-lab-config.js?v=1"></script>
 <script src="ssd-lab-content.js?v=3"></script>
 <script type="module">
@@ -159,7 +243,7 @@ $('fKey').onsubmit = async e => { e.preventDefault(); KEY = $('key').value.trim(
 $('outBtn').onclick = () => { sessionStorage.removeItem('ssd_tkey'); location.reload(); };
 $('refBtn').onclick = () => loadAll();
 $('nav').querySelectorAll('button').forEach(b => { b.onclick = () => view(b.dataset.v); });
-function view(v) { ['vKey', 'vStu', 'vEx', 'vSet'].forEach(x => { $(x).hidden = x !== v; }); $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function view(v) { ['vKey', 'vStu', 'vAtt', 'vEx', 'vSet'].forEach(x => { $(x).hidden = x !== v; }); $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 
 async function loadAll(first) {
   if (!API) { $('kMsg').innerHTML = '<div class="msg bad">No server address in ssd-lab-config.js.</div>'; return; }
@@ -168,13 +252,16 @@ async function loadAll(first) {
   sessionStorage.setItem('ssd_tkey', KEY);
   D = j; D.byMat = {}; D.accounts.forEach(a => { a.tp = {}; D.byMat[a.mat] = a; });
   D.progress.forEach(p => { if (D.byMat[p.mat]) D.byMat[p.mat].tp[p.tp] = p; });
+  D.sessions = D.sessions || []; D.attendance = D.attendance || []; attIndex();
   $('nav').hidden = $('refBtn').hidden = $('outBtn').hidden = false;
   const groups = Array.from(new Set(D.accounts.map(a => a.groupe))).sort();
   const gOpts = '<option value="">All groups</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('');
   const keepG = $('fGrp').value, keepE = $('eGrp').value;
   $('fGrp').innerHTML = gOpts; $('fGrp').value = keepG; $('eGrp').innerHTML = gOpts; $('eGrp').value = keepE;
+  const keepM = $('mGrp').value, sgroups = Array.from(new Set(groups.concat(cfgGroups()))).sort();
+  $('mGrp').innerHTML = '<option value="">All groups</option>' + sgroups.map(g => '<option>' + esc(g) + '</option>').join(''); $('mGrp').value = keepM;
   if (!$('eTp').options.length) $('eTp').innerHTML = TPS.map(t => '<option value="' + t.id + '">TP' + t.n + ' · ' + esc(t.title) + '</option>').join('');
-  renderStu(); renderEx(); renderSet();
+  renderStu(); renderEx(); renderSet(); renderAtt();
   if (first || !$('vKey').hidden) view('vStu');
 }
 
@@ -196,14 +283,14 @@ function rowsFiltered() {
 function avgOf(a) { const m = TPS.filter(t => a.tp[t.id] && a.tp[t.id].submitted).map(t => markOf(t, a.tp[t.id]).total); return m.length ? Math.round(m.reduce((x, y) => x + y, 0) / m.length * 100) / 100 : null; }
 function renderStu() {
   const rows = rowsFiltered();
-  const val = (a, k) => k === 'avg' ? (avgOf(a) ?? -1) : k.startsWith('tp') ? markOf(TPS.find(t => t.id === k), a.tp[k]).total : String(a[k] || '').toLowerCase();
+  const val = (a, k) => k === 'avg' ? (avgOf(a) ?? -1) : k === 'abs' ? (absOf(a).Course.A + absOf(a).Lab.A) : k.startsWith('tp') ? markOf(TPS.find(t => t.id === k), a.tp[k]).total : String(a[k] || '').toLowerCase();
   rows.sort((x, y) => { const a = val(x, sortBy.k), b = val(y, sortBy.k); return (a > b ? 1 : a < b ? -1 : 0) * sortBy.dir; });
   $('cnt').textContent = rows.length + ' student' + (rows.length === 1 ? '' : 's');
-  const head = '<tr><th data-k="mat">Matricule</th><th data-k="nom">Name</th><th data-k="groupe">Group</th>' + TPS.map(t => '<th data-k="' + t.id + '">TP' + t.n + '</th>').join('') + '<th data-k="avg">Average</th><th data-k="lastSeen">Last activity</th><th></th></tr>';
+  const head = '<tr><th data-k="mat">Matricule</th><th data-k="nom">Name</th><th data-k="groupe">Group</th>' + TPS.map(t => '<th data-k="' + t.id + '">TP' + t.n + '</th>').join('') + '<th data-k="avg">Average</th><th data-k="abs" title="Unjustified absences: course / labs">Absences C / L</th><th data-k="lastSeen">Last activity</th><th></th></tr>';
   const body = rows.map(a => '<tr><td class="mono">' + esc(a.mat) + '</td><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + (a.hasPin ? '' : ' <span class="pill a">PIN reset</span>') + '</td><td>' + esc(a.groupe) + '</td>' +
     TPS.map(t => { const p = a.tp[t.id], m = markOf(t, p); const sub = p && p.submitted;
       return '<td><div class="cell' + (sub ? ' sub' : '') + (!m.started ? ' empty' : '') + '" data-mat="' + esc(a.mat) + '" data-tp="' + t.id + '"><b>' + (m.started || m.override ? m.total : '–') + '</b><div class="mini"><i style="width:' + Math.round(100 * m.done / m.n) + '%"></i></div><small>' + m.done + '/' + m.n + (m.pendingText ? ' · ✎' + m.pendingText : '') + '</small></div></td>'; }).join('') +
-    '<td><b class="mono">' + (avgOf(a) ?? '–') + '</b></td><td class="muted mono">' + esc(String(a.lastSeen).slice(5, 16)) + '</td><td><button class="btn light" data-reset="' + esc(a.mat) + '" title="Erase the PIN so the student can create the account again">Reset PIN</button></td></tr>').join('');
+    '<td><b class="mono">' + (avgOf(a) ?? '–') + '</b></td><td class="mono">' + absTxt(a) + '</td><td class="muted mono">' + esc(String(a.lastSeen).slice(5, 16)) + '</td><td><button class="btn light" data-reset="' + esc(a.mat) + '" title="Erase the PIN so the student can create the account again">Reset PIN</button></td></tr>').join('');
   $('stuTbl').innerHTML = '<thead>' + head + '</thead><tbody>' + (body || '<tr><td colspan="11" class="muted">No student yet.</td></tr>') + '</tbody>';
   $('stuTbl').querySelectorAll('th[data-k]').forEach(th => { th.onclick = () => { sortBy = { k: th.dataset.k, dir: sortBy.k === th.dataset.k ? -sortBy.dir : 1 }; renderStu(); }; });
   $('stuTbl').querySelectorAll('.cell').forEach(c => { c.onclick = () => openDetail(c.dataset.mat, c.dataset.tp); });
@@ -313,12 +400,183 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); })
 
 $('csvBtn').onclick = () => {
   const rows = rowsFiltered().sort((x, y) => (x.groupe + x.nom).localeCompare(y.groupe + y.nom));
-  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe'].concat(TPS.map(t => 'TP' + t.n), ['Moyenne'])];
-  rows.forEach(a => lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(TPS.map(t => { const p = a.tp[t.id]; return p ? String(markOf(t, p).total).replace('.', ',') : ''; }), [avgOf(a) == null ? '' : String(avgOf(a)).replace('.', ',')])));
+  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe'].concat(TPS.map(t => 'TP' + t.n), ['Moyenne', 'Absences cours', 'Absences TP'])];
+  rows.forEach(a => { const ab = absOf(a); lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(TPS.map(t => { const p = a.tp[t.id]; return p ? String(markOf(t, p).total).replace('.', ',') : ''; }), [avgOf(a) == null ? '' : String(avgOf(a)).replace('.', ','), ab.Course.A, ab.Lab.A])); });
+  dlCsv(lines, 'ssd-labs-' + ($('fGrp').value || 'all') + '.csv');
+};
+function dlCsv(lines, name) {
   const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), l = document.createElement('a');
-  l.href = u; l.download = 'ssd-labs-' + ($('fGrp').value || 'all') + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+  l.href = u; l.download = name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+
+/* ================= attendance ================= */
+const STUDENT_URL = location.href.split(/[?#]/)[0].replace(/ssd-lab-prof\.html$/, 'ssd-lab.html');
+let aType = 'Course', projId = null, sessOpenId = null, clockOff = 0, lastLive = '';
+function cfgGroups() { return String((D && D.settings && D.settings.GROUPS) || '').split(',').map(x => x.trim()).filter(String); }
+function attIndex() { D.att = {}; D.attendance.forEach(r => { D.att[r.sid + '|' + r.mat] = r; }); }
+function concerned(se, a) { return !se.groups.length || se.groups.indexOf(a.groupe) >= 0; }
+function isOpen(se) { return se.open && new Date(se.closesAt).getTime() > Date.now() + clockOff; }
+function cellSt(se, a) { const r = D.att[se.id + '|' + a.mat]; if (r) return r.status; if (!concerned(se, a)) return 'N'; return isOpen(se) ? 'O' : 'A'; }
+function absOf(a) {
+  const o = { Course: { P: 0, E: 0, A: 0 }, Lab: { P: 0, E: 0, A: 0 } };
+  (D.sessions || []).forEach(se => { const s = cellSt(se, a); if (o[se.type] && o[se.type][s] != null) o[se.type][s]++; });
+  return o;
+}
+function absLimit() { return Number((D.settings || {}).ABS_LIMIT) || 0; }
+function absTxt(a) { const o = absOf(a), L = absLimit(), f = n => (L && n >= L ? '<span class="redn">' + n + '</span>' : n); return f(o.Course.A) + ' / ' + f(o.Lab.A); }
+function sessById(id) { return D.sessions.find(x => x.id === id); }
+function ddmm(d) { return String(d).slice(8, 10) + '/' + String(d).slice(5, 7); }
+function left(se) { const ms = new Date(se.closesAt).getTime() - (Date.now() + clockOff); if (ms <= 0) return '0:00'; const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function nPresent(id) { return D.attendance.filter(r => r.sid === id && r.status === 'P').length; }
+function selGroups(box) { return Array.from(box.querySelectorAll('input:checked')).map(i => i.value); }
+
+$('aType').querySelectorAll('button').forEach(b => { b.onclick = () => { aType = b.dataset.t; $('aType').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('aGHint').textContent = aType === 'Lab' ? 'Tick the group of this lab.' : 'None ticked = every group (normal for the course).'; }; });
+$('aOpen').onclick = async () => {
+  const groups = selGroups($('aGroups'));
+  if (aType === 'Lab' && !groups.length && !confirm('No group ticked: every group can mark this lab. Continue?')) return;
+  $('aOpen').disabled = true;
+  try {
+    const j = await api({ action: 'tAttOpen', type: aType, groups, label: $('aLabel').value, minutes: $('aMin').value, code: $('aCode').value });
+    if (!j.ok) return toast(j.error, 4000);
+    D.sessions.push(j.session); $('aLabel').value = ''; $('aCode').value = '';
+    renderAtt(); showProj(j.session.id);
+  } finally { $('aOpen').disabled = false; }
 };
+function renderAtt() {
+  if (!D) return;
+  const gs = cfgGroups();
+  if ($('aGroups').dataset.g !== gs.join(',')) { $('aGroups').dataset.g = gs.join(','); $('aGroups').innerHTML = gs.map(g => '<label><input type="checkbox" value="' + esc(g) + '">' + esc(g) + '</label>').join(''); }
+  if (!$('aMin').value) $('aMin').value = (D.settings || {}).ATT_MINUTES || 15;
+  const open = D.sessions.filter(isOpen);
+  $('attLive').innerHTML = open.map(se => '<div class="lc" data-id="' + esc(se.id) + '"><div class="code">' + esc(se.code) + '</div><div class="info"><b>' + esc(se.label) + '</b><br><span class="muted">' + esc(se.type) + ' · ' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + ' · <span data-left="' + esc(se.id) + '">' + left(se) + '</span> left · <b data-n="' + esc(se.id) + '">' + nPresent(se.id) + '</b> present</span></div>' +
+    '<div class="acts"><button class="btn" data-a="show">Show on screen</button><button class="btn light" data-a="newcode">New code</button><button class="btn light" data-a="add">+5 min</button><button class="btn light" data-a="list">List</button><button class="btn red" data-a="close">Close</button></div></div>').join('');
+  $('attLive').querySelectorAll('.lc').forEach(c => c.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => {
+    const id = c.dataset.id, a = b.dataset.a;
+    if (a === 'show') showProj(id); else if (a === 'list') openSession(id); else sessOp(id, a);
+  }; }));
+  const all = D.sessions.slice().sort((x, y) => (y.date + y.opened).localeCompare(x.date + x.opened));
+  $('sList').innerHTML = all.length ? all.map(se => '<div class="srow" data-id="' + esc(se.id) + '"><span class="mono muted">' + ddmm(se.date) + '</span><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span><span class="l"><b>' + esc(se.label) + '</b> <span class="muted">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span></span>' + (isOpen(se) ? '<span class="pill g">open</span>' : '') + '<span class="mono">' + nPresent(se.id) + ' present</span></div>').join('') : '<p class="muted">No session yet. Open one at the start of your next course or lab.</p>';
+  $('sList').querySelectorAll('.srow').forEach(r => { r.onclick = () => openSession(r.dataset.id); });
+  renderMatrix();
+}
+function matrixData() {
+  const t = $('mType').value, g = $('mGrp').value, q = $('mQ').value.trim().toLowerCase();
+  const sess = D.sessions.filter(se => (!t || se.type === t) && (!g || !se.groups.length || se.groups.indexOf(g) >= 0)).sort((x, y) => (x.date + x.opened).localeCompare(y.date + y.opened));
+  const studs = D.accounts.filter(a => (!g || a.groupe === g) && (!q || (a.nom + ' ' + a.prenom + ' ' + a.mat).toLowerCase().includes(q))).sort((x, y) => (x.groupe + x.nom + x.prenom).localeCompare(y.groupe + y.nom + y.prenom));
+  return { sess, studs };
+}
+const CELL = { P: '✓', E: 'E', A: '✗', O: '…', N: '·' };
+function renderMatrix() {
+  const { sess, studs } = matrixData(), L = absLimit();
+  const head = '<tr><th>Name</th><th>Group</th>' + sess.map(se => '<th class="s" data-sid="' + esc(se.id) + '" title="' + esc(se.label) + '">' + ddmm(se.date) + '<small>' + (se.type === 'Lab' ? 'Lab' : 'Course') + (se.groups.length ? ' ' + esc(se.groups.join('+')) : '') + '</small></th>').join('') + '<th>Present</th><th>Excused</th><th title="Unjustified absences">Absent C / L</th></tr>';
+  const body = studs.map(a => { const o = absOf(a), f = n => (L && n >= L ? '<span class="redn">' + n + '</span>' : n);
+    return '<tr><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + '</td><td>' + esc(a.groupe) + '</td>' + sess.map(se => { const s = cellSt(se, a); return '<td class="c ' + s + '" data-sid="' + esc(se.id) + '" data-mat="' + esc(a.mat) + '">' + CELL[s] + '</td>'; }).join('') +
+      '<td class="mono">' + (o.Course.P + o.Lab.P) + '</td><td class="mono">' + (o.Course.E + o.Lab.E) + '</td><td class="mono">' + f(o.Course.A) + ' / ' + f(o.Lab.A) + '</td></tr>'; }).join('');
+  const foot = '<tr><td colspan="2">Present</td>' + sess.map(se => '<td>' + studs.filter(a => cellSt(se, a) === 'P').length + '</td>').join('') + '<td colspan="3"></td></tr>';
+  $('attTbl').innerHTML = '<thead>' + head + '</thead><tbody>' + (body || '<tr><td colspan="5" class="muted">No student.</td></tr>') + '</tbody>' + (sess.length && studs.length ? '<tfoot>' + foot + '</tfoot>' : '');
+  $('attTbl').querySelectorAll('td.c').forEach(td => { td.onclick = () => cycle(td.dataset.sid, td.dataset.mat); });
+  $('attTbl').querySelectorAll('th.s').forEach(th => { th.onclick = () => openSession(th.dataset.sid); });
+}
+$('mType').onchange = renderMatrix; $('mGrp').onchange = renderMatrix; $('mQ').oninput = renderMatrix;
+async function setAtt(sid, mat, status) {
+  const j = await api({ action: 'tAttMark', id: sid, mat, status });
+  if (!j.ok) { toast(j.error, 4000); return false; }
+  D.attendance = D.attendance.filter(r => !(r.sid === sid && r.mat === mat));
+  if (status) D.attendance.push({ sid, mat, status, time: '', by: 'teacher' });
+  attIndex(); renderAtt(); renderStu(); if (sessOpenId === sid) openSession(sid, true);
+  return true;
+}
+function cycle(sid, mat) { const s = cellSt(sessById(sid), D.byMat[mat]); setAtt(sid, mat, s === 'P' ? 'E' : s === 'E' ? '' : 'P'); }
+async function sessOp(id, op, extra) {
+  if (op === 'close' && !confirm('Close this session? Nobody can mark after that.')) return;
+  const j = await api(Object.assign({ action: 'tAttUpdate', id, op, minutes: 5 }, extra || {}));
+  if (!j.ok) return toast(j.error, 4000);
+  const i = D.sessions.findIndex(x => x.id === id); D.sessions[i] = j.session;
+  try { const l = await api({ action: 'tAttLive', id }); if (l.ok) { D.attendance = D.attendance.filter(r => r.sid !== id).concat(l.rows); attIndex(); renderStu(); } } catch (e) {}
+  toast(op === 'newcode' ? 'New code: ' + j.session.code : op === 'add' ? '+5 minutes' : op === 'close' ? 'Session closed.' : op === 'reopen' ? 'Open again for 5 minutes.' : 'Saved.');
+  renderAtt(); if (projId === id) drawProj(); if (sessOpenId === id) openSession(id, true);
+}
+/* projector */
+function showProj(id) {
+  projId = id; $('proj').hidden = false;
+  const q = qrcode(0, 'M'); q.addData(STUDENT_URL + '#att'); q.make(); $('pQr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  $('pUrl').textContent = STUDENT_URL.replace(/^https?:\/\//, '');
+  try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+  drawProj(); tick();
+}
+function drawProj() {
+  const se = sessById(projId); if (!se) return;
+  const on = isOpen(se);
+  $('proj').classList.toggle('closed', !on);
+  $('pLabel').textContent = se.label + (se.groups.length ? ' · ' + se.groups.join(', ') : '');
+  $('pCode').textContent = se.code; $('pLeft').textContent = on ? left(se) : 'closed'; $('pCount').textContent = nPresent(se.id);
+  $('pClose').textContent = on ? 'Close the session' : 'Reopen 5 min'; $('pClose').dataset.pop = on ? 'close' : 'reopen';
+}
+$('proj').querySelectorAll('[data-pop]').forEach(b => { b.onclick = () => sessOp(projId, b.dataset.pop); });
+function exitProj() { $('proj').hidden = true; projId = null; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} }
+$('pExit').onclick = exitProj;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && projId) exitProj(); });
+/* one session */
+function openSession(id, keep) {
+  const se = sessById(id); if (!se) return; sessOpenId = id;
+  const q = keep && $('sQ') ? $('sQ').value : '', showAll = keep && $('sAll') ? $('sAll').checked : false;
+  const studs = D.accounts.filter(a => showAll || concerned(se, a) || D.att[id + '|' + a.mat]).sort((x, y) => (x.nom + x.prenom).localeCompare(y.nom + y.prenom));
+  const on = isOpen(se), n = { P: 0, E: 0, A: 0, O: 0, N: 0 }; studs.forEach(a => n[cellSt(se, a)]++);
+  $('drawer').hidden = false;
+  $('pane').innerHTML = '<div class="dh"><h2>' + esc(se.label) + '</h2><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span><span class="pill">' + ddmm(se.date) + '</span><span class="pill">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span>' + (on ? '<span class="pill g">open · code ' + esc(se.code) + '</span>' : '<span class="pill">closed</span>') + '<button class="x" id="dX">×</button></div>' +
+    '<div class="grade">' + (on ? '<div><button class="btn" id="sShow">Show the code</button></div><div><button class="btn light" id="sNew">New code</button></div><div><button class="btn light" id="sAdd">+5 min</button></div><div><button class="btn red" id="sClose">Close</button></div>' : '<div><button class="btn light" id="sRe">Reopen 5 min</button></div>') +
+    '<div><label>Name</label><input id="sLab" value="' + esc(se.label) + '" style="width:220px"></div><div><label>Type</label><select id="sType"><option' + (se.type === 'Course' ? ' selected' : '') + '>Course</option><option' + (se.type === 'Lab' ? ' selected' : '') + '>Lab</option></select></div><div><label>Date</label><input id="sDate" type="date" value="' + esc(se.date) + '"></div>' +
+    '<div><label>Groups</label><div class="chips" id="sGroups">' + cfgGroups().map(g => '<label><input type="checkbox" value="' + esc(g) + '"' + (se.groups.indexOf(g) >= 0 ? ' checked' : '') + '>' + esc(g) + '</label>').join('') + '</div></div>' +
+    '<div><button class="btn light" id="sSave">Save</button></div><div><button class="btn light" id="sCsv">CSV</button></div><div><button class="btn red" id="sDel">Delete</button></div></div>' +
+    '<div class="bar0" style="margin:0"><b>' + n.P + ' present · ' + n.E + ' excused · ' + (on ? n.O + ' not yet' : n.A + ' absent') + '</b><span class="sp"></span><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sAll"' + (showAll ? ' checked' : '') + ' style="width:auto"> show students of every group</label><input id="sQ" placeholder="Search" value="' + esc(q) + '"></div>' +
+    '<table class="tbl"><thead><tr><th>Name</th><th>Group</th><th>Status</th><th>Time</th><th></th></tr></thead><tbody>' +
+    studs.filter(a => !q || (a.nom + ' ' + a.prenom + ' ' + a.mat).toLowerCase().includes(q.toLowerCase())).map(a => { const s = cellSt(se, a), r = D.att[id + '|' + a.mat];
+      return '<tr><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + ' <span class="muted mono">' + esc(a.mat) + '</span></td><td>' + esc(a.groupe) + '</td><td>' + ({ P: '<span class="pill g">present</span>', E: '<span class="pill b">excused</span>', A: '<span class="pill r">absent</span>', O: '<span class="pill">not yet</span>', N: '<span class="pill">other group</span>' })[s] + (r && r.by === 'teacher' ? ' <span class="muted small">by you</span>' : '') + '</td><td class="mono muted">' + esc(r && r.time ? r.time.slice(11, 16) : '') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn light" data-m="' + esc(a.mat) + '" data-s="P">Present</button> <button class="btn light" data-m="' + esc(a.mat) + '" data-s="E">Excused</button> <button class="btn light" data-m="' + esc(a.mat) + '" data-s="">Absent</button></td></tr>'; }).join('') + '</tbody></table>';
+  $('dX').onclick = () => { sessOpenId = null; closeD(); };
+  const b = (k, f) => { if ($(k)) $(k).onclick = f; };
+  b('sShow', () => showProj(id)); b('sNew', () => sessOp(id, 'newcode')); b('sAdd', () => sessOp(id, 'add')); b('sClose', () => sessOp(id, 'close')); b('sRe', () => sessOp(id, 'reopen'));
+  b('sSave', () => sessOp(id, 'edit', { label: $('sLab').value, type: $('sType').value, date: $('sDate').value, groups: selGroups($('sGroups')) }));
+  b('sDel', async () => { if (!confirm('Delete the session "' + se.label + '" and its ' + (n.P + n.E) + ' marks? This cannot be undone.')) return; const j = await api({ action: 'tAttDelete', id }); if (!j.ok) return toast(j.error); D.sessions = D.sessions.filter(x => x.id !== id); D.attendance = D.attendance.filter(r => r.sid !== id); attIndex(); sessOpenId = null; closeD(); renderAtt(); renderStu(); toast('Session deleted.'); });
+  b('sCsv', () => { const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe', 'Statut', 'Heure']]; studs.forEach(a => { const s = cellSt(se, a), r = D.att[id + '|' + a.mat]; if (s !== 'N') lines.push([a.mat, a.nom, a.prenom, a.groupe, { P: 'Present', E: 'Excuse', A: 'Absent', O: '' }[s], r && r.time ? r.time.slice(11, 16) : '']); }); dlCsv(lines, 'presence-' + se.date + '-' + se.label.replace(/[^A-Za-z0-9]+/g, '_') + '.csv'); });
+  $('sAll').onchange = () => openSession(id, true);
+  $('sQ').oninput = () => { const pos = $('sQ').selectionStart; openSession(id, true); $('sQ').focus(); $('sQ').setSelectionRange(pos, pos); };
+  $('pane').querySelectorAll('[data-m]').forEach(x => { x.onclick = () => setAtt(id, x.dataset.m, x.dataset.s); });
+}
+$('attCsv').onclick = () => {
+  const { sess, studs } = matrixData();
+  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe'].concat(sess.map(se => ddmm(se.date) + ' ' + (se.type === 'Lab' ? 'TP' : 'Cours') + ' ' + se.label), ['Presences', 'Excuses', 'Absences cours', 'Absences TP'])];
+  studs.forEach(a => { const o = absOf(a); lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(sess.map(se => ({ P: 'P', E: 'E', A: 'A', O: '', N: '' })[cellSt(se, a)]), [o.Course.P + o.Lab.P, o.Course.E + o.Lab.E, o.Course.A, o.Lab.A])); });
+  dlCsv(lines, 'presence-' + ($('mGrp').value || 'all') + '.csv');
+};
+/* live: poll the open sessions */
+let ticking = false;
+async function tick() {
+  if (ticking || !D) return; ticking = true;
+  try {
+    const open = D.sessions.filter(se => se.open);
+    for (const se of open) {
+      const j = await api({ action: 'tAttLive', id: se.id }); if (!j.ok) continue;
+      clockOff = new Date(j.now).getTime() - Date.now();
+      const i = D.sessions.findIndex(x => x.id === se.id); D.sessions[i] = j.session;
+      D.attendance = D.attendance.filter(r => r.sid !== se.id).concat(j.rows);
+    }
+    if (open.length) {
+      attIndex();
+      const sig = JSON.stringify([D.sessions.map(x => x.id + x.code + x.open + x.closesAt), D.attendance.length]);
+      if (sig !== lastLive) { lastLive = sig; if (!$('vAtt').hidden) renderAtt(); renderStu(); if (sessOpenId && !$('drawer').hidden && document.activeElement && document.activeElement.id !== 'sQ' && document.activeElement.id !== 'sLab') openSession(sessOpenId, true); }
+    }
+  } catch (e) {} finally { ticking = false; }
+}
+setInterval(tick, 4000);
+setInterval(() => {
+  if (!D) return;
+  if (projId) drawProj();
+  document.querySelectorAll('[data-left]').forEach(el => { const se = sessById(el.dataset.left); if (se) el.textContent = left(se); });
+  document.querySelectorAll('[data-n]').forEach(el => { el.textContent = nPresent(el.dataset.n); });
+  if (D.sessions.some(se => se.open && !isOpen(se)) && !$('vAtt').hidden && $('attLive').children.length !== D.sessions.filter(isOpen).length) renderAtt();
+}, 1000);
 
 if (KEY) loadAll(true); else view('vKey');
 </script>
