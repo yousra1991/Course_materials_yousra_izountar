@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 2 – XML documents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 2" data-short="XML documents">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">&lt;x/&gt;</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 2</div>
+  <h1>XML documents</h1>
+  <div class="sub">Syntax, well-formed documents, the XML tree, special content and namespaces</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP1 – Well-formed XML</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="Syntax">
+  <div class="pn">Part 1</div>
+  <h2>The parts of an XML document</h2>
+  <p>Prolog, elements, attributes, text: the words of the language.</p>
+</section>
+
+<section class="slide">
+  <h2>Our document for the whole module</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xml" data-size="s">
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!-- Central library of the faculty -->
+      <library name="Central Library" city="Algiers">
+        <books>
+          <book id="B01" year="2003" lang="en">
+            <title>Learning XML</title>
+            <author>Erik T. Ray</author>
+            <publisher>O'Reilly</publisher>
+            <category>XML</category>
+            <price currency="DZD">3200</price>
+            <copies>3</copies>
+          </book>
+          <!-- … 10 more books … -->
+        </books>
+        <members> … </members>
+        <loans> … </loans>
+      </library>
+    </script>
+    <div>
+      <p>The library of the faculty, described in XML.</p>
+      <p class="small">11 books, 5 members, 6 loans.</p>
+      <div class="box lab">this is <code>library.xml</code>, the file of all the labs. In TP1 you write part of it yourself (exercise 1.2).</div>
+    </div>
+  </div>
+  <div class="notes"><p>Tell them they will see this document every week: it is better to understand it well now.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Anatomy of a document</h2>
+  <div class="cols w64 mid">
+    <script type="text/plain" data-code="xml" data-mark="1,3" data-size="l">
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!-- a comment -->
+      <book id="B01" year="2003">
+        <title>Learning XML</title>
+        <author>Erik T. Ray</author>
+      </book>
+    </script>
+    <ul class="small">
+      <li><b>Line 1 – XML declaration</b>: version and encoding. Optional, but if present it must be the <b>very first thing</b>.</li>
+      <li><b>Prolog</b> = everything before the root (declaration, comments, DTD).</li>
+      <li><b>Line 3 – root element</b>: <code>book</code>. Exactly <b>one</b>.</li>
+      <li>Inside: child elements, attributes, text.</li>
+    </ul>
+  </div>
+  <div class="ref">W3C XML 1.0 (Fifth Edition), §2.8 Prolog and Document Type Declaration.</div>
+</section>
+
+<section class="slide">
+  <h2>Elements</h2>
+  <div class="def">An <b>element</b> = a start tag, a content, an end tag with the <b>same name</b>.</div>
+  <script type="text/plain" data-code="xml" data-size="l">
+    <title>Learning XML</title>          <!-- content: text -->
+    <book> <title>…</title> </book>       <!-- content: elements -->
+    <loan book="B07" member="M02"></loan> <!-- empty -->
+    <loan book="B07" member="M02"/>       <!-- empty, short form -->
+  </script>
+  <ul class="small">
+    <li>The content can be text, other elements, both (mixed), or nothing.</li>
+    <li><code>&lt;loan/&gt;</code> and <code>&lt;loan&gt;&lt;/loan&gt;</code> mean <b>exactly the same thing</b>.</li>
+  </ul>
+  <div class="ref">W3C XML 1.0, §3.1 Start-Tags, End-Tags, and Empty-Element Tags.</div>
+</section>
+
+<section class="slide">
+  <h2>Names: what is allowed?</h2>
+  <div class="cols">
+    <div>
+      <p class="ok">✔ Allowed</p>
+      <script type="text/plain" data-code="xml">
+        <book>   <Book>   <first_name>
+        <first-name>   <price2>
+        <_id>   <كتاب>
+      </script>
+    </div>
+    <div>
+      <p class="no">✘ Not allowed</p>
+      <script type="text/plain" data-code="xml">
+        <2price>     starts with a digit
+        <first name> space inside
+        <-id>        starts with -
+        <xmlBook>    “xml” is reserved
+      </script>
+    </div>
+  </div>
+  <ul class="small">
+    <li>A name starts with a <b>letter</b> or <code>_</code>, then letters, digits, <code>-</code> <code>_</code> <code>.</code></li>
+    <li><b>Case sensitive</b>: <code>&lt;Book&gt;</code> and <code>&lt;book&gt;</code> are two different names.</li>
+    <li>Letters of any alphabet are accepted: Arabic too.</li>
+  </ul>
+  <div class="ref">W3C XML 1.0, §2.3 Common Syntactic Constructs (Name). Names starting with “xml” (any case) are reserved.</div>
+  <div class="notes"><p>Show the Arabic name: XML is Unicode, so an Algerian administration can use Arabic tags. Most projects still use English names.</p><p>“xml” reserved: in practice parsers accept it, but the specification reserves it for the W3C. Tell students simply to avoid it.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Attributes</h2>
+  <div class="cols w64 mid">
+    <div>
+      <script type="text/plain" data-code="xml" data-size="l">
+        <price currency="DZD">3200</price>
+        <book id="B01" year='2003'>
+      </script>
+      <ul class="small">
+        <li><code>name="value"</code> inside the <b>start tag</b>.</li>
+        <li>Value always in <b>quotes</b>: <code>"…"</code> or <code>'…'</code>.</li>
+        <li>The same attribute <b>only once</b> per element.</li>
+        <li>The order of the attributes has <b>no meaning</b>.</li>
+      </ul>
+    </div>
+    <div class="card small">
+      <p><b>✘</b> <code>&lt;book year=2003&gt;</code><br><span class="muted">no quotes</span></p>
+      <p><b>✘</b> <code>&lt;book id="B1" id="B2"&gt;</code><br><span class="muted">twice the same name</span></p>
+      <p style="margin:0"><b>✘</b> <code>&lt;/book id="B1"&gt;</code><br><span class="muted">attribute in an end tag</span></p>
+    </div>
+  </div>
+  <div class="ref">W3C XML 1.0, §3.1 (Attribute, “Unique Att Spec” constraint).</div>
+</section>
+
+<section class="slide">
+  <h2>Element or attribute?</h2>
+  <div class="cols">
+    <div class="card"><h3>Attribute</h3><ul class="small">
+      <li>a <b>simple value</b>, one per element</li>
+      <li>information <b>about</b> the data: id, unit, language</li>
+      <li><code>id="B01"</code>, <code>currency="DZD"</code></li></ul></div>
+    <div class="card"><h3>Element</h3><ul class="small">
+      <li>can be <b>repeated</b> (several authors)</li>
+      <li>can have <b>structure</b> inside</li>
+      <li>the <b>data itself</b>: title, author, price</li></ul></div>
+  </div>
+  <div class="q" style="margin-top:24px">A book has two authors. Why can <code>author</code> not be an attribute?</div>
+  <p class="frag">Because an attribute appears <b>only once</b> per element: <code>&lt;book author="…" author="…"&gt;</code> is not well-formed.</p>
+  <div class="notes"><p>There is no absolute rule: it is a design choice. The two criteria that always work: repetition and inner structure → element.</p></div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="Well-formed">
+  <div class="pn">Part 2</div>
+  <h2>Well-formed documents</h2>
+  <p>The rules every XML document must follow, before anything else.</p>
+</section>
+
+<section class="slide">
+  <h2>Well-formed: the rules</h2>
+  <div class="def">A document is <b>well-formed</b> when it follows the syntax rules of XML 1.0. A parser <b>must stop</b> at the first error.</div>
+  <ol class="small">
+    <li><b>One root element</b> contains all the others.</li>
+    <li>Every start tag has its <b>end tag</b> (or is <code>&lt;x/&gt;</code>).</li>
+    <li>Tags are <b>properly nested</b>: closed in the reverse order.</li>
+    <li>Same name, same <b>case</b> in start and end tag.</li>
+    <li>Attribute values are in <b>quotes</b>, each attribute only once.</li>
+    <li><code>&lt;</code> and <code>&amp;</code> are never written alone in text: use <code>&amp;lt;</code> and <code>&amp;amp;</code>.</li>
+    <li>The XML declaration, if any, is the <b>first thing</b> in the file.</li>
+  </ol>
+  <div class="ref">W3C XML 1.0, §2.1 Well-Formed XML Documents, and §1.2 (“fatal error”).</div>
+</section>
+
+<section class="slide">
+  <h2>Why so strict?</h2>
+  <div class="cols">
+    <div class="card"><h3>HTML in a browser</h3><p class="small">A missing <code>&lt;/p&gt;</code>? The browser <b>guesses</b> and shows the page. Each browser can guess differently.</p></div>
+    <div class="card"><h3>XML</h3><p class="small">A missing end tag? The parser <b>stops</b> with an error. Every program reads the document <b>the same way</b>.</p></div>
+  </div>
+  <div class="box why" style="margin-top:24px">XML is data exchanged between programs (a bank, a ministry, an app). A program that guesses can read a price as a title. Better to refuse than to guess.</div>
+  <div class="box life">a cheque with a crossed-out amount is refused by the bank, even if “we can understand it”.</div>
+</section>
+
+<section class="slide">
+  <h2>Properly nested: a box in a box</h2>
+  <div class="cols mid">
+    <div>
+      <p class="ok">✔ Well-formed</p>
+      <script type="text/plain" data-code="xml" data-size="l">
+        <book><title>XSLT</title></book>
+      </script>
+      <p class="no">✘ Not well-formed</p>
+      <script type="text/plain" data-code="xml" data-size="l">
+        <book><title>XSLT</book></title>
+      </script>
+    </div>
+    <svg viewBox="0 0 520 300" width="560" aria-label="Nested boxes">
+      <rect x="10" y="10" width="500" height="280" rx="18" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="4"/>
+      <text x="34" y="52" font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="#14573a">book</text>
+      <rect x="70" y="90" width="380" height="150" rx="14" fill="#fff" stroke="#0B4F72" stroke-width="4"/>
+      <text x="94" y="130" font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="#0B4F72">title</text>
+      <text x="94" y="190" font-family="Atkinson Hyperlegible, sans-serif" font-size="30" fill="#10201A">"XSLT"</text>
+    </svg>
+  </div>
+  <div class="box life">packing a suitcase: you close the small bag <b>before</b> you close the suitcase, never the opposite.</div>
+</section>
+
+<section class="slide">
+  <h2>Find the errors</h2>
+  <script type="text/plain" data-code="xml" data-size="s" data-mark="2,4,6,7,9">
+    <?xml version="1.0" encoding="UTF-8"?>
+    <Book id=⟦B07⟧ year="2017">
+      <title>Designing Data-Intensive Applications</title>
+      <author>Martin Kleppmann⟦</Author>⟧
+      <publisher>O'Reilly</publisher>
+      <category>Databases ⟦&⟧ Systems</category>
+      <price currency="DZD">4500</price><copies>3⟦</price></copies>⟧
+    </Book>
+    ⟦<book id="B08"/>⟧
+  </script>
+  <ol class="small frag">
+    <li>Line 2: <code>id="B07"</code> needs quotes.</li>
+    <li>Line 4: <code>&lt;/Author&gt;</code> ≠ <code>&lt;author&gt;</code> (case).</li>
+    <li>Line 6: <code>&amp;</code> alone → <code>&amp;amp;</code>.</li>
+    <li>Line 7: <code>&lt;/price&gt;</code> inside <code>&lt;copies&gt;</code> is a wrong end tag (price is already closed): delete it.</li>
+    <li>Line 9: a second root → wrap both books in one root.</li>
+  </ol>
+  <div class="notes"><p>Let the class find them first, 3 minutes. Then show the list.</p><p>Line 7: the real error is “&lt;/price&gt; without a start tag”: the parser reports it at &lt;/price&gt;. Good moment to say that the message shows <b>where the parser noticed</b>, not always where the mistake is.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Try it: is it well-formed?</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="wf">
+      <textarea rows="9"><?xml version="1.0" encoding="UTF-8"?>
+<book id="B07" year="2017">
+  <title>Designing Data-Intensive Applications</title>
+  <author>Martin Kleppmann</Author>
+  <category>Databases & Systems</category>
+</book></textarea>
+    </div>
+    <div class="small">
+      <p>Fix the errors one by one and press <b>▶ Run</b> after each fix.</p>
+      <p class="muted">Read the message: it gives the <b>line</b> and what the parser expected.</p>
+      <div class="box lab">exactly what you do in TP1, exercise 1.1 “Fix a broken document”.</div>
+    </div>
+  </div>
+  <div class="notes"><p>The check runs in the browser with libxml2, the same parser as in the lab platform.</p><p>Fix live: change &lt;/Author&gt; to &lt;/author&gt;, run, then &amp; to &amp;amp;, run. Students see that the parser stops at the <b>first</b> error each time.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Well-formed is not valid</h2>
+  <div class="cols">
+    <div class="card"><h3>Well-formed</h3><p class="small">Follows the <b>syntax</b> of XML.<br>Checked by <b>every</b> XML parser.<br>Required for <b>every</b> document.</p></div>
+    <div class="card"><h3>Valid</h3><p class="small">Well-formed <b>and</b> follows a <b>grammar</b> (DTD, XSD): which elements, in which order, which types.<br>Optional: chapters 3 and 4.</p></div>
+  </div>
+  <script type="text/plain" data-code="xml" data-style="margin-top:24px">
+    <book><price>very cheap</price><title/></book>
+  </script>
+  <p class="small">Well-formed? <b class="frag ok">Yes.</b> Does it make sense for a library? <b class="frag no">No: no author, a price that is not a number, title after price.</b> Only a grammar can say so.</p>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="The tree">
+  <div class="pn">Part 3</div>
+  <h2>An XML document is a tree</h2>
+  <p>The picture to keep in mind for XPath, XQuery, XSLT and DOM.</p>
+</section>
+
+<section class="slide">
+  <h2>From text to tree</h2>
+  <div class="row" style="gap:30px;align-items:center">
+    <script type="text/plain" data-code="xml" data-size="s" data-style="flex:none;margin:0">
+      <book id="B05" year="1999">
+        <title>Data on the Web</title>
+        <author>Serge Abiteboul</author>
+        <author>Peter Buneman</author>
+        <author>Dan Suciu</author>
+        <price currency="DZD">5100</price>
+      </book>
+    </script>
+    <p><span class="tag">element</span> <span class="tag a">attribute</span> <span class="tag b">text</span><br><br>Every part of the document becomes a <b>node</b> of a tree: elements, attributes and text.</p>
+  </div>
+    <script type="text/plain" data-tree="attrs text" data-h="330" data-w="1430">
+      <book id="B05" year="1999"><title>Data on the Web</title><author>Serge Abiteboul</author><author>Peter Buneman</author><author>Dan Suciu</author><price currency="DZD">5100</price></book>
+    </script>
+
+</section>
+
+<section class="slide">
+  <h2>Family words</h2>
+  <div class="cols w46 mid">
+    <ul class="small">
+      <li><b>root</b>: the top element (<code>library</code>)</li>
+      <li><b>parent / child</b>: <code>books</code> is the parent of each <code>book</code></li>
+      <li><b>siblings</b>: the children of the same parent</li>
+      <li><b>ancestors / descendants</b>: all the way up / down</li>
+      <li><b>leaf</b>: a node with no child (often text)</li>
+      <li><b>document order</b>: the order of the start tags in the file</li>
+    </ul>
+    <script type="text/plain" data-tree="" data-h="420" data-w="880">
+      <library><books><book><title/><author/></book><book><title/><author/></book></books><members><member><name/></member></members></library>
+    </script>
+  </div>
+  <div class="box lab">these words are the <b>axes</b> of XPath (chapter 5): <code>child::</code>, <code>parent::</code>, <code>descendant::</code>, <code>following-sibling::</code>…</div>
+  <div class="notes"><p>Use the class: “the faculty is the root, the departments are its children, the groups are descendants of the faculty; G1 and G2 are siblings”.</p></div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Special content">
+  <div class="pn">Part 4</div>
+  <h2>Special content</h2>
+  <p>Entities, comments, CDATA, processing instructions, mixed content.</p>
+</section>
+
+<section class="slide">
+  <h2>The five predefined entities</h2>
+  <table class="t" style="max-width:1100px">
+    <tr><th>Write</th><th>To get</th><th>When</th></tr>
+    <tr><td><code>&amp;lt;</code></td><td><code>&lt;</code></td><td><b>always</b> in text and attribute values</td></tr>
+    <tr><td><code>&amp;amp;</code></td><td><code>&amp;</code></td><td><b>always</b></td></tr>
+    <tr><td><code>&amp;gt;</code></td><td><code>&gt;</code></td><td>optional (required only in <code>]]&gt;</code>)</td></tr>
+    <tr><td><code>&amp;quot;</code></td><td><code>"</code></td><td>inside a value written with <code>"…"</code></td></tr>
+    <tr><td><code>&amp;apos;</code></td><td><code>'</code></td><td>inside a value written with <code>'…'</code></td></tr>
+  </table>
+  <script type="text/plain" data-code="xml" data-style="margin-top:22px">
+    <category>Databases &amp; Systems</category>
+    <rule>price &lt; 5000</rule>
+  </script>
+  <div class="ref">W3C XML 1.0, §4.6 Predefined Entities.</div>
+</section>
+
+<section class="slide">
+  <h2>Character references</h2>
+  <div class="cols mid">
+    <div>
+      <script type="text/plain" data-code="xml" data-size="l">
+        <copy>&#169; 2027 Library</copy>
+        <copy>&#xA9; 2027 Library</copy>
+      </script>
+      <p>Both give: <b>© 2027 Library</b></p>
+      <ul class="small">
+        <li><code>&amp;#169;</code> decimal, <code>&amp;#xA9;</code> hexadecimal: the <b>Unicode number</b> of the character.</li>
+        <li>Useful when the keyboard has no such key.</li>
+      </ul>
+    </div>
+    <div class="card small">
+      <p><b>Encoding</b>: with <code>encoding="UTF-8"</code> you can write Arabic and French directly:</p>
+      <script type="text/plain" data-code="xml">
+        <title lang="fr">Bases de données</title>
+        <title lang="ar">قواعد البيانات</title>
+      </script>
+      <p class="tiny muted" style="margin:0">Save the file in UTF-8 in your editor, or the accents break.</p>
+    </div>
+  </div>
+  <div class="ref">W3C XML 1.0, §4.1 Character and Entity References; §4.3.3 Character Encoding in Entities.</div>
+</section>
+
+<section class="slide">
+  <h2>Comments and processing instructions</h2>
+  <script type="text/plain" data-code="xml" data-size="l" data-mark="2,3">
+    <?xml version="1.0" encoding="UTF-8"?>
+    <?xml-stylesheet type="text/xsl" href="library.xsl"?>
+    <!-- Practice data: prices are invented -->
+    <library> … </library>
+  </script>
+  <div class="cols">
+    <div class="card small"><h3>Comment <code>&lt;!-- --&gt;</code></h3>For humans. Not data. No <code>--</code> inside, not inside a tag.</div>
+    <div class="card small"><h3>Processing instruction <code>&lt;? ?&gt;</code></h3>A message for a <b>program</b>: here, “show me with this XSLT” (chapter 7).</div>
+  </div>
+  <div class="ref">W3C XML 1.0, §2.5 Comments, §2.6 Processing Instructions · W3C, <i>Associating Style Sheets with XML documents</i> 1.0.</div>
+  <div class="notes"><p>Trap: the XML declaration looks like a PI but is not one. It must be first; a PI can be anywhere.</p></div>
+</section>
+
+<section class="slide">
+  <h2>CDATA sections</h2>
+  <div class="def">A <b>CDATA section</b> = text that the parser does <b>not</b> read as markup. No need to escape <code>&lt;</code> or <code>&amp;</code>.</div>
+  <script type="text/plain" data-code="xml" data-size="l">
+    <example><![CDATA[
+      if (price < 5000 && copies > 0) { show("<b>available</b>"); }
+    ]]></example>
+  </script>
+  <ul class="small">
+    <li>Starts with <code>&lt;![CDATA[</code>, ends with <code>]]&gt;</code> (the only text it cannot contain).</li>
+    <li>For a parser it is just <b>text</b>: the same as writing <code>&amp;lt;</code> everywhere.</li>
+  </ul>
+  <div class="box life">putting a letter in a sealed envelope: the post office does not read what is inside.</div>
+  <div class="ref">W3C XML 1.0, §2.7 CDATA Sections.</div>
+</section>
+
+<section class="slide">
+  <h2>Mixed content</h2>
+  <div class="def"><b>Mixed content</b> = text <b>and</b> elements in the same element.</div>
+  <script type="text/plain" data-code="xml" data-size="l">
+    <review>A <b>clear</b> book on <i>XQuery</i>, for beginners.</review>
+  </script>
+  <script type="text/plain" data-tree="text" data-h="250" data-w="1100">
+    <review>A <b>clear</b> book on <i>XQuery</i>, for beginners.</review>
+  </script>
+  <div class="box why">Natural for documents (a paragraph with words in bold). Rare for data: a program prefers one value per element.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: special content</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="wf">
+      <textarea rows="10"><?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="notice.xsl"?>
+<!-- loan notice -->
+<notice>
+  <text>Return <b>before</b> 17/02 &amp;copy; Library</text>
+  <code>if (days > 14 && !back) fine();</code>
+</notice></textarea>
+    </div>
+    <div class="small">
+      <p>Two errors are hidden. Find them with the parser.</p>
+      <p class="frag"><code>&amp;copy;</code> is not one of the 5 predefined entities → <code>&amp;#169;</code>.<br><code>&amp;&amp;</code> alone → CDATA or <code>&amp;amp;&amp;amp;</code>.</p>
+    </div>
+  </div>
+  <div class="box lab">TP1 exercise 1.3 “Special content”, and the ⭐ challenge 1.6.</div>
+  <div class="notes"><p><code>&amp;copy;</code> works in HTML, not in XML: a classic mistake from web pages.</p></div>
+</section>
+
+<!-- ============ PART 5 ============ -->
+<section class="slide part" data-part="Namespaces">
+  <div class="pn">Part 5</div>
+  <h2>Namespaces</h2>
+  <p>When two vocabularies use the same name.</p>
+</section>
+
+<section class="slide">
+  <h2>The problem: the same name twice</h2>
+  <script type="text/plain" data-code="xml" data-mark="2,4">
+    <course>
+      <title>Semi-structured data</title>       <!-- title of a module -->
+      <teacher>
+        <title>Dr.</title>                     <!-- title of a person -->
+        <name>Izountar Yousra</name>
+      </teacher>
+    </course>
+  </script>
+  <p>A program looking for “the title” cannot know which one is meant.</p>
+  <div class="box life">two students called <b>Amine</b> in the same amphitheatre. We say “Amine <b>from G1</b>” and “Amine <b>from G2</b>”: the group is the namespace.</div>
+</section>
+
+<section class="slide">
+  <h2>The solution: a prefix linked to a URI</h2>
+  <script type="text/plain" data-code="xml" data-mark="1,2" data-size="s">
+    <c:course xmlns:c="http://faculty.example.org/modules"
+              xmlns:s="http://faculty.example.org/staff">
+      <c:title>Semi-structured data</c:title>
+      <s:teacher>
+        <s:title>Dr.</s:title>
+        <s:name>Izountar Yousra</s:name>
+      </s:teacher>
+    </c:course>
+  </script>
+  <ul class="small">
+    <li><code>xmlns:c="URI"</code> declares the prefix <code>c</code>. Valid on this element and its descendants.</li>
+    <li>The real name is the pair <b>(URI, local name)</b>: <code>c:title</code> = (…/modules, title).</li>
+    <li>The URI is only an <b>identifier</b>: nothing is downloaded from it.</li>
+  </ul>
+  <div class="ref">W3C, <i>Namespaces in XML 1.0</i> (Third Edition), 2009, §3 Declaring Namespaces: <a href="https://www.w3.org/TR/xml-names/">w3.org/TR/xml-names</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>Default namespace</h2>
+  <script type="text/plain" data-code="xml" data-mark="1" data-size="s">
+    <course xmlns="http://faculty.example.org/modules"
+            xmlns:s="http://faculty.example.org/staff" code="SSD">
+      <title>Semi-structured data</title>
+      <s:teacher>
+        <s:title>Dr.</s:title>
+      </s:teacher>
+    </course>
+  </script>
+  <ul class="small">
+    <li><code>xmlns="URI"</code> (no prefix): elements <b>without prefix</b> are in this namespace.</li>
+    <li><code>course</code> and the first <code>title</code> → modules · the elements with <code>s:</code> → staff.</li>
+    <li>⚠ An attribute without prefix (<code>code</code>) is in <b>no namespace</b>.</li>
+  </ul>
+  <div class="q frag">Which namespace is the second <code>title</code> in? <b>staff</b>: it has the prefix <code>s</code>.</div>
+  <div class="ref">Namespaces in XML 1.0, §6.2 Namespace Defaulting.</div>
+  <div class="notes"><p>The rule about attributes surprises students every year. Ask: “in which namespace is the attribute code?” before showing the line.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Namespaces you will meet</h2>
+  <table class="t">
+    <tr><th>Prefix (usual)</th><th>URI</th><th>For</th></tr>
+    <tr><td><code>xs</code></td><td><code>http://www.w3.org/2001/XMLSchema</code></td><td>XML Schema – chapter 4</td></tr>
+    <tr><td><code>xsl</code></td><td><code>http://www.w3.org/1999/XSL/Transform</code></td><td>XSLT – chapter 7</td></tr>
+    <tr><td>(default)</td><td><code>http://www.w3.org/1999/xhtml</code></td><td>XHTML pages</td></tr>
+    <tr><td>(default)</td><td><code>http://www.w3.org/2000/svg</code></td><td>SVG pictures</td></tr>
+  </table>
+  <div class="box why" style="margin-top:24px">The prefix can be any name: what counts is the <b>URI</b>. <code>xs:</code> or <code>xsd:</code> both work if they point to the same URI.</div>
+  <div class="box lab">TP1 exercise 1.4 “Namespaces”: a review site whose <code>title</code> clashes with the book <code>title</code>.</div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card">1. Can a document have two roots?<p class="frag ok">No: one root only.</p></div>
+    <div class="card">2. <code>&lt;Title&gt;…&lt;/title&gt;</code>?<p class="frag ok">Not well-formed: case.</p></div>
+    <div class="card">3. How to write <code>A&amp;B</code> in text?<p class="frag ok"><code>A&amp;amp;B</code> or CDATA.</p></div>
+    <div class="card">4. Is <code>&lt;b&gt;&lt;/b&gt;</code> the same as <code>&lt;b/&gt;</code>?<p class="frag ok">Yes, both are empty.</p></div>
+    <div class="card">5. Is the namespace URI downloaded?<p class="frag ok">No, it is only a name.</p></div>
+    <div class="card">6. Well-formed ⇒ valid?<p class="frag ok">No. Valid ⇒ well-formed.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>A document = prolog + <b>one root</b> element; elements, attributes, text.</li>
+    <li><b>Well-formed</b> = the syntax rules; the parser stops at the first error.</li>
+    <li>A document is a <b>tree</b> of nodes: parent, child, sibling, ancestor, descendant.</li>
+    <li>Special content: <code>&amp;lt; &amp;amp;</code>, <code>&amp;#169;</code>, comments, PIs, CDATA, mixed content.</li>
+    <li><b>Namespaces</b>: a prefix bound to a URI; the real name is (URI, local name).</li>
+  </ul>
+  <div class="box lab"><b>TP1 – Well-formed XML</b>: 1.1 fix a broken document · 1.2 the library document · 1.3 special content · 1.4 namespaces · 1.5 short questions · ⭐ 1.6 a loan notice.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>Extensible Markup Language (XML) 1.0</i>, Fifth Edition, 2008. <a href="https://www.w3.org/TR/xml/">https://www.w3.org/TR/xml/</a> – §2.1, 2.3, 2.5–2.8, 3.1, 4.1, 4.6.</li>
+    <li>W3C. <i>Namespaces in XML 1.0</i>, Third Edition, 2009. <a href="https://www.w3.org/TR/xml-names/">https://www.w3.org/TR/xml-names/</a></li>
+    <li>W3C. <i>Associating Style Sheets with XML documents 1.0</i>, Second Edition, 2010. <a href="https://www.w3.org/TR/xml-stylesheet/">https://www.w3.org/TR/xml-stylesheet/</a></li>
+    <li>E. T. Ray. <i>Learning XML</i>, 2nd ed., O'Reilly, 2003. Chapter 2.</li>
+    <li>E. R. Harold, W. S. Means. <i>XML in a Nutshell</i>, 3rd ed., O'Reilly, 2004. Chapters 2 and 4.</li>
+  </ul>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>
