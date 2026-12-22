@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 3 – DTD: the grammar of a document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 3" data-short="DTD">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">&lt;!&gt;</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 3</div>
+  <h1>DTD: the grammar of a document</h1>
+  <div class="sub">Elements, content models, attributes, ID and IDREF, entities, and the limits of DTDs</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP2 – DTD: validating the library</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="Why a grammar">
+  <div class="pn">Part 1</div>
+  <h2>Why a grammar?</h2>
+  <p>Well-formed is not enough: we want to say which elements, in which order, how many times.</p>
+</section>
+
+<section class="slide">
+  <h2>Two documents, both well-formed</h2>
+  <div class="cols">
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <module code="SSD" semester="2">
+          <title>Semi-structured data</title>
+          <teacher>Izountar</teacher>
+          <room>Amphi B</room>
+        </module>
+      </script>
+      <p class="ok">✔ What the faculty expects</p>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <module semester="seven">
+          <room>Amphi B</room>
+          <colour>blue</colour>
+        </module>
+      </script>
+      <p class="no">✘ No code, no title, no teacher, a strange element</p>
+    </div>
+  </div>
+  <div class="box why">A parser accepts both: they are well-formed. To refuse the second one, the program needs the <b>rules of the vocabulary</b>. A DTD writes these rules.</div>
+  <div class="notes"><p>Ask: “If the timetable application receives the second document, what happens?” It shows a module with no title. Better to refuse it at the door.</p></div>
+</section>
+
+<section class="slide">
+  <h2>What is a DTD?</h2>
+  <div class="def big">A <b>DTD</b> (Document Type Definition) is the <b>grammar</b> of a family of XML documents: the elements, their content, their attributes.</div>
+  <ul>
+    <li>Inherited from SGML, part of the XML 1.0 specification.</li>
+    <li>A document is <b>valid</b> if it is well-formed <b>and</b> respects its DTD.</li>
+    <li>A <b>validating parser</b> checks it and lists the errors.</li>
+  </ul>
+  <div class="box life">the form of the registration file: it says which boxes exist and which ones are required. A file with an empty “matricule” box is refused.</div>
+  <div class="ref">W3C XML 1.0 (Fifth Edition), §2.8 Prolog and Document Type Declaration; §5.1 Validating and Non-Validating Processors.</div>
+</section>
+
+<section class="slide">
+  <h2>Where is the DTD?</h2>
+  <div class="cols">
+    <div>
+      <h3 style="font-size:31px;margin-bottom:10px">External: in another file</h3>
+      <script type="text/plain" data-code="xml" data-size="s" data-mark="2">
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE modules SYSTEM "modules.dtd">
+        <modules> … </modules>
+      </script>
+      <p class="small">One DTD, shared by many documents.</p>
+    </div>
+    <div>
+      <h3 style="font-size:31px;margin-bottom:10px">Internal: in the document</h3>
+      <script type="text/plain" data-code="xml" data-size="s" data-mark="2-5">
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE modules [
+          <!ELEMENT modules (module+)>
+          …
+        ]>
+        <modules> … </modules>
+      </script>
+      <p class="small">Handy for a test or one single file.</p>
+    </div>
+  </div>
+  <ul class="small">
+    <li>The name after <code>DOCTYPE</code> is the name of the <b>root element</b>.</li>
+    <li>Both can be used together: the internal part is read first.</li>
+  </ul>
+  <div class="ref">W3C XML 1.0, §2.8, rules [28] doctypedecl, “Root Element Type” validity constraint.</div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="Elements">
+  <div class="pn">Part 2</div>
+  <h2>Declaring elements</h2>
+  <p><code>&lt;!ELEMENT name content&gt;</code></p>
+</section>
+
+<section class="slide">
+  <h2>The four kinds of content</h2>
+  <table class="t">
+    <tr><th>Content</th><th>Declaration</th><th>Accepts</th></tr>
+    <tr><td>Text only</td><td><code>&lt;!ELEMENT title (#PCDATA)&gt;</code></td><td><code>&lt;title&gt;SSD&lt;/title&gt;</code>, <code>&lt;title/&gt;</code></td></tr>
+    <tr><td>Empty</td><td><code>&lt;!ELEMENT break EMPTY&gt;</code></td><td><code>&lt;break/&gt;</code> only</td></tr>
+    <tr><td>Children</td><td><code>&lt;!ELEMENT module (title, teacher)&gt;</code></td><td>exactly these elements, in this order</td></tr>
+    <tr><td>Anything</td><td><code>&lt;!ELEMENT note ANY&gt;</code></td><td>text and any declared element</td></tr>
+  </table>
+  <div class="box why" style="margin-top:24px"><code>#PCDATA</code> = <b>p</b>arsed <b>c</b>haracter data: text read by the parser (so <code>&amp;amp;</code> is understood). It accepts <b>any</b> text, even empty.</div>
+  <div class="ref">W3C XML 1.0, §3.2 Element Type Declarations, rule [46] contentspec.</div>
+</section>
+
+<section class="slide">
+  <h2>Sequence and choice</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Sequence <code>,</code></h3>
+      <script type="text/plain" data-code="dtd" data-size="s">
+        <!ELEMENT module (title, teacher, room)>
+      </script>
+      <p class="small">all three, <b>in this order</b>.</p>
+    </div>
+    <div class="card">
+      <h3>Choice <code>|</code></h3>
+      <script type="text/plain" data-code="dtd" data-size="s">
+        <!ELEMENT session (lecture | lab | tutorial)>
+      </script>
+      <p class="small"><b>exactly one</b> of them.</p>
+    </div>
+  </div>
+  <script type="text/plain" data-code="dtd" data-style="margin-top:22px">
+    <!ELEMENT slot (day, start, (room | online))>
+  </script>
+  <p class="small">Groups can be nested with parentheses: a day, a start time, then a room <b>or</b> a link.</p>
+  <div class="box life">the menu of the university restaurant: starter, main dish, then <b>fruit or yogurt</b>. Order fixed, one choice at the end.</div>
+</section>
+
+<section class="slide">
+  <h2>How many times? <code>?</code> <code>*</code> <code>+</code></h2>
+  <table class="t" style="max-width:1150px">
+    <tr><th>Sign</th><th>Means</th><th>Example</th></tr>
+    <tr><td>(none)</td><td>exactly once</td><td><code>title</code></td></tr>
+    <tr><td><code>?</code></td><td>0 or 1 (optional)</td><td><code>room?</code></td></tr>
+    <tr><td><code>*</code></td><td>0 or more</td><td><code>note*</code></td></tr>
+    <tr><td><code>+</code></td><td>1 or more</td><td><code>teacher+</code></td></tr>
+  </table>
+  <script type="text/plain" data-code="dtd" data-style="margin-top:22px" data-size="l">
+    <!ELEMENT module (title, teacher+, room?, note*)>
+  </script>
+  <p class="small">A title, one or more teachers, maybe a room, any number of notes, in this order.</p>
+  <div class="ref">W3C XML 1.0, §3.2.1 Element Content, rules [47]–[50].</div>
+</section>
+
+<section class="slide">
+  <h2>Read the rule</h2>
+  <script type="text/plain" data-code="dtd" data-size="l">
+    <!ELEMENT timetable (group, (day, slot+)+)>
+  </script>
+  <div class="q">Which documents are valid? (the children of <code>timetable</code>)</div>
+  <table class="t">
+    <tr><th>Children</th><th>Valid?</th></tr>
+    <tr><td><code>group, day, slot</code></td><td class="frag"><b class="ok">Yes</b></td></tr>
+    <tr><td><code>group, day, slot, slot, day, slot</code></td><td class="frag"><b class="ok">Yes</b>: the group <code>(day, slot+)</code> repeated</td></tr>
+    <tr><td><code>group, day, day, slot</code></td><td class="frag"><b class="no">No</b>: each day needs at least one slot</td></tr>
+    <tr><td><code>day, slot, group</code></td><td class="frag"><b class="no">No</b>: group must come first</td></tr>
+  </table>
+  <div class="notes"><p>Read the rule aloud as a sentence: “a timetable is a group, then one or more times: a day followed by one or more slots”. This is the reflex to build.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Mixed content</h2>
+  <script type="text/plain" data-code="dtd" data-size="l">
+    <!ELEMENT note (#PCDATA | b | i)*>
+  </script>
+  <script type="text/plain" data-code="xml">
+    <note>The lab of <b>Monday</b> moves to <i>room 12</i>.</note>
+  </script>
+  <ul class="small">
+    <li>The <b>only</b> allowed form: <code>(#PCDATA | a | b …)*</code>, with <code>#PCDATA</code> <b>first</b> and the <code>*</code>.</li>
+    <li>You can say <b>which</b> elements, not their order or their number.</li>
+  </ul>
+  <div class="box warn"><code>(#PCDATA, b)</code> or <code>(#PCDATA | b)+</code> are errors in the DTD itself.</div>
+  <div class="ref">W3C XML 1.0, §3.2.2 Mixed Content, rule [51].</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: validate with a DTD</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="dtd" data-out="150">
+      <textarea rows="8"><!ELEMENT modules (module+)>
+<!ELEMENT module (title, teacher+, room?)>
+<!ATTLIST module code CDATA #REQUIRED>
+<!ELEMENT title (#PCDATA)>
+<!ELEMENT teacher (#PCDATA)>
+<!ELEMENT room (#PCDATA)></textarea>
+      <script type="text/plain" class="doc">
+<modules>
+  <module code="SSD">
+    <title>Semi-structured data</title>
+    <teacher>Izountar</teacher>
+    <room>Amphi B</room>
+  </module>
+  <module code="WEB">
+    <room>Room 12</room>
+    <teacher>Teacher B</teacher>
+  </module>
+</modules></script>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="xs">
+        <modules>
+          <module code="SSD">
+            <title>Semi-structured data</title>
+            <teacher>Izountar</teacher>
+            <room>Amphi B</room>
+          </module>
+          <module code="WEB">
+            <room>Room 12</room>
+            <teacher>Teacher B</teacher>
+          </module>
+        </modules>
+      </script>
+      <p class="tiny muted">The document (fixed). Change the DTD, not the document.</p>
+    </div>
+  </div>
+  <div class="q">The second module is refused. Can you change the DTD so it is accepted, <b>without</b> accepting a module with no teacher?</div>
+  <div class="notes"><p>One answer: <code>(title?, ((teacher+, room?) | (room, teacher+)))</code>… Let students try. Then discuss: should the DTD change, or the document? Usually the document is wrong (no title). The grammar is the contract.</p></div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="Attributes">
+  <div class="pn">Part 3</div>
+  <h2>Declaring attributes</h2>
+  <p><code>&lt;!ATTLIST element name type default&gt;</code></p>
+</section>
+
+<section class="slide">
+  <h2>ATTLIST</h2>
+  <script type="text/plain" data-code="dtd" data-size="l">
+    <!ATTLIST module
+              code      ID          #REQUIRED
+              semester  (1 | 2)     #REQUIRED
+              language  CDATA       "en"
+              faculty   CDATA       #FIXED "Sciences">
+  </script>
+  <ul class="small">
+    <li>One <code>ATTLIST</code> can declare several attributes of the same element.</li>
+    <li>Each line: <b>name</b>, <b>type</b>, <b>default</b>.</li>
+  </ul>
+  <div class="ref">W3C XML 1.0, §3.3 Attribute-List Declarations.</div>
+</section>
+
+<section class="slide">
+  <h2>The main attribute types</h2>
+  <table class="t">
+    <tr><th>Type</th><th>The value is…</th><th>Example</th></tr>
+    <tr><td><code>CDATA</code></td><td>any text</td><td><code>room="Amphi B"</code></td></tr>
+    <tr><td><code>(a | b | c)</code></td><td>one value of the list</td><td><code>semester="2"</code></td></tr>
+    <tr><td><code>ID</code></td><td>a name, <b>unique</b> in the document</td><td><code>code="SSD"</code></td></tr>
+    <tr><td><code>IDREF</code></td><td>the ID of <b>another</b> element</td><td><code>module="SSD"</code></td></tr>
+    <tr><td><code>IDREFS</code></td><td>several IDs, separated by spaces</td><td><code>groups="G1 G2"</code></td></tr>
+    <tr><td><code>NMTOKEN</code></td><td>one word (letters, digits, <code>- _ . :</code>)</td><td><code>level="L3"</code></td></tr>
+  </table>
+  <div class="ref">W3C XML 1.0, §3.3.1 Attribute Types (validity constraints ID, IDREF, Enumeration).</div>
+</section>
+
+<section class="slide">
+  <h2>Defaults</h2>
+  <table class="t">
+    <tr><th>Default</th><th>Means</th><th>If missing in the document</th></tr>
+    <tr><td><code>#REQUIRED</code></td><td>must be present</td><td><b class="no">not valid</b></td></tr>
+    <tr><td><code>#IMPLIED</code></td><td>optional, no default</td><td>nothing</td></tr>
+    <tr><td><code>"en"</code></td><td>optional, with a default value</td><td>the parser adds <code>language="en"</code></td></tr>
+    <tr><td><code>#FIXED "Sciences"</code></td><td>always this value</td><td>added; another value is <b class="no">not valid</b></td></tr>
+  </table>
+  <div class="box life">the registration form: the matricule is <b>required</b>, the phone is <b>optional</b>, the nationality is pre-filled with “Algerian” (default), the university name is printed and cannot be changed (fixed).</div>
+  <div class="ref">W3C XML 1.0, §3.3.2 Attribute Defaults.</div>
+</section>
+
+<section class="slide">
+  <h2>ID and IDREF: links inside a document</h2>
+  <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:28px">
+    <script type="text/plain" data-code="xml" data-size="s" data-mark="3,4,9">
+      <faculty>
+        <groups>
+          <group id="G1">L3 ISIL G1</group>
+          <group id="G2">L3 ISIL G2</group>
+        </groups>
+        <modules>
+          <module code="SSD"/>
+        </modules>
+        <session module="SSD" groups="G1 G2" type="lecture"/>
+      </faculty>
+    </script>
+    <script type="text/plain" data-code="dtd" data-size="s">
+      <!ATTLIST group   id     ID     #REQUIRED>
+      <!ATTLIST module  code   ID     #REQUIRED>
+      <!ATTLIST session module IDREF  #REQUIRED
+                        groups IDREFS #REQUIRED
+                        type    (lecture|lab
+                                 |tutorial)
+                                #REQUIRED>
+    </script>
+  </div>
+  <ul class="small">
+    <li>The parser checks that <b>every IDREF points to an existing ID</b>.</li>
+    <li>An ID is unique in the <b>whole document</b>, for all elements together.</li>
+  </ul>
+  <div class="box why">Like a foreign key in SQL: a session cannot refer to a module that does not exist.</div>
+</section>
+
+<section class="slide">
+  <h2>The traps of ID</h2>
+  <div class="cols c3">
+    <div class="card small"><h3>Starts with a letter</h3><code>id="1"</code> <span class="no">✘</span><br><code>id="B01"</code> <span class="ok">✔</span><p class="tiny muted">An ID must be an XML <b>name</b>.</p></div>
+    <div class="card small"><h3>Unique everywhere</h3>a group <code>G1</code> and a module <code>G1</code>: <span class="no">✘</span><p class="tiny muted">One space of IDs for the whole document.</p></div>
+    <div class="card small"><h3>One per element</h3>two attributes of type ID on the same element: <span class="no">✘</span><p class="tiny muted">“One ID per Element Type”.</p></div>
+  </div>
+  <div class="box lab" style="margin-top:24px">in the library, books have <code>id="B01"</code>… and members <code>id="M01"</code>…: the letters keep them unique. A loan points to both with IDREF (TP2, exercise 2.2).</div>
+  <div class="notes"><p>The matricule of a student (only digits) cannot be an ID in a DTD: a good question to ask the class. Solution: prefix it (“S20231234”) or use XSD (chapter 4).</p></div>
+</section>
+
+<section class="slide">
+  <h2>Try it: ID and IDREF</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="dtd" data-out="150">
+      <textarea rows="7"><!ELEMENT faculty (group+, session+)>
+<!ELEMENT group (#PCDATA)>
+<!ATTLIST group id ID #REQUIRED>
+<!ELEMENT session EMPTY>
+<!ATTLIST session groups IDREFS #REQUIRED
+                  type (lecture|lab|tutorial) "lecture"></textarea>
+      <script type="text/plain" class="doc">
+<faculty>
+  <group id="G1">L3 ISIL G1</group>
+  <group id="G2">L3 ISIL G2</group>
+  <session groups="G1 G2"/>
+  <session groups="G3" type="lab"/>
+</faculty></script>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <faculty>
+          <group id="G1">L3 ISIL G1</group>
+          <group id="G2">L3 ISIL G2</group>
+          <session groups="G1 G2"/>
+          <session groups="G3" type="lab"/>
+        </faculty>
+      </script>
+      <p class="small">Run it. Why is it refused?</p>
+      <p class="small frag"><code>G3</code> is not the ID of any element.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Entities">
+  <div class="pn">Part 4</div>
+  <h2>Entities</h2>
+  <p>Names for pieces of text, written once and used everywhere.</p>
+</section>
+
+<section class="slide">
+  <h2>General entities</h2>
+  <script type="text/plain" data-code="xml" data-mark="2,3,6">
+    <!DOCTYPE notice [
+      <!ENTITY uni "University of Algiers 1">
+      <!ENTITY sign "The library team, &uni;">
+      <!ELEMENT notice (#PCDATA)>
+    ]>
+    <notice>Books must be returned in 14 days. &sign;</notice>
+  </script>
+  <p>The parser replaces <code>&amp;sign;</code> by: <b>“The library team, University of Algiers 1”</b>.</p>
+  <ul class="small">
+    <li>Declared in the DTD, used in the document with <code>&amp;name;</code>.</li>
+    <li>An entity can use another one (but never itself).</li>
+    <li>The 5 predefined ones (<code>&amp;lt;</code>…) need no declaration.</li>
+  </ul>
+  <div class="ref">W3C XML 1.0, §4.2 Entity Declarations; §4.4 XML Processor Treatment of Entities.</div>
+</section>
+
+<section class="slide">
+  <h2>External and parameter entities</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>External entity</h3>
+      <script type="text/plain" data-code="dtd" data-size="s">
+        <!ENTITY rules SYSTEM "rules.xml">
+      </script>
+      <p class="small"><code>&amp;rules;</code> includes the content of another file.</p>
+    </div>
+    <div class="card">
+      <h3>Parameter entity <code>%</code></h3>
+      <script type="text/plain" data-code="dtd" data-size="s">
+        <!ENTITY % person "name, email?">
+        <!ELEMENT teacher (%person;, office)>
+        <!ELEMENT student (%person;, group)>
+      </script>
+      <p class="small">Used <b>inside the DTD</b> only, to reuse a piece of grammar.</p>
+    </div>
+  </div>
+  <div class="box warn" style="margin-top:22px">external entities can read files of the server: parsers in production usually turn them off (attack called <b>XXE</b>).</div>
+  <div class="ref">W3C XML 1.0, §4.1 (PEReference), §4.2.2 External Entities · OWASP, <i>XML External Entity Prevention Cheat Sheet</i>.</div>
+  <div class="notes"><p>Parameter entities in the <b>internal</b> subset can only be used between declarations, not inside them. In an external DTD (like in the example) they work everywhere. Mention it only if a student asks.</p></div>
+</section>
+
+<!-- ============ PART 5 ============ -->
+<section class="slide part" data-part="Limits">
+  <div class="pn">Part 5</div>
+  <h2>The limits of DTDs</h2>
+  <p>Why we need XML Schema (chapter 4).</p>
+</section>
+
+<section class="slide">
+  <h2>What a DTD cannot say</h2>
+  <table class="t">
+    <tr><th>We want</th><th>DTD</th></tr>
+    <tr><td>a year is a number with 4 digits</td><td class="no">✘ only text (#PCDATA)</td></tr>
+    <tr><td>a price is a positive decimal</td><td class="no">✘</td></tr>
+    <tr><td>between 1 and 5 authors</td><td class="no">✘ only ? * + (or write it 5 times)</td></tr>
+    <tr><td>an ID made of digits only</td><td class="no">✘ an ID must be a name</td></tr>
+    <tr><td>the same name with two meanings</td><td class="no">✘ one declaration per name</td></tr>
+    <tr><td>namespaces</td><td class="no">✘ prefixes are just part of the name</td></tr>
+  </table>
+  <div class="box why" style="margin-top:22px">DTDs come from documents (SGML): text, chapters, paragraphs. Data needs <b>types</b>. And a DTD is not written in XML: you need another parser to read it.</div>
+  <div class="box lab">TP2 exercise 2.4 “Limits of DTDs” asks you to find these limits on the library.</div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card"><code>(a, b?)*</code> accepts <code>a a b</code>?<p class="frag ok">Yes: (a) then (a, b).</p></div>
+    <div class="card"><code>(a | b)+</code> accepts <code>b a b</code>?<p class="frag ok">Yes: any order.</p></div>
+    <div class="card"><code>(#PCDATA)</code> accepts an empty element?<p class="frag ok">Yes.</p></div>
+    <div class="card"><code>id="2027"</code> with type ID?<p class="frag no">No: starts with a digit.</p></div>
+    <div class="card">Valid ⇒ well-formed?<p class="frag ok">Yes, always.</p></div>
+    <div class="card">Default <code>"paper"</code> and the attribute is missing?<p class="frag ok">The parser adds <code>"paper"</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li><b>Valid</b> = well-formed + respects a grammar. The DTD is that grammar.</li>
+    <li><code>&lt;!ELEMENT&gt;</code>: <code>(#PCDATA)</code>, <code>EMPTY</code>, <code>ANY</code>, children with <code>,</code> <code>|</code> <code>?</code> <code>*</code> <code>+</code>, mixed <code>(#PCDATA|…)*</code>.</li>
+    <li><code>&lt;!ATTLIST&gt;</code>: CDATA, list, ID, IDREF(S), NMTOKEN; #REQUIRED, #IMPLIED, #FIXED, default.</li>
+    <li><code>&lt;!ENTITY&gt;</code>: text written once; <code>%</code> inside the DTD.</li>
+    <li>Limits: no data types, poor counting, no namespaces → <b>XSD</b>.</li>
+  </ul>
+  <div class="box lab"><b>TP2 – DTD</b>: 2.1 a book catalog · 2.2 the whole library · 2.3 internal DTD and entities · 2.4 limits · ⭐ 2.5 reviews (choice, mixed content, default).</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>Extensible Markup Language (XML) 1.0</i>, Fifth Edition, 2008. <a href="https://www.w3.org/TR/xml/">https://www.w3.org/TR/xml/</a> – §2.8, §3.2, §3.3, §4.1, §4.2, §5.1.</li>
+    <li>E. T. Ray. <i>Learning XML</i>, 2nd ed., O'Reilly, 2003. Chapter 4 (Quality control with schemas).</li>
+    <li>E. R. Harold, W. S. Means. <i>XML in a Nutshell</i>, 3rd ed., O'Reilly, 2004. Chapter 3 (Document Type Definitions).</li>
+    <li>OWASP. <i>XML External Entity Prevention Cheat Sheet</i>. <a href="https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html">cheatsheetseries.owasp.org</a></li>
+  </ul>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>
