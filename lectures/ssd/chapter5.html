@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 5 – XPath</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 5" data-short="XPath">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">//</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 5</div>
+  <h1>XPath: finding your way in the tree</h1>
+  <div class="sub">Paths, axes, predicates, functions — the language used by XQuery, XSLT, XSD keys and DOM</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP4 – XPath and XQuery</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="Paths">
+  <div class="pn">Part 1</div>
+  <h2>Paths</h2>
+  <p>Like the path of a file on your disk, but in an XML tree.</p>
+</section>
+
+<section class="slide">
+  <h2>What is XPath?</h2>
+  <div class="def big"><b>XPath</b> is a language to <b>select nodes</b> (and compute values) in an XML tree.</div>
+  <ul>
+    <li>W3C: XPath 1.0 (1999), 2.0 (2007), <b>3.1 (2017)</b>.</li>
+    <li>Not a program: <b>one expression</b> that returns a result.</li>
+    <li>Inside XSLT (ch. 7), XQuery (ch. 6), XSD keys (ch. 4), DOM in Java and JavaScript (ch. 8), test tools for web pages.</li>
+  </ul>
+  <div class="box life">a postal address: <i>Algiers → Bab Ezzouar → USTHB street → building 5</i>. Each step goes one level down.</div>
+  <div class="ref">W3C. <i>XML Path Language (XPath) 3.1</i>, Recommendation, 2017: <a href="https://www.w3.org/TR/xpath-31/">w3.org/TR/xpath-31</a> · XPath 1.0: <a href="https://www.w3.org/TR/xpath-10/">w3.org/TR/xpath-10</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>The tree XPath sees</h2>
+  <div class="cols w46 mid">
+    <div>
+      <ul class="small">
+        <li>A <b>document node</b> above the root element: written <code>/</code>.</li>
+        <li><span class="tag">element</span> nodes</li>
+        <li><span class="tag a">attribute</span> nodes: they belong to an element but are <b>not its children</b>.</li>
+        <li><span class="tag b">text</span> nodes</li>
+        <li>also: comments, processing instructions, namespaces.</li>
+      </ul>
+    </div>
+    <div>
+      <p class="tiny muted center" style="margin:0">( / = the document node )</p>
+      <script type="text/plain" data-tree="attrs text" data-h="430" data-w="900">
+        <library city="Algiers"><books><book id="B01"><title>Learning XML</title><copies>3</copies></book><book id="B04"><title>Definitive XML Schema</title><copies>0</copies></book></books></library>
+      </script>
+    </div>
+  </div>
+  <div class="ref">W3C. <i>XQuery and XPath Data Model 3.1</i>, 2017, §6 Nodes.</div>
+</section>
+
+<section class="slide">
+  <h2>Location paths</h2>
+  <table class="t">
+    <tr><th>Path</th><th>Selects</th></tr>
+    <tr><td><code>/library/members/member</code></td><td>the members, from the root (<b>absolute</b> path)</td></tr>
+    <tr><td><code>//name</code></td><td>every <code>name</code> element, at any depth</td></tr>
+    <tr><td><code>/library/books/*</code></td><td>all the children of <code>books</code>, whatever their name</td></tr>
+    <tr><td><code>//book/@year</code></td><td>the <code>year</code> attribute of every book</td></tr>
+    <tr><td><code>//member/@*</code></td><td>all the attributes of the members</td></tr>
+    <tr><td><code>//publisher/text()</code></td><td>the text nodes inside <code>publisher</code></td></tr>
+    <tr><td><code>.</code> · <code>..</code></td><td>the current node · its parent</td></tr>
+  </table>
+  <div class="box why" style="margin-top:22px">Each <code>/</code> is a <b>step</b>. The result of a step is the starting point of the next one, for <b>each</b> node found.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: paths on library.xml</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xpath" data-doc="library" data-out="330">
+      <textarea rows="2">/library/members/member/name</textarea>
+    </div>
+    <div class="small">
+      <p>Try also:</p>
+      <ul>
+        <li><code>//member/@type</code></li>
+        <li><code>/library/@*</code></li>
+        <li><code>//loan[1]/@*</code></li>
+        <li><code>//email/..</code></li>
+      </ul>
+      <p class="muted">Read the number of items first: is it what you expected?</p>
+    </div>
+  </div>
+  <div class="notes"><p>The box runs fontoxpath, the same engine as the lab platform: the students see exactly what they will see in TP4.</p></div>
+</section>
+
+<section class="slide">
+  <h2>/ and //: the classic confusion</h2>
+  <div class="cols">
+    <div class="card"><h3><code>/library/books</code></h3><p class="small">exactly this path: <code>books</code> must be a <b>child</b> of <code>library</code>.</p></div>
+    <div class="card"><h3><code>/library//title</code></h3><p class="small"><code>title</code> anywhere <b>under</b> <code>library</code> (child, grandchild…).</p></div>
+  </div>
+  <table class="t" style="margin-top:24px">
+    <tr><th>Expression</th><th>Result on library.xml</th></tr>
+    <tr><td><code>/library/book</code></td><td class="frag"><b class="no">empty</b>: <code>book</code> is not a child of <code>library</code></td></tr>
+    <tr><td><code>/library//book</code></td><td class="frag"><b class="ok">11 books</b></td></tr>
+    <tr><td><code>/book</code></td><td class="frag"><b class="no">empty</b>: the root element is <code>library</code></td></tr>
+  </table>
+  <div class="box why frag" style="margin-top:20px">An empty result is <b>not an error</b> in XPath: the path simply leads nowhere. Always check the number of items.</div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="Axes">
+  <div class="pn">Part 2</div>
+  <h2>Axes</h2>
+  <p>The direction of each step: down, up, sideways.</p>
+</section>
+
+<section class="slide">
+  <h2>A step in full: axis::test[predicate]</h2>
+  <script type="text/plain" data-code="xpath" data-size="l">
+    /child::library/child::books/child::book/attribute::year
+    /library/books/book/@year
+  </script>
+  <table class="t">
+    <tr><th>Short</th><th>Full</th></tr>
+    <tr><td><code>book</code></td><td><code>child::book</code></td></tr>
+    <tr><td><code>@year</code></td><td><code>attribute::year</code></td></tr>
+    <tr><td><code>//</code></td><td><code>/descendant-or-self::node()/</code></td></tr>
+    <tr><td><code>.</code> · <code>..</code></td><td><code>self::node()</code> · <code>parent::node()</code></td></tr>
+  </table>
+  <div class="ref">W3C XPath 3.1, §3.3.2 Steps; §3.3.5 Abbreviated Syntax.</div>
+</section>
+
+<section class="slide">
+  <h2>The axes, around one node</h2>
+  <svg viewBox="0 0 1420 520" width="1420" aria-label="XPath axes around one book">
+    <g font-family="JetBrains Mono, monospace" font-size="24">
+      <g stroke="#9fb6aa" stroke-width="3">
+        <line x1="710" y1="56" x2="710" y2="126"/><line x1="710" y1="174" x2="250" y2="246"/><line x1="710" y1="174" x2="710" y2="246"/><line x1="710" y1="174" x2="1170" y2="246"/>
+        <line x1="710" y1="294" x2="560" y2="376"/><line x1="710" y1="294" x2="860" y2="376"/>
+      </g>
+      <rect x="620" y="10" width="180" height="46" rx="10" fill="#E7DEF5" stroke="#5B3B8C" stroke-width="3"/><text x="710" y="41" text-anchor="middle" font-weight="700">library</text>
+      <rect x="630" y="128" width="160" height="46" rx="10" fill="#E7DEF5" stroke="#5B3B8C" stroke-width="3"/><text x="710" y="159" text-anchor="middle" font-weight="700">books</text>
+      <rect x="160" y="248" width="180" height="46" rx="10" fill="#D6E7F1" stroke="#0B4F72" stroke-width="3"/><text x="250" y="279" text-anchor="middle" font-weight="700">book B01</text>
+      <rect x="600" y="248" width="220" height="46" rx="10" fill="#FBEBC9" stroke="#E2A400" stroke-width="4"/><text x="710" y="279" text-anchor="middle" font-weight="700">book B02 (.)</text>
+      <rect x="1080" y="248" width="180" height="46" rx="10" fill="#F9DEDC" stroke="#B3261E" stroke-width="3"/><text x="1170" y="279" text-anchor="middle" font-weight="700">book B03</text>
+      <rect x="480" y="378" width="160" height="46" rx="10" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="560" y="409" text-anchor="middle" font-weight="700">title</text>
+      <rect x="780" y="378" width="160" height="46" rx="10" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="860" y="409" text-anchor="middle" font-weight="700">author</text>
+      <g font-family="Atkinson Hyperlegible, sans-serif" font-size="25">
+        <text x="830" y="40" fill="#5B3B8C">ancestor::* (books, library) · parent:: = books</text>
+        <text x="250" y="335" text-anchor="middle" fill="#0B4F72">preceding-sibling::book</text>
+        <text x="1170" y="335" text-anchor="middle" fill="#B3261E">following-sibling::book</text>
+        <text x="710" y="470" text-anchor="middle" fill="#1f7a4d">child::* (title, author) · descendant::* also the grandchildren</text>
+        <text x="710" y="508" text-anchor="middle" fill="#4A5E55">self::book = the node itself · attribute::id = its @id</text>
+      </g>
+    </g>
+  </svg>
+  <div class="notes"><p>Point with the hand: up = ancestor/parent, left = preceding-sibling, right = following-sibling, down = child/descendant.</p><p><code>following::</code> and <code>preceding::</code> (without sibling) mean “everything after / before in document order, except descendants / ancestors”. Rare in TP.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Axes in practice</h2>
+  <table class="t">
+    <tr><th>Question</th><th>XPath</th></tr>
+    <tr><td>The element that contains the e-mails</td><td><code>//email/parent::*</code> (or <code>//email/..</code>)</td></tr>
+    <tr><td>The book after <i>XSLT</i> in the list</td><td><code>//book[title='XSLT']/following-sibling::book[1]/title</code></td></tr>
+    <tr><td>The title written just before the author “Dan Suciu”</td><td><code>//author[.='Dan Suciu']/preceding-sibling::title</code></td></tr>
+    <tr><td>The books that are ancestors of an author “Dan Suciu”</td><td><code>//author[.='Dan Suciu']/ancestor::book</code></td></tr>
+  </table>
+  <div class="try" data-lang="xpath" data-doc="library" data-out="150" style="margin-top:20px">
+    <textarea rows="1">//book[title='XSLT']/following-sibling::book[1]/title</textarea>
+  </div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="Predicates">
+  <div class="pn">Part 3</div>
+  <h2>Predicates</h2>
+  <p><code>[ … ]</code>: keep only the nodes that pass a test.</p>
+</section>
+
+<section class="slide">
+  <h2>Filtering with [ ]</h2>
+  <table class="t">
+    <tr><th>XPath</th><th>Keeps the books…</th></tr>
+    <tr><td><code>//book[@lang = 'fr']</code></td><td>whose attribute <code>lang</code> is <code>fr</code></td></tr>
+    <tr><td><code>//book[copies = 0]</code></td><td>whose child <code>copies</code> is 0</td></tr>
+    <tr><td><code>//book[price &gt; 4000]</code></td><td>with a price above 4000</td></tr>
+    <tr><td><code>//book[category = 'Web' or category = 'XML']</code></td><td>of one of two categories</td></tr>
+    <tr><td><code>//member[email]</code></td><td>(members) that <b>have</b> an e-mail</td></tr>
+    <tr><td><code>//member[not(email)]</code></td><td>(members) that have <b>no</b> e-mail</td></tr>
+  </table>
+  <div class="box why" style="margin-top:22px">Inside <code>[ ]</code> the context is <b>each</b> book, one after the other: <code>copies</code> means “the copies of this book”.</div>
+  <div class="ref">W3C XPath 3.1, §3.3.3 Predicates within Steps; §3.7.2 General Comparisons.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: predicates</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xpath" data-doc="library" data-out="330">
+      <textarea rows="2">//book[price > 4000]/title</textarea>
+    </div>
+    <div class="small">
+      <p>Then try:</p>
+      <ul>
+        <li><code>//book[copies = 0]/title</code></li>
+        <li><code>//member[not(email)]/name</code></li>
+        <li><code>//book[@lang='fr']/title</code></li>
+        <li><code>//member[@type='teacher']/name</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="box warn">in an XSLT file (chapter 7) <code>&lt;</code> must be written <code>&amp;lt;</code>: <code>price &amp;lt; 3000</code>. Here, in plain XPath, no need.</div>
+</section>
+
+<section class="slide">
+  <h2>Position: [1], [last()]</h2>
+  <table class="t">
+    <tr><th>XPath</th><th>Means</th></tr>
+    <tr><td><code>//member[1]</code></td><td>the first <code>member</code> <b>of its parent</b></td></tr>
+    <tr><td><code>//member[last()]</code></td><td>the last one</td></tr>
+    <tr><td><code>//member[position() &lt;= 2]</code></td><td>the first two</td></tr>
+    <tr><td><code>//book[1]/author[2]</code></td><td>the second author of the first book</td></tr>
+  </table>
+  <div class="box warn" style="margin-top:22px"><code>//author[1]</code> = the first author <b>of each book</b> (11 results!), not the first author of the document. For that: <code>(//author)[1]</code>.</div>
+  <div class="try" data-lang="xpath" data-doc="library" data-out="120">
+    <textarea rows="1">(//author)[1]</textarea>
+  </div>
+  <div class="notes"><p>Run <code>//author[1]</code> then <code>(//author)[1]</code>: the difference in the number of items convinces everyone.</p></div>
+</section>
+
+<section class="slide">
+  <h2>= compares sequences</h2>
+  <div class="def">With <code>=</code>, if one side is a <b>list</b>, the test is true when <b>at least one</b> pair is equal.</div>
+  <script type="text/plain" data-code="xpath" data-size="l">
+    //book[author = 'Peter Buneman']/title
+    //book[@id = //loan/@book]/title
+  </script>
+  <ul class="small">
+    <li>Line 1: a book with 3 authors passes if <b>one</b> of them is Peter Buneman.</li>
+    <li>Line 2: the books whose id is <b>one of</b> the borrowed ids: a <b>join</b>.</li>
+  </ul>
+  <div class="box life">“is one of your teachers called Izountar?” — you look at the whole list, one is enough.</div>
+  <div class="box lab">TP4 exercise 4.8 “A join in XPath”.</div>
+  <div class="notes"><p>In XPath 2+ there are also value comparisons <code>eq ne lt le gt ge</code>: they need exactly one value on each side, and fail on a list. Students meet them in XQuery examples.</p></div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Functions">
+  <div class="pn">Part 4</div>
+  <h2>Values and functions</h2>
+  <p>XPath can count, add, cut text.</p>
+</section>
+
+<section class="slide">
+  <h2>Useful functions</h2>
+  <table class="t">
+    <tr><th>Function</th><th>Example on library.xml</th><th>Gives</th></tr>
+    <tr><td><code>count()</code></td><td><code>count(//loan)</code></td><td>6</td></tr>
+    <tr><td><code>sum()</code> · <code>avg()</code></td><td><code>round(avg(//price))</code></td><td>4018</td></tr>
+    <tr><td><code>min()</code> · <code>max()</code></td><td><code>max(//book/@year)</code></td><td>2020</td></tr>
+    <tr><td><code>contains()</code></td><td><code>//book[contains(title,'XML')]</code></td><td>4 books</td></tr>
+    <tr><td><code>starts-with()</code></td><td><code>//member[starts-with(name,'S')]/name</code></td><td>Sara Haddad</td></tr>
+    <tr><td><code>string-length()</code></td><td><code>//title[string-length(.) &gt; 25]</code></td><td>2 titles</td></tr>
+    <tr><td><code>upper-case()</code> · <code>concat()</code></td><td><code>concat(//book[1]/@id, ': ', //book[1]/title)</code></td><td>B01: Learning XML</td></tr>
+  </table>
+  <p class="tiny muted" style="margin-top:14px"><code>avg</code>, <code>min</code>, <code>max</code>, <code>upper-case</code> exist since XPath 2.0; the others since 1.0.</p>
+  <div class="ref">W3C. <i>XPath and XQuery Functions and Operators 3.1</i>, 2017: <a href="https://www.w3.org/TR/xpath-functions-31/">w3.org/TR/xpath-functions-31</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: functions</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xpath" data-doc="library" data-out="300">
+      <textarea rows="2">count(//book[contains(title, 'XML')])</textarea>
+    </div>
+    <div class="small">
+      <p>Then:</p>
+      <ul>
+        <li><code>max(//book/@year)</code></li>
+        <li><code>round(avg(//price))</code></li>
+        <li><code>//title[string-length(.) &gt; 25]</code></li>
+        <li><code>count(//loan[not(@back)])</code></li>
+      </ul>
+      <p class="frag">The result is a <b>number</b>, not nodes: XPath computes too.</p>
+    </div>
+  </div>
+  <div class="box lab">TP4 exercises 4.2 (counting), 4.6 (aggregate function), 4.7 (counting children).</div>
+</section>
+
+<section class="slide">
+  <h2>The string value of a node</h2>
+  <div class="cols mid">
+    <script type="text/plain" data-code="xml" data-size="l">
+      <review>A <b>clear</b> book.</review>
+    </script>
+    <table class="t small">
+      <tr><th>XPath</th><th>Gives</th></tr>
+      <tr><td><code>//review/text()</code></td><td>2 text nodes: “A ” and “ book.”</td></tr>
+      <tr><td><code>string(//review)</code></td><td>“A clear book.”</td></tr>
+      <tr><td><code>//review = 'A clear book.'</code></td><td><b>true</b></td></tr>
+    </table>
+  </div>
+  <div class="box why" style="margin-top:22px">The <b>string value</b> of an element = all its text, its descendants included. Comparisons use it: <code>title = 'XSLT'</code> works without <code>text()</code>.</div>
+  <div class="ref">W3C XQuery and XPath Data Model 3.1, §5.13 string-value Accessor.</div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="slide">
+  <h2>Six mistakes to avoid</h2>
+  <ol class="small">
+    <li><code>/book</code> instead of <code>//book</code>: the root is <code>library</code>.</li>
+    <li><code>//book[lang = 'fr']</code>: <code>lang</code> is an <b>attribute</b> → <code>@lang</code>.</li>
+    <li><code>//author[1]</code> when you want <code>(//author)[1]</code>.</li>
+    <li><code>[title = XSLT]</code>: without quotes, XSLT is read as an element name → <code>'XSLT'</code>.</li>
+    <li>Case: <code>//Book</code> finds nothing.</li>
+    <li>Returning the <code>book</code> when the question asks for its <code>title</code>: read the question to the end.</li>
+  </ol>
+  <div class="notes"><p>Each of these comes from real TP answers. Ask the class to explain why each one fails before showing the fix.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card">Number of items of <code>//book/author</code>?<p class="frag ok">All the authors: 18.</p></div>
+    <div class="card"><code>count(//book[@lang='fr'])</code>?<p class="frag ok">1 (<i>Bases de données</i>)</p></div>
+    <div class="card">Parent of an attribute <code>@id</code>?<p class="frag ok">Its element (but it is not its child).</p></div>
+    <div class="card"><code>//book[author][copies=0]</code> = ?<p class="frag ok">Books with an author <b>and</b> 0 copies.</p></div>
+    <div class="card">Is an empty result an error?<p class="frag ok">No.</p></div>
+    <div class="card">The title of the 3rd book in the document?<p class="frag ok"><code>(//book)[3]/title</code></p></div>
+  </div>
+  <div class="notes"><p>Check the number 18 live: <code>count(//author)</code> in a Try box.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>XPath selects nodes in a tree with <b>paths</b>: <code>/</code> child, <code>//</code> any depth, <code>@</code> attribute, <code>*</code>, <code>..</code></li>
+    <li>Each step = <b>axis::test[predicate]</b>: child, parent, ancestor, descendant, siblings…</li>
+    <li><b>Predicates</b> filter: comparisons, <code>and or not()</code>, positions <code>[1]</code> <code>[last()]</code>.</li>
+    <li><code>=</code> on lists = “at least one”: the base of <b>joins</b>.</li>
+    <li><b>Functions</b>: count, sum, avg, max, contains, string-length…</li>
+  </ul>
+  <div class="box lab"><b>TP4 – part 1 (XPath)</b>: 4.1 → 4.8, checked on the platform with the result of your expression.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>XML Path Language (XPath) 3.1</i>, 2017. <a href="https://www.w3.org/TR/xpath-31/">https://www.w3.org/TR/xpath-31/</a></li>
+    <li>W3C. <i>XML Path Language (XPath) 1.0</i>, 1999. <a href="https://www.w3.org/TR/xpath-10/">https://www.w3.org/TR/xpath-10/</a></li>
+    <li>W3C. <i>XPath and XQuery Functions and Operators 3.1</i>, 2017. <a href="https://www.w3.org/TR/xpath-functions-31/">https://www.w3.org/TR/xpath-functions-31/</a></li>
+    <li>W3C. <i>XQuery and XPath Data Model 3.1</i>, 2017. <a href="https://www.w3.org/TR/xpath-datamodel-31/">https://www.w3.org/TR/xpath-datamodel-31/</a></li>
+    <li>E. R. Harold, W. S. Means. <i>XML in a Nutshell</i>, 3rd ed., O'Reilly, 2004. Chapter 9 (XPath).</li>
+  </ul>
+  <p class="tiny muted">The Try boxes and the lab platform use fontoxpath (XPath 3.1 in the browser).</p>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>

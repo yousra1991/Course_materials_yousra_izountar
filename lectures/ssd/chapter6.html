@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 6 – XQuery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 6" data-short="XQuery">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">for $</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 6</div>
+  <h1>XQuery: querying XML like a database</h1>
+  <div class="sub">FLWOR expressions, building new XML, joins, grouping and functions</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP4 – XPath and XQuery (part 2)</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="Why XQuery">
+  <div class="pn">Part 1</div>
+  <h2>Why XQuery?</h2>
+  <p>XPath finds nodes. XQuery also sorts, joins and builds.</p>
+</section>
+
+<section class="slide">
+  <h2>What XPath alone cannot do</h2>
+  <div class="cols">
+    <div class="card"><h3>XPath</h3><ul class="small">
+      <li>selects nodes that <b>already exist</b></li>
+      <li>always in <b>document order</b></li>
+      <li>no variables (in XPath 1.0)</li>
+      <li>joins only with <code>=</code> tricks</li></ul></div>
+    <div class="card"><h3>XQuery</h3><ul class="small">
+      <li><b>builds new</b> XML (or HTML) as a result</li>
+      <li><b>sorts</b> with <code>order by</code></li>
+      <li><b>variables</b>, functions, conditions</li>
+      <li>real <b>joins</b> between parts of a document, or between documents</li></ul></div>
+  </div>
+  <div class="box life" style="margin-top:26px">XPath is the librarian who points at a shelf. XQuery is the librarian who takes the books, sorts them and gives you a printed list.</div>
+</section>
+
+<section class="slide">
+  <h2>XQuery in a few dates</h2>
+  <table class="t">
+    <tr><th>Year</th><th>Standard</th></tr>
+    <tr><td>2007</td><td><b>XQuery 1.0</b>, W3C Recommendation (with XPath 2.0, same data model)</td></tr>
+    <tr><td>2011</td><td>XQuery Update Facility 1.0 · XQuery and XPath Full Text 1.0</td></tr>
+    <tr><td>2014</td><td>XQuery 3.0: <code>group by</code>, <code>try/catch</code>, windows</td></tr>
+    <tr><td>2017</td><td><b>XQuery 3.1</b>: maps, arrays, JSON</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Used in: XML databases (BaseX, eXist-db, MarkLogic), the Saxon processor, and inside SQL in IBM Db2, Oracle and SQL Server (SQL/XML).</p>
+  <div class="ref">W3C. <i>XQuery 3.1: An XML Query Language</i>, Recommendation, 21 March 2017: <a href="https://www.w3.org/TR/xquery-31/">w3.org/TR/xquery-31</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>Every XPath is already an XQuery</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xquery" data-doc="library" data-out="300">
+      <textarea rows="2">//member[@type = 'teacher']/name</textarea>
+    </div>
+    <div class="small">
+      <p>XQuery = XPath + new expressions:</p>
+      <ul>
+        <li><code>for … return</code> (FLWOR)</li>
+        <li>constructors <code>&lt;tag&gt;{ … }&lt;/tag&gt;</code></li>
+        <li><code>if … then … else</code></li>
+        <li><code>some</code> / <code>every</code></li>
+        <li><code>declare function</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="box lab">the same box as in TP4: exercises 4.1 → 4.8 are XPath, 4.9 → 4.13 are XQuery.</div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="FLWOR">
+  <div class="pn">Part 2</div>
+  <h2>FLWOR</h2>
+  <p>For · Let · Where · Order by · Return — say “flower”.</p>
+</section>
+
+<section class="slide">
+  <h2>Anatomy of a FLWOR expression</h2>
+  <div class="cols w64 mid">
+    <script type="text/plain" data-code="xquery" data-size="l">
+      for $m in //member
+      where $m/@type = 'student'
+      order by $m/name
+      return $m/name/text()
+    </script>
+    <table class="t small">
+      <tr><th>Clause</th><th>Role</th></tr>
+      <tr><td><code>for</code></td><td>takes each item, one by one</td></tr>
+      <tr><td><code>let</code></td><td>gives a name to a value</td></tr>
+      <tr><td><code>where</code></td><td>keeps some items</td></tr>
+      <tr><td><code>order by</code></td><td>sorts</td></tr>
+      <tr><td><code>return</code></td><td>says what to give back (required)</td></tr>
+    </table>
+  </div>
+  <p class="frag small" style="margin-top:20px">Result: <code>Amine Benali</code> · <code>Sara Haddad</code> · <code>Yacine Ouali</code></p>
+  <div class="ref">W3C XQuery 3.1, §3.12 FLWOR Expressions.</div>
+</section>
+
+<section class="slide">
+  <h2>If you know SQL…</h2>
+  <div class="cols mid">
+    <script type="text/plain" data-code="text" data-size="l">
+      SELECT name
+      FROM   member
+      WHERE  type = 'student'
+      ORDER BY name;
+    </script>
+    <script type="text/plain" data-code="xquery" data-size="l">
+      for $m in //member
+      where $m/@type = 'student'
+      order by $m/name
+      return $m/name
+    </script>
+  </div>
+  <table class="t" style="margin-top:20px">
+    <tr><th>SQL</th><th>XQuery</th></tr>
+    <tr><td><code>FROM</code></td><td><code>for</code></td></tr>
+    <tr><td><code>WHERE</code> · <code>ORDER BY</code></td><td><code>where</code> · <code>order by</code></td></tr>
+    <tr><td><code>SELECT</code> (first)</td><td><code>return</code> (last), and it can <b>build</b> a new structure</td></tr>
+  </table>
+  <div class="notes"><p>The students did databases in L2: start from SQL, they map it in one minute. The big difference: a SELECT returns a flat table, a return can return a tree.</p></div>
+</section>
+
+<section class="slide">
+  <h2>for or let?</h2>
+  <div class="cols">
+    <div class="card"><h3><code>for</code>: one turn per item</h3>
+      <script type="text/plain" data-code="xquery" data-size="s">
+        for $b in //book
+        return 1
+      </script>
+      <p class="small">→ <b>11 items</b> (1, 1, 1 …): the return runs 11 times.</p></div>
+    <div class="card"><h3><code>let</code>: the whole list at once</h3>
+      <script type="text/plain" data-code="xquery" data-size="s">
+        let $b := //book
+        return count($b)
+      </script>
+      <p class="small">→ <b>1 item</b>: 11. The return runs once.</p></div>
+  </div>
+  <div class="box warn" style="margin-top:24px"><code>let</code> uses <code>:=</code>, <code>for</code> uses <code>in</code>. <code>let $b = //book</code> is a syntax error.</div>
+  <div class="box life">for = the teacher calls each student by name; let = the teacher takes the whole class list in hand.</div>
+</section>
+
+<section class="slide">
+  <h2>Sorting numbers: order by and number()</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xquery" data-doc="library" data-out="300">
+      <textarea rows="4">for $b in //book
+order by number($b/@year) descending
+return concat($b/@year, ' ', $b/title)</textarea>
+    </div>
+    <div class="small">
+      <p>Without <code>number()</code>, values are compared as <b>text</b>: “900” comes after “1200”, because “9” &gt; “1”.</p>
+      <p>Try: add <code>where $b/@lang = 'en'</code> before <code>order by</code>.</p>
+      <p class="muted">Order of clauses: for / let → where → order by → return.</p>
+    </div>
+  </div>
+  <div class="ref">W3C XQuery 3.1, §3.12.8 Order By Clause.</div>
+  <div class="notes"><p>In library.xml all years and prices have 4 digits, so text sorting works by luck. Show the trap with <code>for $p in ('900', '1200') order by $p return $p</code> → 1200, 900; with <code>number($p)</code> → 900, 1200.</p></div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="Building XML">
+  <div class="pn">Part 3</div>
+  <h2>Building new XML</h2>
+  <p>The result of a query can be a new document.</p>
+</section>
+
+<section class="slide">
+  <h2>Constructors and { }</h2>
+  <script type="text/plain" data-code="xquery" data-size="l" data-mark="3">
+    for $m in //member
+    order by $m/name descending
+    return <person id="{$m/@id}">{ $m/name/text() }</person>
+  </script>
+  <script type="text/plain" data-code="xml" data-size="s">
+    <person id="M03">Yacine Ouali</person>
+    <person id="M02">Sara Haddad</person>
+    …
+  </script>
+  <ul class="small">
+    <li>Inside <code>{ }</code>: an expression, <b>computed</b>.</li>
+    <li>Outside <code>{ }</code>: text, <b>copied as it is</b>. Without braces you get the letters “$m/name”.</li>
+    <li>In an attribute: <code>id="{$m/@id}"</code> puts the <b>value</b> of the attribute.</li>
+  </ul>
+  <div class="ref">W3C XQuery 3.1, §3.9.1 Direct Element Constructors.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: an HTML table from XML</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xquery" data-doc="library" data-out="260">
+      <textarea rows="7"><table>{
+  for $m in //member
+  return <tr>
+    <td>{ $m/name/text() }</td>
+    <td>{ string($m/@type) }</td>
+  </tr>
+}</table></textarea>
+    </div>
+    <div class="small">
+      <p>One <code>&lt;table&gt;</code>, a <code>&lt;tr&gt;</code> per member.</p>
+      <p>Change it: add a third column with the e-mail, or “—” when there is none (next slide).</p>
+      <div class="box life small">this is how many XML sites made their pages: data in XML, HTML built by a query.</div>
+    </div>
+  </div>
+  <div class="notes"><p>The <code>{ }</code> after &lt;table&gt; holds the whole FLWOR: the loop is inside the element, so there is one table, not five.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Conditions: if … then … else</h2>
+  <script type="text/plain" data-code="xquery" data-size="l">
+    for $b in //book
+    return <book id="{$b/@id}"
+                 status="{ if ($b/copies = 0) then 'out' else 'on shelf' }"/>
+  </script>
+  <ul class="small">
+    <li>The <code>else</code> is <b>required</b>. Nothing to give? <code>else ()</code>, the empty sequence.</li>
+    <li>It is an expression: it gives a value, it can go anywhere (attribute, element, return).</li>
+  </ul>
+  <div class="try" data-lang="xquery" data-doc="library" data-out="200">
+    <textarea rows="1">for $m in //member return concat($m/name, ': ', if ($m/email) then $m/email else '—')</textarea>
+  </div>
+  <div class="ref">W3C XQuery 3.1, §3.15 Conditional Expressions.</div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Joins and groups">
+  <div class="pn">Part 4</div>
+  <h2>Joins, groups, functions</h2>
+  <p>The power of a query language.</p>
+</section>
+
+<section class="slide">
+  <h2>A join: two lists, one result</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xquery" data-size="s" data-mark="1,2">
+      for $l in //loan,
+          $b in //book[@id = $l/@book]
+      where $b/category = 'Databases'
+      return <out date="{$l/@out}">{ $b/title/text() }</out>
+    </script>
+    <div class="small">
+      <p>A loan holds only the <b>id</b> of the book. The second <code>for</code> finds the book with the same id: like <code>JOIN … ON</code> in SQL.</p>
+    </div>
+  </div>
+  <script type="text/plain" data-code="xml" data-size="s">
+    <out date="2027-02-10">Designing Data-Intensive Applications</out>
+    <out date="2027-01-15">Database System Concepts</out>
+    <out date="2027-03-01">Data on the Web</out>
+  </script>
+  <div class="box lab">TP4 exercise 4.11 uses the same idea with three lists: loans, books and members.</div>
+  <div class="notes"><p>Insist: the link is made by the value of the id, exactly as a foreign key.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Grouping with distinct-values()</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xquery" data-doc="library" data-out="260">
+      <textarea rows="5">for $p in distinct-values(//publisher)
+order by $p
+return <publisher name="{$p}"
+  books="{count(//book[publisher = $p])}"/></textarea>
+    </div>
+    <div class="small">
+      <ol>
+        <li>the list of <b>different</b> values (6 publishers);</li>
+        <li>for each one, go back to the books that have it;</li>
+        <li>count, sum, list…</li>
+      </ol>
+    </div>
+  </div>
+  <div class="box warn">XQuery 3.0 also has <code>group by</code>, but the engine of the platform (fontoxpath) does not support it yet: in TP4 use <code>distinct-values()</code>.</div>
+  <div class="ref">W3C XQuery 3.1, §3.12.7 Group By Clause · Functions and Operators 3.1, §14.4.1 fn:distinct-values.</div>
+</section>
+
+<section class="slide">
+  <h2>Positions and quantifiers</h2>
+  <div class="cols">
+    <div class="card"><h3><code>at $i</code>: the number of the turn</h3>
+      <script type="text/plain" data-code="xquery" data-size="s">
+        for $b at $i in //book[@lang = 'en']
+        where $i <= 3
+        return concat($i, '. ', $b/title)
+      </script>
+      <p class="small">→ 1. Learning XML · 2. XSLT · 3. XQuery</p></div>
+    <div class="card"><h3><code>some</code> / <code>every</code></h3>
+      <script type="text/plain" data-code="xquery" data-size="s">
+        some $b in //book
+          satisfies $b/@year < 2000
+        every $m in //member
+          satisfies $m/email
+      </script>
+      <p class="small">→ <b class="ok">true</b> (B05, 1999) · <b class="no">false</b> (two members have no e-mail)</p></div>
+  </div>
+  <div class="ref">W3C XQuery 3.1, §3.12.2 For Clause (positional variable); §3.16 Quantified Expressions.</div>
+</section>
+
+<section class="slide">
+  <h2>Your own functions</h2>
+  <script type="text/plain" data-code="xquery" data-size="l">
+    declare function local:age($year) {
+      2027 - xs:integer($year)
+    };
+
+    for $b in //book
+    where local:age($b/@year) > 20
+    return $b/title/text()
+  </script>
+  <ul class="small">
+    <li>The prefix <code>local:</code> is required for functions declared in the query.</li>
+    <li>Declarations come first, each ends with <code>;</code>, then the query.</li>
+  </ul>
+  <p class="frag small">→ Learning XML · Data on the Web · XML in a Nutshell · Bases de données</p>
+  <div class="ref">W3C XQuery 3.1, §5.18 Function Declaration.</div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="slide">
+  <h2>Six mistakes to avoid</h2>
+  <ol class="small">
+    <li>Forgetting <code>return</code>: every FLWOR ends with it.</li>
+    <li><code>let $x = …</code> instead of <code>let $x := …</code></li>
+    <li><code>&lt;item&gt;$b/title&lt;/item&gt;</code>: no braces → the text “$b/title”.</li>
+    <li><code>{ $b/title }</code> when you want only the text: you get the whole element <code>&lt;title&gt;</code> → <code>$b/title/text()</code> or <code>string($b/title)</code>.</li>
+    <li>Sorting prices as text: use <code>number()</code>.</li>
+    <li><code>where</code> after <code>order by</code>: the order of the clauses is fixed.</li>
+  </ol>
+  <div class="notes"><p>Mistake 4 is the most frequent in TP4 4.9: the platform compares the result exactly, a &lt;title&gt; inside &lt;item&gt; is refused.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card"><code>for $x in (1,2,3) return $x * 2</code>?<p class="frag ok">2, 4, 6</p></div>
+    <div class="card"><code>let $x := (1,2,3) return count($x)</code>?<p class="frag ok">3 (one item)</p></div>
+    <div class="card"><code>&lt;n&gt;{1+1}&lt;/n&gt;</code> and <code>&lt;n&gt;1+1&lt;/n&gt;</code>?<p class="frag ok">&lt;n&gt;2&lt;/n&gt; and &lt;n&gt;1+1&lt;/n&gt;</p></div>
+    <div class="card"><code>if (1 &gt; 2) then 'a'</code> is valid?<p class="frag no">No: else is required.</p></div>
+    <div class="card">Number of items of <code>distinct-values(//publisher)</code>?<p class="frag ok">6</p></div>
+    <div class="card">SQL <code>JOIN</code> in XQuery?<p class="frag ok">Two <code>for</code> + a condition on the ids.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>XQuery = XPath + <b>FLWOR</b> (for, let, where, order by, return) + constructors.</li>
+    <li><code>for</code> loops, <code>let</code> names a whole value; <code>order by</code> with <code>number()</code> for numbers.</li>
+    <li><code>&lt;tag attr="{…}"&gt;{ … }&lt;/tag&gt;</code> builds new XML or HTML.</li>
+    <li><b>Joins</b> by equal ids, <b>groups</b> with <code>distinct-values()</code>.</li>
+    <li><code>if then else</code>, <code>some / every</code>, <code>at $i</code>, <code>declare function local:…</code></li>
+  </ul>
+  <div class="box lab"><b>TP4 – part 2 (XQuery)</b>: 4.9 sort and build · 4.10 grouping · 4.11 a join · 4.12 build HTML · ⭐ 4.13 one line per member.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>XQuery 3.1: An XML Query Language</i>, 2017. <a href="https://www.w3.org/TR/xquery-31/">https://www.w3.org/TR/xquery-31/</a></li>
+    <li>W3C. <i>XQuery 1.0: An XML Query Language</i>, 2007. <a href="https://www.w3.org/TR/xquery/">https://www.w3.org/TR/xquery/</a></li>
+    <li>W3C. <i>XPath and XQuery Functions and Operators 3.1</i>, 2017. <a href="https://www.w3.org/TR/xpath-functions-31/">https://www.w3.org/TR/xpath-functions-31/</a></li>
+    <li>P. Walmsley. <i>XQuery: Search Across a Variety of XML Data</i>, 2nd ed., O'Reilly, 2015.</li>
+    <li>BaseX, an open-source XML database with an XQuery editor: <a href="https://basex.org/">https://basex.org/</a></li>
+  </ul>
+  <p class="tiny muted">The Try boxes and the lab platform use fontoxpath (XQuery 3.1 subset in the browser).</p>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>
