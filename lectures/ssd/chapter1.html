@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 1 – Semi-structured data: where it comes from</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 1" data-short="Where semi-structured data comes from">
+<div id="view"><div id="stage">
+
+<!-- ============ COVER ============ -->
+<section class="slide cover"><div class="in">
+  <div class="glyph">&lt;/&gt;</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 1</div>
+  <h1>Semi-structured data: where it comes from</h1>
+  <div class="sub">From marking up text (GML, SGML, HTML) to data on the Web (OEM, XML, JSON)</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Labs: TP1 → TP5 online</span></div>
+</div></section>
+
+<!-- ============ PART 1: what is it ============ -->
+<section class="slide part" data-part="Three kinds of data">
+  <div class="pn">Part 1</div>
+  <h2>Three kinds of data</h2>
+  <p>Structured, unstructured… and the big family in between.</p>
+</section>
+
+<section class="slide">
+  <h2><small>Start with a question</small>Where is the data of a student?</h2>
+  <div class="cols c3">
+    <div class="card"><h3>📋 The registration table</h3><p class="small">Matricule, name, group, year.<br>Every student has <b>the same columns</b>.</p></div>
+    <div class="card"><h3>✉️ An email to the teacher</h3><p class="small">“Madame, I was absent on Monday because…”<br>Free text, <b>no columns</b>.</p></div>
+    <div class="card"><h3>🧾 The transcript (relevé)</h3><p class="small">Units, modules, marks, credits…<br>Not the same modules for everyone, some have a <i>rattrapage</i>.</p></div>
+  </div>
+  <p class="frag big" style="margin-top:34px">The third one has <b>a structure</b>, but <b>not a fixed one</b>.<br>This is <b>semi-structured data</b>.</p>
+  <div class="notes"><p>Ask the room before showing the answer: “Which one would you put in a MySQL table? Which one cannot go in a table at all? And the third?”</p><p>Let them argue about the transcript: it has structure (units → modules → marks) but students do not all have the same modules.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Structured data</h2>
+  <div class="cols w64 mid">
+    <div>
+      <div class="def"><b>Structured data</b> follows a <b>schema decided before</b> the data: tables, columns, types. Every row has the same shape.</div>
+      <ul>
+        <li>Example: a relational database (MySQL, Oracle).</li>
+        <li>The schema says: <code>student(mat, name, group)</code>.</li>
+        <li>A value that does not fit is <b>refused</b>.</li>
+      </ul>
+      <div class="box why">The schema is known in advance, so queries (SQL) are fast and safe. But changing the shape means changing the schema for <b>all</b> rows.</div>
+    </div>
+    <table class="t">
+      <tr><th>mat</th><th>name</th><th>group</th></tr>
+      <tr><td>…001</td><td>Amine</td><td>G1</td></tr>
+      <tr><td>…002</td><td>Sara</td><td>G2</td></tr>
+      <tr><td>…003</td><td>Yacine</td><td>G1</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Unstructured data</h2>
+  <div class="cols w64 mid">
+    <div>
+      <div class="def"><b>Unstructured data</b> has <b>no structure a program can use</b>: free text, pictures, audio, video.</div>
+      <ul>
+        <li>The meaning is there, but only a human (or an AI) can read it.</li>
+        <li>A program can count the words, not find “the date of absence”.</li>
+      </ul>
+      <div class="box life">a voice message on WhatsApp: full of information, impossible to “query”.</div>
+    </div>
+    <div class="card small" style="font-style:italic">Madame,<br>I was absent on Monday 3 March because I was sick. I attach the medical certificate. Can I do the lab with group 2 on Thursday?<br>Thank you,<br>Amine</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Semi-structured data</h2>
+  <div class="def big"><b>Semi-structured data</b> carries <b>its structure inside itself</b>: each piece of data comes with a <b>label</b> (a tag, a key) that says what it is.</div>
+  <ul>
+    <li><b>Self-describing</b>: no separate schema is needed to read it.</li>
+    <li><b>Irregular</b>: two records can have different fields.</li>
+    <li><b>Nested</b>: a value can contain other values (a tree).</li>
+  </ul>
+  <div class="box why">The data of the Web comes from many sources that never agreed on one schema. The labels let a program understand each record <b>without</b> a common table.</div>
+  <div class="ref">Definition after S. Abiteboul, <i>Querying semi-structured data</i>, ICDT 1997 and P. Buneman, <i>Semistructured data</i>, PODS 1997.</div>
+  <div class="notes"><p>Insist on the three words: self-describing, irregular, nested. They come back in every chapter.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Same student, semi-structured</h2>
+  <div class="cols">
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s" data-mark="2,9">
+        <student mat="…001">
+          <name>Amine Benali</name>
+          <group>G1</group>
+          <email>amine.benali@etu.example.dz</email>
+        </student>
+        <student mat="…003">
+          <name>Yacine Ouali</name>
+          <group>G1</group>
+          <phone>+213 000 00 00 11</phone>
+        </student>
+      </script>
+      <p class="small">XML: the labels are <b>tags</b>.</p>
+    </div>
+    <div>
+      <script type="text/plain" data-code="json" data-size="s">
+        { "mat": "…001",
+          "name": "Amine Benali",
+          "group": "G1",
+          "email": "amine.benali@etu.example.dz" }
+
+        { "mat": "…003",
+          "name": "Yacine Ouali",
+          "group": "G1",
+          "phone": "+213 000 00 00 11" }
+      </script>
+      <p class="small">JSON: the labels are <b>keys</b>.</p>
+    </div>
+  </div>
+  <div class="box why" style="margin-top:6px">Amine has an email, Yacine has a phone: in a table we need two columns full of empty values. Here each record only says what it has.</div>
+</section>
+
+<section class="slide">
+  <h2>Compare the three</h2>
+  <table class="t">
+    <tr><th></th><th>Structured</th><th>Semi-structured</th><th>Unstructured</th></tr>
+    <tr><td><b>Schema</b></td><td>before the data, fixed</td><td>inside the data, optional</td><td>none</td></tr>
+    <tr><td><b>Shape</b></td><td>same for every row</td><td>can differ, nested</td><td>free</td></tr>
+    <tr><td><b>Example</b></td><td>SQL table</td><td>XML, JSON, e-mail headers</td><td>text, image, video</td></tr>
+    <tr><td><b>Query</b></td><td>SQL</td><td>XPath, XQuery, JSONPath</td><td>search, AI</td></tr>
+    <tr><td><b>In the faculty</b></td><td>registration list</td><td>transcript, timetable</td><td>e-mails, scans</td></tr>
+  </table>
+  <div class="q frag" style="margin-top:26px">Where would you put an HTML web page?</div>
+  <div class="notes"><p>Answer to the question: semi-structured. HTML has tags, but tags about <b>display</b> (title, paragraph), not about meaning (price, author). This is exactly why XML was created: the next part.</p></div>
+</section>
+
+<!-- ============ PART 2: history ============ -->
+<section class="slide part" data-part="History">
+  <div class="pn">Part 2</div>
+  <h2>A short history</h2>
+  <p>Fifty years of “putting labels on data”: from printing books to the APIs of your phone.</p>
+</section>
+
+<section class="slide">
+  <h2>The big picture</h2>
+  <div class="tl">
+    <div class="ev"><span class="y">1969</span><b>GML</b>IBM: mark up documents</div>
+    <div class="ev"><span class="y">1986</span><b>SGML</b>ISO 8879 standard</div>
+    <div class="ev"><span class="y">1991</span><b>HTML</b>the Web, CERN</div>
+    <div class="ev"><span class="y">1995</span><b>OEM</b>Stanford: data as labelled graph</div>
+    <div class="ev"><span class="y">1998</span><b>XML 1.0</b>W3C Recommendation</div>
+    <div class="ev"><span class="y">2001+</span><b>JSON</b>light data for the Web</div>
+  </div>
+  <p class="lead" style="margin-top:44px">Two roads meet: <b>documents</b> (GML → SGML → HTML) and <b>databases</b> (OEM, Lore). XML is where they meet; JSON is the light version for programs.</p>
+  <div class="notes"><p>This slide is the map of the whole part. Come back to it at the end of the part.</p></div>
+</section>
+
+<section class="slide">
+  <h2><small>1969 · IBM</small>GML: describe, do not format</h2>
+  <div class="cols w64">
+    <div>
+      <ul>
+        <li>Charles <b>G</b>oldfarb, Edward <b>M</b>osher, Raymond <b>L</b>orie at IBM: <b>G</b>eneralized <b>M</b>arkup <b>L</b>anguage.</li>
+        <li>Problem: law documents printed on different machines, each with its own formatting codes.</li>
+        <li>Idea: write <b>what the text is</b> (a heading, a paragraph), and let each machine decide <b>how to print it</b>.</li>
+      </ul>
+      <div class="box why">If the text says “this is a title”, changing the look of all titles is one rule, not one thousand edits.</div>
+    </div>
+    <div>
+      <script type="text/plain" data-code="text" data-size="s">
+        :h1.Semi-structured data
+        :p.XML was born from
+        SGML, which was born
+        from GML.
+        :ol.
+        :li.GML
+        :li.SGML
+        :eol.
+      </script>
+      <p class="tiny muted">GML style tags (simplified)</p>
+    </div>
+  </div>
+  <div class="ref">C. F. Goldfarb, <i>The SGML Handbook</i>, Oxford University Press, 1990 (history in the introduction).</div>
+</section>
+
+<section class="slide">
+  <h2><small>1986 · ISO 8879</small>SGML: a language to define languages</h2>
+  <ul>
+    <li><b>S</b>tandard <b>G</b>eneralized <b>M</b>arkup <b>L</b>anguage: an international standard (ISO 8879:1986).</li>
+    <li>A <b>meta-language</b>: you define your own tags with a <b>DTD</b> (Document Type Definition).</li>
+    <li>Used for big documents: aircraft manuals, laws, dictionaries.</li>
+    <li>Very powerful… and very complex: tags can be left open, many options.</li>
+  </ul>
+  <div class="box life">a construction plan that can describe any building. Only a few experts can read it.</div>
+  <div class="box lab">the <b>DTD</b> you write in TP2 comes directly from SGML.</div>
+  <div class="ref">ISO 8879:1986, <i>Information processing — Text and office systems — Standard Generalized Markup Language (SGML)</i>.</div>
+</section>
+
+<section class="slide">
+  <h2><small>1991 · CERN</small>HTML: one SGML language for the Web</h2>
+  <div class="cols w64">
+    <div>
+      <ul>
+        <li>Tim Berners-Lee builds the Web at CERN with <b>one small set of tags</b>: HTML.</li>
+        <li>Easy to learn → millions of pages.</li>
+        <li>But the tags are <b>fixed</b> and talk about <b>display</b>.</li>
+      </ul>
+      <div class="box why">For a program, <code>&lt;b&gt;3200&lt;/b&gt;</code> is just “bold text”. Is it a price? A year? A page number? The meaning is lost.</div>
+    </div>
+    <div>
+      <script type="text/plain" data-code="html" data-size="s">
+        <h2>Learning XML</h2>
+        <p>Erik T. Ray</p>
+        <p><b>3200</b> DA</p>
+        <p>O'Reilly, 2003</p>
+      </script>
+      <p class="tiny muted">A book on a web page: readable by humans only.</p>
+    </div>
+  </div>
+  <div class="ref">T. Berners-Lee, <i>Information Management: A Proposal</i>, CERN, 1989 · HTML 2.0: RFC 1866, 1995.</div>
+</section>
+
+<section class="slide">
+  <h2><small>1995–1997 · Stanford</small>OEM and Lore: data as a labelled graph</h2>
+  <div class="cols w46 mid">
+    <div>
+      <ul class="small">
+        <li><b>OEM</b> (Object Exchange Model), project TSIMMIS: exchange data between sources that have <b>different schemas</b>.</li>
+        <li>Every object = a <b>label</b> + a value (simple, or a set of other objects).</li>
+        <li><b>Lore</b>: a database to store and query OEM data, with the language <b>Lorel</b>.</li>
+      </ul>
+      <div class="box why small">No schema first: the labels carry the structure. This is the database idea of “semi-structured”.</div>
+    </div>
+    <svg viewBox="-10 0 925 475" width="860" aria-label="OEM graph of two books"><g font-family="JetBrains Mono, monospace" font-size="22"><line x1="450" y1="50" x2="200" y2="210" stroke="#9fb6aa" stroke-width="3"/><line x1="450" y1="50" x2="680" y2="210" stroke="#9fb6aa" stroke-width="3"/><line x1="200" y1="210" x2="90" y2="365" stroke="#9fb6aa" stroke-width="3"/><line x1="200" y1="210" x2="290" y2="365" stroke="#9fb6aa" stroke-width="3"/><line x1="680" y1="210" x2="510" y2="365" stroke="#9fb6aa" stroke-width="3"/><line x1="680" y1="210" x2="696" y2="365" stroke="#9fb6aa" stroke-width="3"/><line x1="680" y1="210" x2="850" y2="365" stroke="#9fb6aa" stroke-width="3"/><text x="312" y="118" text-anchor="end" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">book</text><text x="588" y="118" text-anchor="start" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">book</text><text x="136" y="300" text-anchor="end" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">title</text><text x="256" y="300" text-anchor="start" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">year</text><text x="588" y="300" text-anchor="end" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">title</text><text x="686" y="312" text-anchor="middle" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">author</text><text x="772" y="282" text-anchor="start" font-size="22" fill="#8A5300" paint-order="stroke" stroke="#fff" stroke-width="7">author</text><circle cx="450" cy="50" r="30" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="450" y="57" text-anchor="middle" font-weight="700">&amp;1</text><circle cx="200" cy="210" r="30" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="200" y="217" text-anchor="middle" font-weight="700">&amp;2</text><circle cx="680" cy="210" r="30" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="680" y="217" text-anchor="middle" font-weight="700">&amp;3</text><rect x="2.0" y="365" width="176" height="46" rx="8" fill="#D6E7F1" stroke="#0B4F72" stroke-width="2"/><text x="90" y="395" text-anchor="middle" font-size="19">"Learning XML"</text><rect x="245.0" y="365" width="90" height="46" rx="8" fill="#D6E7F1" stroke="#0B4F72" stroke-width="2"/><text x="290" y="395" text-anchor="middle" font-size="19">2003</text><rect x="412.0" y="365" width="196" height="46" rx="8" fill="#D6E7F1" stroke="#0B4F72" stroke-width="2"/><text x="510" y="395" text-anchor="middle" font-size="19">"Data on the Web"</text><rect x="630.0" y="365" width="132" height="46" rx="8" fill="#D6E7F1" stroke="#0B4F72" stroke-width="2"/><text x="696" y="395" text-anchor="middle" font-size="19">"Abiteboul"</text><rect x="800.0" y="365" width="100" height="46" rx="8" fill="#D6E7F1" stroke="#0B4F72" stroke-width="2"/><text x="850" y="395" text-anchor="middle" font-size="19">"Suciu"</text><text x="450" y="460" text-anchor="middle" font-size="20" fill="#4A5E55" font-family="Atkinson Hyperlegible, sans-serif">The first book has a year, the second has two authors: no common schema.</text></g></svg>
+  </div>
+  <div class="ref">Y. Papakonstantinou, H. Garcia-Molina, J. Widom, <i>Object exchange across heterogeneous information sources</i>, ICDE 1995, doi:10.1109/ICDE.1995.380386 · J. McHugh, S. Abiteboul, R. Goldman, D. Quass, J. Widom, <i>Lore: a database management system for semistructured data</i>, SIGMOD Record 26(3), 1997, doi:10.1145/262762.262770.</div>
+  <div class="notes"><p>The labels are on the <b>edges</b>, the values are on the leaves. Show that the two books do not have the same edges: this is what “irregular” means.</p><p>Fun link: the book “Data on the Web” (Abiteboul, Buneman, Suciu, 1999) is in the library of our labs (B05).</p></div>
+</section>
+
+<section class="slide">
+  <h2><small>10 February 1998 · W3C</small>XML 1.0: SGML made simple for the Web</h2>
+  <div class="cols w64">
+    <div>
+      <ul>
+        <li>e<b>X</b>tensible <b>M</b>arkup <b>L</b>anguage: a <b>simplified subset of SGML</b>.</li>
+        <li><b>You choose the tags</b>: <code>&lt;price&gt;</code>, <code>&lt;author&gt;</code>…</li>
+        <li><b>Strict rules</b>: every tag closed, one root… A program can read <b>any</b> XML document with the same parser.</li>
+        <li>Meets the database idea of OEM: a labelled tree.</li>
+      </ul>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <book year="2003">
+          <title>Learning XML</title>
+          <author>Erik T. Ray</author>
+          <price currency="DZD">3200</price>
+        </book>
+      </script>
+      <div class="box why small">Now 3200 is inside <code>&lt;price&gt;</code>: the meaning travels with the value.</div>
+    </div>
+  </div>
+  <div class="ref">T. Bray, J. Paoli, C. M. Sperberg-McQueen (eds.), <i>Extensible Markup Language (XML) 1.0</i>, W3C Recommendation, 1998; Fifth Edition 2008: <a href="https://www.w3.org/TR/xml/">w3.org/TR/xml</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>After XML: a family of languages</h2>
+  <table class="t">
+    <tr><th>Year</th><th>Language</th><th>Role</th><th>Chapter · Lab</th></tr>
+    <tr><td>1999</td><td>Namespaces in XML</td><td>mix vocabularies without name clashes</td><td>2 · TP1</td></tr>
+    <tr><td>1998 (SGML)</td><td>DTD</td><td>grammar of a document</td><td>3 · TP2</td></tr>
+    <tr><td>2001</td><td>XML Schema (XSD)</td><td>grammar with data types</td><td>4 · TP3</td></tr>
+    <tr><td>1999</td><td>XPath 1.0</td><td>select parts of a tree</td><td>5 · TP4</td></tr>
+    <tr><td>2007</td><td>XQuery 1.0</td><td>query XML like SQL</td><td>6 · TP4</td></tr>
+    <tr><td>1999</td><td>XSLT 1.0</td><td>transform XML (into HTML…)</td><td>7 · TP5</td></tr>
+    <tr><td>1998</td><td>DOM, SAX</td><td>read XML from a program</td><td>8</td></tr>
+  </table>
+  <div class="ref">All W3C Recommendations, see <a href="https://www.w3.org/TR/">w3.org/TR</a>. SAX is not W3C: a community API (D. Megginson and the xml-dev list, 1998).</div>
+</section>
+
+<section class="slide">
+  <h2><small>2001 → 2017</small>JSON: the light road</h2>
+  <div class="cols w64">
+    <div>
+      <ul>
+        <li>Douglas Crockford describes <b>JSON</b> (JavaScript Object Notation) on json.org, around 2001.</li>
+        <li>Objects <code>{ }</code>, arrays <code>[ ]</code>, strings, numbers, true, false, null. <b>That is all.</b></li>
+        <li>Standards: RFC 4627 (2006), ECMA-404 (2013), RFC 8259 (2017).</li>
+        <li>Today: the format of most Web APIs and of document databases (MongoDB).</li>
+      </ul>
+      <div class="box why">A browser can turn JSON into objects in one call, without a heavy parser. For data between programs, lighter wins.</div>
+    </div>
+    <script type="text/plain" data-code="json" data-size="s">
+      {
+        "id": "B01",
+        "year": 2003,
+        "title": "Learning XML",
+        "authors": ["Erik T. Ray"],
+        "price": { "value": 3200,
+                   "currency": "DZD" }
+      }
+    </script>
+  </div>
+  <div class="ref">T. Bray (ed.), <i>The JavaScript Object Notation (JSON) Data Interchange Format</i>, RFC 8259, IETF, 2017: <a href="https://www.rfc-editor.org/rfc/rfc8259">rfc-editor.org/rfc/rfc8259</a> · ECMA-404, 2nd edition, 2017.</div>
+</section>
+
+<section class="slide">
+  <h2>XML or JSON today?</h2>
+  <div class="cols">
+    <div class="card"><h3>XML is still everywhere</h3><ul class="small">
+      <li>Office files: <code>.docx</code>, <code>.xlsx</code> are ZIPs of XML.</li>
+      <li>Android layouts, Maven <code>pom.xml</code>, SVG pictures, RSS.</li>
+      <li>Banks, e-invoices, health records: strong <b>validation</b> needed.</li></ul></div>
+    <div class="card"><h3>JSON for programs</h3><ul class="small">
+      <li>Web and mobile APIs (your phone apps).</li>
+      <li>Configuration files, NoSQL databases.</li>
+      <li>Light, close to the objects of the code.</li></ul></div>
+  </div>
+  <div class="box life" style="margin-top:26px">rename a <code>.docx</code> to <code>.zip</code> and open it: you will find <code>word/document.xml</code>. Your report is an XML tree!</div>
+  <div class="notes"><p>Do the docx → zip demo live if you have a laptop: students remember it.</p><p>Message: XML is not “old”, it is used where documents and validation matter. JSON is used where speed and simplicity matter. Chapter 9 compares them.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="q">Put each item in the right family: structured, semi-structured, unstructured.</div>
+  <div class="cols c3 small">
+    <div class="card">1. The table <code>module(code, title, coef)</code> in MySQL<p class="frag ok">Structured</p></div>
+    <div class="card">2. The answer of a weather API in JSON<p class="frag ok">Semi-structured</p></div>
+    <div class="card">3. A photo of the timetable on the faculty wall<p class="frag ok">Unstructured</p></div>
+    <div class="card">4. An SVG logo<p class="frag ok">Semi-structured (it is XML)</p></div>
+    <div class="card">5. A <code>.docx</code> report<p class="frag ok">Semi-structured inside (XML), unstructured text in the tags</p></div>
+    <div class="card">6. The voice note of a classmate<p class="frag ok">Unstructured</p></div>
+  </div>
+  <div class="notes"><p>Item 5 is a trap on purpose: the container is XML (structure of paragraphs, styles), the sentences inside are free text. Both answers are accepted if the student explains.</p></div>
+</section>
+
+<!-- ============ PART 3: module plan ============ -->
+<section class="slide part" data-part="The module">
+  <div class="pn">Part 3</div>
+  <h2>The module</h2>
+  <p>Nine chapters, five labs, one case study: the library of the faculty.</p>
+</section>
+
+<section class="slide">
+  <h2>Plan of the course</h2>
+  <div class="cols" style="gap:30px">
+    <ol style="margin:0">
+      <li><b>Where semi-structured data comes from</b> (today)</li>
+      <li><b>XML documents</b>: syntax, well-formed, tree, namespaces</li>
+      <li><b>DTD</b>: the grammar of a document</li>
+      <li><b>XML Schema (XSD)</b>: types and constraints</li>
+      <li><b>XPath</b>: navigate in the tree</li>
+    </ol>
+    <ol start="6" style="margin:0">
+      <li><b>XQuery</b>: query and build XML</li>
+      <li><b>XSLT</b>: transform XML into a web page</li>
+      <li><b>DOM and SAX</b>: XML in a Java program</li>
+      <li><b>JSON</b>: the other semi-structured format</li>
+    </ol>
+  </div>
+  <div class="box why" style="margin-top:26px">The order follows a question: write the data (2), check it (3–4), find things in it (5–6), turn it into something else (7), use it from a program (8), and see the other format (9).</div>
+</section>
+
+<section class="slide">
+  <h2>The labs: one case study</h2>
+  <div class="cols w64 mid">
+    <div>
+      <p>All the labs use <b>the library of the faculty</b>: books, members, loans.</p>
+      <table class="t small">
+        <tr><th>Lab</th><th>Subject</th><th>After chapter</th></tr>
+        <tr><td>TP1</td><td>Well-formed XML</td><td>2</td></tr>
+        <tr><td>TP2</td><td>DTD: validating the library</td><td>3</td></tr>
+        <tr><td>TP3</td><td>XML Schema (XSD)</td><td>4</td></tr>
+        <tr><td>TP4</td><td>XPath and XQuery</td><td>5 and 6</td></tr>
+        <tr><td>TP5</td><td>XSLT: from XML to a web page</td><td>7</td></tr>
+      </table>
+    </div>
+    <div>
+      <script type="text/plain" data-tree="" data-h="400" data-w="560">
+        <library><books><book><title/><author/><price/></book></books><members><member><name/></member></members><loans><loan/></loans></library>
+      </script>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>How the labs work</h2>
+  <div class="cols">
+    <ul>
+      <li>Online platform: <b>your account</b> (matricule + PIN).</li>
+      <li>You write XML, DTD, XSD, XPath, XQuery, XSLT <b>in the browser</b>.</li>
+      <li>▶ Check: the platform tells you <b>at once</b> what is right and what is wrong.</li>
+      <li>Your progress is saved; the teacher follows it live.</li>
+      <li>⭐ A <b>challenge</b> exercise in every lab: bonus points.</li>
+      <li>📄 A <b>lab report</b>: you can send it during the 24 h after the lab.</li>
+    </ul>
+    <div class="card center" style="align-self:center">
+      <p class="small muted">Open the labs</p>
+      <p style="font:700 25px var(--mono);word-break:break-all">yousra1991.github.io/<br>Course_materials_yousra_izountar/<br>Labs/ssd/ssd-lab.html</p>
+      <p class="tiny muted">or: home page → L3 ISIL → Semi-structured data → Labs</p>
+    </div>
+  </div>
+  <div class="notes"><p>Show the platform live for 2 minutes: log in with a test account, run one check, show the challenge and the report button.</p></div>
+</section>
+
+<section class="slide">
+  <h2>What you will be able to do</h2>
+  <ul class="big">
+    <li>Explain <b>why</b> semi-structured data exists and where it is used.</li>
+    <li>Write <b>correct XML</b> and <b>validate</b> it (DTD, XSD).</li>
+    <li><b>Query</b> it (XPath, XQuery) and <b>transform</b> it (XSLT).</li>
+    <li>Read it from a <b>program</b> (DOM, SAX).</li>
+    <li>Choose between <b>XML and JSON</b> and explain your choice.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li><b>Semi-structured</b> = labels inside the data: self-describing, irregular, nested.</li>
+    <li>Road of <b>documents</b>: GML (1969) → SGML (1986) → HTML (1991).</li>
+    <li>Road of <b>databases</b>: OEM (1995) → Lore (1997).</li>
+    <li><b>XML</b> (1998) meets both: your own tags, strict rules, a tree.</li>
+    <li><b>JSON</b> (2001 → 2017): the light format of programs and APIs.</li>
+  </ul>
+  <div class="box lab">next week, TP1 starts after chapter 2: bring your matricule, you will create your account.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="tiny" style="line-height:1.45">
+    <li>S. Abiteboul, P. Buneman, D. Suciu. <i>Data on the Web: From Relations to Semistructured Data and XML</i>. Morgan Kaufmann, 1999.</li>
+    <li>S. Abiteboul. Querying semi-structured data. <i>ICDT 1997</i>, LNCS 1186, Springer. doi:10.1007/3-540-62222-5_33</li>
+    <li>P. Buneman. Semistructured data. <i>PODS 1997</i>, ACM. doi:10.1145/263661.263675</li>
+    <li>Y. Papakonstantinou, H. Garcia-Molina, J. Widom. Object exchange across heterogeneous information sources. <i>ICDE 1995</i>, IEEE. doi:10.1109/ICDE.1995.380386</li>
+    <li>J. McHugh, S. Abiteboul, R. Goldman, D. Quass, J. Widom. Lore: a database management system for semistructured data. <i>SIGMOD Record</i> 26(3), 1997. doi:10.1145/262762.262770</li>
+    <li>C. F. Goldfarb. <i>The SGML Handbook</i>. Oxford University Press, 1990. · ISO 8879:1986 (SGML).</li>
+    <li>W3C. <i>Extensible Markup Language (XML) 1.0</i>, Fifth Edition, 2008. <a href="https://www.w3.org/TR/xml/">https://www.w3.org/TR/xml/</a></li>
+    <li>IETF. RFC 8259, <i>The JavaScript Object Notation (JSON) Data Interchange Format</i>, 2017. <a href="https://www.rfc-editor.org/rfc/rfc8259">https://www.rfc-editor.org/rfc/rfc8259</a></li>
+  </ul>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+</body>
+</html>
