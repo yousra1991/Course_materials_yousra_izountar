@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 4 – XML Schema (XSD)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 4" data-short="XML Schema (XSD)">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">xs:</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 4</div>
+  <h1>XML Schema (XSD)</h1>
+  <div class="sub">A grammar written in XML, with data types, counts, keys and references</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP3 – XML Schema</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="First schema">
+  <div class="pn">Part 1</div>
+  <h2>From DTD to XML Schema</h2>
+  <p>Same goal (a grammar), more precise rules.</p>
+</section>
+
+<section class="slide">
+  <h2>What XSD adds to the DTD</h2>
+  <table class="t">
+    <tr><th></th><th>DTD</th><th>XML Schema</th></tr>
+    <tr><td>Syntax</td><td>its own syntax</td><td><b>XML</b> (read with any XML tool)</td></tr>
+    <tr><td>Data types</td><td>text only</td><td><b>~45 built-in types</b>: integer, decimal, date…</td></tr>
+    <tr><td>Counts</td><td><code>? * +</code></td><td><b>any</b> min and max: 1 to 5</td></tr>
+    <tr><td>Your own types</td><td>no</td><td>restriction, extension, reuse</td></tr>
+    <tr><td>Keys</td><td>ID / IDREF (global)</td><td><code>key</code>, <code>keyref</code>, <code>unique</code> (by XPath)</td></tr>
+    <tr><td>Namespaces</td><td>no</td><td>yes</td></tr>
+  </table>
+  <div class="ref">W3C XML Schema 1.0 (2001; Second Edition 2004) and XSD 1.1 (2012): Part 1 Structures, Part 2 Datatypes, <a href="https://www.w3.org/TR/xmlschema11-2/">w3.org/TR/xmlschema11-2</a>.</div>
+  <div class="notes"><p>The count of built-in types: 44 in XSD 1.0 Part 2, a few more in 1.1. Say “about 45”, the number is not to learn.</p></div>
+</section>
+
+<section class="slide">
+  <h2>A first schema</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xsd" data-size="s" data-mark="2">
+      <?xml version="1.0" encoding="UTF-8"?>
+      <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+        <xs:element name="module">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="title"   type="xs:string"/>
+              <xs:element name="hours"   type="xs:positiveInteger"/>
+              <xs:element name="teacher" type="xs:string"
+                          maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="code" type="xs:ID" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:schema>
+    </script>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <module code="SSD">
+          <title>Semi-structured data</title>
+          <hours>45</hours>
+          <teacher>Izountar</teacher>
+        </module>
+      </script>
+      <ul class="small">
+        <li>The root of a schema: <code>xs:schema</code>, in the XSD namespace.</li>
+        <li>Every element has a <b>type</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes"><p>“hours 45”: an example value, not the official volume of the module.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Simple type or complex type?</h2>
+  <div class="cols">
+    <div class="card"><h3>Simple type</h3><p class="small">A <b>value</b> only: no child element, no attribute.</p>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <hours>45</hours>
+        code="SSD"   (every attribute)
+      </script></div>
+    <div class="card"><h3>Complex type</h3><p class="small">Has <b>child elements</b> or <b>attributes</b> (or both).</p>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <module code="SSD">…</module>
+        <room capacity="120">Amphi B</room>
+      </script></div>
+  </div>
+  <div class="box why" style="margin-top:24px">An attribute is always a simple value. An element with an attribute is complex, even if its content is only text (the <code>room</code>).</div>
+  <div class="ref">W3C XSD 1.1 Part 1, §2.2.1 Type Definition Components.</div>
+</section>
+
+<section class="slide">
+  <h2>Linking a document to its schema</h2>
+  <script type="text/plain" data-code="xml" data-size="l" data-mark="2,3">
+    <module code="SSD"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="module.xsd">
+      …
+    </module>
+  </script>
+  <ul class="small">
+    <li><code>xsi:noNamespaceSchemaLocation</code>: the schema, when the elements have no namespace.</li>
+    <li><code>xsi:schemaLocation="URI file"</code>: when they have one (<code>targetNamespace</code>).</li>
+    <li>It is only a <b>hint</b>: the program can choose another schema.</li>
+  </ul>
+  <div class="box lab">on the platform the schema is given to the validator directly: you do not write these lines in TP3.</div>
+  <div class="ref">W3C XSD 1.1 Part 1, §2.7 Schema-Related Markup in Documents Being Validated.</div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="Simple types">
+  <div class="pn">Part 2</div>
+  <h2>Simple types</h2>
+  <p>Built-in types, and your own types by restriction.</p>
+</section>
+
+<section class="slide">
+  <h2>Built-in types you will use</h2>
+  <table class="t">
+    <tr><th>Type</th><th>Values</th><th>Example</th></tr>
+    <tr><td><code>xs:string</code></td><td>any text</td><td>Semi-structured data</td></tr>
+    <tr><td><code>xs:integer</code> · <code>xs:positiveInteger</code> · <code>xs:nonNegativeInteger</code></td><td>whole numbers · &gt; 0 · ≥ 0</td><td>45 · 3 · 0</td></tr>
+    <tr><td><code>xs:decimal</code></td><td>exact decimal number</td><td>3200.50</td></tr>
+    <tr><td><code>xs:date</code> · <code>xs:gYear</code></td><td>YYYY-MM-DD · YYYY</td><td>2027-02-03 · 2027</td></tr>
+    <tr><td><code>xs:boolean</code></td><td>true, false, 1, 0</td><td>true</td></tr>
+    <tr><td><code>xs:ID</code> · <code>xs:IDREF</code></td><td>like in a DTD</td><td>G1</td></tr>
+    <tr><td><code>xs:anyURI</code> · <code>xs:language</code></td><td>a link · a language code</td><td>https://… · fr</td></tr>
+  </table>
+  <div class="ref">W3C XSD 1.1 Part 2: Datatypes, §3 Built-in Datatypes.</div>
+  <div class="notes"><p>Trap: a date is written YYYY-MM-DD (ISO 8601), never 03/02/2027.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Attributes in XSD</h2>
+  <script type="text/plain" data-code="xsd" data-size="l">
+    <xs:attribute name="code"     type="xs:ID"      use="required"/>
+    <xs:attribute name="semester" type="xs:integer" use="optional"/>
+    <xs:attribute name="language" type="xs:language" default="en"/>
+    <xs:attribute name="faculty"  type="xs:string"   fixed="Sciences"/>
+  </script>
+  <table class="t">
+    <tr><th>XSD</th><th>DTD</th></tr>
+    <tr><td><code>use="required"</code></td><td><code>#REQUIRED</code></td></tr>
+    <tr><td><code>use="optional"</code> (the default)</td><td><code>#IMPLIED</code></td></tr>
+    <tr><td><code>default="en"</code> · <code>fixed="…"</code></td><td><code>"en"</code> · <code>#FIXED "…"</code></td></tr>
+  </table>
+  <div class="ref">W3C XSD 1.1 Part 1, §3.2 Attribute Declarations.</div>
+</section>
+
+<section class="slide">
+  <h2>Your own type: restriction</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xsd" data-size="s">
+      <xs:simpleType name="Semester">
+        <xs:restriction base="xs:integer">
+          <xs:minInclusive value="1"/>
+          <xs:maxInclusive value="2"/>
+        </xs:restriction>
+      </xs:simpleType>
+
+      <xs:simpleType name="SessionKind">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="lecture"/>
+          <xs:enumeration value="lab"/>
+          <xs:enumeration value="tutorial"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </script>
+    <div>
+      <p>Start from a <b>base type</b>, add <b>facets</b> that reduce the allowed values.</p>
+      <script type="text/plain" data-code="xsd" data-size="s">
+        <xs:attribute name="semester"
+                      type="Semester"/>
+      </script>
+      <div class="box life small">a room for 120 students is an “integer between 1 and 120”: an integer, with limits.</div>
+    </div>
+  </div>
+  <div class="ref">W3C XSD 1.1 Part 2, §4.1 Datatype definitions (restriction), §4.3 Constraining Facets.</div>
+</section>
+
+<section class="slide">
+  <h2>The facets</h2>
+  <table class="t">
+    <tr><th>Facet</th><th>For</th><th>Example</th></tr>
+    <tr><td><code>minInclusive</code> · <code>maxInclusive</code> (and <code>…Exclusive</code>)</td><td>numbers, dates</td><td>1 ≤ semester ≤ 2</td></tr>
+    <tr><td><code>enumeration</code></td><td>a list of values</td><td>lecture, lab, tutorial</td></tr>
+    <tr><td><code>pattern</code></td><td>a regular expression</td><td><code>[A-Z]{3,4}</code> for a module code</td></tr>
+    <tr><td><code>length</code> · <code>minLength</code> · <code>maxLength</code></td><td>text</td><td>a title of 3 to 80 characters</td></tr>
+    <tr><td><code>totalDigits</code> · <code>fractionDigits</code></td><td>decimals</td><td>a price with 2 decimals</td></tr>
+  </table>
+  <div class="box warn" style="margin-top:24px">a <code>pattern</code> must match the <b>whole</b> value: <code>[0-9]{4}</code> refuses “20271”. No need for <code>^</code> and <code>$</code>.</div>
+  <div class="ref">W3C XSD 1.1 Part 2, §4.3 Constraining Facets; Appendix G Regular Expressions.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: a pattern for a module code</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xsd" data-out="170">
+      <textarea rows="10"><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z]{3,4}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="modules"><xs:complexType><xs:sequence>
+    <xs:element name="module" type="Code" maxOccurs="unbounded"/>
+  </xs:sequence></xs:complexType></xs:element>
+</xs:schema></textarea>
+      <script type="text/plain" class="doc">
+<modules>
+  <module>SSD</module>
+  <module>WEB</module>
+  <module>Ssd</module>
+  <module>SSD2</module>
+</modules></script>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <modules>
+          <module>SSD</module>
+          <module>WEB</module>
+          <module>Ssd</module>
+          <module>SSD2</module>
+        </modules>
+      </script>
+      <p class="small">Which modules are refused? Change the pattern to accept <code>SSD2</code> but not <code>Ssd</code>.</p>
+      <p class="small frag"><code>[A-Z]{3,4}[0-9]?</code></p>
+      <div class="box lab small">TP3 exercise 3.2 “Your own simple types”.</div>
+    </div>
+  </div>
+  
+  <div class="notes"><p>libxml2 stops at the first invalid element of a list in some cases: run again after each fix.</p></div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="Complex types">
+  <div class="pn">Part 3</div>
+  <h2>Complex types</h2>
+  <p>Children, counts, attributes, reuse.</p>
+</section>
+
+<section class="slide">
+  <h2>sequence, choice, all</h2>
+  <div class="cols c3">
+    <div class="card small"><h3>xs:sequence</h3>all children, <b>in this order</b><p class="tiny muted">DTD: <code>(a, b, c)</code></p></div>
+    <div class="card small"><h3>xs:choice</h3><b>one</b> of the children<p class="tiny muted">DTD: <code>(a | b | c)</code></p></div>
+    <div class="card small"><h3>xs:all</h3>each child at most once, <b>any order</b><p class="tiny muted">no DTD equivalent</p></div>
+  </div>
+  <script type="text/plain" data-code="xsd" data-size="s" data-style="margin-top:22px">
+    <xs:sequence>
+      <xs:element name="day"  type="xs:date"/>
+      <xs:choice>
+        <xs:element name="room"   type="xs:string"/>
+        <xs:element name="online" type="xs:anyURI"/>
+      </xs:choice>
+    </xs:sequence>
+  </script>
+  <div class="ref">W3C XSD 1.1 Part 1, §3.8 Model Groups.</div>
+</section>
+
+<section class="slide">
+  <h2>Counts: minOccurs and maxOccurs</h2>
+  <script type="text/plain" data-code="xsd" data-size="l">
+    <xs:element name="teacher" type="xs:string"
+                minOccurs="1" maxOccurs="3"/>
+    <xs:element name="note"    type="xs:string"
+                minOccurs="0" maxOccurs="unbounded"/>
+  </script>
+  <table class="t" style="max-width:1100px">
+    <tr><th>DTD</th><th>XSD</th></tr>
+    <tr><td>(nothing)</td><td>default: <code>minOccurs="1" maxOccurs="1"</code></td></tr>
+    <tr><td><code>?</code> · <code>*</code> · <code>+</code></td><td><code>0..1</code> · <code>0..unbounded</code> · <code>1..unbounded</code></td></tr>
+    <tr><td>impossible</td><td><code>1..3</code>, <code>2..5</code>…</td></tr>
+  </table>
+  <div class="box why" style="margin-top:20px">This solves the “1 to 5 authors” limit of DTDs from chapter 3.</div>
+</section>
+
+<section class="slide">
+  <h2>Text with an attribute: simpleContent</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xsd" data-size="s" data-mark="3,4">
+      <xs:element name="room">
+        <xs:complexType>
+          <xs:simpleContent>
+            <xs:extension base="xs:string">
+              <xs:attribute name="capacity"
+                            type="xs:positiveInteger"/>
+            </xs:extension>
+          </xs:simpleContent>
+        </xs:complexType>
+      </xs:element>
+    </script>
+    <div>
+      <script type="text/plain" data-code="xml">
+        <room capacity="120">Amphi B</room>
+      </script>
+      <p class="small">Read it: “a <code>room</code> is a <b>string</b>, <b>extended</b> with an attribute <code>capacity</code>”.</p>
+    </div>
+  </div>
+  <div class="box warn">the most frequent mistake in TP3: <code>type="xs:string"</code> on the element <b>and</b> an attribute inside. An element with a <code>type</code> attribute cannot also have a <code>complexType</code>.</div>
+  <div class="ref">W3C XSD 1.1 Part 1, §3.4.2.2 Complex type with simple content.</div>
+</section>
+
+<section class="slide">
+  <h2>Named types: write once, use many times</h2>
+  <div class="cols">
+    <script type="text/plain" data-code="xsd" data-size="s" data-mark="1">
+      <xs:complexType name="SessionType">
+        <xs:sequence>
+          <xs:element name="module" type="xs:string"/>
+          <xs:element name="day"    type="xs:date"/>
+        </xs:sequence>
+      </xs:complexType>
+
+      <xs:element name="lecture"  type="SessionType"/>
+      <xs:element name="tutorial" type="SessionType"/>
+    </script>
+    <div>
+      <ul class="small">
+        <li><b>Named</b> type (global, has a <code>name</code>): reusable.</li>
+        <li><b>Anonymous</b> type (inside the element): used once.</li>
+        <li>Types and elements have separate names: <code>SessionType</code> ≠ <code>lecture</code>.</li>
+      </ul>
+      <div class="box why small">Change the type once, and every element that uses it follows.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Extension: a type built on another</h2>
+  <div class="cols">
+    <script type="text/plain" data-code="xsd" data-size="s" data-mark="3,4">
+      <xs:complexType name="LabType">
+        <xs:complexContent>
+          <xs:extension base="SessionType">
+            <xs:sequence>
+              <xs:element name="group" type="xs:string"/>
+            </xs:sequence>
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+
+      <xs:element name="lab" type="LabType"/>
+    </script>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <lab>
+          <module>SSD</module>
+          <day>2027-02-15</day>
+          <group>G1</group>
+        </lab>
+      </script>
+      <p class="small">A lab = a session + a group. The new children come <b>after</b> the children of the base type.</p>
+      <div class="box life small">like inheritance in Java: <code>class Lab extends Session</code>.</div>
+    </div>
+  </div>
+  <div class="box lab">⭐ TP3 challenge 3.6 uses extension and choice.</div>
+  <div class="ref">W3C XSD 1.1 Part 1, §3.4.2.3 Complex type with complex content (extension).</div>
+</section>
+
+<section class="slide">
+  <h2>Empty and mixed elements</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Empty, with attributes</h3>
+      <script type="text/plain" data-code="xsd" data-size="s">
+        <xs:element name="break">
+          <xs:complexType>
+            <xs:attribute name="minutes"
+                          type="xs:integer"/>
+          </xs:complexType>
+        </xs:element>
+      </script>
+      <p class="small">A complexType with no sequence = no content.</p>
+    </div>
+    <div class="card">
+      <h3>Mixed</h3>
+      <script type="text/plain" data-code="xsd" data-size="s">
+        <xs:complexType mixed="true">
+          <xs:choice minOccurs="0"
+                     maxOccurs="unbounded">
+            <xs:element name="b" type="xs:string"/>
+          </xs:choice>
+        </xs:complexType>
+      </script>
+      <p class="small"><code>mixed="true"</code>: text allowed between the children.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Try it: counts and types</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xsd" data-out="170">
+      <textarea rows="12"><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="module">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        <xs:element name="teacher" type="xs:string" maxOccurs="2"/>
+        <xs:element name="start" type="xs:date"/>
+      </xs:sequence>
+      <xs:attribute name="code" type="xs:ID" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema></textarea>
+      <script type="text/plain" class="doc">
+<module code="SSD">
+  <title>Semi-structured data</title>
+  <teacher>Izountar</teacher>
+  <teacher>Teacher B</teacher>
+  <start>02/02/2027</start>
+</module></script>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <module code="SSD">
+          <title>Semi-structured data</title>
+          <teacher>Izountar</teacher>
+          <teacher>Teacher B</teacher>
+          <start>02/02/2027</start>
+        </module>
+      </script>
+      <p class="small">Why is it refused? Fix the <b>document</b> this time.</p>
+      <p class="small frag">The date must be written <code>2027-02-02</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Keys">
+  <div class="pn">Part 4</div>
+  <h2>Keys and references</h2>
+  <p><code>xs:unique</code>, <code>xs:key</code>, <code>xs:keyref</code>: ID and IDREF, done better.</p>
+</section>
+
+<section class="slide">
+  <h2>xs:key and xs:keyref</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xsd" data-size="xs" data-mark="2-5,6-9">
+      <xs:element name="faculty"> … complexType …
+        <xs:key name="groupKey">
+          <xs:selector xpath="groups/group"/>
+          <xs:field    xpath="@id"/>
+        </xs:key>
+        <xs:keyref name="sessionGroup" refer="groupKey">
+          <xs:selector xpath="sessions/session"/>
+          <xs:field    xpath="@group"/>
+        </xs:keyref>
+      </xs:element>
+    </script>
+    <ul class="small">
+      <li><b>selector</b>: which elements (XPath, from <code>faculty</code>).</li>
+      <li><b>field</b>: which value identifies them.</li>
+      <li><code>key</code>: unique <b>and</b> present. <code>unique</code>: unique if present.</li>
+      <li><code>keyref</code>: the value must exist in the key.</li>
+    </ul>
+  </div>
+  <div class="box why">Unlike ID: the key is <b>local</b> (groups only), the value can be <b>any type</b> (a matricule with only digits works), and a key can have several fields.</div>
+  <div class="ref">W3C XSD 1.1 Part 1, §3.11 Identity-constraint Definitions.</div>
+  <div class="notes"><p>The constraints are declared inside the element that contains both lists (here faculty), after its type. A student who puts them inside group gets a key that only sees one group.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Try it: a reference that does not exist</h2>
+  <div class="cols" style="grid-template-columns:1.9fr 1fr;gap:30px">
+    <div class="try" data-lang="xsd" data-out="150">
+      <textarea rows="11"><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:element name="faculty"><xs:complexType><xs:sequence>
+  <xs:element name="group" maxOccurs="unbounded"><xs:complexType>
+    <xs:attribute name="id" type="xs:string"/></xs:complexType></xs:element>
+  <xs:element name="session" maxOccurs="unbounded"><xs:complexType>
+    <xs:attribute name="group" type="xs:string"/></xs:complexType></xs:element>
+</xs:sequence></xs:complexType>
+  <xs:key name="gk"><xs:selector xpath="group"/><xs:field xpath="@id"/></xs:key>
+  <xs:keyref name="sg" refer="gk">
+    <xs:selector xpath="session"/><xs:field xpath="@group"/></xs:keyref>
+</xs:element>
+</xs:schema></textarea>
+      <script type="text/plain" class="doc">
+<faculty>
+  <group id="1"/>
+  <group id="2"/>
+  <session group="1"/>
+  <session group="3"/>
+</faculty></script>
+    </div>
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <faculty>
+          <group id="1"/>
+          <group id="2"/>
+          <session group="1"/>
+          <session group="3"/>
+        </faculty>
+      </script>
+      <p class="small">Here the ids are digits: impossible with a DTD ID, fine with a key.</p>
+      <div class="box lab small">TP3 exercise 3.4 “Keys and references”: loans must point to existing books and members.</div>
+    </div>
+  </div>
+  
+</section>
+
+<!-- ============ PART 5 ============ -->
+<section class="slide part" data-part="DTD or XSD">
+  <div class="pn">Part 5</div>
+  <h2>DTD or XSD?</h2>
+  <p>Choose with reasons.</p>
+</section>
+
+<section class="slide">
+  <h2>When to choose which</h2>
+  <div class="cols">
+    <div class="card"><h3>DTD is enough</h3><ul class="small">
+      <li>documents: text, chapters, sections</li>
+      <li>you need entities (<code>&amp;uni;</code>)</li>
+      <li>a short grammar, old tools (SGML world)</li></ul></div>
+    <div class="card"><h3>XSD is needed</h3><ul class="small">
+      <li>data: numbers, dates, codes</li>
+      <li>precise counts, local keys</li>
+      <li>namespaces, type reuse</li>
+      <li>generate Java classes (JAXB) or forms</li></ul></div>
+  </div>
+  <div class="box life" style="margin-top:24px">the e-invoices of many tax administrations and bank transfers (ISO 20022) are validated with XSD: a wrong amount format is refused before any human reads it.</div>
+  <div class="box lab">TP3 exercise 3.5 “DTD or XSD?”: argue with examples from the library.</div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card">Default of <code>minOccurs</code>?<p class="frag ok">1 (and maxOccurs 1).</p></div>
+    <div class="card"><code>&lt;year&gt;2027&lt;/year&gt;</code> with <code>xs:date</code>?<p class="frag no">Refused: use xs:gYear.</p></div>
+    <div class="card">An element with only text and one attribute?<p class="frag ok">complexType + simpleContent + extension.</p></div>
+    <div class="card"><code>xs:all</code> lets a child appear twice?<p class="frag no">No, at most once.</p></div>
+    <div class="card">Pattern <code>[0-9]{4}</code> and value “B2027”?<p class="frag no">Refused: the whole value must match.</p></div>
+    <div class="card">key or unique for an optional e-mail?<p class="frag ok">unique.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>An XSD is an XML document in the namespace <code>http://www.w3.org/2001/XMLSchema</code>.</li>
+    <li><b>Simple types</b>: built-in (string, integer, decimal, date…), or yours by <b>restriction</b> with facets.</li>
+    <li><b>Complex types</b>: sequence, choice, all; minOccurs/maxOccurs; attributes; simpleContent; mixed.</li>
+    <li><b>Reuse</b>: named types, extension.</li>
+    <li><b>Keys</b>: unique, key, keyref with XPath selector and field.</li>
+  </ul>
+  <div class="box lab"><b>TP3 – XML Schema</b>: 3.1 simple types for a book · 3.2 your own simple types · 3.3 the whole library · 3.4 keys and references · 3.5 DTD or XSD? · ⭐ 3.6 extension and choice.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>XML Schema Part 0: Primer</i>, Second Edition, 2004. <a href="https://www.w3.org/TR/xmlschema-0/">https://www.w3.org/TR/xmlschema-0/</a></li>
+    <li>W3C. <i>XML Schema Definition Language (XSD) 1.1 Part 1: Structures</i>, 2012. <a href="https://www.w3.org/TR/xmlschema11-1/">https://www.w3.org/TR/xmlschema11-1/</a></li>
+    <li>W3C. <i>XSD 1.1 Part 2: Datatypes</i>, 2012. <a href="https://www.w3.org/TR/xmlschema11-2/">https://www.w3.org/TR/xmlschema11-2/</a></li>
+    <li>P. Walmsley. <i>Definitive XML Schema</i>, 2nd ed., Prentice Hall, 2012.</li>
+    <li>E. R. Harold, W. S. Means. <i>XML in a Nutshell</i>, 3rd ed., O'Reilly, 2004. Chapter 17 (XML Schemas).</li>
+  </ul>
+  <p class="tiny muted">The validator used in class and in the labs (libxml2) implements XSD 1.0.</p>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>
