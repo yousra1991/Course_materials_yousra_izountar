@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SSD Labs – Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+<style>
+:root{--paper:#EEF3EF;--surface:#fff;--surface2:#F4F8F5;--ink:#10201A;--muted:#4A5E55;--line:#CBD8D0;
+  --g:#1f7a4d;--g-dark:#14573a;--g-soft:#D5EEDF;--amber:#9A5B00;--amber-soft:#FBEBC9;--red:#B3261E;--red-soft:#F9DEDC;
+  --blue:#0B4F72;--blue-soft:#D6E7F1;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+code,pre,.mono,.CodeMirror,textarea,input{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+html{color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.top{background:linear-gradient(150deg,#0e3d29 0%,#14573a 55%,#1f7a4d 100%);color:#fff}
+.top .in{max-width:1500px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top b{font:800 19px 'Bricolage Grotesque',sans-serif}
+.top span{font-size:13px;opacity:.85}
+.top .sp{flex:1}
+.nav{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px}
+.nav button{border:0;background:transparent;color:#fff;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:700}
+.nav button.on{background:#fff;color:var(--g-dark)}
+.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.main{max-width:1500px;margin:0 auto;padding:16px 16px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.narrow{max-width:420px;margin:40px auto}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--g-dark)}
+.btn.light{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--amber)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.5}
+input,select,textarea{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--g-soft);border-color:var(--g)}
+label{font-weight:700;font-size:13.5px;color:var(--muted)}
+.msg{margin-top:10px;border-radius:10px;padding:9px 12px;font-weight:700}
+.msg.bad{background:var(--red-soft);color:var(--red)}
+.bar0{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar0 .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:800 26px 'Bricolage Grotesque',sans-serif;color:var(--g)}
+.kpi span{font-size:13px;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{position:sticky;top:0;background:var(--surface2);text-align:left;font-size:13px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr:hover td{background:#fafcfb}
+.wrap{overflow:auto;max-height:72vh;border-radius:14px}
+.cell{display:flex;flex-direction:column;gap:3px;min-width:84px;cursor:pointer;border-radius:8px;padding:4px 6px;border:1px solid transparent}
+.cell:hover{border-color:var(--g);background:var(--g-soft)}
+.cell b{font:700 14px var(--mono)}
+.cell .mini{height:5px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.cell .mini i{display:block;height:100%;background:var(--g)}
+.cell small{font-size:11.5px;color:var(--muted)}
+.cell.sub b::after{content:" ✓";color:var(--blue)}
+.cell.empty{opacity:.45}
+.mono{font-family:var(--mono);font-size:13px}
+.muted{color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--surface2);border:1px solid var(--line)}
+.pill.g{background:var(--g-soft);color:var(--g-dark);border-color:transparent}
+.pill.a{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.pill.r{background:var(--red-soft);color:var(--red);border-color:transparent}
+.pill.b{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.set .card h3{font-size:17px;margin-bottom:8px}
+.set .line{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.sw{position:relative;width:46px;height:26px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:99px;background:#c9d3cd;transition:.15s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+span{background:var(--g)}
+.sw input:checked+span::before{transform:translateX(20px)}
+.drawer{position:fixed;inset:0;background:rgba(10,25,18,.45);z-index:40;display:flex;justify-content:flex-end}
+.drawer .pane{width:min(1100px,100%);height:100%;background:var(--paper);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dh h2{font-size:22px;flex:1}
+.x{border:0;background:var(--surface);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:19px;border:1px solid var(--line)}
+.exrow{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.exrow .eh{display:flex;gap:10px;align-items:center;padding:10px 14px;flex-wrap:wrap;cursor:pointer}
+.exrow .eh h3{font-size:15.5px;flex:1;font-family:inherit}
+.exrow .eb{border-top:1px solid var(--line);padding:10px 14px}
+.exrow .CodeMirror{height:auto;font:13px/1.45 var(--mono);border:1px solid var(--line);border-radius:10px}
+.exrow .CodeMirror-scroll{max-height:420px}
+.answer{white-space:pre-wrap;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.checks{list-style:none;margin:8px 0 0;padding:0;font-size:13.5px}
+.checks li{padding:2px 0}
+.checks li.n{color:var(--red)}
+.grade{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.grade div{display:flex;flex-direction:column;gap:4px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#10201A;color:#fff;padding:10px 16px;border-radius:12px;z-index:60}
+iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><b>SSD Labs · Teacher</b><br><span>Semi-structured data · follow-up of the labs</span></div>
+  <div class="sp"></div>
+  <nav class="nav" id="nav" hidden><button data-v="vStu" class="on">Students</button><button data-v="vEx">Exercises</button><button data-v="vSet">Settings</button></nav>
+  <button class="ghost" id="refBtn" hidden>Refresh</button>
+  <button class="ghost" id="outBtn" hidden>Lock</button>
+</div></header>
+<main class="main">
+  <section id="vKey"><div class="card narrow"><h2 style="font-size:22px">Teacher access</h2>
+    <form id="fKey"><p class="muted">Type the teacher key written in Code.gs.</p><input id="key" type="password" style="width:100%" autocomplete="current-password"><button class="btn" style="margin-top:12px;width:100%">Open</button></form><div id="kMsg"></div></div></section>
+
+  <section id="vStu" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="bar0">
+      <select id="fGrp"></select>
+      <input id="fQ" placeholder="Search a name or a matricule" style="min-width:240px">
+      <span class="sp"></span>
+      <span class="muted" id="cnt"></span>
+      <button class="btn light" id="csvBtn">Export CSV</button>
+    </div>
+    <div class="wrap"><table class="tbl" id="stuTbl"></table></div>
+  </section>
+
+  <section id="vEx" hidden>
+    <div class="bar0"><select id="eTp"></select><select id="eGrp"></select><span class="sp"></span><span class="muted">Share of the students of the group who passed each exercise.</span></div>
+    <div class="wrap"><table class="tbl" id="exTbl"></table></div>
+  </section>
+
+  <section id="vSet" hidden>
+    <div class="set" id="setBox"></div>
+  </section>
+</main>
+
+<div class="drawer" id="drawer" hidden><div class="pane" id="pane"></div></div>
+
+<script src="vendor/codemirror/codemirror.js"></script>
+<script src="vendor/codemirror/xml.js"></script>
+<script src="vendor/codemirror/xquery.js"></script>
+<script src="vendor/codemirror/dtd.js"></script>
+<script src="vendor/whynot.js"></script><script src="vendor/xspattern.js"></script><script src="vendor/prsc.js"></script><script src="vendor/fontoxpath.js"></script>
+<script src="ssd-lab-config.js?v=1"></script>
+<script src="ssd-lab-content.js?v=3"></script>
+<script type="module">
+import { run, points } from './ssd-engine.js';
+const API = (window.SSD_API || '').trim(), TPS = window.SSD.tps;
+const EX = {}; TPS.forEach(tp => tp.exercises.forEach(e => { EX[e.id] = e; }));
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (t, ms) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2500); };
+let KEY = sessionStorage.getItem('ssd_tkey') || '', D = null, sortBy = { k: 'nom', dir: 1 };
+
+async function api(q) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: KEY }, q)) });
+  return r.json();
+}
+$('fKey').onsubmit = async e => { e.preventDefault(); KEY = $('key').value.trim(); await loadAll(true); };
+$('outBtn').onclick = () => { sessionStorage.removeItem('ssd_tkey'); location.reload(); };
+$('refBtn').onclick = () => loadAll();
+$('nav').querySelectorAll('button').forEach(b => { b.onclick = () => view(b.dataset.v); });
+function view(v) { ['vKey', 'vStu', 'vEx', 'vSet'].forEach(x => { $(x).hidden = x !== v; }); $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+
+async function loadAll(first) {
+  if (!API) { $('kMsg').innerHTML = '<div class="msg bad">No server address in ssd-lab-config.js.</div>'; return; }
+  let j; try { j = await api({ action: 'tState' }); } catch (err) { $('kMsg').innerHTML = '<div class="msg bad">' + esc(err.message) + '</div>'; return; }
+  if (!j.ok) { $('kMsg').innerHTML = '<div class="msg bad">' + esc(j.error) + '</div>'; sessionStorage.removeItem('ssd_tkey'); return; }
+  sessionStorage.setItem('ssd_tkey', KEY);
+  D = j; D.byMat = {}; D.accounts.forEach(a => { a.tp = {}; D.byMat[a.mat] = a; });
+  D.progress.forEach(p => { if (D.byMat[p.mat]) D.byMat[p.mat].tp[p.tp] = p; });
+  $('nav').hidden = $('refBtn').hidden = $('outBtn').hidden = false;
+  const groups = Array.from(new Set(D.accounts.map(a => a.groupe))).sort();
+  const gOpts = '<option value="">All groups</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('');
+  const keepG = $('fGrp').value, keepE = $('eGrp').value;
+  $('fGrp').innerHTML = gOpts; $('fGrp').value = keepG; $('eGrp').innerHTML = gOpts; $('eGrp').value = keepE;
+  if (!$('eTp').options.length) $('eTp').innerHTML = TPS.map(t => '<option value="' + t.id + '">TP' + t.n + ' · ' + esc(t.title) + '</option>').join('');
+  renderStu(); renderEx(); renderSet();
+  if (first || !$('vKey').hidden) view('vStu');
+}
+
+function markOf(tp, p) {
+  p = p || {}; const st = p.status || {}, tpts = p.teacherPts || {};
+  let auto = 0, text = 0, done = 0, started = 0, pendingText = 0;
+  tp.exercises.forEach(ex => {
+    const s = st[ex.id]; if (s) started++;
+    if (ex.type === 'text') { if (tpts[ex.id] != null) text += Number(tpts[ex.id]); else if (s) pendingText++; if (s) done++; }
+    else if (s && s.p != null) { auto += Number(s.p); if (s.f === 1) done++; }
+  });
+  const total = p.mark != null ? p.mark : Math.round((auto + text) * 4) / 4;
+  return { auto: Math.round(auto * 4) / 4, text, total, done, started, n: tp.exercises.length, override: p.mark != null, pendingText };
+}
+function rowsFiltered() {
+  const g = $('fGrp').value, q = $('fQ').value.trim().toLowerCase();
+  return D.accounts.filter(a => (!g || a.groupe === g) && (!q || (a.nom + ' ' + a.prenom + ' ' + a.mat).toLowerCase().includes(q)));
+}
+function avgOf(a) { const m = TPS.filter(t => a.tp[t.id] && a.tp[t.id].submitted).map(t => markOf(t, a.tp[t.id]).total); return m.length ? Math.round(m.reduce((x, y) => x + y, 0) / m.length * 100) / 100 : null; }
+function renderStu() {
+  const rows = rowsFiltered();
+  const val = (a, k) => k === 'avg' ? (avgOf(a) ?? -1) : k.startsWith('tp') ? markOf(TPS.find(t => t.id === k), a.tp[k]).total : String(a[k] || '').toLowerCase();
+  rows.sort((x, y) => { const a = val(x, sortBy.k), b = val(y, sortBy.k); return (a > b ? 1 : a < b ? -1 : 0) * sortBy.dir; });
+  $('cnt').textContent = rows.length + ' student' + (rows.length === 1 ? '' : 's');
+  const head = '<tr><th data-k="mat">Matricule</th><th data-k="nom">Name</th><th data-k="groupe">Group</th>' + TPS.map(t => '<th data-k="' + t.id + '">TP' + t.n + '</th>').join('') + '<th data-k="avg">Average</th><th data-k="lastSeen">Last activity</th><th></th></tr>';
+  const body = rows.map(a => '<tr><td class="mono">' + esc(a.mat) + '</td><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + (a.hasPin ? '' : ' <span class="pill a">PIN reset</span>') + '</td><td>' + esc(a.groupe) + '</td>' +
+    TPS.map(t => { const p = a.tp[t.id], m = markOf(t, p); const sub = p && p.submitted;
+      return '<td><div class="cell' + (sub ? ' sub' : '') + (!m.started ? ' empty' : '') + '" data-mat="' + esc(a.mat) + '" data-tp="' + t.id + '"><b>' + (m.started || m.override ? m.total : '–') + '</b><div class="mini"><i style="width:' + Math.round(100 * m.done / m.n) + '%"></i></div><small>' + m.done + '/' + m.n + (m.pendingText ? ' · ✎' + m.pendingText : '') + '</small></div></td>'; }).join('') +
+    '<td><b class="mono">' + (avgOf(a) ?? '–') + '</b></td><td class="muted mono">' + esc(String(a.lastSeen).slice(5, 16)) + '</td><td><button class="btn light" data-reset="' + esc(a.mat) + '" title="Erase the PIN so the student can create the account again">Reset PIN</button></td></tr>').join('');
+  $('stuTbl').innerHTML = '<thead>' + head + '</thead><tbody>' + (body || '<tr><td colspan="11" class="muted">No student yet.</td></tr>') + '</tbody>';
+  $('stuTbl').querySelectorAll('th[data-k]').forEach(th => { th.onclick = () => { sortBy = { k: th.dataset.k, dir: sortBy.k === th.dataset.k ? -sortBy.dir : 1 }; renderStu(); }; });
+  $('stuTbl').querySelectorAll('.cell').forEach(c => { c.onclick = () => openDetail(c.dataset.mat, c.dataset.tp); });
+  $('stuTbl').querySelectorAll('[data-reset]').forEach(b => { b.onclick = async () => {
+    const a = D.byMat[b.dataset.reset]; if (!confirm('Reset the PIN of ' + a.nom + ' ' + a.prenom + '? The work is kept; the student creates the account again with a new PIN.')) return;
+    const j = await api({ action: 'tResetPin', mat: a.mat }); toast(j.ok ? 'PIN reset.' : j.error); loadAll(); }; });
+  const all = D.accounts.length, active = D.accounts.filter(a => Object.keys(a.tp).length).length;
+  const openTps = TPS.filter(t => D.config.tps[t.id].open);
+  const subs = openTps.map(t => D.progress.filter(p => p.tp === t.id && p.submitted).length);
+  $('kpis').innerHTML = '<div class="kpi"><b>' + all + '</b><span>accounts</span></div><div class="kpi"><b>' + active + '</b><span>students who started a lab</span></div>' +
+    openTps.map((t, i) => '<div class="kpi"><b>' + subs[i] + '</b><span>submitted TP' + t.n + ' (open)</span></div>').join('');
+}
+$('fGrp').onchange = renderStu; $('fQ').oninput = renderStu;
+
+function renderEx() {
+  const tp = TPS.find(t => t.id === $('eTp').value) || TPS[0], g = $('eGrp').value;
+  const studs = D.accounts.filter(a => !g || a.groupe === g);
+  const rows = tp.exercises.map(ex => {
+    let started = 0, full = 0, sum = 0;
+    studs.forEach(a => { const s = ((a.tp[tp.id] || {}).status || {})[ex.id]; if (s) { started++; if (s.f === 1) full++; if (s.p != null) sum += s.p; } });
+    const pct = started ? Math.round(100 * full / started) : 0;
+    return '<tr><td class="mono">' + ex.id + '</td><td><b>' + esc(ex.title) + '</b></td><td>' + esc(ex.type) + '</td><td>' + ex.pts + '</td><td>' + started + ' / ' + studs.length + '</td><td>' + (ex.type === 'text' ? '<span class="muted">marked by you</span>' : '<div class="cell" style="cursor:default"><b>' + pct + '%</b><div class="mini"><i style="width:' + pct + '%"></i></div></div>') + '</td><td class="mono">' + (ex.type === 'text' || !started ? '–' : Math.round(sum / started * 100) / 100) + '</td></tr>';
+  }).join('');
+  $('exTbl').innerHTML = '<thead><tr><th>Ex.</th><th>Title</th><th>Type</th><th>Points</th><th>Started</th><th>All checks passed (among started)</th><th>Average points</th></tr></thead><tbody>' + rows + '</tbody>';
+}
+$('eTp').onchange = renderEx; $('eGrp').onchange = renderEx;
+
+function renderSet() {
+  const s = D.settings;
+  const sw = (k, label) => '<div class="line"><label class="sw"><input type="checkbox" data-k="' + k + '"' + (/^(yes|oui|1|true)$/i.test(s[k] || '') ? ' checked' : '') + '><span></span></label><span>' + label + '</span></div>';
+  let h = '<div class="card"><h3>Accounts</h3>' + sw('REG_OPEN', 'Students can create their account') + sw('ROSTER_ONLY', 'Only the matricules of the <b>Roster</b> tab can sign up') +
+    '<div class="line" style="flex-direction:column;align-items:stretch"><label>Groups (separated by commas)</label><div style="display:flex;gap:8px"><input data-t="GROUPS" value="' + esc(s.GROUPS || '') + '" style="flex:1"><button class="btn light" data-save="GROUPS">Save</button></div></div></div>';
+  h += TPS.map(t => { const T = 'TP' + t.n; return '<div class="card"><h3>TP' + t.n + ' · ' + esc(t.title) + '</h3>' + sw(T + '_OPEN', 'Open for the students') +
+    '<div class="line" style="flex-direction:column;align-items:stretch"><label>Deadline (Algiers time) – empty: no deadline</label><div style="display:flex;gap:8px"><input type="datetime-local" data-t="' + T + '_DEADLINE" value="' + esc(String(s[T + '_DEADLINE'] || '').replace(' ', 'T')) + '" style="flex:1"><button class="btn light" data-save="' + T + '_DEADLINE">Save</button></div></div>' +
+    '<p class="muted" style="margin:6px 0 0">' + (D.config.tps[t.id].closed ? '<span class="pill r">deadline passed</span>' : D.config.tps[t.id].open ? '<span class="pill g">open</span>' : '<span class="pill">closed</span>') + ' · ' + t.exercises.length + ' exercises</p></div>'; }).join('');
+  $('setBox').innerHTML = h;
+  $('setBox').querySelectorAll('input[type=checkbox]').forEach(c => { c.onchange = () => setK(c.dataset.k, c.checked ? 'yes' : 'no'); });
+  $('setBox').querySelectorAll('[data-save]').forEach(b => { b.onclick = () => { const i = $('setBox').querySelector('[data-t="' + b.dataset.save + '"]'); setK(b.dataset.save, i.value.replace('T', ' ')); }; });
+}
+async function setK(k, v) { const j = await api({ action: 'tSetting', k, v }); toast(j.ok ? 'Saved: ' + k + ' = ' + (v || '(empty)') : j.error); if (j.ok) { D.settings[k] = v; D.config = j.config; renderSet(); renderStu(); } }
+
+/* ---------- one student, one TP ---------- */
+async function openDetail(mat, tpId) {
+  const a = D.byMat[mat], tp = TPS.find(t => t.id === tpId), p = a.tp[tpId] || { status: {}, teacherPts: {}, mark: null, comment: '', submitted: '' };
+  $('drawer').hidden = false;
+  $('pane').innerHTML = '<div class="dh"><h2>' + esc(a.nom + ' ' + a.prenom) + ' · TP' + tp.n + '</h2><span class="pill">' + esc(a.groupe) + '</span><span class="pill mono">' + esc(a.mat) + '</span><button class="x" id="dX">×</button></div><p class="muted">Loading the code…</p>';
+  $('dX').onclick = closeD;
+  const j = await api({ action: 'tCodes', mat, tp: tpId });
+  const codes = j.ok ? j.codes : {};
+  const m = markOf(tp, p);
+  let h = '<div class="dh"><h2>' + esc(a.nom + ' ' + a.prenom) + ' · TP' + tp.n + '</h2><span class="pill">' + esc(a.groupe) + '</span><span class="pill mono">' + esc(a.mat) + '</span>' + (p.submitted ? '<span class="pill b">submitted ' + esc(p.submitted.slice(5, 16)) + '</span>' : '<span class="pill">not submitted</span>') + '<button class="btn light" id="recheck">Re-check all</button><button class="x" id="dX">×</button></div>';
+  h += '<div class="grade"><div><label>Automatic part</label><b class="mono" style="font-size:20px">' + m.auto + '</b></div><div><label>Written answers</label><b class="mono" style="font-size:20px" id="txtSum">' + m.text + '</b></div>' +
+    '<div><label>Final mark /20 (empty = automatic + written)</label><input id="gMark" type="number" step="0.25" min="0" max="20" value="' + (p.mark != null ? p.mark : '') + '" style="width:130px"></div>' +
+    '<div style="flex:1;min-width:240px"><label>Comment for the student</label><textarea id="gCom" rows="2" style="width:100%">' + esc(p.comment || '') + '</textarea></div>' +
+    '<div><button class="btn" id="gSave">Save</button></div>' + (p.submitted ? '<div><button class="btn warn" id="gUnsub" title="The student can work again on this lab">Re-open for this student</button></div>' : '') + '</div>';
+  h += tp.exercises.map(ex => {
+    const s = (p.status || {})[ex.id], c = codes[ex.id];
+    const tag = ex.type === 'text' ? (c ? '<span class="pill b">written</span>' : '<span class="pill">empty</span>') : !s ? '<span class="pill">not started</span>' : s.f == null ? '<span class="pill">saved, not checked</span>' : s.f === 1 ? '<span class="pill g">all checks</span>' : '<span class="pill a">' + Math.round((s.f || 0) * 100) + '%</span>';
+    const pts = ex.type === 'text' ? '<input type="number" step="0.25" min="0" max="' + ex.pts + '" data-pts="' + ex.id + '" value="' + ((p.teacherPts || {})[ex.id] ?? '') + '" style="width:90px"> / ' + ex.pts : '<b class="mono">' + (s && s.p != null ? s.p : 0) + ' / ' + ex.pts + '</b>';
+    return '<div class="exrow" data-ex="' + ex.id + '"><div class="eh"><h3>' + ex.id + ' · ' + esc(ex.title) + ' <span class="muted" style="font-weight:400">(' + ex.type + ')</span></h3>' + tag + '<span class="rc" data-rc="' + ex.id + '"></span>' + pts + '<span class="muted mono">' + (c ? esc(c.updated.slice(5, 16)) : '') + '</span></div><div class="eb" hidden></div></div>';
+  }).join('');
+  $('pane').innerHTML = h;
+  $('dX').onclick = closeD;
+  $('pane').querySelectorAll('.exrow').forEach(row => {
+    const ex = EX[row.dataset.ex], body = row.querySelector('.eb');
+    row.querySelector('.eh').onclick = e => {
+      if (e.target.tagName === 'INPUT') return;
+      body.hidden = !body.hidden; if (body.hidden || body.dataset.done) return; body.dataset.done = 1;
+      const c = codes[ex.id];
+      if (!c) { body.innerHTML = '<p class="muted">Nothing saved.</p>'; return; }
+      if (ex.type === 'text') { body.innerHTML = '<div class="answer"></div>'; body.firstChild.textContent = c.code; return; }
+      CodeMirror(body, { value: c.code, mode: ex.type === 'query' ? 'xquery' : ex.type === 'dtd' ? 'dtd' : 'xml', readOnly: true, lineNumbers: true, lineWrapping: true });
+      const b = document.createElement('button'); b.className = 'btn light'; b.style.marginTop = '8px'; b.textContent = 'Run the checks'; body.appendChild(b);
+      const out = document.createElement('div'); body.appendChild(out);
+      b.onclick = async () => { const r = await run(ex, c.code); showRun(ex, r, out); };
+    };
+  });
+  $('recheck').onclick = async () => {
+    for (const ex of tp.exercises) {
+      if (ex.type === 'text' || !codes[ex.id]) continue;
+      const r = await run(ex, codes[ex.id].code), pr = points(ex, r.frac), s = (p.status || {})[ex.id];
+      const same = s && s.p === pr, unchecked = !s || s.p == null;
+      $('pane').querySelector('[data-rc="' + ex.id + '"]').innerHTML = same ? '<span class="pill g">re-check: same</span>' : unchecked ? '<span class="pill a">re-check: ' + pr + '</span>' : '<span class="pill r">re-check: ' + pr + '</span>';
+    }
+    toast('Re-check done. Red: the saved code no longer gives the saved points (changed after the last check). Amber: saved but never checked by the student.', 6000);
+  };
+  const sumTxt = () => { let t = 0; $('pane').querySelectorAll('[data-pts]').forEach(i => { if (i.value !== '') t += Number(i.value); }); $('txtSum').textContent = t; };
+  $('pane').querySelectorAll('[data-pts]').forEach(i => { i.oninput = sumTxt; });
+  $('gSave').onclick = async () => {
+    const pts = {}; $('pane').querySelectorAll('[data-pts]').forEach(i => { pts[i.dataset.pts] = i.value; });
+    const j = await api({ action: 'tMark', mat, tp: tpId, pts, mark: $('gMark').value, comment: $('gCom').value });
+    toast(j.ok ? 'Saved.' : j.error); if (j.ok) { await loadAll(); openDetail(mat, tpId); }
+  };
+  if ($('gUnsub')) $('gUnsub').onclick = async () => { if (!confirm('Re-open TP' + tp.n + ' for this student?')) return; const j = await api({ action: 'tMark', mat, tp: tpId, unsubmit: true }); toast(j.ok ? 'Re-opened.' : j.error); await loadAll(); openDetail(mat, tpId); };
+}
+function showRun(ex, r, out) {
+  let h = '<p><b>' + (r.error ? 'Error' : Math.round(r.frac * 100) + '% · ' + points(ex, r.frac) + ' / ' + ex.pts) + '</b></p>';
+  if (r.error) h += '<pre class="mono" style="color:var(--red);white-space:pre-wrap">' + esc(r.error) + '</pre>';
+  h += '<ul class="checks">' + r.items.map(i => '<li class="' + (i.ok ? 'y' : 'n') + '">' + (i.ok ? '✓ ' : '✗ ') + esc(i.label) + (i.msg ? ' — <span class="mono">' + esc(i.msg) + '</span>' : '') + '</li>').join('') + '</ul>';
+  if (r.output) h += '<ol class="mono">' + r.output.map(o => '<li>' + esc(o) + '</li>').join('') + '</ol>';
+  out.innerHTML = h;
+  if (r.html != null) { const f = document.createElement('iframe'); f.className = 'prev'; f.sandbox = ''; f.srcdoc = r.html; out.appendChild(f); }
+}
+function closeD() { $('drawer').hidden = true; }
+$('drawer').onclick = e => { if (e.target === $('drawer')) closeD(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); });
+
+$('csvBtn').onclick = () => {
+  const rows = rowsFiltered().sort((x, y) => (x.groupe + x.nom).localeCompare(y.groupe + y.nom));
+  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe'].concat(TPS.map(t => 'TP' + t.n), ['Moyenne'])];
+  rows.forEach(a => lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(TPS.map(t => { const p = a.tp[t.id]; return p ? String(markOf(t, p).total).replace('.', ',') : ''; }), [avgOf(a) == null ? '' : String(avgOf(a)).replace('.', ',')])));
+  const csv = '\ufeff' + lines.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), l = document.createElement('a');
+  l.href = u; l.download = 'ssd-labs-' + ($('fGrp').value || 'all') + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+};
+
+if (KEY) loadAll(true); else view('vKey');
+</script>
+</body>
+</html>
