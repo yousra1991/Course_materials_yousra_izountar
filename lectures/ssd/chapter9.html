@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 9 – JSON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 9" data-short="JSON">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">[ ]</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 9</div>
+  <h1>JSON: the other semi-structured format</h1>
+  <div class="sub">Syntax, from XML to JSON, JSON Schema, JSONPath — and how to choose</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Closing chapter of the module</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="Syntax">
+  <div class="pn">Part 1</div>
+  <h2>JSON in ten minutes</h2>
+  <p>Two structures, four kinds of values.</p>
+</section>
+
+<section class="slide">
+  <h2>The whole syntax</h2>
+  <div class="cols w64 mid">
+    <script type="text/plain" data-code="json" data-size="l">
+      {
+        "id": "B05",
+        "year": 1999,
+        "title": "Data on the Web",
+        "authors": ["Serge Abiteboul", "Peter Buneman",
+                    "Dan Suciu"],
+        "available": true,
+        "note": null
+      }
+    </script>
+    <table class="t small">
+      <tr><th>Kind</th><th>Written</th></tr>
+      <tr><td><b>object</b></td><td><code>{ "key": value, … }</code></td></tr>
+      <tr><td><b>array</b></td><td><code>[ value, … ]</code> (ordered)</td></tr>
+      <tr><td>string</td><td><code>"…"</code> double quotes only</td></tr>
+      <tr><td>number</td><td><code>1999</code>, <code>-3.5</code>, <code>2e3</code></td></tr>
+      <tr><td>literal</td><td><code>true</code> <code>false</code> <code>null</code></td></tr>
+    </table>
+  </div>
+  <div class="box why" style="margin-top:20px">Unlike XML, JSON has <b>types</b> without a schema: <code>1999</code> is a number, <code>"1999"</code> a string.</div>
+  <div class="ref">IETF RFC 8259 (= ECMA-404, 2nd ed.), 2017, §2–7: <a href="https://www.rfc-editor.org/rfc/rfc8259">rfc-editor.org/rfc/rfc8259</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>Strict rules</h2>
+  <table class="t">
+    <tr><th>Rule</th><th>Wrong</th><th>Right</th></tr>
+    <tr><td>Keys and strings in <b>double</b> quotes</td><td><code>{'id': 'B05'}</code> · <code>{id: "B05"}</code></td><td><code>{"id": "B05"}</code></td></tr>
+    <tr><td>No comma after the last item</td><td><code>[1, 2, 3,]</code></td><td><code>[1, 2, 3]</code></td></tr>
+    <tr><td>No comments</td><td><code>// price later</code></td><td>(a key <code>"note"</code> if needed)</td></tr>
+    <tr><td>Only <code>true false null</code></td><td><code>undefined</code>, <code>NaN</code>, <code>True</code></td><td><code>null</code>, <code>true</code></td></tr>
+    <tr><td>Exchanged in UTF-8</td><td>Windows-1256</td><td>UTF-8; Arabic as is or <code>"\u0643"</code></td></tr>
+  </table>
+  <div class="box warn" style="margin-top:20px">a JavaScript object is <b>not</b> JSON: JavaScript accepts single quotes, keys without quotes, trailing commas. JSON does not.</div>
+  <div class="ref">RFC 8259, §4 Objects (names SHOULD be unique), §7 Strings, §8.1 Character Encoding (MUST be UTF-8 between systems).</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: find the four errors</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="json" data-out="130">
+      <textarea rows="8">{
+  'title': "Data on the Web",
+  "year": 1999,
+  "authors": ["Serge Abiteboul", "Peter Buneman",],
+  // the price comes later
+  "available": True
+}</textarea>
+    </div>
+    <div class="small">
+      <p>The parser stops at the <b>first</b> error: fix it, run again.</p>
+      <ol class="frag">
+        <li>single quotes around <code>title</code></li>
+        <li>comma after <code>"Peter Buneman"</code></li>
+        <li>a comment</li>
+        <li><code>True</code> → <code>true</code></li>
+      </ol>
+    </div>
+  </div>
+  <div class="box lab">the same idea as the well-formedness Try box of chapter 2: a parser accepts or refuses, nothing in between.</div>
+</section>
+
+<section class="slide">
+  <h2>From 2001 to today</h2>
+  <div class="tl">
+    <div class="ev"><span class="y">~2001</span><b>json.org</b>D. Crockford describes JSON</div>
+    <div class="ev"><span class="y">2006</span><b>RFC 4627</b>first IETF text</div>
+    <div class="ev"><span class="y">2013</span><b>ECMA-404</b>1st edition</div>
+    <div class="ev"><span class="y">2017</span><b>RFC 8259</b>= ECMA-404 2nd ed., the standard today</div>
+    <div class="ev"><span class="y">2024</span><b>RFC 9535</b>JSONPath</div>
+  </div>
+  <p class="small" style="margin-top:40px">Where you meet JSON: web APIs (REST), mobile apps, configuration files (<code>package.json</code>), logs, document databases (MongoDB stores BSON, a binary JSON), PostgreSQL (<code>jsonb</code>).</p>
+  <div class="notes"><p>Link with chapter 1 (history): JSON was born from the needs of web pages calling servers (AJAX), where XML was felt too heavy.</p></div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="XML ↔ JSON">
+  <div class="pn">Part 2</div>
+  <h2>From XML to JSON</h2>
+  <p>Same data, different shapes, a few traps.</p>
+</section>
+
+<section class="slide">
+  <h2>Book B05, twice</h2>
+  <div class="cols">
+    <script type="text/plain" data-code="xml" data-size="s">
+      <book id="B05" year="1999" lang="en">
+        <title>Data on the Web</title>
+        <author>Serge Abiteboul</author>
+        <author>Peter Buneman</author>
+        <author>Dan Suciu</author>
+        <price currency="DZD">5100</price>
+        <copies>2</copies>
+      </book>
+    </script>
+    <script type="text/plain" data-code="json" data-size="s">
+      {
+        "id": "B05", "year": 1999, "lang": "en",
+        "title": "Data on the Web",
+        "authors": ["Serge Abiteboul", "Peter Buneman",
+                    "Dan Suciu"],
+        "price": {"currency": "DZD", "amount": 5100},
+        "copies": 2
+      }
+    </script>
+  </div>
+  <table class="t small" style="margin-top:20px">
+    <tr><th>XML</th><th>JSON</th></tr>
+    <tr><td>attribute <code>id</code>, element <code>title</code></td><td>both become <b>keys</b>: the difference is lost</td></tr>
+    <tr><td>3 elements <code>author</code></td><td>one key <code>"authors"</code> with an <b>array</b></td></tr>
+    <tr><td><code>price</code> = text + attribute</td><td>an object with 2 keys (we chose the name <code>amount</code>)</td></tr>
+  </table>
+  <p class="tiny muted">Size of the same data: about 230 bytes in XML, about 200 in JSON, 172 in JSON without spaces.</p>
+</section>
+
+<section class="slide">
+  <h2>The traps of the conversion</h2>
+  <div class="cols">
+    <div class="card"><h3>One or many?</h3>
+      <script type="text/plain" data-code="json" data-size="s">
+        "author": "Erik T. Ray"
+        "author": ["Serge Abiteboul", "Peter Buneman"]
+      </script>
+      <p class="small">A naive converter gives a <b>string</b> for one author and an <b>array</b> for three: the program breaks. Always an array.</p></div>
+    <div class="card"><h3>Mixed content</h3>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <p>A <b>clear</b> book.</p>
+      </script>
+      <p class="small">Text with tags inside has no natural JSON form. That is why documents (books, laws, web pages) stay in XML or HTML.</p></div>
+  </div>
+  <ul class="small" style="margin-top:16px">
+    <li>No namespaces, no comments, no processing instructions in JSON.</li>
+    <li>The order of keys in an object has <b>no meaning</b> (RFC 8259 §4): use an array when order matters.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>XML and JSON, feature by feature</h2>
+  <table class="t">
+    <tr><th></th><th>XML</th><th>JSON</th></tr>
+    <tr><td>Data types</td><td>text, unless a schema says more</td><td>string, number, boolean, null</td></tr>
+    <tr><td>Grammar</td><td>DTD, XSD (W3C)</td><td>JSON Schema (json-schema.org)</td></tr>
+    <tr><td>Query</td><td>XPath, XQuery</td><td>JSONPath (RFC 9535), jq, XPath 3.1</td></tr>
+    <tr><td>Transform</td><td>XSLT</td><td>code, jq, XSLT 3.0</td></tr>
+    <tr><td>Program API</td><td>DOM, SAX</td><td><code>JSON.parse</code>, Jackson, Gson, <code>json</code> (Python)</td></tr>
+    <tr><td>Documents with mixed text</td><td class="ok">yes</td><td class="no">no</td></tr>
+    <tr><td>Weight, speed to read</td><td>heavier</td><td class="ok">lighter</td></tr>
+  </table>
+  <div class="notes"><p>Java SE has no JSON API in the JDK: Jackson and Gson are libraries. Python and JavaScript have it built in.</p></div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="JSON Schema">
+  <div class="pn">Part 3</div>
+  <h2>JSON Schema</h2>
+  <p>The XSD of JSON.</p>
+</section>
+
+<section class="slide">
+  <h2>A schema for a book</h2>
+  <div>
+    <script type="text/plain" data-code="json" data-size="s" data-mark="4,10">
+      {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id":      {"type": "string", "pattern": "^B[0-9]{2}$"},
+          "year":    {"type": "integer", "minimum": 1900},
+          "title":   {"type": "string"},
+          "authors": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "price":   {"type": "number", "exclusiveMinimum": 0}
+        },
+        "required": ["id", "title", "authors"]
+      }
+    </script>
+    <p class="small">Like XSD: <code>"type"</code> ↔ <code>type="xs:…"</code> · <code>minimum</code>, <code>pattern</code> ↔ facets · <code>minItems</code> ↔ <code>minOccurs</code> · <code>required</code> ↔ <code>use="required"</code> / <code>minOccurs="1"</code>.</p>
+  </div>
+  <div class="ref">JSON Schema, version 2020-12: <a href="https://json-schema.org/specification">json-schema.org/specification</a> (published as IETF Internet-Drafts, not an RFC).</div>
+</section>
+
+<section class="slide">
+  <h2>What the schema says about two books</h2>
+  <div class="cols">
+    <div class="card"><h3 class="ok">Valid</h3>
+      <script type="text/plain" data-code="json" data-size="xs">
+        {"id": "B05", "year": 1999,
+         "title": "Data on the Web",
+         "authors": ["Serge Abiteboul",
+                     "Peter Buneman", "Dan Suciu"],
+         "price": 5100, "copies": 2}
+      </script>
+      <p class="small"><code>copies</code> is not in the schema, and it is accepted: extra keys are allowed unless <code>"additionalProperties": false</code>.</p></div>
+    <div class="card"><h3 class="no">3 errors</h3>
+      <script type="text/plain" data-code="json" data-size="xs">
+        {"id": "B5", "year": "1999",
+         "title": "Data on the Web",
+         "authors": "Dan Suciu"}
+      </script>
+      <script type="text/plain" data-code="text" data-size="xs">
+        authors: 'Dan Suciu' is not of type
+                 'array'
+        id: 'B5' does not match '^B[0-9]{2}$'
+        year: '1999' is not of type 'integer'
+      </script></div>
+  </div>
+  <div class="box warn" style="margin-top:20px">opposite of XSD: a JSON Schema <code>pattern</code> is <b>not</b> anchored. Without <code>^…$</code>, <code>"B[0-9]{2}"</code> accepts <code>"XB051"</code>.</div>
+  <p class="tiny muted">Results produced with the Python <code>jsonschema</code> validator (draft 2020-12).</p>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Query JSON">
+  <div class="pn">Part 4</div>
+  <h2>Querying JSON</h2>
+  <p>JSONPath, and the XPath you already know.</p>
+</section>
+
+<section class="slide">
+  <h2>JSONPath (RFC 9535)</h2>
+  <div class="cols w46">
+    <script type="text/plain" data-code="json" data-size="s">
+      {
+        "city": "Algiers",
+        "books": [
+          {"id": "B01",
+           "title": "Learning XML",
+           "authors": ["Erik T. Ray"],
+           "price": 3200, "copies": 3},
+          {"id": "B05",
+           "title": "Data on the Web",
+           "authors": ["Serge Abiteboul",
+             "Peter Buneman", "Dan Suciu"],
+           "price": 5100, "copies": 2}
+        ]
+      }
+    </script>
+    <table class="t small">
+      <tr><th>JSONPath</th><th>Result</th><th>XPath</th></tr>
+      <tr><td><code>$.city</code></td><td>"Algiers"</td><td><code>/library/@city</code></td></tr>
+      <tr><td><code>$.books[*].title</code></td><td>2 titles</td><td><code>//book/title</code></td></tr>
+      <tr><td><code>$.books[1].authors[0]</code></td><td>"Serge Abiteboul"</td><td><code>//book[2]/author[1]</code></td></tr>
+      <tr><td><code>$.books[-1].id</code></td><td>"B05"</td><td><code>//book[last()]/@id</code></td></tr>
+      <tr><td><code>$.books[?@.price &gt; 4000].title</code></td><td>"Data on the Web"</td><td><code>//book[price &gt; 4000]/title</code></td></tr>
+      <tr><td><code>$..authors[*]</code></td><td>4 names</td><td><code>//author</code></td></tr>
+    </table>
+  </div>
+  <div class="box warn">JSONPath counts from <b>0</b>, XPath from <b>1</b>.</div>
+  <div class="ref">S. Gössner, G. Normington, C. Bormann (eds.), <i>JSONPath: Query Expressions for JSON</i>, RFC 9535, IETF, 2024: <a href="https://www.rfc-editor.org/rfc/rfc9535">rfc-editor.org/rfc/rfc9535</a>.</div>
+  <div class="notes"><p>The XPath column is for library.xml (where book is under /library/books). With the 2-book JSON here, //book[2] = B05 only in this small example; in library.xml the 2nd book is XSLT.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Try it: XPath 3.1 reads JSON too</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xquery" data-out="170">
+      <textarea rows="5">let $b := parse-json('{"title": "Data on the Web",
+  "authors": ["Serge Abiteboul", "Peter Buneman", "Dan Suciu"],
+  "price": 5100, "copies": 2}')
+return ($b?title, array:size($b?authors), $b?authors?2,
+        $b?price * $b?copies)</textarea>
+    </div>
+    <div class="small">
+      <ul>
+        <li><code>parse-json</code>: text → <b>map</b> and <b>array</b>.</li>
+        <li><code>?key</code>: the value of a key.</li>
+        <li><code>?2</code>: the 2nd item (from <b>1</b>, as in XPath).</li>
+        <li><code>?*</code>: all the items.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box lab">the same engine as TP4: what you learned in chapters 5–6 works on JSON with <code>?</code> instead of <code>/</code>.</div>
+  <div class="ref">W3C XPath 3.1, §3.11 Maps and Arrays (lookup operator); Functions and Operators 3.1, fn:parse-json.</div>
+</section>
+
+<section class="slide">
+  <h2>JSON in programs</h2>
+  <div class="cols">
+    <div class="card"><h3>JavaScript (built in)</h3>
+      <script type="text/plain" data-code="java" data-size="s">
+        const b = JSON.parse(text);
+        b.authors.length;          // 3
+        b.authors[1];              // "Peter Buneman"
+        JSON.stringify(b);         // back to text
+      </script></div>
+    <div class="card"><h3>Python (built in)</h3>
+      <script type="text/plain" data-code="java" data-size="s">
+        import json
+        b = json.loads(text)
+        len(b["authors"])          # 3
+        json.dumps(b, ensure_ascii=False)
+      </script></div>
+  </div>
+  <div class="box why" style="margin-top:22px">No tree of nodes, no events: JSON becomes the <b>ordinary objects and lists</b> of the language. This is the main reason of its success with programmers.</div>
+  <p class="small">Java: libraries such as Jackson or Gson (not in the JDK).</p>
+</section>
+
+<!-- ============ PART 5 ============ -->
+<section class="slide part" data-part="Choose">
+  <div class="pn">Part 5</div>
+  <h2>XML or JSON?</h2>
+  <p>The question of the end of the module.</p>
+</section>
+
+<section class="slide">
+  <h2>Choose with reasons</h2>
+  <div class="cols">
+    <div class="card"><h3>XML</h3><ul class="small">
+      <li><b>documents</b>: books, laws, technical manuals, office files (docx, odt)</li>
+      <li>strict <b>validation</b> and long-lived standards: e-invoices, banking (ISO 20022), health</li>
+      <li>several vocabularies mixed (namespaces): SVG in HTML, RSS</li>
+      <li>transformation for display: XSLT</li></ul></div>
+    <div class="card"><h3>JSON</h3><ul class="small">
+      <li><b>data between programs</b>: web and mobile APIs</li>
+      <li>configuration, logs</li>
+      <li>document databases (MongoDB…)</li>
+      <li>speed of development: objects of the language</li></ul></div>
+  </div>
+  <div class="box life" style="margin-top:24px">a university can keep the official transcript in XML (signed, validated, archived for decades) and send the marks to the students' mobile app in JSON.</div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card"><code>{"a": 1,}</code> is JSON?<p class="frag no">No: trailing comma.</p></div>
+    <div class="card">Type of <code>"1999"</code>?<p class="frag ok">string (not number).</p></div>
+    <div class="card">An XML element with 1 or many authors → JSON?<p class="frag ok">Always an array.</p></div>
+    <div class="card"><code>$.books[0]</code> in XPath?<p class="frag ok"><code>//book[1]</code></p></div>
+    <div class="card">JSON Schema <code>"pattern": "[0-9]{4}"</code> and <code>"x20271"</code>?<p class="frag ok">Accepted: not anchored.</p></div>
+    <div class="card">A law text with bold words inside: XML or JSON?<p class="frag ok">XML (mixed content).</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>JSON: objects <code>{}</code>, arrays <code>[]</code>, strings, numbers, <code>true false null</code>; strict syntax (RFC 8259).</li>
+    <li>XML → JSON: attributes and elements become keys, repeated elements become arrays, mixed content has no good form.</li>
+    <li><b>JSON Schema</b>: type, properties, required, minimum, pattern (not anchored).</li>
+    <li><b>JSONPath</b> (RFC 9535): <code>$.books[?@.price &gt; 4000].title</code>, indexes from 0. XPath 3.1: <code>?key</code>.</li>
+    <li>XML for documents and strict exchanges; JSON for APIs and programs.</li>
+  </ul>
+  <div class="box lab">end of the module: TP1 → TP5 covered XML, DTD, XSD, XPath/XQuery and XSLT on the same library. Look again at your lab reports before the exam.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>T. Bray (ed.). <i>The JavaScript Object Notation (JSON) Data Interchange Format</i>, RFC 8259, IETF, 2017. <a href="https://www.rfc-editor.org/rfc/rfc8259">https://www.rfc-editor.org/rfc/rfc8259</a></li>
+    <li>Ecma International. <i>ECMA-404, The JSON Data Interchange Syntax</i>, 2nd edition, 2017.</li>
+    <li>S. Gössner, G. Normington, C. Bormann (eds.). <i>JSONPath: Query Expressions for JSON</i>, RFC 9535, IETF, 2024. <a href="https://www.rfc-editor.org/rfc/rfc9535">https://www.rfc-editor.org/rfc/rfc9535</a></li>
+    <li>JSON Schema, draft 2020-12. <a href="https://json-schema.org/specification">https://json-schema.org/specification</a></li>
+    <li>W3C. <i>XML Path Language (XPath) 3.1</i>, 2017, §3.11 Maps and Arrays. <a href="https://www.w3.org/TR/xpath-31/">https://www.w3.org/TR/xpath-31/</a></li>
+    <li>D. Crockford. <i>Introducing JSON</i>. <a href="https://www.json.org/">https://www.json.org/</a></li>
+  </ul>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>
