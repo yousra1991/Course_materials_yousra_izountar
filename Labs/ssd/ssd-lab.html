@@ -136,6 +136,9 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--g-soft);border-c
 .task ol,.task ul{padding-left:22px;margin:8px 0}
 .task li{margin:3px 0}
 .task p{margin:8px 0}
+.task .chal{background:var(--amber-soft);color:#5c3a00;border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.exlist button.ch{border-top:1px dashed var(--line);border-radius:0 0 10px 10px;margin-top:4px}
+.exlist button.ch .dot:not(.full):not(.part){border-color:#e3b55a;font-size:11px}
 .task code{background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
 .task pre code{background:none;border:0;padding:0}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -179,6 +182,25 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
 .fb{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px 14px}
 
 /* modal */
+.repc{margin-bottom:16px;padding:16px 18px}
+.repl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.repl li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surface2)}
+.repl li .l{flex:1;min-width:180px}
+.repl li .l small{display:block;color:var(--muted);font-size:13px}
+.rs{font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.rs.open{background:var(--amber-soft);color:var(--amber)}
+.rs.sent{background:var(--g-soft);color:var(--g-dark)}
+.rs.closed,.rs.absent{background:var(--red-soft);color:var(--red)}
+.rs.before{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.repside{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.repside p{margin:6px 0;font-size:13.5px;color:var(--muted)}
+.modal.rep .mb{padding:14px 16px}
+.rep label{display:block;font-weight:700;margin:12px 0 4px}
+.rep label small{font-weight:400;color:var(--muted)}
+.rep textarea{width:100%;min-height:92px;font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;background:var(--surface)}
+.rep textarea[readonly]{background:var(--surface2)}
+.rep .rf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.rep .rf .sp{flex:1}
 .modal{position:fixed;inset:0;background:rgba(10,25,18,.45);display:grid;place-items:center;padding:16px;z-index:50}
 .modal .box{background:var(--surface);border-radius:16px;max-width:900px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
 .modal .mh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -245,6 +267,11 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
       <div id="attMsg"></div>
       <details id="attDet"><summary id="attDetS">My sessions</summary><ul class="attl" id="attList"></ul></details>
     </div>
+    <div class="card repc" id="repCard" hidden>
+      <h2>Lab reports</h2>
+      <p class="hint">After each lab, write a short report. You can send it from the start of your lab session until <b id="repHours">24 h</b> after the end of the lab. After that, it is closed.</p>
+      <ul class="repl" id="repList"></ul>
+    </div>
     <div class="grid" id="tpGrid"></div>
   </section>
 
@@ -259,6 +286,7 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
           <p id="sumTxt"></p>
           <button class="btn wide" id="submitBtn" style="margin-top:8px">Submit this lab</button>
           <p class="hint" id="submitHint">After submitting, you cannot change your work.</p>
+          <div class="repside" id="repSide"></div>
         </div>
       </aside>
       <div class="ex">
@@ -292,6 +320,17 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
   <section id="vBoot"><div class="card narrow"><p id="bootMsg">Loading…</p></div></section>
 </main>
 
+<div class="modal rep" id="repOv" hidden><div class="box"><div class="mh"><h3 id="rTitle">Lab report</h3><button class="x" id="rX" aria-label="Close">×</button></div>
+  <div class="mb">
+    <div id="rWin"></div>
+    <label for="r1">1. What I did <small>— the exercises you finished and how you did them</small></label><textarea id="r1" maxlength="4000"></textarea>
+    <label for="r2">2. Problems and how I solved them <small>— errors you met, what the checks told you, what you changed</small></label><textarea id="r2" maxlength="3000"></textarea>
+    <label for="r3">3. What I learned <small>— in your own words, with one example from the lab</small></label><textarea id="r3" maxlength="3000"></textarea>
+    <label for="r4">4. Challenge exercise <small>— if you tried it: your idea and where you stopped (optional)</small></label><textarea id="r4" maxlength="2000"></textarea>
+  </div>
+  <div class="rf"><span class="hint" id="rCount"></span><span class="sp"></span><span class="hint" id="rDraft"></span><button class="btn" id="rSend">Send the report</button></div>
+  <div id="rMsg" style="padding:0 16px 12px"></div>
+</div></div>
 <div class="modal" id="modal" hidden><div class="box"><div class="mh"><h3 id="mTitle"></h3><button class="x" id="mX" aria-label="Close">×</button></div><div class="mb" id="mBody"></div></div></div>
 
 <script src="vendor/codemirror/codemirror.js"></script>
@@ -303,7 +342,7 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
 <script src="vendor/codemirror/matchbrackets.js"></script>
 <script src="vendor/whynot.js"></script><script src="vendor/xspattern.js"></script><script src="vendor/prsc.js"></script><script src="vendor/fontoxpath.js"></script>
 <script src="ssd-lab-config.js?v=1"></script>
-<script src="ssd-lab-content.js?v=3"></script>
+<script src="ssd-lab-content.js?v=4"></script>
 <script type="module">
 import { run, points, docText } from './ssd-engine.js';
 
@@ -314,7 +353,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KINDS = { xml: 'XML document', xmldtd: 'XML + internal DTD', dtd: 'DTD', xsd: 'XML Schema', query: 'Query', xslt: 'XSLT stylesheet', text: 'Written answer' };
 
-let sess = load('ssd_session'), cfg = null, prog = {}, att = [], cur = { tp: null, ex: null }, codes = {}, lastRes = {}, cm = null, dirty = false, saving = null, pending = null;
+let sess = load('ssd_session'), cfg = null, prog = {}, att = [], reps = {}, skew = 0, repTp = null, cur = { tp: null, ex: null }, codes = {}, lastRes = {}, cm = null, dirty = false, saving = null, pending = null;
 
 function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -360,7 +399,8 @@ $('homeBtn').onclick = () => { if (dirty) flushSave(); home(); };
 async function refresh() {
   const j = await api(authQ({ action: 'state' }));
   if (!j.ok) throw new Error(j.error);
-  cfg = j.config; prog = j.progress; att = j.attendance || []; sess.me = j.me; store('ssd_session', sess);
+  cfg = j.config; prog = j.progress; att = j.attendance || []; reps = j.reports || {}; sess.me = j.me; store('ssd_session', sess);
+  if (cfg.now) skew = Date.parse(cfg.now) - Date.now();
   $('userName').textContent = j.me.prenom + ' ' + j.me.nom + ' · ' + j.me.groupe;
 }
 function tpCfg(id) { return (cfg && cfg.tps[id]) || { open: false }; }
@@ -380,14 +420,15 @@ function exStatus(tpId, ex) {
 }
 function markOf(tp) {
   const p = prog[tp.id] || {}, tpts = p.teacherPts || {};
-  let auto = 0, text = 0, done = 0;
+  let auto = 0, text = 0, done = 0, bonus = 0, chal = false;
   tp.exercises.forEach(ex => {
     const s = exStatus(tp.id, ex);
+    if (ex.challenge) { if (s && s.p != null) bonus += Number(s.p); if (s && s.f === 1) chal = true; return; }
     if (ex.type === 'text') { if (tpts[ex.id] != null) text += Number(tpts[ex.id]); if (s) done++; }
     else if (s && s.p != null) { auto += Number(s.p); if (s.f === 1) done++; }
   });
-  const total = p.mark != null ? p.mark : Math.round((auto + text) * 4) / 4;
-  return { auto: Math.round(auto * 4) / 4, text, total, done, n: tp.exercises.length, override: p.mark != null };
+  const total = p.mark != null ? p.mark : Math.min(20, Math.round((auto + text + bonus) * 4) / 4);
+  return { auto: Math.round(auto * 4) / 4, text, bonus: Math.round(bonus * 4) / 4, chal, total, done, n: tp.exercises.filter(e => !e.challenge).length, override: p.mark != null };
 }
 
 /* ---------------- home ---------------- */
@@ -404,10 +445,10 @@ function home() {
       '<p class="goal">' + esc(tp.goal) + '</p>' +
       '<div><span class="badge ' + st.k + '">' + esc(st.t) + '</span></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="foot"><span>' + m.done + ' / ' + m.n + ' exercises done</span><b>' + (m.done || m.override ? m.total + ' / 20' : '') + '</b></div></button>';
+      '<div class="foot"><span>' + m.done + ' / ' + m.n + ' exercises done' + (m.chal ? ' · ⭐ challenge' : '') + '</span><b>' + (m.done || m.override ? m.total + ' / 20' : '') + '</b></div></button>';
   }).join('');
   $('tpGrid').querySelectorAll('.tp:not(.lock)').forEach(b => { b.onclick = () => openTp(b.dataset.tp); });
-  renderAtt();
+  renderAtt(); renderReps();
   $('hAvg').textContent = marks.length ? (Math.round(marks.reduce((a, b) => a + b, 0) / marks.length * 100) / 100) : '–';
   show('vHome');
   if (location.hash === '#att') { $('attCard').scrollIntoView({ block: 'start' }); $('attCode').focus(); }
@@ -449,6 +490,83 @@ $('fAtt').onsubmit = async e => {
   } catch (err) { msg($('attMsg'), err.message); } finally { $('attGo').disabled = false; }
 };
 
+/* ---------------- lab reports ---------------- */
+const R_HEAD = ['### What I did', '### Problems and how I solved them', '### What I learned', '### Challenge exercise'];
+function srvNow() { return Date.now() + skew; }
+function left(iso) {
+  let m = Math.max(0, Math.round((Date.parse(iso) - srvNow()) / 60000));
+  const d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); m = m % 60;
+  return d ? d + ' d' + (h ? ' ' + h + ' h' : '') : h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m + ' min';
+}
+function repInfo(tpId) {
+  const r = reps[tpId] || { win: { state: 'none' } }, w = r.win || { state: 'none' };
+  let k = w.state;
+  if (k === 'open' && Date.parse(w.until) <= srvNow()) k = 'closed';
+  if (k === 'before' && Date.parse(w.from) <= srvNow()) k = 'open';
+  const t = { none: 'Not open yet', before: 'Opens when your lab starts', open: 'Open · closes in ' + left(w.until), closed: 'Closed on ' + (w.until ? fmtDate(w.until) : ''), absent: 'Not marked present at the lab' }[k];
+  return { r, w, k, t, sent: r.sent };
+}
+function renderReps() {
+  const rows = TPS.map(tp => ({ tp, i: repInfo(tp.id) })).filter(x => x.i.k !== 'none' || x.i.sent);
+  $('repCard').hidden = !rows.length;
+  $('repList').innerHTML = rows.map(({ tp, i }) => '<li><span class="l"><b>TP' + tp.n + ' · ' + esc(tp.title) + '</b><small>' + (i.sent ? 'Sent on ' + esc(i.sent.slice(8, 10) + '/' + i.sent.slice(5, 7) + ' at ' + i.sent.slice(11, 16)) + (i.k === 'open' ? ' · you can still change it' : '') : i.k === 'open' ? 'Not sent yet' : i.k === 'closed' ? 'Not sent' : '') + '</small></span>' +
+    '<span class="rs ' + (i.sent && i.k !== 'open' ? 'sent' : i.k) + '">' + esc(i.sent && i.k !== 'open' ? '✓ Sent' : i.t) + '</span>' +
+    (i.k === 'open' ? '<button class="btn" data-rep="' + tp.id + '">' + (i.sent ? 'Change my report' : 'Write my report') + '</button>' : i.sent ? '<button class="btn light" data-rep="' + tp.id + '">Read</button>' : '') + '</li>').join('');
+  $('repList').querySelectorAll('[data-rep]').forEach(b => { b.onclick = () => openRep(b.dataset.rep); });
+  if (cfg && cfg.reportHours) $('repHours').textContent = cfg.reportHours + ' h';
+}
+function renderRepSide() {
+  if (!cur.tp) return;
+  const i = repInfo(cur.tp.id);
+  if (i.k === 'none' && !i.sent) { $('repSide').innerHTML = '<b>Lab report</b><p>It opens when your lab session starts (attendance).</p>'; return; }
+  $('repSide').innerHTML = '<b>Lab report</b><p>' + (i.sent ? '✓ Sent ' + esc(i.sent.slice(8, 10) + '/' + i.sent.slice(5, 7) + ' ' + i.sent.slice(11, 16)) + ' · ' : '') + esc(i.t) + '</p>' +
+    (i.k === 'open' || i.sent ? '<button class="btn wide' + (i.k === 'open' ? '' : ' light') + '" id="repSideBtn">' + (i.k !== 'open' ? 'Read my report' : i.sent ? 'Change my report' : 'Write my report') + '</button>' : '');
+  if ($('repSideBtn')) $('repSideBtn').onclick = () => { if (dirty) flushSave(); openRep(cur.tp.id); };
+}
+function repKey(tpId) { return 'ssd_rep_' + sess.me.mat + '_' + tpId; }
+function splitRep(text) {
+  const o = ['', '', '', '']; if (!text) return o;
+  if (text.indexOf(R_HEAD[0]) < 0) { o[0] = text; return o; }
+  R_HEAD.forEach((h, k) => { const a = text.indexOf(h); if (a < 0) return; let b = text.length; R_HEAD.forEach(h2 => { const x = text.indexOf(h2, a + h.length); if (x >= 0 && x < b) b = x; }); o[k] = text.slice(a + h.length, b).trim(); });
+  return o;
+}
+function joinRep() { return R_HEAD.map((h, k) => h + '\n' + $('r' + (k + 1)).value.trim()).join('\n\n'); }
+function repFields() { return [1, 2, 3, 4].map(k => $('r' + k)); }
+function repCount() { const n = repFields().reduce((a, t) => a + t.value.trim().split(/\s+/).filter(String).length, 0); $('rCount').textContent = n + ' words'; }
+function openRep(tpId) {
+  const tp = TPS.find(t => t.id === tpId), i = repInfo(tpId), ro = i.k !== 'open';
+  repTp = tpId;
+  $('rTitle').textContent = 'Lab report · TP' + tp.n + ' · ' + tp.title;
+  const dr = load(repKey(tpId)), srv = i.r.text || '';
+  const vals = !ro && dr && (!i.sent || dr.t > Date.parse(String(i.sent).replace(' ', 'T') + '+01:00')) ? dr.v : splitRep(srv);
+  repFields().forEach((t, k) => { t.value = vals[k] || ''; t.readOnly = ro; });
+  $('rWin').innerHTML = '<div class="note ' + (ro ? '' : 'amber') + '">' + (ro ? (i.k === 'closed' ? 'The report is closed since ' + esc(fmtDate(i.w.until)) + '. You can read what you sent.' : esc(i.t) + '.') : 'You can send (and change) this report until <b>' + esc(fmtDate(i.w.until)) + '</b> — that is in <b>' + esc(left(i.w.until)) + '</b>. After that, it is closed. Only the last version you send counts.') + '</div>';
+  $('rSend').hidden = ro; $('rDraft').textContent = dr && !ro && vals === dr.v ? 'Draft restored on this device' : '';
+  $('rSend').textContent = i.sent ? 'Send the new version' : 'Send the report';
+  msg($('rMsg'), i.sent ? 'Sent on ' + i.sent.slice(0, 16) + '.' : '', 'ok');
+  repCount();
+  $('repOv').hidden = false; if (!ro) $('r1').focus();
+}
+repFields().forEach(t => t.addEventListener('input', () => { if (!repTp) return; store(repKey(repTp), { v: repFields().map(x => x.value), t: Date.now() }); $('rDraft').textContent = 'Draft kept on this device (not sent)'; repCount(); }));
+$('rX').onclick = () => { $('repOv').hidden = true; repTp = null; };
+$('repOv').addEventListener('click', e => { if (e.target === $('repOv')) $('rX').onclick(); });
+$('rSend').onclick = async () => {
+  const tpId = repTp; if (!tpId) return;
+  if (repFields().slice(0, 3).some(t => t.value.trim().length < 10)) return msg($('rMsg'), 'Fill in parts 1, 2 and 3 (a few sentences each).');
+  if (!confirm('Send this report now? You can still change it until the deadline.')) return;
+  $('rSend').disabled = true; msg($('rMsg'), 'Sending…', 'info');
+  try {
+    const j = await api(authQ({ action: 'report', tp: tpId, text: joinRep() }));
+    if (!j.ok) return msg($('rMsg'), j.error);
+    reps[tpId] = Object.assign(reps[tpId] || {}, { text: joinRep(), sent: j.sent, win: j.win || (reps[tpId] || {}).win });
+    store(repKey(tpId), null);
+    msg($('rMsg'), 'Your report is sent (' + j.sent.slice(11, 16) + '). You can close this window.', 'ok');
+    $('rSend').textContent = 'Send the new version'; $('rDraft').textContent = '';
+    renderReps(); renderRepSide();
+  } catch (err) { msg($('rMsg'), err.message); } finally { $('rSend').disabled = false; }
+};
+setInterval(() => { if (!sess || !cfg) return; if (!$('vHome').hidden) renderReps(); if (!$('vLab').hidden) renderRepSide(); }, 30000);
+
 /* ---------------- lab ---------------- */
 async function openTp(id) {
   const tp = TPS.find(t => t.id === id);
@@ -488,12 +606,13 @@ function renderList() {
     else if (s && s.f === 1) { cls = 'full'; ic = '✓'; }
     else if (s && s.f > 0) { cls = 'part'; ic = '~'; }
     const pts = ex.type === 'text' ? (((prog[tp.id] || {}).teacherPts || {})[ex.id] != null ? prog[tp.id].teacherPts[ex.id] : '–') : (s && s.p != null ? s.p : 0);
-    return '<li><button data-ex="' + ex.id + '" class="' + (cur.ex && cur.ex.id === ex.id ? 'on' : '') + '"><span class="dot ' + cls + '">' + ic + '</span><span class="t">' + esc(ex.id + ' ' + ex.title) + '<small>' + KINDS[ex.type] + '</small></span><span class="p">' + pts + '/' + ex.pts + '</span></button></li>';
+    return '<li><button data-ex="' + ex.id + '" class="' + (cur.ex && cur.ex.id === ex.id ? 'on' : '') + (ex.challenge ? ' ch' : '') + '"><span class="dot ' + cls + '">' + (ex.challenge && !ic ? '⭐' : ic) + '</span><span class="t">' + esc(ex.id + ' ' + ex.title) + '<small>' + (ex.challenge ? 'Bonus · ' : '') + KINDS[ex.type] + '</small></span><span class="p">' + (ex.challenge ? '+' : '') + pts + '/' + ex.pts + '</span></button></li>';
   }).join('');
   $('exList').querySelectorAll('button').forEach(b => { b.onclick = () => { if (dirty) flushSave(); openEx(b.dataset.ex); }; });
   const m = markOf(tp), st = tpState(tp.id), p = prog[tp.id] || {};
   $('sumMark').innerHTML = esc(m.total) + '<small>/20</small>';
-  $('sumTxt').textContent = m.override ? 'Mark given by your teacher.' : 'Automatic part: ' + m.auto + ' · written answers: ' + (m.text || 0) + ' (marked by your teacher).';
+  $('sumTxt').textContent = m.override ? 'Mark given by your teacher.' : 'Automatic part: ' + m.auto + ' · written answers: ' + (m.text || 0) + ' (marked by your teacher)' + (m.bonus ? ' · challenge bonus: +' + m.bonus : '') + '. Maximum 20.';
+  renderRepSide();
   $('submitBtn').hidden = st.ro; $('submitHint').textContent = p.submitted ? 'Submitted on ' + p.submitted + '.' : (st.ro ? st.t + '.' : 'After submitting, you cannot change your work.');
 }
 function makeEditor() {
@@ -613,11 +732,11 @@ function openDoc(title, text) {
 }
 $('mX').onclick = () => { $('modal').hidden = true; };
 $('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('modal').hidden = true; if (!$('repOv').hidden) $('rX').onclick(); } });
 
 $('submitBtn').onclick = async () => {
   const tp = cur.tp, m = markOf(tp);
-  const missing = tp.exercises.filter(e => !exStatus(tp.id, e)).map(e => e.id);
+  const missing = tp.exercises.filter(e => !e.challenge && !exStatus(tp.id, e)).map(e => e.id);
   if (!confirm('Submit TP' + tp.n + '? You will not be able to change your work.' + (missing.length ? '\n\nNot started: ' + missing.join(', ') : '') + '\nAutomatic part now: ' + m.auto)) return;
   if (dirty) { await save(cur.ex, curCode(), undefined, undefined); }
   try {
