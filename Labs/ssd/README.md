@@ -1,7 +1,7 @@
 # SSD Labs – semi-structured data (XML)
 
 Online lab platform for the module **Données semi-structurées** (L3 ISIL, S6).
-Every student has an account (matricule + PIN) and sees their progress in the 5 labs.
+Every student has an account (matricule + PIN), sees their progress in the 5 labs, and marks their attendance at the course and the labs.
 They write XML, DTD, XSD, XPath, XQuery and XSLT in the page, and the checks run at once in their browser.
 
 | Page | Link |
@@ -52,6 +52,31 @@ They are not in this repository.
 - **Marking**: click a cell of the table (student × lab): you see every exercise, the saved code, *Run the checks* / *Re-check all*, the written answers with a box for the points, the final mark (empty = automatic + written) and a comment the student sees.
 - **Re-open** a submitted lab for one student: same window, *Re-open for this student*.
 - **Export**: *Export CSV* (Excel, `;` separator), filtered by group.
+
+## Attendance (course and labs)
+
+Students mark their presence **with their own account**, so they never type their name.
+
+1. Dashboard → **Attendance** → choose **Course** or **Lab**, tick the group (none = every group, normal for the course), optional name → **Open and show the code**.
+2. The code fills the screen with a QR code (opens the student page), the time left and the number present. **Esc** leaves the full screen.
+3. Students: log in → **Attendance** box on their home page → type the code → *I am here*.
+4. During the session: **New code** (the old one stops working), **+5 min**, **Close**. A closed session can be reopened for 5 minutes.
+
+What it checks:
+- the code is valid only while the session is open, and only for the ticked groups;
+- **one phone marks one student per session**: a friend's account on the same phone is refused;
+- a student who marks twice is counted once; 8 wrong codes = 10 minutes' wait;
+- every refused attempt is written in the **Log** tab (`att-wrong-code`, `att-wrong-group`, `att-same-device`).
+
+This stops ordinary attempts, not a student who sends the code to a friend outside the room: use **New code** near the end of the session, and count the room if in doubt.
+
+After the session:
+- the table under the form shows students × sessions: ✓ present, **E** excused, ✗ absent, · other group. **Click a cell** to change it (absent → present → excused);
+- click a session to rename it, change its type, date or groups, mark students one by one, export it, or delete it;
+- **Export CSV** gives the whole table; the Students tab and its CSV show the unjustified absences (course / labs);
+- `ABS_LIMIT` in the Settings tab of the Sheet (default 3) colours in red the students who reach that number of unjustified absences of one type. 0 = no colour.
+
+Students see their own list (date, course or lab, present / excused / absent) and their counts on their home page.
 
 ## Security notes
 

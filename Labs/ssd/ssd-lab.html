@@ -83,6 +83,24 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--g-soft);border-c
 .bar i{display:block;height:100%;background:var(--g);border-radius:99px}
 .tp .foot{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
 .tp .foot b{color:var(--ink);font-size:16px}
+/* attendance */
+.attc{margin-bottom:16px;padding:16px 18px}
+.ah{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ah h2{font-size:20px}
+.ah .hint{margin-top:2px}
+.af{display:flex;gap:8px;flex-wrap:wrap}
+.af input{width:200px;font:700 20px var(--mono);letter-spacing:.18em;text-transform:uppercase;text-align:center;padding:9px 10px}
+.af input::placeholder{font:400 14px 'Atkinson Hyperlegible',sans-serif;letter-spacing:0;text-transform:none}
+.nowopen{margin-top:12px;border-radius:12px;padding:10px 14px;background:var(--amber-soft);color:var(--amber);font-weight:700}
+.attc details{margin-top:10px}
+.attc summary{cursor:pointer;font-weight:700;color:var(--g);font-size:14.5px}
+.attl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.attl li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;background:var(--surface2)}
+.attl li .d{font:600 12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.attl li .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.P{background:var(--g-soft);color:var(--g-dark)}.st.E{background:var(--blue-soft);color:var(--blue)}.st.A{background:var(--red-soft);color:var(--red)}.st.O{background:var(--amber-soft);color:var(--amber)}
+.typ{font:700 11px var(--mono);border-radius:6px;padding:1px 6px;background:#fff;border:1px solid var(--line);color:var(--muted)}
 
 /* lab */
 .crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -218,6 +236,15 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
       <div><h1 id="hName"></h1><p id="hSub"></p></div>
       <div class="avg"><b id="hAvg">–</b><span>average of the submitted labs /20</span></div>
     </div>
+    <div class="card attc" id="attCard">
+      <div class="ah">
+        <div><h2>Attendance</h2><p class="hint" id="attSum"></p></div>
+        <form class="af" id="fAtt" autocomplete="off"><input id="attCode" maxlength="8" placeholder="Code on the screen" autocapitalize="characters" spellcheck="false" aria-label="Session code"><button class="btn" id="attGo">I am here</button></form>
+      </div>
+      <div id="attOpen"></div>
+      <div id="attMsg"></div>
+      <details id="attDet"><summary id="attDetS">My sessions</summary><ul class="attl" id="attList"></ul></details>
+    </div>
     <div class="grid" id="tpGrid"></div>
   </section>
 
@@ -287,7 +314,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KINDS = { xml: 'XML document', xmldtd: 'XML + internal DTD', dtd: 'DTD', xsd: 'XML Schema', query: 'Query', xslt: 'XSLT stylesheet', text: 'Written answer' };
 
-let sess = load('ssd_session'), cfg = null, prog = {}, cur = { tp: null, ex: null }, codes = {}, lastRes = {}, cm = null, dirty = false, saving = null, pending = null;
+let sess = load('ssd_session'), cfg = null, prog = {}, att = [], cur = { tp: null, ex: null }, codes = {}, lastRes = {}, cm = null, dirty = false, saving = null, pending = null;
 
 function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -333,7 +360,7 @@ $('homeBtn').onclick = () => { if (dirty) flushSave(); home(); };
 async function refresh() {
   const j = await api(authQ({ action: 'state' }));
   if (!j.ok) throw new Error(j.error);
-  cfg = j.config; prog = j.progress; sess.me = j.me; store('ssd_session', sess);
+  cfg = j.config; prog = j.progress; att = j.attendance || []; sess.me = j.me; store('ssd_session', sess);
   $('userName').textContent = j.me.prenom + ' ' + j.me.nom + ' · ' + j.me.groupe;
 }
 function tpCfg(id) { return (cfg && cfg.tps[id]) || { open: false }; }
@@ -380,9 +407,47 @@ function home() {
       '<div class="foot"><span>' + m.done + ' / ' + m.n + ' exercises done</span><b>' + (m.done || m.override ? m.total + ' / 20' : '') + '</b></div></button>';
   }).join('');
   $('tpGrid').querySelectorAll('.tp:not(.lock)').forEach(b => { b.onclick = () => openTp(b.dataset.tp); });
+  renderAtt();
   $('hAvg').textContent = marks.length ? (Math.round(marks.reduce((a, b) => a + b, 0) / marks.length * 100) / 100) : '–';
   show('vHome');
+  if (location.hash === '#att') { $('attCard').scrollIntoView({ block: 'start' }); $('attCode').focus(); }
 }
+
+/* ---------------- attendance ---------------- */
+const TYPE = { Course: 'Course', Lab: 'Lab' };
+const ST_TXT = { P: 'Present', E: 'Excused', A: 'Absent', O: 'Open now' };
+function device() {
+  let d = null; try { d = localStorage.getItem('ssd_dev'); } catch (e) {}
+  if (!d) { d = 'd' + Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('ssd_dev', d); } catch (e) {} }
+  return d;
+}
+function renderAtt() {
+  const c = { Course: { P: 0, E: 0, A: 0 }, Lab: { P: 0, E: 0, A: 0 } }, lim = (cfg && cfg.absLimit) || 0;
+  att.forEach(x => { const k = x.status; if (c[x.type] && c[x.type][k] != null) c[x.type][k]++; });
+  const part = t => { const o = c[t]; if (!o.P && !o.E && !o.A) return ''; const red = lim && o.A >= lim;
+    return '<b>' + t + '</b>: ' + o.P + ' present' + (o.E ? ', ' + o.E + ' excused' : '') + ', ' + (red ? '<span class="st A">' + o.A + ' absent</span>' : o.A + ' absent'); };
+  const parts = ['Course', 'Lab'].map(part).filter(String);
+  $('attSum').innerHTML = parts.length ? parts.join(' · ') : 'Type the code your teacher shows at the start of each course and lab.';
+  const waiting = att.filter(x => x.open && !x.status);
+  $('attOpen').innerHTML = waiting.map(x => '<div class="nowopen">Open now: ' + esc(x.label) + ' — type the code shown on the screen.</div>').join('');
+  $('attDetS').textContent = 'My sessions (' + att.length + ')';
+  $('attDet').hidden = !att.length;
+  $('attList').innerHTML = att.map(x => { const k = x.status || 'O';
+    return '<li><span class="d">' + esc(x.date.slice(8, 10) + '/' + x.date.slice(5, 7)) + '</span><span class="typ">' + (x.type === 'Lab' ? 'LAB' : 'COURSE') + '</span><span class="l" title="' + esc(x.label) + '">' + esc(x.label) + '</span><span class="st ' + k + '">' + ST_TXT[k] + '</span></li>'; }).join('');
+}
+$('attCode').oninput = () => { const i = $('attCode'), v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== i.value) i.value = v; };
+$('fAtt').onsubmit = async e => {
+  e.preventDefault();
+  const code = $('attCode').value.trim(); if (!code) { $('attCode').focus(); return; }
+  $('attGo').disabled = true; msg($('attMsg'), 'Checking…', 'info');
+  try {
+    const j = await api(authQ({ action: 'attend', code, device: device() }));
+    if (!j.ok) return msg($('attMsg'), j.error);
+    $('attCode').value = '';
+    msg($('attMsg'), (j.already ? 'You were already marked present' : 'You are marked present') + ' — ' + j.session.label + ' · ' + String(j.time).slice(11, 16), 'ok');
+    try { await refresh(); renderAtt(); } catch (err) {}
+  } catch (err) { msg($('attMsg'), err.message); } finally { $('attGo').disabled = false; }
+};
 
 /* ---------------- lab ---------------- */
 async function openTp(id) {
