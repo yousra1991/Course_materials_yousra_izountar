@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 8 – DOM and SAX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 8" data-short="DOM and SAX">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">{ }</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 8</div>
+  <h1>DOM and SAX: XML in a Java program</h1>
+  <div class="sub">Load the whole tree, or read the document as a stream of events</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Java SE (JAXP), no extra library</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="Two ways">
+  <div class="pn">Part 1</div>
+  <h2>Two ways to read XML</h2>
+  <p>A tree in memory, or events one after the other.</p>
+</section>
+
+<section class="slide">
+  <h2>A program needs the data</h2>
+  <ul>
+    <li>Up to now, <b>languages</b> did the work: XPath, XQuery, XSLT.</li>
+    <li>A real application (Java, Python, JavaScript…) must <b>read</b> XML, <b>change</b> it and <b>write</b> it.</li>
+    <li>Never with <code>split()</code> or regular expressions: use a <b>parser</b>. It checks well-formedness, decodes entities and encodings for you.</li>
+  </ul>
+  <table class="t" style="margin-top:20px">
+    <tr><th>API</th><th>Since</th><th>Idea</th></tr>
+    <tr><td><b>DOM</b></td><td>W3C DOM Level 1, 1998</td><td>the whole document as a <b>tree of objects</b></td></tr>
+    <tr><td><b>SAX</b></td><td>SAX 1.0, 1998 (xml-dev list)</td><td>the parser <b>calls your methods</b> while it reads</td></tr>
+    <tr><td>StAX</td><td>Java 6, 2006</td><td>your program <b>asks</b> for the next event</td></tr>
+  </table>
+  <div class="ref">W3C. <i>Document Object Model (DOM) Level 1</i>, 1998 · today: WHATWG <i>DOM Living Standard</i>, <a href="https://dom.spec.whatwg.org/">dom.spec.whatwg.org</a> · SAX: <a href="https://www.saxproject.org/">saxproject.org</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>DOM or SAX, in one picture</h2>
+  <div class="cols">
+    <div class="card"><h3>DOM: the whole map</h3>
+      <script type="text/plain" data-tree="" data-h="250" data-w="620">
+        <library><books><book/><book/></books><members><member/></members></library>
+      </script>
+      <p class="small">Load everything, then walk freely: up, down, back. Change and save.</p></div>
+    <div class="card"><h3>SAX: a reading aloud</h3>
+      <script type="text/plain" data-code="text" data-size="s">
+        startElement  library
+        startElement  books
+        startElement  book
+        characters    "Learning XML"
+        endElement    book
+        …
+        endElement    library
+      </script>
+      <p class="small">Nothing is kept: you react to each event, or it is lost.</p></div>
+  </div>
+  <div class="box life" style="margin-top:20px">DOM = a printed map of the city. SAX = a GPS that tells you each street as you drive.</div>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="DOM">
+  <div class="pn">Part 2</div>
+  <h2>DOM in Java</h2>
+  <p><code>javax.xml.parsers</code> + <code>org.w3c.dom</code>, in the JDK.</p>
+</section>
+
+<section class="slide">
+  <h2>Load the tree and read it</h2>
+  <div class="cols" style="grid-template-columns:2.3fr 1fr;gap:28px">
+    <script type="text/plain" data-code="java" data-size="s" data-mark="2,4,8">
+      DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+      Document doc = f.newDocumentBuilder().parse(new File("library.xml"));
+
+      Element root = doc.getDocumentElement();
+      System.out.println(root.getTagName() + " in "
+                         + root.getAttribute("city"));
+
+      NodeList members = doc.getElementsByTagName("member");
+      for (int i = 0; i < members.getLength(); i++) {
+        Element m = (Element) members.item(i);
+        String name = m.getElementsByTagName("name")
+                       .item(0).getTextContent();
+        System.out.println(m.getAttribute("id") + " " + name);
+      }
+    </script>
+    <div>
+      <p class="small">Output:</p>
+      <script type="text/plain" data-code="text" data-size="s">
+        library in Algiers
+        M01 Amine Benali
+        M02 Sara Haddad
+        M03 Yacine Ouali
+        M04 Nadia Kaci
+        M05 Karim Mansouri
+      </script>
+    </div>
+  </div>
+  <p class="tiny muted">Inside <code>main(String[] args) throws Exception</code>. Imports: <code>javax.xml.parsers.*</code>, <code>org.w3c.dom.*</code>, <code>java.io.File</code>.</p>
+  <div class="ref">Java SE API: <code>javax.xml.parsers.DocumentBuilder</code>, <code>org.w3c.dom.Element</code>.</div>
+</section>
+
+<section class="slide">
+  <h2>The main DOM methods</h2>
+  <table class="t">
+    <tr><th>Method</th><th>Gives</th></tr>
+    <tr><td><code>doc.getDocumentElement()</code></td><td>the root element (<code>library</code>)</td></tr>
+    <tr><td><code>e.getElementsByTagName("book")</code></td><td>all the descendants with this name (like <code>.//book</code>)</td></tr>
+    <tr><td><code>e.getAttribute("id")</code></td><td>the value of an attribute, <code>""</code> if absent</td></tr>
+    <tr><td><code>n.getTextContent()</code></td><td>all the text inside (the string value)</td></tr>
+    <tr><td><code>n.getChildNodes()</code> · <code>getParentNode()</code></td><td>children · parent</td></tr>
+    <tr><td><code>n.getNodeType()</code> · <code>getNodeName()</code></td><td>ELEMENT_NODE, TEXT_NODE… · the name</td></tr>
+  </table>
+  <div class="box why" style="margin-top:20px">The same names exist in JavaScript, Python (<code>xml.dom.minidom</code>), C#, PHP: DOM is a standard interface, not a Java library.</div>
+</section>
+
+<section class="slide">
+  <h2>The trap: whitespace is a node</h2>
+  <div class="cols w46 mid">
+    <script type="text/plain" data-code="xml" data-size="s">
+      <member id="M01" type="student">
+        <name>Amine Benali</name>
+        <email>amine.benali@etu…</email>
+      </member>
+    </script>
+    <div>
+      <script type="text/plain" data-code="java" data-size="s">
+        NodeList kids = m.getChildNodes();
+        System.out.println(kids.getLength());
+      </script>
+      <p class="frag">→ <b>5</b>, not 2: text “↵␣␣” · <code>name</code> · text “↵␣␣” · <code>email</code> · text “↵”</p>
+    </div>
+  </div>
+  <script type="text/plain" data-code="java" data-size="s" data-mark="2">
+    for (int i = 0; i < kids.getLength(); i++)
+      if (kids.item(i).getNodeType() == Node.ELEMENT_NODE)
+        System.out.println(kids.item(i).getNodeName());     // name, email
+  </script>
+  <div class="box lab">the same as in chapter 2: the line breaks that indent the file are text nodes of the tree.</div>
+</section>
+
+<section class="slide">
+  <h2>Change the tree and save it</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="java" data-size="xs" data-mark="1-5,7-9">
+      Element loan = doc.createElement("loan");
+      loan.setAttribute("book", "B09");
+      loan.setAttribute("member", "M05");
+      loan.setAttribute("out", "2027-03-10");
+      doc.getElementsByTagName("loans").item(0).appendChild(loan);
+
+      Transformer t = TransformerFactory.newInstance().newTransformer();
+      t.transform(new DOMSource(doc),
+                  new StreamResult(new File("library2.xml")));
+    </script>
+    <div class="small">
+      <p>Create → fill → attach. Then a <code>Transformer</code> with no stylesheet writes the tree back as text.</p>
+      <p>Other methods: <code>removeChild</code>, <code>replaceChild</code>, <code>setTextContent</code>, <code>insertBefore</code>.</p>
+    </div>
+  </div>
+  <script type="text/plain" data-code="xml" data-size="s">
+    <loan back="2027-03-12" book="B02" member="M03" out="2027-03-05"/>
+    <loan book="B09" member="M05" out="2027-03-10"/></loans>
+  </script>
+  <p class="tiny muted">Real output: the attributes came out in alphabetical order. That is allowed: the order of attributes has no meaning in XML.</p>
+</section>
+
+<section class="slide">
+  <h2>DOM + XPath: the short way</h2>
+  <script type="text/plain" data-code="java" data-size="s" data-mark="1,3,6">
+    XPath xp = XPathFactory.newInstance().newXPath();
+
+    String n = xp.evaluate("count(//loan[not(@back)])", doc);
+    System.out.println("Still out: " + n);                 // Still out: 3
+
+    NodeList t = (NodeList) xp.evaluate("//book[@lang='fr']/title",
+                                        doc, XPathConstants.NODESET);
+    for (int i = 0; i < t.getLength(); i++)
+      System.out.println(t.item(i).getTextContent());      // Bases de données
+  </script>
+  <div class="box why">Five lines of loops become one XPath from chapter 5. The JDK implements XPath 1.0 (no <code>avg</code>, no <code>upper-case</code>).</div>
+  <div class="ref">Java SE API: <code>javax.xml.xpath</code>.</div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="SAX">
+  <div class="pn">Part 3</div>
+  <h2>SAX in Java</h2>
+  <p>The parser talks, your handler listens.</p>
+</section>
+
+<section class="slide">
+  <h2>A SAX handler</h2>
+  <div class="cols" style="grid-template-columns:2.1fr 1fr;gap:28px">
+    <script type="text/plain" data-code="java" data-size="s" data-mark="4,10,14">
+      public class CountSax extends DefaultHandler {
+        int loans = 0, out = 0;
+
+        public void startElement(String uri, String local,
+                                 String qName, Attributes atts) {
+          if (qName.equals("loan")) {
+            loans++;
+            if (atts.getValue("back") == null) out++;
+          }
+        }
+        public void endDocument() {
+          System.out.println(loans + " loans, " + out + " still out");
+        }
+      }
+      // in main:
+      SAXParserFactory.newInstance().newSAXParser()
+          .parse(new File("library.xml"), new CountSax());
+    </script>
+    <div class="small">
+      <p>Output: <code>6 loans, 3 still out</code></p>
+      <p>You do not call <code>startElement</code>: the <b>parser</b> calls it, once per opening tag.</p>
+      <p>Other events: <code>endElement</code>, <code>characters</code>, <code>startDocument</code>.</p>
+      <div class="box life small">like a button listener in Swing: you write <code>actionPerformed</code>, the system calls it.</div>
+    </div>
+  </div>
+  <p class="tiny muted">Imports: <code>javax.xml.parsers.*</code>, <code>org.xml.sax.*</code>, <code>org.xml.sax.helpers.DefaultHandler</code>.</p>
+</section>
+
+<section class="slide">
+  <h2>Reading text with SAX</h2>
+  <div>
+    <script type="text/plain" data-code="java" data-size="s" data-mark="2,3,8-10">
+      public class TitlesSax extends DefaultHandler {
+        StringBuilder text = new StringBuilder();
+        boolean inTitle = false;
+
+        public void startElement(String u, String l, String q, Attributes a) {
+          if (q.equals("title")) { inTitle = true; text.setLength(0); }
+        }
+        public void characters(char[] ch, int start, int len) {
+          if (inTitle) text.append(ch, start, len);
+        }
+        public void endElement(String u, String l, String q) {
+          if (q.equals("title")) { System.out.println(text); inTitle = false; }
+        }
+      }
+    </script>
+    <div class="small">
+      <div class="box warn">SAX has no memory: <b>you</b> keep the state (am I inside a title?). <code>characters</code> can be called <b>several times</b> for one text (for example around <code>&amp;amp;</code>): always <b>append</b>, print in <code>endElement</code>.</div>
+    </div>
+  </div>
+  <div class="ref">SAX 2.0, Javadoc of <code>org.xml.sax.ContentHandler.characters</code>.</div>
+  <div class="notes"><p>The Javadoc says: “SAX parsers may return all contiguous character data in a single chunk, or they may split it into several chunks.”</p></div>
+</section>
+
+<section class="slide">
+  <h2>DOM or SAX?</h2>
+  <table class="t">
+    <tr><th></th><th>DOM</th><th>SAX</th></tr>
+    <tr><td>Memory</td><td>the whole tree (several times the file size)</td><td>almost nothing</td></tr>
+    <tr><td>Huge files (GB)</td><td class="no">impossible or slow</td><td class="ok">yes</td></tr>
+    <tr><td>Go back, move freely</td><td class="ok">yes</td><td class="no">no, one pass</td></tr>
+    <tr><td>Change and save</td><td class="ok">yes</td><td class="no">no (read only)</td></tr>
+    <tr><td>Code</td><td>simple</td><td>state to manage by hand</td></tr>
+  </table>
+  <div class="box life" style="margin-top:22px">a configuration file or a page: DOM. The 10 GB daily export of a bank, or the whole of Wikipedia in XML: SAX (or StAX).</div>
+  <div class="notes"><p>“Several times the file size” is a rule of thumb, it depends on the implementation; do not give a fixed number.</p></div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Validate and secure">
+  <div class="pn">Part 4</div>
+  <h2>Validate and stay safe</h2>
+  <p>Chapters 3 and 4, from Java.</p>
+</section>
+
+<section class="slide">
+  <h2>Validate with an XSD in Java</h2>
+  <script type="text/plain" data-code="java" data-size="s">
+    SchemaFactory sf = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
+    Schema s = sf.newSchema(new File("module.xsd"));
+    Validator v = s.newValidator();
+    try {
+      v.validate(new StreamSource(new File("module.xml")));
+      System.out.println("valid");
+    } catch (SAXException e) {
+      System.out.println("Not valid: " + e.getMessage());
+    }
+  </script>
+  <script type="text/plain" data-code="text" data-size="s">
+    Not valid: cvc-datatype-valid.1.2.1: '02/02/2027' is not a valid value for 'date'.
+  </script>
+  <p class="small">The same check as in the chapter 4 Try box, now inside an application: refuse bad data <b>before</b> using it.</p>
+  <div class="ref">Java SE API: <code>javax.xml.validation</code>.</div>
+</section>
+
+<section class="slide">
+  <h2>Security: refuse the DOCTYPE you do not need</h2>
+  <div class="cols w64">
+    <div>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <!DOCTYPE r [ <!ENTITY x SYSTEM "file:///etc/hostname"> ]>
+        <r>&x;</r>
+      </script>
+      <script type="text/plain" data-code="java" data-size="xs" data-mark="2">
+        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+        f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      </script>
+      <script type="text/plain" data-code="text" data-size="xs">
+        Refused: DOCTYPE is disallowed when the feature
+        "http://apache.org/xml/features/disallow-doctype-decl" set to true.
+      </script>
+    </div>
+    <div class="small">
+      <p>Chapter 3: an external entity can make the parser read a <b>file of the server</b> and put it in the document (XXE).</p>
+      <p>When your program receives XML from users, turn off DOCTYPE processing.</p>
+    </div>
+  </div>
+  <div class="ref">OWASP. <i>XML External Entity Prevention Cheat Sheet</i>, Java section: <a href="https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html">cheatsheetseries.owasp.org</a>.</div>
+</section>
+
+<section class="slide">
+  <h2>The same DOM in the browser</h2>
+  <script type="text/plain" data-code="java" data-size="s">
+    // JavaScript: this is how the lab platform reads library.xml
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    const names = doc.getElementsByTagName("name");
+    for (const n of names) console.log(n.textContent);
+    doc.querySelector("member[type=teacher] > name").textContent;   // "Nadia Kaci"
+  </script>
+  <ul class="small">
+    <li>Same tree, same names: <code>getElementsByTagName</code>, <code>getAttribute</code>, text content.</li>
+    <li>Every web page you open is a DOM: JavaScript changes it to update the screen.</li>
+  </ul>
+  <div class="box lab">the Try boxes of chapters 5–7 and the platform parse library.xml with DOMParser, then run XPath on that DOM.</div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card">A 5 GB XML file, count the elements?<p class="frag ok">SAX (or StAX).</p></div>
+    <div class="card">Who calls <code>startElement</code>?<p class="frag ok">The parser, not you.</p></div>
+    <div class="card"><code>getAttribute("back")</code> when there is none?<p class="frag ok"><code>""</code> (DOM) · <code>null</code> with SAX <code>getValue</code></p></div>
+    <div class="card">Add an element then save: DOM or SAX?<p class="frag ok">DOM + Transformer.</p></div>
+    <div class="card">Why 5 children for a member with 2 elements?<p class="frag ok">3 whitespace text nodes.</p></div>
+    <div class="card">Text in <code>characters</code>: print it there?<p class="frag no">No: append, print in endElement.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>Programs read XML with a <b>parser</b>, never with string tricks.</li>
+    <li><b>DOM</b>: the tree in memory; read, walk, change, save (<code>Transformer</code>); add XPath for short queries.</li>
+    <li><b>SAX</b>: events (<code>startElement</code>, <code>characters</code>, <code>endElement</code>); little memory, one pass, you keep the state.</li>
+    <li>Whitespace between tags = text nodes.</li>
+    <li>Validate with <code>javax.xml.validation</code>; turn off DOCTYPE for XML from outside (XXE).</li>
+  </ul>
+  <div class="box lab">no TP for this chapter: try the programs of the slides on <code>library.xml</code> (open it with the <b>library.xml</b> button of the lab platform and copy it into a file) with any Java IDE.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>Document Object Model (DOM) Level 1 Specification</i>, 1998. <a href="https://www.w3.org/TR/REC-DOM-Level-1/">https://www.w3.org/TR/REC-DOM-Level-1/</a></li>
+    <li>WHATWG. <i>DOM Living Standard</i>. <a href="https://dom.spec.whatwg.org/">https://dom.spec.whatwg.org/</a></li>
+    <li>SAX project. <i>Simple API for XML</i>. <a href="https://www.saxproject.org/">https://www.saxproject.org/</a></li>
+    <li>Oracle. <i>Java SE API</i>: packages <code>javax.xml.parsers</code>, <code>org.w3c.dom</code>, <code>org.xml.sax</code>, <code>javax.xml.xpath</code>, <code>javax.xml.validation</code>.</li>
+    <li>E. R. Harold. <i>Processing XML with Java</i>, Addison-Wesley, 2002.</li>
+    <li>OWASP. <i>XML External Entity Prevention Cheat Sheet</i>.</li>
+  </ul>
+  <p class="tiny muted">Every program of this chapter was compiled and run on library.xml with the standard JDK.</p>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>
