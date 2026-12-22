@@ -66,6 +66,8 @@ label{font-weight:700;font-size:13.5px;color:var(--muted)}
 .muted{color:var(--muted)}
 .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--surface2);border:1px solid var(--line)}
 .pill.g{background:var(--g-soft);color:var(--g-dark);border-color:transparent}
+.repbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--surface2);flex-shrink:0}
+.repbox .rt{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;max-height:340px;overflow:auto;font-size:14.5px;line-height:1.5}
 .pill.a{background:var(--amber-soft);color:var(--amber);border-color:transparent}
 .pill.r{background:var(--red-soft);color:var(--red);border-color:transparent}
 .pill.b{background:var(--blue-soft);color:var(--blue);border-color:transparent}
@@ -80,10 +82,11 @@ label{font-weight:700;font-size:13.5px;color:var(--muted)}
 .sw input:checked+span::before{transform:translateX(20px)}
 .drawer{position:fixed;inset:0;background:rgba(10,25,18,.45);z-index:40;display:flex;justify-content:flex-end}
 .drawer .pane{width:min(1100px,100%);height:100%;background:var(--paper);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.drawer .pane>*{flex-shrink:0}
 .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dh h2{font-size:22px;flex:1}
 .x{border:0;background:var(--surface);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:19px;border:1px solid var(--line)}
-.exrow{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.exrow{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;flex-shrink:0}
 .exrow .eh{display:flex;gap:10px;align-items:center;padding:10px 14px;flex-wrap:wrap;cursor:pointer}
 .exrow .eh h3{font-size:15.5px;flex:1;font-family:inherit}
 .exrow .eb{border-top:1px solid var(--line);padding:10px 14px}
@@ -175,6 +178,7 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
         <p class="muted" style="margin:10px 0 4px;font-weight:700;font-size:13.5px">Groups</p>
         <div class="chips" id="aGroups"></div>
         <p class="muted small" id="aGHint">None ticked = every group (normal for the course).</p>
+        <div id="aTpBox" hidden style="margin:8px 0"><label>This lab is for (opens the lab report)</label><select id="aTp" style="width:100%"></select></div>
         <div class="f3">
           <div><label>Name (optional)</label><input id="aLabel" placeholder="Course 3 · XML Schema"></div>
           <div><label>Minutes</label><input id="aMin" type="number" min="1" max="240"></div>
@@ -225,7 +229,7 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
 <script src="vendor/whynot.js"></script><script src="vendor/xspattern.js"></script><script src="vendor/prsc.js"></script><script src="vendor/fontoxpath.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="ssd-lab-config.js?v=1"></script>
-<script src="ssd-lab-content.js?v=3"></script>
+<script src="ssd-lab-content.js?v=4"></script>
 <script type="module">
 import { run, points } from './ssd-engine.js';
 const API = (window.SSD_API || '').trim(), TPS = window.SSD.tps;
@@ -267,14 +271,16 @@ async function loadAll(first) {
 
 function markOf(tp, p) {
   p = p || {}; const st = p.status || {}, tpts = p.teacherPts || {};
-  let auto = 0, text = 0, done = 0, started = 0, pendingText = 0;
+  let auto = 0, text = 0, done = 0, started = 0, pendingText = 0, bonus = 0;
   tp.exercises.forEach(ex => {
-    const s = st[ex.id]; if (s) started++;
+    const s = st[ex.id];
+    if (ex.challenge) { if (s && s.p != null) bonus += Number(s.p); return; }
+    if (s) started++;
     if (ex.type === 'text') { if (tpts[ex.id] != null) text += Number(tpts[ex.id]); else if (s) pendingText++; if (s) done++; }
     else if (s && s.p != null) { auto += Number(s.p); if (s.f === 1) done++; }
   });
-  const total = p.mark != null ? p.mark : Math.round((auto + text) * 4) / 4;
-  return { auto: Math.round(auto * 4) / 4, text, total, done, started, n: tp.exercises.length, override: p.mark != null, pendingText };
+  const total = p.mark != null ? p.mark : Math.min(20, Math.round((auto + text + bonus) * 4) / 4);
+  return { auto: Math.round(auto * 4) / 4, text, bonus: Math.round(bonus * 4) / 4, total, done, started, n: tp.exercises.filter(e => !e.challenge).length, override: p.mark != null, pendingText };
 }
 function rowsFiltered() {
   const g = $('fGrp').value, q = $('fQ').value.trim().toLowerCase();
@@ -289,7 +295,7 @@ function renderStu() {
   const head = '<tr><th data-k="mat">Matricule</th><th data-k="nom">Name</th><th data-k="groupe">Group</th>' + TPS.map(t => '<th data-k="' + t.id + '">TP' + t.n + '</th>').join('') + '<th data-k="avg">Average</th><th data-k="abs" title="Unjustified absences: course / labs">Absences C / L</th><th data-k="lastSeen">Last activity</th><th></th></tr>';
   const body = rows.map(a => '<tr><td class="mono">' + esc(a.mat) + '</td><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + (a.hasPin ? '' : ' <span class="pill a">PIN reset</span>') + '</td><td>' + esc(a.groupe) + '</td>' +
     TPS.map(t => { const p = a.tp[t.id], m = markOf(t, p); const sub = p && p.submitted;
-      return '<td><div class="cell' + (sub ? ' sub' : '') + (!m.started ? ' empty' : '') + '" data-mat="' + esc(a.mat) + '" data-tp="' + t.id + '"><b>' + (m.started || m.override ? m.total : '–') + '</b><div class="mini"><i style="width:' + Math.round(100 * m.done / m.n) + '%"></i></div><small>' + m.done + '/' + m.n + (m.pendingText ? ' · ✎' + m.pendingText : '') + '</small></div></td>'; }).join('') +
+      return '<td><div class="cell' + (sub ? ' sub' : '') + (!m.started ? ' empty' : '') + '" data-mat="' + esc(a.mat) + '" data-tp="' + t.id + '"><b>' + (m.started || m.override ? m.total : '–') + '</b><div class="mini"><i style="width:' + Math.round(100 * m.done / m.n) + '%"></i></div><small>' + m.done + '/' + m.n + (m.pendingText ? ' · ✎' + m.pendingText : '') + (m.bonus ? ' · ⭐+' + m.bonus : '') + (repOf(a.mat, t.id) && repOf(a.mat, t.id).sent ? ' · 📄' : '') + '</small></div></td>'; }).join('') +
     '<td><b class="mono">' + (avgOf(a) ?? '–') + '</b></td><td class="mono">' + absTxt(a) + '</td><td class="muted mono">' + esc(String(a.lastSeen).slice(5, 16)) + '</td><td><button class="btn light" data-reset="' + esc(a.mat) + '" title="Erase the PIN so the student can create the account again">Reset PIN</button></td></tr>').join('');
   $('stuTbl').innerHTML = '<thead>' + head + '</thead><tbody>' + (body || '<tr><td colspan="11" class="muted">No student yet.</td></tr>') + '</tbody>';
   $('stuTbl').querySelectorAll('th[data-k]').forEach(th => { th.onclick = () => { sortBy = { k: th.dataset.k, dir: sortBy.k === th.dataset.k ? -sortBy.dir : 1 }; renderStu(); }; });
@@ -312,7 +318,7 @@ function renderEx() {
     let started = 0, full = 0, sum = 0;
     studs.forEach(a => { const s = ((a.tp[tp.id] || {}).status || {})[ex.id]; if (s) { started++; if (s.f === 1) full++; if (s.p != null) sum += s.p; } });
     const pct = started ? Math.round(100 * full / started) : 0;
-    return '<tr><td class="mono">' + ex.id + '</td><td><b>' + esc(ex.title) + '</b></td><td>' + esc(ex.type) + '</td><td>' + ex.pts + '</td><td>' + started + ' / ' + studs.length + '</td><td>' + (ex.type === 'text' ? '<span class="muted">marked by you</span>' : '<div class="cell" style="cursor:default"><b>' + pct + '%</b><div class="mini"><i style="width:' + pct + '%"></i></div></div>') + '</td><td class="mono">' + (ex.type === 'text' || !started ? '–' : Math.round(sum / started * 100) / 100) + '</td></tr>';
+    return '<tr><td class="mono">' + ex.id + '</td><td><b>' + esc(ex.title) + '</b>' + (ex.challenge ? ' <span class="pill a">⭐ bonus</span>' : '') + '</td><td>' + esc(ex.type) + '</td><td>' + ex.pts + '</td><td>' + started + ' / ' + studs.length + '</td><td>' + (ex.type === 'text' ? '<span class="muted">marked by you</span>' : '<div class="cell" style="cursor:default"><b>' + pct + '%</b><div class="mini"><i style="width:' + pct + '%"></i></div></div>') + '</td><td class="mono">' + (ex.type === 'text' || !started ? '–' : Math.round(sum / started * 100) / 100) + '</td></tr>';
   }).join('');
   $('exTbl').innerHTML = '<thead><tr><th>Ex.</th><th>Title</th><th>Type</th><th>Points</th><th>Started</th><th>All checks passed (among started)</th><th>Average points</th></tr></thead><tbody>' + rows + '</tbody>';
 }
@@ -323,6 +329,9 @@ function renderSet() {
   const sw = (k, label) => '<div class="line"><label class="sw"><input type="checkbox" data-k="' + k + '"' + (/^(yes|oui|1|true)$/i.test(s[k] || '') ? ' checked' : '') + '><span></span></label><span>' + label + '</span></div>';
   let h = '<div class="card"><h3>Accounts</h3>' + sw('REG_OPEN', 'Students can create their account') + sw('ROSTER_ONLY', 'Only the matricules of the <b>Roster</b> tab can sign up') +
     '<div class="line" style="flex-direction:column;align-items:stretch"><label>Groups (separated by commas)</label><div style="display:flex;gap:8px"><input data-t="GROUPS" value="' + esc(s.GROUPS || '') + '" style="flex:1"><button class="btn light" data-save="GROUPS">Save</button></div></div></div>';
+  const num = (k, label) => '<div class="line" style="flex-direction:column;align-items:stretch"><label>' + label + '</label><div style="display:flex;gap:8px"><input type="number" min="1" data-t="' + k + '" value="' + esc(s[k] || '') + '" style="flex:1"><button class="btn light" data-save="' + k + '">Save</button></div></div>';
+  h += '<div class="card"><h3>Lab reports</h3><p class="muted" style="margin:0 0 6px">When you open a <b>Lab</b> attendance session, choose its TP: the students of that group can then send their report from the start of the lab until the deadline.</p>' +
+    num('LAB_MINUTES', 'Length of a lab (minutes)') + num('REPORT_HOURS', 'Hours after the end of the lab to send the report') + sw('REPORT_NEED_PRESENT', 'Only students marked present (or excused) at the lab can send it') + '</div>';
   h += TPS.map(t => { const T = 'TP' + t.n; return '<div class="card"><h3>TP' + t.n + ' · ' + esc(t.title) + '</h3>' + sw(T + '_OPEN', 'Open for the students') +
     '<div class="line" style="flex-direction:column;align-items:stretch"><label>Deadline (Algiers time) – empty: no deadline</label><div style="display:flex;gap:8px"><input type="datetime-local" data-t="' + T + '_DEADLINE" value="' + esc(String(s[T + '_DEADLINE'] || '').replace(' ', 'T')) + '" style="flex:1"><button class="btn light" data-save="' + T + '_DEADLINE">Save</button></div></div>' +
     '<p class="muted" style="margin:6px 0 0">' + (D.config.tps[t.id].closed ? '<span class="pill r">deadline passed</span>' : D.config.tps[t.id].open ? '<span class="pill g">open</span>' : '<span class="pill">closed</span>') + ' · ' + t.exercises.length + ' exercises</p></div>'; }).join('');
@@ -342,15 +351,20 @@ async function openDetail(mat, tpId) {
   const codes = j.ok ? j.codes : {};
   const m = markOf(tp, p);
   let h = '<div class="dh"><h2>' + esc(a.nom + ' ' + a.prenom) + ' · TP' + tp.n + '</h2><span class="pill">' + esc(a.groupe) + '</span><span class="pill mono">' + esc(a.mat) + '</span>' + (p.submitted ? '<span class="pill b">submitted ' + esc(p.submitted.slice(5, 16)) + '</span>' : '<span class="pill">not submitted</span>') + '<button class="btn light" id="recheck">Re-check all</button><button class="x" id="dX">×</button></div>';
-  h += '<div class="grade"><div><label>Automatic part</label><b class="mono" style="font-size:20px">' + m.auto + '</b></div><div><label>Written answers</label><b class="mono" style="font-size:20px" id="txtSum">' + m.text + '</b></div>' +
-    '<div><label>Final mark /20 (empty = automatic + written)</label><input id="gMark" type="number" step="0.25" min="0" max="20" value="' + (p.mark != null ? p.mark : '') + '" style="width:130px"></div>' +
+  h += '<div class="grade"><div><label>Automatic part</label><b class="mono" style="font-size:20px">' + m.auto + '</b></div><div><label>Written answers</label><b class="mono" style="font-size:20px" id="txtSum">' + m.text + '</b></div><div><label>⭐ Challenge bonus</label><b class="mono" style="font-size:20px">+' + m.bonus + '</b></div>' +
+    '<div><label>Final mark /20 (empty = automatic + written + bonus, max 20)</label><input id="gMark" type="number" step="0.25" min="0" max="20" value="' + (p.mark != null ? p.mark : '') + '" style="width:130px"></div>' +
     '<div style="flex:1;min-width:240px"><label>Comment for the student</label><textarea id="gCom" rows="2" style="width:100%">' + esc(p.comment || '') + '</textarea></div>' +
     '<div><button class="btn" id="gSave">Save</button></div>' + (p.submitted ? '<div><button class="btn warn" id="gUnsub" title="The student can work again on this lab">Re-open for this student</button></div>' : '') + '</div>';
+  { const r = repOf(mat, tpId), w = repWin(a, tpId), now = Date.now();
+    const st = !w.until ? 'no lab session linked to TP' + tp.n + ' for ' + esc(a.groupe) + ' yet' : now < w.until ? 'open until ' + esc(algiers(new Date(w.until).toISOString()).replace('T', ' ')) : 'closed since ' + esc(algiers(new Date(w.until).toISOString()).replace('T', ' '));
+    h += '<div class="repbox"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>📄 Lab report</b>' + (r && r.sent ? '<span class="pill g">sent ' + esc(r.sent.slice(8, 10) + '/' + r.sent.slice(5, 7) + ' ' + r.sent.slice(11, 16)) + '</span>' : '<span class="pill">not sent</span>') +
+      '<span class="muted">' + st + (w.extra ? ' · extra time given' : '') + '</span><span style="flex:1"></span><button class="btn light" id="rMore">Give 24 h more</button>' + (w.extra ? '<button class="btn light" id="rLess">Remove extra time</button>' : '') + '</div>' +
+      (r && r.text ? '<div class="rt"></div>' : '') + '</div>'; }
   h += tp.exercises.map(ex => {
     const s = (p.status || {})[ex.id], c = codes[ex.id];
     const tag = ex.type === 'text' ? (c ? '<span class="pill b">written</span>' : '<span class="pill">empty</span>') : !s ? '<span class="pill">not started</span>' : s.f == null ? '<span class="pill">saved, not checked</span>' : s.f === 1 ? '<span class="pill g">all checks</span>' : '<span class="pill a">' + Math.round((s.f || 0) * 100) + '%</span>';
     const pts = ex.type === 'text' ? '<input type="number" step="0.25" min="0" max="' + ex.pts + '" data-pts="' + ex.id + '" value="' + ((p.teacherPts || {})[ex.id] ?? '') + '" style="width:90px"> / ' + ex.pts : '<b class="mono">' + (s && s.p != null ? s.p : 0) + ' / ' + ex.pts + '</b>';
-    return '<div class="exrow" data-ex="' + ex.id + '"><div class="eh"><h3>' + ex.id + ' · ' + esc(ex.title) + ' <span class="muted" style="font-weight:400">(' + ex.type + ')</span></h3>' + tag + '<span class="rc" data-rc="' + ex.id + '"></span>' + pts + '<span class="muted mono">' + (c ? esc(c.updated.slice(5, 16)) : '') + '</span></div><div class="eb" hidden></div></div>';
+    return '<div class="exrow" data-ex="' + ex.id + '"><div class="eh"><h3>' + ex.id + ' · ' + esc(ex.title) + ' <span class="muted" style="font-weight:400">(' + ex.type + (ex.challenge ? ', ⭐ bonus' : '') + ')</span></h3>' + tag + '<span class="rc" data-rc="' + ex.id + '"></span>' + pts + '<span class="muted mono">' + (c ? esc(c.updated.slice(5, 16)) : '') + '</span></div><div class="eb" hidden></div></div>';
   }).join('');
   $('pane').innerHTML = h;
   $('dX').onclick = closeD;
@@ -379,6 +393,12 @@ async function openDetail(mat, tpId) {
   };
   const sumTxt = () => { let t = 0; $('pane').querySelectorAll('[data-pts]').forEach(i => { if (i.value !== '') t += Number(i.value); }); $('txtSum').textContent = t; };
   $('pane').querySelectorAll('[data-pts]').forEach(i => { i.oninput = sumTxt; });
+  { const r = repOf(mat, tpId), box = $('pane').querySelector('.repbox .rt'); if (box && r) box.textContent = r.text.replace(/^### /gm, '▸ '); }
+  const repOp = async q => { const j = await api(Object.assign({ action: 'tReport', mat, tp: tpId }, q)); if (!j.ok) return toast(j.error, 4000);
+    const r = repOf(mat, tpId); if (r) r.until = j.until; else (D.reports = D.reports || []).push({ mat, tp: tpId, text: '', sent: '', until: j.until });
+    toast(j.until ? 'The student can send the report until ' + algiers(j.until).replace('T', ' ') + '.' : 'Extra time removed.'); openDetail(mat, tpId); };
+  if ($('rMore')) $('rMore').onclick = () => repOp({ hours: 24 });
+  if ($('rLess')) $('rLess').onclick = () => repOp({ clear: true });
   $('gSave').onclick = async () => {
     const pts = {}; $('pane').querySelectorAll('[data-pts]').forEach(i => { pts[i.dataset.pts] = i.value; });
     const j = await api({ action: 'tMark', mat, tp: tpId, pts, mark: $('gMark').value, comment: $('gCom').value });
@@ -400,8 +420,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); })
 
 $('csvBtn').onclick = () => {
   const rows = rowsFiltered().sort((x, y) => (x.groupe + x.nom).localeCompare(y.groupe + y.nom));
-  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe'].concat(TPS.map(t => 'TP' + t.n), ['Moyenne', 'Absences cours', 'Absences TP'])];
-  rows.forEach(a => { const ab = absOf(a); lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(TPS.map(t => { const p = a.tp[t.id]; return p ? String(markOf(t, p).total).replace('.', ',') : ''; }), [avgOf(a) == null ? '' : String(avgOf(a)).replace('.', ','), ab.Course.A, ab.Lab.A])); });
+  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe'].concat(TPS.map(t => 'TP' + t.n), ['Moyenne', 'Absences cours', 'Absences TP'], TPS.map(t => 'Rapport TP' + t.n))];
+  rows.forEach(a => { const ab = absOf(a); lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(TPS.map(t => { const p = a.tp[t.id]; return p ? String(markOf(t, p).total).replace('.', ',') : ''; }), [avgOf(a) == null ? '' : String(avgOf(a)).replace('.', ','), ab.Course.A, ab.Lab.A], TPS.map(t => { const r = repOf(a.mat, t.id); return r && r.sent ? r.sent.slice(0, 16) : ''; }))); });
   dlCsv(lines, 'ssd-labs-' + ($('fGrp').value || 'all') + '.csv');
 };
 function dlCsv(lines, name) {
@@ -426,18 +446,36 @@ function absOf(a) {
 function absLimit() { return Number((D.settings || {}).ABS_LIMIT) || 0; }
 function absTxt(a) { const o = absOf(a), L = absLimit(), f = n => (L && n >= L ? '<span class="redn">' + n + '</span>' : n); return f(o.Course.A) + ' / ' + f(o.Lab.A); }
 function sessById(id) { return D.sessions.find(x => x.id === id); }
+/* ISO -> 'YYYY-MM-DDTHH:mm' in Algiers time, for datetime-local inputs */
+function algiers(iso) { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Algiers', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d), g = t => p.find(x => x.type === t).value; return g('year') + '-' + g('month') + '-' + g('day') + 'T' + g('hour') + ':' + g('minute'); }
+function repOf(mat, tp) { return (D.reports || []).find(r => r.mat === mat && r.tp === tp); }
+function repCount(se) { const st = D.accounts.filter(a => concerned(se, a)); return st.filter(a => { const r = repOf(a.mat, se.tp); return r && r.sent; }).length + ' / ' + st.length; }
+/* the report window of a student, as the server computes it */
+function repWin(a, tp) {
+  let from = null, until = null;
+  D.sessions.filter(se => se.type === 'Lab' && se.tp === tp && concerned(se, a)).forEach(se => { const o = Date.parse(se.opened.replace(' ', 'T') + '+01:00'), u = Date.parse(se.reportUntil); if (!from || o < from) from = o; if (u && (!until || u > until)) until = u; });
+  const r = repOf(a.mat, tp), x = r && r.until ? Date.parse(r.until) : null;
+  if (x && (!until || x > until)) until = x;
+  return { from, until, extra: x };
+}
 function ddmm(d) { return String(d).slice(8, 10) + '/' + String(d).slice(5, 7); }
 function left(se) { const ms = new Date(se.closesAt).getTime() - (Date.now() + clockOff); if (ms <= 0) return '0:00'; const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function nPresent(id) { return D.attendance.filter(r => r.sid === id && r.status === 'P').length; }
 function selGroups(box) { return Array.from(box.querySelectorAll('input:checked')).map(i => i.value); }
 
-$('aType').querySelectorAll('button').forEach(b => { b.onclick = () => { aType = b.dataset.t; $('aType').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('aGHint').textContent = aType === 'Lab' ? 'Tick the group of this lab.' : 'None ticked = every group (normal for the course).'; }; });
+$('aType').querySelectorAll('button').forEach(b => { b.onclick = () => { aType = b.dataset.t; $('aType').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('aGHint').textContent = aType === 'Lab' ? 'Tick the group of this lab.' : 'None ticked = every group (normal for the course).'; $('aTpBox').hidden = aType !== 'Lab'; if (aType === 'Lab') fillTpSel(); }; });
+function fillTpSel() {
+  const openT = TPS.filter(t => D && D.config.tps[t.id].open), def = openT.length ? openT[openT.length - 1].id : '';
+  const keep = $('aTp').value;
+  $('aTp').innerHTML = '<option value="">— no lab report —</option>' + TPS.map(t => '<option value="' + t.id + '">TP' + t.n + ' · ' + esc(t.title) + '</option>').join('');
+  $('aTp').value = keep || def;
+}
 $('aOpen').onclick = async () => {
   const groups = selGroups($('aGroups'));
   if (aType === 'Lab' && !groups.length && !confirm('No group ticked: every group can mark this lab. Continue?')) return;
   $('aOpen').disabled = true;
   try {
-    const j = await api({ action: 'tAttOpen', type: aType, groups, label: $('aLabel').value, minutes: $('aMin').value, code: $('aCode').value });
+    const j = await api({ action: 'tAttOpen', type: aType, groups, tp: aType === 'Lab' ? $('aTp').value : '', label: $('aLabel').value, minutes: $('aMin').value, code: $('aCode').value });
     if (!j.ok) return toast(j.error, 4000);
     D.sessions.push(j.session); $('aLabel').value = ''; $('aCode').value = '';
     renderAtt(); showProj(j.session.id);
@@ -456,7 +494,7 @@ function renderAtt() {
     if (a === 'show') showProj(id); else if (a === 'list') openSession(id); else sessOp(id, a);
   }; }));
   const all = D.sessions.slice().sort((x, y) => (y.date + y.opened).localeCompare(x.date + x.opened));
-  $('sList').innerHTML = all.length ? all.map(se => '<div class="srow" data-id="' + esc(se.id) + '"><span class="mono muted">' + ddmm(se.date) + '</span><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span><span class="l"><b>' + esc(se.label) + '</b> <span class="muted">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span></span>' + (isOpen(se) ? '<span class="pill g">open</span>' : '') + '<span class="mono">' + nPresent(se.id) + ' present</span></div>').join('') : '<p class="muted">No session yet. Open one at the start of your next course or lab.</p>';
+  $('sList').innerHTML = all.length ? all.map(se => '<div class="srow" data-id="' + esc(se.id) + '"><span class="mono muted">' + ddmm(se.date) + '</span><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span>' + (se.tp ? '<span class="pill a">TP' + se.tp.slice(2) + ' report</span>' : '') + '<span class="l"><b>' + esc(se.label) + '</b> <span class="muted">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span></span>' + (isOpen(se) ? '<span class="pill g">open</span>' : '') + '<span class="mono">' + nPresent(se.id) + ' present</span></div>').join('') : '<p class="muted">No session yet. Open one at the start of your next course or lab.</p>';
   $('sList').querySelectorAll('.srow').forEach(r => { r.onclick = () => openSession(r.dataset.id); });
   renderMatrix();
 }
@@ -527,6 +565,8 @@ function openSession(id, keep) {
   $('pane').innerHTML = '<div class="dh"><h2>' + esc(se.label) + '</h2><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span><span class="pill">' + ddmm(se.date) + '</span><span class="pill">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span>' + (on ? '<span class="pill g">open · code ' + esc(se.code) + '</span>' : '<span class="pill">closed</span>') + '<button class="x" id="dX">×</button></div>' +
     '<div class="grade">' + (on ? '<div><button class="btn" id="sShow">Show the code</button></div><div><button class="btn light" id="sNew">New code</button></div><div><button class="btn light" id="sAdd">+5 min</button></div><div><button class="btn red" id="sClose">Close</button></div>' : '<div><button class="btn light" id="sRe">Reopen 5 min</button></div>') +
     '<div><label>Name</label><input id="sLab" value="' + esc(se.label) + '" style="width:220px"></div><div><label>Type</label><select id="sType"><option' + (se.type === 'Course' ? ' selected' : '') + '>Course</option><option' + (se.type === 'Lab' ? ' selected' : '') + '>Lab</option></select></div><div><label>Date</label><input id="sDate" type="date" value="' + esc(se.date) + '"></div>' +
+    (se.type === 'Lab' ? '<div><label>Lab report of</label><select id="sTp"><option value="">— none —</option>' + TPS.map(t => '<option value="' + t.id + '"' + (se.tp === t.id ? ' selected' : '') + '>TP' + t.n + '</option>').join('') + '</select></div>' +
+      (se.tp ? '<div><label>Reports accepted until (Algiers)</label><input id="sRepU" type="datetime-local" value="' + esc(algiers(se.reportUntil)) + '"></div><div><label>Reports sent</label><b class="mono" style="font-size:18px">' + repCount(se) + '</b></div>' : '') : '') +
     '<div><label>Groups</label><div class="chips" id="sGroups">' + cfgGroups().map(g => '<label><input type="checkbox" value="' + esc(g) + '"' + (se.groups.indexOf(g) >= 0 ? ' checked' : '') + '>' + esc(g) + '</label>').join('') + '</div></div>' +
     '<div><button class="btn light" id="sSave">Save</button></div><div><button class="btn light" id="sCsv">CSV</button></div><div><button class="btn red" id="sDel">Delete</button></div></div>' +
     '<div class="bar0" style="margin:0"><b>' + n.P + ' present · ' + n.E + ' excused · ' + (on ? n.O + ' not yet' : n.A + ' absent') + '</b><span class="sp"></span><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sAll"' + (showAll ? ' checked' : '') + ' style="width:auto"> show students of every group</label><input id="sQ" placeholder="Search" value="' + esc(q) + '"></div>' +
@@ -537,7 +577,9 @@ function openSession(id, keep) {
   $('dX').onclick = () => { sessOpenId = null; closeD(); };
   const b = (k, f) => { if ($(k)) $(k).onclick = f; };
   b('sShow', () => showProj(id)); b('sNew', () => sessOp(id, 'newcode')); b('sAdd', () => sessOp(id, 'add')); b('sClose', () => sessOp(id, 'close')); b('sRe', () => sessOp(id, 'reopen'));
-  b('sSave', () => sessOp(id, 'edit', { label: $('sLab').value, type: $('sType').value, date: $('sDate').value, groups: selGroups($('sGroups')) }));
+  b('sSave', () => { const x = { label: $('sLab').value, type: $('sType').value, date: $('sDate').value, groups: selGroups($('sGroups')) };
+    if ($('sTp')) x.tp = $('sTp').value; if ($('sRepU') && $('sRepU').value && $('sRepU').value !== algiers(se.reportUntil)) x.reportUntil = $('sRepU').value.replace('T', ' ');
+    sessOp(id, 'edit', x); });
   b('sDel', async () => { if (!confirm('Delete the session "' + se.label + '" and its ' + (n.P + n.E) + ' marks? This cannot be undone.')) return; const j = await api({ action: 'tAttDelete', id }); if (!j.ok) return toast(j.error); D.sessions = D.sessions.filter(x => x.id !== id); D.attendance = D.attendance.filter(r => r.sid !== id); attIndex(); sessOpenId = null; closeD(); renderAtt(); renderStu(); toast('Session deleted.'); });
   b('sCsv', () => { const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe', 'Statut', 'Heure']]; studs.forEach(a => { const s = cellSt(se, a), r = D.att[id + '|' + a.mat]; if (s !== 'N') lines.push([a.mat, a.nom, a.prenom, a.groupe, { P: 'Present', E: 'Excuse', A: 'Absent', O: '' }[s], r && r.time ? r.time.slice(11, 16) : '']); }); dlCsv(lines, 'presence-' + se.date + '-' + se.label.replace(/[^A-Za-z0-9]+/g, '_') + '.csv'); });
   $('sAll').onchange = () => openSession(id, true);

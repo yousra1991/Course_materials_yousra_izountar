@@ -14,10 +14,16 @@ var MEM_OK = '<?xml version="1.0" encoding="UTF-8"?>\n<members>\n  <member id="M
 
 var SMALL_LIB = '<?xml version="1.0" encoding="UTF-8"?>\n<library name="Small Library">\n  <books>\n    <book id="B01" year="2003">\n      <title>Learning XML</title>\n      <author>Erik T. Ray</author>\n      <publisher>O\'Reilly</publisher>\n      <category>XML</category>\n      <price currency="DZD">3200</price>\n      <copies>3</copies>\n    </book>\n  </books>\n  <members>\n    <member id="M01" type="student">\n      <name>Amine Benali</name>\n    </member>\n  </members>\n  <loans/>\n</library>';
 
+/* Reviews (TP2 challenge) and people (TP3 challenge) */
+var REV_OK = '<?xml version="1.0" encoding="UTF-8"?>\n<reviews>\n  <review book="B03" stars="5">\n    <member>M01</member>\n    <text>A <b>clear</b> book on <i>XQuery</i>.</text>\n  </review>\n  <review book="B07" stars="4" format="ebook">\n    <guest>Visitor from Oran</guest>\n    <text>Long but <b>very</b> useful.</text>\n  </review>\n</reviews>';
+var PPL_OK = '<?xml version="1.0" encoding="UTF-8"?>\n<people>\n  <student id="M01">\n    <name>Amine Benali</name>\n    <email>amine.benali@etu.example.dz</email>\n    <level>L3</level>\n  </student>\n  <teacher id="M04">\n    <name>Nadia Kaci</name>\n    <phone>+213000000011</phone>\n    <office>B12</office>\n  </teacher>\n  <student id="M02">\n    <name>Sara Haddad</name>\n    <phone>+213000000022</phone>\n    <level>M1</level>\n  </student>\n</people>';
+
+function escH(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
 window.SSD = {
   version: 3,
   docs: { library: LIB },
-  base: { catalog: CAT_OK, book: BOOK_OK, members: MEM_OK, small: SMALL_LIB },
+  base: { catalog: CAT_OK, book: BOOK_OK, members: MEM_OK, small: SMALL_LIB, reviews: REV_OK, people: PPL_OK },
   tps: [
 
 /* ======================================================= TP1 */
@@ -84,7 +90,23 @@ window.SSD = {
     ] },
 
   { id: '1.5', type: 'text', pts: 2, title: 'Short questions',
-    task: '<ol><li>What is the difference between a <b>well-formed</b> document and a <b>valid</b> document?</li><li>In your library document, why is <code>id</code> an attribute while <code>title</code> is an element? Give one rule you followed.</li></ol>' }
+    task: '<ol><li>What is the difference between a <b>well-formed</b> document and a <b>valid</b> document?</li><li>In your library document, why is <code>id</code> an attribute while <code>title</code> is an element? Give one rule you followed.</li></ol>' },
+
+  { id: '1.6', type: 'xml', pts: 2, challenge: true, title: 'Challenge: a loan notice',
+    task: '<p class="chal">⭐ <b>Challenge</b> · bonus points: your mark can reach 20 with it, never more. Do it when the other exercises are finished.</p>' + '<p>Write <code>notice.xml</code>, a letter sent to a member who is late:</p><ol><li>before the root, the processing instruction <code>&lt;?xml-stylesheet type="text/xsl" href="notice.xsl"?&gt;</code>;</li><li>the root <code>&lt;notice&gt;</code> with <code>lang="en"</code> and <code>date="2027-01-15"</code>;</li><li>an empty element <code>&lt;to&gt;</code> with <code>member="M03"</code>;</li><li>a <code>&lt;text&gt;</code> with <b>mixed content</b> (text and elements together):<pre>Dear member, the book &lt;title&gt;XML in a Nutshell&lt;/title&gt; is &lt;b&gt;late&lt;/b&gt;. Please bring it back before &lt;date&gt;2027-01-20&lt;/date&gt;.</pre></li><li>a <code>&lt;code&gt;</code> whose text is <code>if (days &gt; 14 &amp;&amp; !back) fine = days * 10;</code> written in a <b>CDATA section</b>;</li><li>a <code>&lt;footer&gt;</code> whose text is <code>© Central Library</code>, the sign © written with a <b>character reference</b>.</li></ol>',
+    starter: '<?xml version="1.0" encoding="UTF-8"?>\n<!-- the processing instruction goes here -->\n<notice>\n\n</notice>\n',
+    checks: [
+      { t: 'The processing instruction xml-stylesheet comes before the root', x: "count(/notice/preceding-sibling::processing-instruction('xml-stylesheet')) = 1" },
+      { t: 'It points to notice.xsl', x: "contains(/processing-instruction('xml-stylesheet'), 'notice.xsl')" },
+      { t: 'notice has lang="en" and date="2027-01-15"', x: "/notice/@lang = 'en' and /notice/@date = '2027-01-15'" },
+      { t: 'to is empty with member="M03"', x: "/notice/to/@member = 'M03' and not(/notice/to/node())" },
+      { t: 'text has mixed content: title, b and date inside the text', x: "/notice/text/title = 'XML in a Nutshell' and /notice/text/b = 'late' and /notice/text/date = '2027-01-20' and count(/notice/text/text()[normalize-space()]) >= 3" },
+      { t: 'The whole text is right', x: "normalize-space(/notice/text) = 'Dear member, the book XML in a Nutshell is late. Please bring it back before 2027-01-20.'" },
+      { t: 'code is written in a CDATA section', re: '<code>\\s*<!\\[CDATA\\[' },
+      { t: 'code text is right', x: "normalize-space(/notice/code) = 'if (days > 14 && !back) fine = days * 10;'" },
+      { t: 'footer uses a character reference for ©', re: '<footer>\\s*&#(169|x[aA]9);' },
+      { t: 'footer text is right', x: "normalize-space(/notice/footer) = '© Central Library'" }
+    ] }
   ] },
 
 /* ======================================================= TP2 */
@@ -134,7 +156,28 @@ window.SSD = {
     ] },
 
   { id: '2.4', type: 'text', pts: 2, title: 'Limits of DTDs',
-    task: '<p>Give <b>three</b> things that a DTD <b>cannot</b> check in our library, with an example of a wrong document that your DTD of 2.2 still accepts. (These limits are the reason for XML Schema, next lab.)</p>' }
+    task: '<p>Give <b>three</b> things that a DTD <b>cannot</b> check in our library, with an example of a wrong document that your DTD of 2.2 still accepts. (These limits are the reason for XML Schema, next lab.)</p>' },
+
+  { id: '2.5', type: 'dtd', pts: 2, challenge: true, title: 'Challenge: reviews (choice, mixed content, default)',
+    task: '<p class="chal">⭐ <b>Challenge</b> · bonus points: your mark can reach 20 with it, never more. Do it when the other exercises are finished.</p>' + '<p>Write the DTD of <code>reviews.xml</code>:</p><pre>' + escH(REV_OK) + '</pre><p>Rules:</p><ul><li><code>reviews</code> contains <b>zero or more</b> <code>review</code>;</li><li>a <code>review</code> contains <b>either</b> a <code>member</code> <b>or</b> a <code>guest</code> (never both), then a <code>text</code>;</li><li><code>text</code> has <b>mixed content</b>: text with <code>b</code> and <code>i</code> elements, in any order and any number;</li><li><code>member</code>, <code>guest</code>, <code>b</code>, <code>i</code> contain text only;</li><li><code>review</code> has a required <code>book</code>, a required <code>stars</code> from 1 to 5 (a list of values), and <code>format</code> = <code>paper</code> or <code>ebook</code> with the <b>default value</b> <code>paper</code>.</li></ul>',
+    starter: '<!-- DTD of reviews.xml: one <!ELEMENT> per element, one <!ATTLIST> for review -->\n',
+    checks: [
+      { t: 'review uses a choice ( | )', re: '<!ELEMENT\\s+review\\s*\\(\\s*\\(?\\s*(member\\s*\\|\\s*guest|guest\\s*\\|\\s*member)' },
+      { t: 'text is declared as mixed content', re: '<!ELEMENT\\s+text\\s*\\(\\s*#PCDATA\\s*\\|' },
+      { t: 'format has the default value paper', re: 'format\\s+\\(\\s*(paper\\s*\\|\\s*ebook|ebook\\s*\\|\\s*paper)\\s*\\)\\s+["\']paper["\']' }
+    ],
+    tests: [
+      { n: 'A', valid: true, why: 'Two correct reviews', doc: { from: 'reviews' } },
+      { n: 'B', valid: true, why: 'A text without b or i', doc: { from: 'reviews', rep: [['<text>Long but <b>very</b> useful.</text>', '<text>Useful.</text>']] } },
+      { n: 'C', valid: true, why: 'A list with no review', doc: { from: 'reviews', rep: [[/<review [\s\S]*<\/review>\n/, '']] } },
+      { n: 'D', valid: false, why: 'A review with member AND guest', doc: { from: 'reviews', rep: [['<member>M01</member>', '<member>M01</member>\n    <guest>Ali</guest>']] } },
+      { n: 'E', valid: false, why: 'A review with neither member nor guest', doc: { from: 'reviews', rep: [['<guest>Visitor from Oran</guest>\n    ', '']] } },
+      { n: 'F', valid: false, why: 'text before member', doc: { from: 'reviews', rep: [['<member>M01</member>\n    <text>A <b>clear</b> book on <i>XQuery</i>.</text>', '<text>A <b>clear</b> book on <i>XQuery</i>.</text>\n    <member>M01</member>']] } },
+      { n: 'G', valid: false, why: 'stars="6"', doc: { from: 'reviews', rep: [['stars="5"', 'stars="6"']] } },
+      { n: 'H', valid: false, why: 'format="pdf"', doc: { from: 'reviews', rep: [['format="ebook"', 'format="pdf"']] } },
+      { n: 'I', valid: false, why: 'An element u inside text', doc: { from: 'reviews', rep: [['<b>clear</b>', '<u>clear</u>']] } },
+      { n: 'J', valid: false, why: 'A review without book', doc: { from: 'reviews', rep: [[' book="B07"', '']] } }
+    ] }
   ] },
 
 /* ======================================================= TP3 */
@@ -214,7 +257,27 @@ window.SSD = {
     ] },
 
   { id: '3.5', type: 'text', pts: 2, title: 'DTD or XSD?',
-    task: '<p>Give <b>three differences</b> between a DTD and an XML Schema. For each one, give an example taken from the library.</p>' }
+    task: '<p>Give <b>three differences</b> between a DTD and an XML Schema. For each one, give an example taken from the library.</p>' },
+
+  { id: '3.6', type: 'xsd', pts: 2, challenge: true, title: 'Challenge: type extension and choice',
+    task: '<p class="chal">⭐ <b>Challenge</b> · bonus points: your mark can reach 20 with it, never more. Do it when the other exercises are finished.</p>' + '<p>Write the schema of <code>people.xml</code>:</p><pre>' + escH(PPL_OK) + '</pre><p>Rules:</p><ul><li>a named complex type <code>PersonType</code>: a required attribute <code>id</code> (M + 2 digits), a <code>name</code>, then <b>either</b> an <code>email</code> <b>or</b> a <code>phone</code> (<code>xs:choice</code>); a phone is <code>+213</code> followed by 9 digits;</li><li><code>StudentType</code> <b>extends</b> <code>PersonType</code> (<code>xs:extension</code>) and adds a <code>level</code>: L1, L2, L3, M1 or M2;</li><li><code>TeacherType</code> extends <code>PersonType</code> and adds an <code>office</code> (text);</li><li><code>people</code> contains <code>student</code> and <code>teacher</code> elements, <b>in any order</b>, at least one.</li></ul>',
+    starter: '<?xml version="1.0" encoding="UTF-8"?>\n<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">\n\n  <xs:complexType name="PersonType">\n    <!-- ... -->\n  </xs:complexType>\n\n</xs:schema>\n',
+    checks: [
+      { t: 'Named type PersonType', re: '<xs:complexType\\s+name=["\']PersonType["\']' },
+      { t: 'Uses xs:extension with base PersonType', re: '<xs:extension\\s+base=["\']PersonType["\']' },
+      { t: 'Uses xs:choice', re: '<xs:choice' }
+    ],
+    tests: [
+      { n: 'A', valid: true, why: 'Two students and a teacher, mixed order', doc: { from: 'people' } },
+      { n: 'B', valid: true, why: 'A teacher with an email instead of a phone', doc: { from: 'people', rep: [['<phone>+213000000011</phone>', '<email>n.kaci@example.dz</email>']] } },
+      { n: 'C', valid: false, why: 'A student with email AND phone', doc: { from: 'people', rep: [['<email>amine.benali@etu.example.dz</email>', '<email>amine.benali@etu.example.dz</email>\n    <phone>+213000000033</phone>']] } },
+      { n: 'D', valid: false, why: 'A teacher with neither email nor phone', doc: { from: 'people', rep: [['<phone>+213000000011</phone>\n    ', '']] } },
+      { n: 'E', valid: false, why: 'phone = 0000000022', doc: { from: 'people', rep: [['+213000000022', '0000000022']] } },
+      { n: 'F', valid: false, why: 'level = L4', doc: { from: 'people', rep: [['<level>M1</level>', '<level>L4</level>']] } },
+      { n: 'G', valid: false, why: 'A teacher with a level instead of an office', doc: { from: 'people', rep: [['<office>B12</office>', '<level>L3</level>']] } },
+      { n: 'H', valid: false, why: 'A student without id', doc: { from: 'people', rep: [[' id="M02"', '']] } },
+      { n: 'I', valid: false, why: 'level before name', doc: { from: 'people', rep: [['<name>Sara Haddad</name>\n    <phone>+213000000022</phone>\n    <level>M1</level>', '<level>M1</level>\n    <name>Sara Haddad</name>\n    <phone>+213000000022</phone>']] } }
+    ] }
   ] },
 
 /* ======================================================= TP4 */
@@ -233,7 +296,8 @@ window.SSD = {
   { id: '4.9', type: 'query', lang: 'xquery', pts: 2, title: 'FLWOR: sort and build', task: '<p>For each book of the category <code>XML</code>, sorted by price (cheapest first), return:</p><pre>&lt;item price="PRICE"&gt;TITLE&lt;/item&gt;</pre><p>Tip: compare prices as numbers with <code>number()</code>.</p>', starter: 'for $b in //book\n', expect: { n: 6, mode: 'canon', h: ["9b95315564a280796cbfb9a5"] } },
   { id: '4.10', type: 'query', lang: 'xquery', pts: 2, title: 'Grouping', task: '<p>For each category, in alphabetical order, return:</p><pre>&lt;category name="NAME" books="NUMBER OF BOOKS"/&gt;</pre><p>Tip: <code>distinct-values()</code>.</p>', starter: '', expect: { n: 3, mode: 'canon', h: ["4ae0a092cefb2b2088891ee8"] } },
   { id: '4.11', type: 'query', lang: 'xquery', pts: 2, title: 'A join in XQuery', task: '<p>For each loan <b>not returned yet</b> (no <code>back</code> attribute), in document order, return:</p><pre>&lt;late book="TITLE OF THE BOOK" member="NAME OF THE MEMBER" since="OUT DATE"/&gt;</pre>', starter: '', expect: { n: 3, mode: 'canon', h: ["d7fee42094d26f175014ea09"] } },
-  { id: '4.12', type: 'query', lang: 'xquery', pts: 2, title: 'Build HTML', task: '<p>Return <b>one</b> HTML list <code>&lt;ul&gt;</code> with one <code>&lt;li&gt;</code> per book that has <b>no copies left</b>, giving its title (document order).</p>', starter: '<ul>{\n\n}</ul>\n', expect: { n: 1, mode: 'canon', h: ["8ff1e16d6547e91c08104697"] } }
+  { id: '4.12', type: 'query', lang: 'xquery', pts: 2, title: 'Build HTML', task: '<p>Return <b>one</b> HTML list <code>&lt;ul&gt;</code> with one <code>&lt;li&gt;</code> per book that has <b>no copies left</b>, giving its title (document order).</p>', starter: '<ul>{\n\n}</ul>\n', expect: { n: 1, mode: 'canon', h: ["8ff1e16d6547e91c08104697"] } },
+  { id: '4.13', type: 'query', lang: 'xquery', pts: 2, challenge: true, title: 'Challenge: one line per member', task: '<p class="chal">⭐ <b>Challenge</b> · bonus points: your mark can reach 20 with it, never more. Do it when the other exercises are finished.</p>' + '<p>For each member who has <b>at least one loan</b>, sorted by name, return:</p><pre>&lt;member name="NAME" loans="NUMBER OF LOANS" late="LOANS NOT RETURNED"/&gt;</pre><p>Tip: <code>let</code> keeps the loans of the member in a variable.</p>', starter: '', expect: { n: 4, mode: 'canon', h: ["a215628297b47139daa091b5"] } }
   ] },
 
 /* ======================================================= TP5 */
@@ -292,6 +356,17 @@ window.SSD = {
       { t: 'Total of copies: 23', x: "contains(//p[@id = 'stats'], '23')" },
       { t: 'Average price: 4018.18', x: "contains(//p[@id = 'stats'], '4018.18')" },
       { t: 'The numbers are computed', re: 'count\\([\\s\\S]*sum\\([\\s\\S]*format-number\\(' }
+    ] },
+
+  { id: '5.7', type: 'xslt', pts: 2, challenge: true, title: 'Challenge: books per category', copyFrom: '5.6', task: '<p class="chal">⭐ <b>Challenge</b> · bonus points: your mark can reach 20 with it, never more. Do it when the other exercises are finished.</p>' + '<p>Under the statistics, add <code>&lt;table id="cats"&gt;</code> with a header row (Category, Books, Copies) and <b>one row per category</b>, in alphabetical order:</p><pre>Databases | 4 | 14\nWeb       | 1 | 2\nXML       | 6 | 7</pre><p>The category names must <b>not</b> be typed in the stylesheet: take each category once with <code>book[not(category = preceding-sibling::book/category)]</code>.</p>',
+    starter: '',
+    checks: [
+      { t: 'table#cats has 3 rows of data', x: "count(//table[@id = 'cats']//tr[td]) = 3" },
+      { t: 'Alphabetical order: Databases, Web, XML', x: "normalize-space(//table[@id = 'cats']//tr[td][1]/td[1]) = 'Databases' and normalize-space(//table[@id = 'cats']//tr[td][2]/td[1]) = 'Web' and normalize-space(//table[@id = 'cats']//tr[td][3]/td[1]) = 'XML'" },
+      { t: 'Databases: 4 books, 14 copies', x: "normalize-space(//table[@id = 'cats']//tr[td][1]/td[2]) = '4' and normalize-space(//table[@id = 'cats']//tr[td][1]/td[3]) = '14'" },
+      { t: 'Web: 1 book, 2 copies', x: "normalize-space(//table[@id = 'cats']//tr[td][2]/td[2]) = '1' and normalize-space(//table[@id = 'cats']//tr[td][2]/td[3]) = '2'" },
+      { t: 'XML: 6 books, 7 copies', x: "normalize-space(//table[@id = 'cats']//tr[td][3]/td[2]) = '6' and normalize-space(//table[@id = 'cats']//tr[td][3]/td[3]) = '7'" },
+      { t: 'The category names are not typed by hand', re: '>\\s*(Databases|Web)\\s*<|[\'"](Databases|Web)[\'"]', no: true }
     ] }
   ] }
   ]

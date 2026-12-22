@@ -44,6 +44,7 @@ function runChecks(checks, code, dom, htmlDoc) {
     else if (htmlDoc) {
       try { ok = htmlDoc.evaluate('boolean(' + c.x + ')', htmlDoc, null, XPathResult.BOOLEAN_TYPE, null).booleanValue; } catch (e) { ok = false; }
     } else ok = xpBool(c.x, dom);
+    if (c.no) ok = !ok;
     return { ok, label: c.t };
   });
 }

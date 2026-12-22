@@ -11,15 +11,17 @@ They write XML, DTD, XSD, XPath, XQuery and XSLT in the page, and the checks run
 
 ## The 5 labs (one case: the university library)
 
-| Lab | Topic | Exercises | Checked by the platform |
-| --- | --- | --- | --- |
-| TP1 | Well-formed XML: fix a document, write the library, CDATA and entities, namespaces | 5 | well-formedness + structure checks (XPath) |
-| TP2 | DTD: catalog, whole library (ID / IDREF), internal DTD and entities | 4 | the DTD must accept the valid documents and reject the wrong ones |
-| TP3 | XML Schema: simple types, own types, complex types, `xs:key` / `xs:keyref` | 5 | same, with typed values |
-| TP4 | XPath (8 questions) and XQuery FLWOR (4 questions) on `library.xml` | 12 | the result must match the expected result |
-| TP5 | XSLT 1.0: from `library.xml` to a web page (table, sort, conditions, templates, statistics) | 6 | checks on the produced page + live preview |
+| Lab | Topic | Exercises | ⭐ Challenge (bonus) | Checked by the platform |
+| --- | --- | --- | --- | --- |
+| TP1 | Well-formed XML: fix a document, write the library, CDATA and entities, namespaces | 5 | 1.6 a loan notice: processing instruction, mixed content, CDATA, character reference | well-formedness + structure checks (XPath) |
+| TP2 | DTD: catalog, whole library (ID / IDREF), internal DTD and entities | 4 | 2.5 reviews: choice `( \| )`, mixed content, default value | the DTD must accept the valid documents and reject the wrong ones |
+| TP3 | XML Schema: simple types, own types, complex types, `xs:key` / `xs:keyref` | 5 | 3.6 people: `xs:extension`, `xs:choice` | same, with typed values |
+| TP4 | XPath (8 questions) and XQuery FLWOR (4 questions) on `library.xml` | 12 | 4.13 one line per member (`let`, two counts) | the result must match the expected result |
+| TP5 | XSLT 1.0: from `library.xml` to a web page (table, sort, conditions, templates, statistics) | 6 | 5.7 books per category (grouping without typing the names) | checks on the produced page + live preview |
 
 Each lab is out of 20. The last exercise of TP1, TP2 and TP3 is a short written answer, marked by the teacher in the dashboard.
+
+**Challenge exercises.** Every lab ends with one harder ⭐ exercise (2 points), checked automatically like the others. Its points are a **bonus**: they are added to the lab mark, but the mark never goes above 20. A student can reach 20 without it. It does not count in “exercises done” and is not required to submit. Every new lab gets one too (`challenge: true` in the content file).
 
 ## Files
 
@@ -39,7 +41,7 @@ They are not in this repository.
 
 1. Create a Google Sheet named **SSD Labs**.
 2. Sheet → Extensions → Apps Script → paste the private `Code.gs` → change `TEACHER_KEY` at the top → Save.
-3. Run `setupSheets` once and accept the authorisation. The tabs `Settings`, `Accounts`, `Roster`, `Progress`, `Codes`, `Log` appear.
+3. Run `setupSheets` once and accept the authorisation. The tabs `Settings`, `Accounts`, `Roster`, `Progress`, `Codes`, `Sessions`, `Attendance`, `Reports`, `Log` appear. (With an older version of the script, run `setupSheets` again: it adds the new columns and tabs and keeps the data.)
 4. Deploy → New deployment → Web app → execute as **Me**, access **Anyone** → copy the `/exec` address.
 5. Paste it in `ssd-lab-config.js` (`window.SSD_API = '…/exec';`), commit, push. When the config changes, change `?v=1` in both pages.
 6. After any change of `Code.gs`: Deploy → Manage deployments → pencil → Version: **New version** → Deploy.
@@ -77,6 +79,20 @@ After the session:
 - `ABS_LIMIT` in the Settings tab of the Sheet (default 3) colours in red the students who reach that number of unjustified absences of one type. 0 = no colour.
 
 Students see their own list (date, course or lab, present / excused / absent) and their counts on their home page.
+
+## Lab reports (open 24 h after the lab)
+
+After each lab the student writes a short report in the platform, in 4 parts: *What I did*, *Problems and how I solved them*, *What I learned*, *Challenge exercise* (optional).
+
+**When it can be sent.** When you open a **Lab** attendance session, choose its TP in *This lab is for*. For the students of the ticked groups, the report of that TP opens **at the start of the lab** and closes **24 hours after the end of the lab** (start + `LAB_MINUTES`, default 90, + `REPORT_HOURS`, default 24). Outside this window the server refuses it. The student can send it again to correct it until the deadline; only the last version counts. Their home page shows a **Lab reports** card with the time left; a draft stays on their device until it is sent.
+
+**Teacher.**
+- In a session (Attendance → click the session): change its TP, change the deadline (*Reports accepted until*), and see how many reports were sent (`3 / 25`).
+- In the Students table, 📄 in a cell = report sent. Click the cell: the report, the time it was sent, and **Give 24 h more** for this student only (a justified absence, a technical problem). *Remove extra time* cancels it.
+- Settings → **Lab reports**: lab length, hours after the lab, and *Only students marked present (or excused) at the lab can send it*.
+- The Students CSV has one column per TP with the date of the report.
+
+A change of `LAB_MINUTES` or `REPORT_HOURS` applies to the sessions opened after it. For a session already opened, change its deadline in the session window.
 
 ## Security notes
 
