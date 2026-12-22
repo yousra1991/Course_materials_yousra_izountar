@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD – Chapter 7 – XSLT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-chapter="Chapter 7" data-short="XSLT">
+<div id="view"><div id="stage">
+
+<section class="slide cover"><div class="in">
+  <div class="glyph">xsl:</div>
+  <div class="top"><img class="logo" src="alger1.webp" alt="Logo of the University of Algiers 1"><div class="uni"><b>University of Algiers 1 – Benyoucef Benkhedda</b>Faculty of Sciences · Computer Science Department<br>L3 ISIL · Semester 2 · 2026/2027</div></div>
+  <div class="mod">Semi-structured data</div>
+  <div class="chap">Chapter 7</div>
+  <h1>XSLT: from XML to a web page</h1>
+  <div class="sub">Templates, loops, sorting, conditions — the same data shown in many ways</div>
+  <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP5 – XSLT</span></div>
+</div></section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide part" data-part="First stylesheet">
+  <div class="pn">Part 1</div>
+  <h2>What XSLT does</h2>
+  <p>One XML document, many presentations.</p>
+</section>
+
+<section class="slide">
+  <h2>A transformation</h2>
+  <svg viewBox="0 0 1420 330" width="1420" aria-label="XML document plus XSLT stylesheet give a result">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker></defs>
+    <g font-family="JetBrains Mono, monospace" font-size="26" font-weight="700">
+      <rect x="20" y="30" width="300" height="100" rx="16" fill="#D6E7F1" stroke="#0B4F72" stroke-width="3"/><text x="170" y="90" text-anchor="middle">library.xml</text>
+      <rect x="20" y="200" width="300" height="100" rx="16" fill="#E7DEF5" stroke="#5B3B8C" stroke-width="3"/><text x="170" y="260" text-anchor="middle">page.xsl</text>
+      <rect x="520" y="110" width="340" height="110" rx="16" fill="#FBEBC9" stroke="#E2A400" stroke-width="3"/><text x="690" y="160" text-anchor="middle">XSLT processor</text>
+      <text x="690" y="196" text-anchor="middle" font-size="20" font-weight="400">browser · Saxon · xsltproc</text>
+      <rect x="1060" y="20" width="340" height="80" rx="16" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="1230" y="70" text-anchor="middle">page.html</text>
+      <rect x="1060" y="125" width="340" height="80" rx="16" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="1230" y="175" text-anchor="middle">other.xml</text>
+      <rect x="1060" y="230" width="340" height="80" rx="16" fill="#D5EEDF" stroke="#1f7a4d" stroke-width="3"/><text x="1230" y="280" text-anchor="middle">list.txt</text>
+    </g>
+    <g stroke="#1f7a4d" stroke-width="4" fill="none" marker-end="url(#ar)">
+      <path d="M320,80 C420,80 430,150 515,155"/><path d="M320,250 C420,250 430,180 515,180"/>
+      <path d="M860,150 C950,120 970,60 1055,60"/><path d="M860,165 L1055,165"/><path d="M860,180 C950,210 970,270 1055,270"/>
+    </g>
+  </svg>
+  <ul class="small">
+    <li>The XML holds the <b>data</b>; the stylesheet holds the <b>presentation</b>.</li>
+    <li>Same data → a page for students, a page for the librarian, a text file for printing…</li>
+  </ul>
+  <div class="box life">a recipe (XSLT) applied to ingredients (XML): change the recipe, not the ingredients.</div>
+</section>
+
+<section class="slide">
+  <h2>XSLT in a few dates</h2>
+  <table class="t">
+    <tr><th>Year</th><th>Standard</th></tr>
+    <tr><td>1999</td><td><b>XSLT 1.0</b> and XPath 1.0, W3C Recommendations (16 November)</td></tr>
+    <tr><td>2001</td><td>XSL-FO (in XSL 1.0): XML → PDF and print layouts</td></tr>
+    <tr><td>2007</td><td>XSLT 2.0 (with XPath 2.0): grouping, functions, several outputs</td></tr>
+    <tr><td>2017</td><td>XSLT 3.0: streaming of very large files, JSON</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Still used to publish books and technical documentation (DocBook, DITA), to show e-invoices and official XML files as readable pages, in Java (<code>javax.xml.transform</code>) and on the command line (<code>xsltproc</code>).</p>
+  <div class="ref">W3C. <i>XSL Transformations (XSLT) Version 1.0</i>, 1999: <a href="https://www.w3.org/TR/xslt-10/">w3.org/TR/xslt-10</a> · <i>XSLT 3.0</i>, 2017: <a href="https://www.w3.org/TR/xslt-30/">w3.org/TR/xslt-30</a>.</div>
+  <div class="notes"><p>In TP5 and in the Try boxes we write XSLT 1.0: it is the version every tool understands. The platform runs it with a JavaScript engine (xslt-processor), not with the browser's own engine, so the result is the same in every browser.</p></div>
+</section>
+
+<section class="slide">
+  <h2>Anatomy of a stylesheet</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xml" data-size="s" data-mark="2,3,5,10">
+      <?xml version="1.0" encoding="UTF-8"?>
+      <xsl:stylesheet version="1.0"
+          xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+        <xsl:output method="html"/>
+        <xsl:template match="/">
+          <html><body>
+            <h2>Members</h2>
+            <p>We have
+              <xsl:value-of select="count(//member)"/>
+              members.</p>
+          </body></html>
+        </xsl:template>
+      </xsl:stylesheet>
+    </script>
+    <ul class="small">
+      <li>The stylesheet is an <b>XML document</b> (well-formed!).</li>
+      <li>The namespace must be <b>exactly</b> this URI.</li>
+      <li><code>match="/"</code>: “when you meet the document node”.</li>
+      <li>Tags without <code>xsl:</code> (<code>&lt;h2&gt;</code>, <code>&lt;p&gt;</code>) are <b>copied</b> to the result.</li>
+      <li><code>xsl:value-of</code>: writes the <b>text</b> of an XPath.</li>
+    </ul>
+  </div>
+  <div class="ref">W3C XSLT 1.0, §2.1 XSLT Namespace; §5.3 Defining Template Rules; §7.6.1 value-of.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: your first transformation</h2>
+  <div class="try" data-lang="xslt" data-doc="library" data-out="140" data-src>
+    <textarea rows="8"><xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:output method="html"/>
+  <xsl:template match="/">
+    <html><body>
+      <h2>Members</h2>
+      <p>We have <xsl:value-of select="count(//member)"/> members.</p>
+    </body></html>
+  </xsl:template>
+</xsl:stylesheet></textarea>
+  </div>
+  <p class="small">Above: the page. Below: the HTML it is made of. Change the text, add the number of loans.</p>
+</section>
+
+<!-- ============ PART 2 ============ -->
+<section class="slide part" data-part="Loops and sort">
+  <div class="pn">Part 2</div>
+  <h2>Loops and sorting</h2>
+  <p><code>xsl:for-each</code> and <code>xsl:sort</code>.</p>
+</section>
+
+<section class="slide">
+  <h2>xsl:for-each: one row per item</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xml" data-size="s" data-mark="3,8">
+      <table>
+        <tr><th>Book</th><th>Member</th><th>Out</th></tr>
+        <xsl:for-each select="//loan">
+          <tr>
+            <td><xsl:value-of select="@book"/></td>
+            <td><xsl:value-of select="@member"/></td>
+            <td><xsl:value-of select="@out"/></td>
+          </tr>
+        </xsl:for-each>
+      </table>
+    </script>
+    <div>
+      <p class="small">Inside the loop the <b>context</b> is the current <code>loan</code>: paths are relative to it (<code>@book</code>, not <code>//loan/@book</code>).</p>
+      <div class="box warn small"><code>&lt;xsl:value-of select="//loan/@book"/&gt;</code> inside the loop gives the <b>first</b> loan every time, in XSLT 1.0.</div>
+    </div>
+  </div>
+  <div class="ref">W3C XSLT 1.0, §8 Repetition.</div>
+</section>
+
+<section class="slide">
+  <h2>xsl:sort</h2>
+  <script type="text/plain" data-code="xml" data-size="l" data-mark="2">
+    <xsl:for-each select="//loan">
+      <xsl:sort select="@out" order="descending"/>
+      …
+    </xsl:for-each>
+  </script>
+  <table class="t">
+    <tr><th>Attribute</th><th>Values</th></tr>
+    <tr><td><code>select</code></td><td>the sort key (XPath, relative to each item)</td></tr>
+    <tr><td><code>order</code></td><td><code>ascending</code> (default) · <code>descending</code></td></tr>
+    <tr><td><code>data-type</code></td><td><code>text</code> (default) · <code>number</code></td></tr>
+  </table>
+  <div class="box warn" style="margin-top:20px">numbers sorted as text: “900” after “1200”. Add <code>data-type="number"</code>. Dates written YYYY-MM-DD sort well as text.</div>
+  <div class="ref">W3C XSLT 1.0, §10 Sorting. <code>xsl:sort</code> must be the <b>first</b> child of <code>xsl:for-each</code>.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: the loans, newest first</h2>
+  <div class="try" data-lang="xslt" data-doc="library" data-out="290">
+    <textarea rows="11"><xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="/">
+    <table>
+      <tr><th>Book</th><th>Member</th><th>Out</th></tr>
+      <xsl:for-each select="//loan">
+        <xsl:sort select="@out" order="descending"/>
+        <tr><td><xsl:value-of select="@book"/></td>
+            <td><xsl:value-of select="@member"/></td>
+            <td><xsl:value-of select="@out"/></td></tr>
+      </xsl:for-each>
+    </table>
+  </xsl:template>
+</xsl:stylesheet></textarea>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A list with separators: position() and last()</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xml" data-size="s" data-mark="3-5">
+      <p>Members:
+        <xsl:for-each select="//member">
+          <xsl:value-of select="name"/>
+          <xsl:if test="position() != last()">, </xsl:if>
+        </xsl:for-each>
+      </p>
+    </script>
+    <div>
+      <p class="small">Result:</p>
+      <p class="small"><code>Members: Amine Benali, Sara Haddad, Yacine Ouali, Nadia Kaci, Karim Mansouri</code></p>
+      <p class="small">No comma after the last one.</p>
+    </div>
+  </div>
+  <div class="box why">Inside a loop, <code>position()</code> is the number of the current item (1, 2, 3…) and <code>last()</code> the number of items.</div>
+  <div class="box lab">TP5 exercise 5.2: the authors of a book, separated by a comma and a space.</div>
+</section>
+
+<!-- ============ PART 3 ============ -->
+<section class="slide part" data-part="Conditions">
+  <div class="pn">Part 3</div>
+  <h2>Conditions</h2>
+  <p><code>xsl:if</code>, <code>xsl:choose</code>, computed attributes.</p>
+</section>
+
+<section class="slide">
+  <h2>xsl:if and xsl:choose</h2>
+  <div class="cols">
+    <div class="card"><h3>xsl:if: one case</h3>
+      <script type="text/plain" data-code="xml" data-size="xs">
+        <xsl:if test="not(@back)">
+          <b>not returned</b>
+        </xsl:if>
+      </script>
+      <p class="small">No “else” in <code>xsl:if</code>.</p></div>
+    <div class="card"><h3>xsl:choose: several cases</h3>
+      <script type="text/plain" data-code="xml" data-size="xs">
+        <xsl:choose>
+          <xsl:when test="@back">
+            back on <xsl:value-of select="@back"/>
+          </xsl:when>
+          <xsl:otherwise>still out</xsl:otherwise>
+        </xsl:choose>
+      </script>
+      <p class="small">Like <code>if … else if … else</code>.</p></div>
+  </div>
+  <div class="box warn" style="margin-top:22px">the stylesheet is XML: in <code>test</code>, write <code>price &amp;lt; 3000</code>, not <code>&lt;</code>. <code>&gt;</code> is allowed.</div>
+  <div class="ref">W3C XSLT 1.0, §9.1 Conditional Processing with xsl:if; §9.2 with xsl:choose.</div>
+</section>
+
+<section class="slide">
+  <h2>Computed attributes</h2>
+  <div class="cols">
+    <div class="card"><h3>{ } in an attribute (AVT)</h3>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <tr id="loan-{position()}">
+      </script>
+      <p class="small">Braces work <b>only</b> inside attributes of result elements.</p></div>
+    <div class="card"><h3>xsl:attribute</h3>
+      <script type="text/plain" data-code="xml" data-size="s">
+        <tr>
+          <xsl:if test="not(@back)">
+            <xsl:attribute name="class">late</xsl:attribute>
+          </xsl:if>
+          …
+      </script>
+      <p class="small">An attribute only in some cases. It must come <b>before</b> the content of the element.</p></div>
+  </div>
+  <div class="ref">W3C XSLT 1.0, §7.6.2 Attribute Value Templates; §7.1.3 Creating Attributes with xsl:attribute.</div>
+</section>
+
+<section class="slide">
+  <h2>Try it: show the loans still out</h2>
+  <div class="try" data-lang="xslt" data-doc="library" data-out="230">
+    <textarea rows="10"><xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="/">
+    <style>.late td{background:#F9DEDC}</style>
+    <table>
+      <xsl:for-each select="//loan">
+        <tr>
+          <xsl:if test="not(@back)"><xsl:attribute name="class">late</xsl:attribute></xsl:if>
+          <td><xsl:value-of select="@book"/></td>
+          <td><xsl:choose><xsl:when test="@back">back <xsl:value-of select="@back"/></xsl:when>
+              <xsl:otherwise>still out</xsl:otherwise></xsl:choose></td>
+        </tr>
+      </xsl:for-each>
+    </table>
+  </xsl:template>
+</xsl:stylesheet></textarea>
+  </div>
+  <div class="box lab">TP5 exercise 5.4 “Conditions”: a status column and classes on the rows.</div>
+</section>
+
+<!-- ============ PART 4 ============ -->
+<section class="slide part" data-part="Templates">
+  <div class="pn">Part 4</div>
+  <h2>Templates</h2>
+  <p>The real way of thinking in XSLT.</p>
+</section>
+
+<section class="slide">
+  <h2>xsl:apply-templates: “handle these nodes”</h2>
+  <div class="cols w64">
+    <script type="text/plain" data-code="xml" data-size="s" data-mark="4,9">
+      <xsl:template match="/">
+        <html><body>
+          <h2>Loans</h2>
+          <ul><xsl:apply-templates select="//loan"/></ul>
+        </body></html>
+      </xsl:template>
+
+      <!-- one rule per kind of node -->
+      <xsl:template match="loan">
+        <li><xsl:value-of select="@out"/>: book
+            <xsl:value-of select="@book"/></li>
+      </xsl:template>
+    </script>
+    <div class="small">
+      <ol>
+        <li>The processor starts at <code>/</code> and runs its template.</li>
+        <li><code>apply-templates</code> takes each <code>loan</code>…</li>
+        <li>…finds the template whose <code>match</code> fits, and runs it.</li>
+      </ol>
+      <div class="box life small">a sorting office: each letter goes to the desk for its kind (letters, parcels…).</div>
+    </div>
+  </div>
+  <div class="ref">W3C XSLT 1.0, §5.4 Applying Template Rules.</div>
+</section>
+
+<section class="slide">
+  <h2>Built-in rules: where does this text come from?</h2>
+  <div class="cols w64">
+    <div class="try" data-lang="xslt" data-doc="library" data-out="250">
+      <textarea rows="6"><xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:template match="loan">
+    <p>LOAN <xsl:value-of select="@book"/></p>
+  </xsl:template>
+</xsl:stylesheet></textarea>
+    </div>
+    <div class="small">
+      <p>No template for <code>/</code>, <code>book</code> or <code>member</code>: XSLT uses its <b>built-in rules</b>:</p>
+      <ul>
+        <li>for an element: apply the templates to its children;</li>
+        <li>for a text node: <b>copy the text</b>.</li>
+      </ul>
+      <p class="frag">→ all the titles, names… appear. Fix: a template for <code>/</code> that selects only what you want.</p>
+    </div>
+  </div>
+  <div class="ref">W3C XSLT 1.0, §5.8 Built-in Template Rules.</div>
+</section>
+
+<section class="slide">
+  <h2>Variables and a lookup</h2>
+  <script type="text/plain" data-code="xml" data-size="s" data-mark="2,3">
+    <xsl:for-each select="//loan">
+      <xsl:variable name="m" select="@member"/>
+      <xsl:variable name="who" select="//member[@id = $m]/name"/>
+      <li><xsl:value-of select="$who"/> borrowed <xsl:value-of select="@book"/></li>
+    </xsl:for-each>
+  </script>
+  <ul class="small">
+    <li><code>xsl:variable</code> keeps a value; use it with <code>$</code>. It cannot be changed later (no <code>i = i + 1</code>).</li>
+    <li>Why a variable? Inside <code>[ ]</code> the context is the <code>member</code>: <code>@member</code> there would mean the member's attribute. <code>current()/@member</code> also works.</li>
+  </ul>
+  <div class="try" data-lang="xslt" data-doc="library" data-out="150">
+    <textarea rows="1"><xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><ul><xsl:for-each select="//loan"><li><xsl:value-of select="//member[@id = current()/@member]/name"/> borrowed <xsl:value-of select="@book"/></li></xsl:for-each></ul></xsl:template></xsl:stylesheet></textarea>
+  </div>
+  <div class="ref">W3C XSLT 1.0, §11 Variables and Parameters; §12.4 current().</div>
+</section>
+
+<section class="slide">
+  <h2>Computing numbers</h2>
+  <script type="text/plain" data-code="xml" data-size="s">
+    <xsl:variable name="all"  select="count(//loan)"/>
+    <xsl:variable name="out"  select="count(//loan[not(@back)])"/>
+    <p>Still out: <xsl:value-of select="$out"/> of <xsl:value-of select="$all"/>
+       (<xsl:value-of select="format-number($out div $all * 100, '0.0')"/> %)</p>
+  </script>
+  <p class="small">→ <code>Still out: 3 of 6 (50.0 %)</code></p>
+  <table class="t small">
+    <tr><th>Operator / function</th><th>Note</th></tr>
+    <tr><td><code>div</code> · <code>mod</code></td><td>division and remainder: <code>/</code> is the path separator</td></tr>
+    <tr><td><code>sum()</code> · <code>count()</code></td><td>no <code>avg()</code> in XPath 1.0: <code>sum(…) div count(…)</code></td></tr>
+    <tr><td><code>format-number(x, '0.00')</code></td><td>two decimals, rounded</td></tr>
+  </table>
+  <div class="ref">W3C XPath 1.0, §3.5 Numbers · W3C XSLT 1.0, §12.3 format-number.</div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="slide">
+  <h2>XSLT or XQuery?</h2>
+  <table class="t">
+    <tr><th></th><th>XSLT</th><th>XQuery</th></tr>
+    <tr><td>Written in</td><td>XML</td><td>its own syntax (shorter)</td></tr>
+    <tr><td>Style</td><td><b>rules</b> (templates) that react to nodes</td><td><b>queries</b> (FLWOR)</td></tr>
+    <tr><td>Best for</td><td>documents: transform a whole tree, keep most of it</td><td>data: select, join, compute</td></tr>
+    <tr><td>Typical place</td><td>publishing, display of XML files</td><td>XML databases</td></tr>
+  </table>
+  <div class="box why" style="margin-top:22px">Both use XPath. Many problems can be solved by both: choose the shorter, clearer one.</div>
+</section>
+
+<section class="slide">
+  <h2>Six mistakes to avoid</h2>
+  <ol class="small">
+    <li>A wrong namespace URI: <code>http://www.w3.org/1999/XSL/Transform</code>, letter by letter.</li>
+    <li>An HTML tag not closed (<code>&lt;br&gt;</code>): the stylesheet must be well-formed → <code>&lt;br/&gt;</code>.</li>
+    <li>Absolute paths inside <code>for-each</code>: <code>//loan/@out</code> instead of <code>@out</code>.</li>
+    <li><code>{ }</code> in the text of an element: braces work only in attributes.</li>
+    <li><code>&lt;</code> in a <code>test</code>: write <code>&amp;lt;</code>.</li>
+    <li>No template for <code>/</code>: the built-in rules copy all the text.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="cols c3 small">
+    <div class="card">Default <code>data-type</code> of <code>xsl:sort</code>?<p class="frag ok">text</p></div>
+    <div class="card"><code>xsl:if</code> has an else?<p class="frag no">No: use xsl:choose.</p></div>
+    <div class="card"><code>7 / 2</code> in XSLT 1.0?<p class="frag no">A path! Use <code>7 div 2</code> = 3.5</p></div>
+    <div class="card">Where must <code>xsl:sort</code> be?<p class="frag ok">First child of for-each (or apply-templates).</p></div>
+    <div class="card">Only <code>match="loan"</code>, nothing else: what appears?<p class="frag ok">All the text of the document + the loans.</p></div>
+    <div class="card"><code>&lt;td class="{@lang}"&gt;</code> works?<p class="frag ok">Yes: an attribute value template.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Summary of the chapter</h2>
+  <ul>
+    <li>XSLT = an XML document that transforms XML into HTML, XML or text.</li>
+    <li><code>xsl:template match</code> + <code>xsl:apply-templates</code>: rules; <code>xsl:value-of</code> writes a value.</li>
+    <li><code>xsl:for-each</code> + <code>xsl:sort</code> (<code>data-type="number"</code> for numbers).</li>
+    <li><code>xsl:if</code>, <code>xsl:choose</code>, <code>xsl:attribute</code>, <code>{ }</code> in attributes.</li>
+    <li><code>xsl:variable</code>, <code>current()</code>, <code>count</code>, <code>sum</code>, <code>div</code>, <code>format-number</code>.</li>
+  </ul>
+  <div class="box lab"><b>TP5 – XSLT</b>: 5.1 the page · 5.2 the table of books · 5.3 sorting · 5.4 conditions · 5.5 templates for the members · 5.6 statistics · ⭐ 5.7 books per category.</div>
+</section>
+
+<section class="slide">
+  <h2>References</h2>
+  <ul class="small">
+    <li>W3C. <i>XSL Transformations (XSLT) Version 1.0</i>, 1999. <a href="https://www.w3.org/TR/xslt-10/">https://www.w3.org/TR/xslt-10/</a></li>
+    <li>W3C. <i>XSL Transformations (XSLT) Version 3.0</i>, 2017. <a href="https://www.w3.org/TR/xslt-30/">https://www.w3.org/TR/xslt-30/</a></li>
+    <li>W3C. <i>XML Path Language (XPath) 1.0</i>, 1999. <a href="https://www.w3.org/TR/xpath-10/">https://www.w3.org/TR/xpath-10/</a></li>
+    <li>M. Kay. <i>XSLT 2.0 and XPath 2.0 Programmer's Reference</i>, 4th ed., Wrox, 2008.</li>
+    <li>D. Tidwell. <i>XSLT</i>, 2nd ed., O'Reilly, 2008.</li>
+  </ul>
+  <p class="tiny muted">The Try boxes and the lab platform use xslt-processor (XSLT 1.0 in JavaScript).</p>
+</section>
+
+</div></div>
+<script src="deck.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>

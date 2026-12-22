@@ -20,6 +20,8 @@ function library() {
   return libP;
 }
 function lx() { if (!lxP) lxP = import(V + 'vendor/libxml2/index.mjs'); return lxP; }
+let xsP = null;
+function xs() { if (!xsP) xsP = import(V + 'vendor/xslt/xslt-processor.mjs'); return xsP; }
 function lxErr(e) {
   const d = (e && e.details) || [];
   if (!d.length) return String((e && e.message) || e).trim();
@@ -73,11 +75,9 @@ async function run(box) {
     } else if (lang === 'xslt') {
       const p = new DOMParser(), xsl = p.parseFromString(code, 'application/xml');
       if (xsl.getElementsByTagName('parsererror').length) { setOut(box, 'bad', '✘ The stylesheet is not well-formed.'); return; }
-      const proc = new XSLTProcessor();
-      let out;
-      try { proc.importStylesheet(xsl); out = proc.transformToDocument(p.parseFromString(docText, 'application/xml')); } catch (e) { out = null; }
-      if (!out) { setOut(box, 'bad', '✘ The transformation failed (check the XSLT elements).'); return; }
-      const html = out.documentElement ? out.documentElement.outerHTML : new XMLSerializer().serializeToString(out);
+      let html;
+      try { const X = await xs(), xp = new X.XmlParser(); html = await new X.Xslt().xsltProcess(xp.xmlParse(docText), xp.xmlParse(code)); }
+      catch (e) { setOut(box, 'bad', '✘ The transformation failed\n' + esc(String(e.message || e).split('\n').slice(0, 3).join('\n'))); return; }
       const o = box.querySelector('.out'); o.className = 'out'; o.innerHTML = '';
       const f = document.createElement('iframe'); f.style.height = (box.dataset.out || 220) + 'px';
       f.srcdoc = '<style>body{font:20px/1.4 Arial,sans-serif;margin:12px;color:#10201A}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 10px}th{background:#D5EEDF}</style>' + html;
