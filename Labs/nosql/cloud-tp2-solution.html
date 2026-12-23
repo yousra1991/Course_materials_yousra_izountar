@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 2 Cloud – Solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: a teacher's answer key — sticky exercise bar, one section per exercise: answers (tables filled with measured values), the calculation, then "how to explain it" tips. */
+:root{--bg:#F1F4F8;--card:#FFFFFF;--ink:#14202E;--muted:#556273;--line:#D6DEE8;--acc:#1D4ED8;--teal:#0F766E;--warm:#B45309;--soft:#EAF0FB;--tip:#ECF7F5;--warn:#FFF4E5;
+--fd:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D141D;--card:#152030;--ink:#E3EAF2;--muted:#9AABBE;--line:#2A3A4E;--acc:#7EA6FF;--teal:#4CC2B2;--warm:#F0A956;--soft:#1A2A44;--tip:#14302C;--warn:#3A2A14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D141D;--card:#152030;--ink:#E3EAF2;--muted:#9AABBE;--line:#2A3A4E;--acc:#7EA6FF;--teal:#4CC2B2;--warm:#F0A956;--soft:#1A2A44;--tip:#14302C;--warn:#3A2A14;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 72px}
+h1{font:700 clamp(1.7rem,4vw,2.5rem)/1.12 var(--fd);margin:.15em 0 .35em;text-wrap:balance}
+.eyebrow{margin:0;font:600 .78rem/1 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.lead{color:var(--muted);max-width:72ch;margin:0 0 14px}
+.note{background:var(--warn);border-radius:10px;padding:10px 14px;font-size:.93rem;max-width:80ch}
+nav.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:18px;border-bottom:1px solid var(--line)}
+nav.bar a{flex:none;font:600 .8rem/1 var(--fm);color:var(--acc);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 11px}
+nav.bar a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+section.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:26px;scroll-margin-top:60px}
+section.ex>h2{font:700 1.45rem/1.2 var(--fd);margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.ex>h2 .num{font:600 .95rem/1 var(--fm);color:var(--card);background:var(--acc);border-radius:6px;padding:5px 8px}
+.goal{color:var(--muted);margin:0 0 12px}
+h3{font:700 1.05rem/1.3 var(--fd);margin:20px 0 6px;color:var(--acc)}
+.qa{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:12px 0}
+.qa>.q{font-weight:700;margin:0 0 4px}
+.qa>.q b{font-family:var(--fm);color:var(--acc);margin-right:6px}
+.qa p{margin:0 0 6px}
+.f{font-family:var(--fm);font-size:.9rem;background:var(--soft);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto;white-space:pre-wrap}
+.tbl{overflow-x:auto;margin:8px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.hl{font-weight:700;color:var(--teal)}
+td.bad{color:var(--warm);font-weight:600}
+.tip{background:var(--tip);border-radius:10px;padding:12px 16px;margin:14px 0 4px}
+.tip>b:first-child{display:block;font:700 .82rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.tip ul{margin:0;padding-left:20px}.tip li{margin:3px 0}
+.trap{background:var(--warn);border-radius:10px;padding:10px 16px;margin:10px 0 0}
+.trap>b:first-child{font:700 .82rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--warm)}
+.trap ul{margin:4px 0 0;padding-left:20px}
+code{font-family:var(--fm);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.plan div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.plan b{display:block;font-family:var(--fd)}
+footer{color:var(--muted);font-size:.85rem;margin-top:30px}
+@media (max-width:640px){section.ex{padding:16px 14px}}
+.cours{display:inline-block;font:600 .74rem/1 var(--fm);color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:2px}
+.def{border-left:3px solid var(--teal);background:var(--tip);border-radius:0 8px 8px 0;padding:6px 12px;margin:6px 0;font-size:.95rem}
+.ret{background:var(--soft);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0 4px}
+.ret>b:first-child{display:block;font:700 .8rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.sit{background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0}
+.lex td:first-child{font-weight:600}.lex td:last-child{font-size:1.02rem;direction:rtl;text-align:right}
+h4{font:700 .98rem/1.3 var(--fd);margin:14px 0 4px}
+ol.steps{padding-left:20px}ol.steps li{margin:4px 0}
+@media print{.toplinks{display:none}}
+@media print{@page{size:A4;margin:14mm 13mm 16mm}body{background:#fff;font-size:10.5pt;padding:0}nav.bar{display:none}.wrap{padding:0;max-width:none}section.ex{border:1px solid #D6DEE8;margin-top:12px;padding:12px 14px}section.ex>h2,h3,h4{break-after:avoid}.tbl,table,.tip,.trap,.def,.f,.ret,.sit{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.toplinks{font-size:.88rem;margin:0 0 12px}.toplinks a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="toplinks"><a href="../../index.html">Accueil</a> · <a href="cloud-tp2-calculs.html">Énoncé du TP 2</a> · <a href="cloud-tp1-solution.html">Solution du TP 1</a> · <a href="../../lectures/nosql/lecture4-cloudsim.html">Cours, chapitre 3</a> · <a href="#" onclick="window.print();return false">Imprimer / PDF</a></p>
+<p class="eyebrow">Solution détaillée · NoSQL &amp; Cloud · Chapitre 3 · TP 2 · M2 ASD</p>
+<h1>TP 2 Calculer avant de déployer : la solution expliquée pas à pas</h1>
+<p class="lead">Pour chaque partie : la situation, le calcul étape par étape, la notion du cours utilisée <span class="cours">cours 1.x</span>, une image pour bien comprendre et ce qu'il faut retenir. Essayez d'abord de faire le TP seul, avec votre calculatrice, puis comparez avec cette solution.</p>
+<p class="note"><b>Les arrondis.</b> Les calculs sont faits avec toutes les décimales, puis arrondis à la fin. Si vous avez arrondi en cours de route, vous pouvez trouver une légère différence sur les derniers chiffres, surtout pour les arrêts par an. Le nombre d'instances, lui, s'arrondit <b>toujours au-dessus</b>.</p>
+<nav class="bar" aria-label="Parties"><a href="#sc">Scénario</a><a href="#p1">1 · Flotte</a><a href="#p2">2 · Disponibilité</a><a href="#p3">3 · Zones</a><a href="#p4">4 · Pannes</a><a href="#p5">5 · Auto-scaling</a><a href="#p6">6 · Coûts</a><a href="#syn">Synthèse</a></nav>
+
+<section class="ex" id="sc">
+<h2><span class="num">0</span>Le scénario et les règles</h2>
+<div class="sit"><b>La situation.</b> Le site des résultats d'examens reçoit <b>300 req/s</b> en temps normal, puis <b>900 req/s</b> de 10:00 à 12:00 le jour de la publication.</div>
+<div class="tbl"><table><tr><th>Règle du cours</th><th>Valeur</th><th>Ce qu'on en tire</th></tr>
+<tr><td>Coût CPU d'une requête</td><td>50 ms</td><td>1 vCPU traite 1 / 0,05 = <b>20 req/s</b></td></tr>
+<tr><td>Utilisation maximale</td><td>70 % de CPU</td><td>on ne compte que 70 % de la capacité</td></tr>
+<tr><td>Détection d'une panne</td><td>30 s</td><td>requêtes perdues pendant 30 s</td></tr>
+<tr><td>Démarrage d'une VM</td><td>60 s</td><td>une VM ajoutée sert 60 s après la décision</td></tr>
+<tr><td>Réservé / Spot</td><td>−40 % / −70 %</td><td>0,06 $/h / 0,03 $/h pour une small</td></tr></table></div>
+</section>
+
+<section class="ex" id="p1">
+<h2><span class="num">Partie 1</span>Dimensionner la flotte <span class="cours">1.8</span></h2>
+<div class="sit"><b>La situation.</b> Il faut servir 300 req/s en gardant le CPU sous 70 %. Trois types d'instances, même prix par vCPU (0,05 $/h). Lequel choisir ?</div>
+
+<div class="qa"><p class="q"><b>Q1.1</b>Capacité à 70 % de CPU</p>
+<div class="f">capacité à 70 % = capacité × 0,7</div>
+<div class="tbl"><table><tr><th>Type</th><th>vCPU</th><th>Prix</th><th>Capacité</th><th>Capacité à 70 %</th></tr>
+<tr><td>small</td><td>2</td><td>0,10 $/h</td><td>2 × 20 = 40</td><td>40 × 0,7 = 28 req/s</td></tr>
+<tr><td>medium</td><td>4</td><td>0,20 $/h</td><td>4 × 20 = 80</td><td class="hl">80 × 0,7 = 56 req/s</td></tr>
+<tr><td>large</td><td>8</td><td>0,40 $/h</td><td>8 × 20 = 160</td><td class="hl">160 × 0,7 = 112 req/s</td></tr></table></div></div>
+
+<div class="qa"><p class="q"><b>Q1.2</b>Nombre d'instances pour 300 req/s</p>
+<div class="f">instances = ⌈ 300 ÷ capacité à 70 % ⌉      ρ = 300 ÷ (instances × capacité)</div>
+<ol class="steps"><li><b>small :</b> 300 ÷ 28 = 10,71 → on arrondit au-dessus : <b>11</b>. Capacité 11 × 40 = 440 req/s ; ρ = 300 / 440 = <b>0,68</b>.</li>
+<li><b>medium :</b> 300 ÷ 56 = 5,36 → <b>6</b>. Capacité 6 × 80 = 480 ; ρ = 300 / 480 = <b>0,625</b>.</li>
+<li><b>large :</b> 300 ÷ 112 = 2,68 → <b>3</b>. Capacité 3 × 160 = 480 ; ρ = <b>0,625</b>.</li></ol>
+<div class="tbl"><table><tr><th>Flotte</th><th>Nombre d'instances</th><th>Coût ($/h)</th><th>Capacité totale (req/s)</th><th>ρ</th></tr>
+<tr><td>small</td><td>11</td><td class="hl">11 × 0,10 = 1,10</td><td>440</td><td>0,68</td></tr>
+<tr><td>medium</td><td>6</td><td>6 × 0,20 = 1,20</td><td>480</td><td>0,625</td></tr>
+<tr><td>large</td><td>3</td><td>3 × 0,40 = 1,20</td><td>480</td><td>0,625</td></tr></table></div>
+<div class="trap"><b>Erreur à éviter</b><ul><li>Arrondir 10,71 à 10 : avec 10 small, ρ = 300 / 400 = 0,75, on dépasse les 70 %. Un nombre d'instances s'arrondit <b>toujours au-dessus</b>.</li></ul></div></div>
+
+<div class="qa"><p class="q"><b>Q1.3</b>Pourquoi la flotte small est la moins chère</p>
+<p>Le besoin réel est 300 ÷ 0,7 = <b>428,6 req/s</b> de capacité. Comme le prix par vCPU est le même, on paie exactement la capacité qu'on achète : 0,10 $/h pour 40 req/s, soit 0,0025 $/h par req/s quel que soit le type.</p>
+<p>La différence vient de l'<b>arrondi</b>. On achète la capacité par « morceaux » : de 40 req/s (small), 80 (medium) ou 160 (large). Avec de petits morceaux, on s'arrête plus près du besoin : 440 req/s achetés au lieu de 480, donc 40 req/s de moins payés pour rien.</p>
+<div class="tbl"><table><tr><th>Flotte</th><th>Capacité achetée</th><th>Capacité en trop (au-delà de 428,6)</th></tr>
+<tr><td>small</td><td>440</td><td class="hl">11,4 req/s</td></tr><tr><td>medium</td><td>480</td><td>51,4 req/s</td></tr><tr><td>large</td><td>480</td><td>51,4 req/s</td></tr></table></div>
+<p>Remarque : ce n'est pas toujours vrai. Avec un besoin de 336 req/s (= 3 × 112), la flotte large tombe juste et coûte autant que la small. La small gagne ici parce que 428,6 est proche d'un multiple de 40.</p></div>
+
+<div class="qa"><p class="q"><b>Q1.4</b>Une instance tombe en panne</p>
+<div class="tbl"><table><tr><th>Flotte</th><th>Instances restantes</th><th>Capacité restante</th><th>Nouveau ρ</th><th>Capacité perdue</th></tr>
+<tr><td>small</td><td>10</td><td>400</td><td>300 / 400 = 0,75</td><td>1/11 = 9 %</td></tr>
+<tr><td>medium</td><td>5</td><td>400</td><td>300 / 400 = 0,75</td><td>1/6 = 17 %</td></tr>
+<tr><td>large</td><td>2</td><td>320</td><td class="bad">300 / 320 = 0,94</td><td class="bad">1/3 = 33 %</td></tr></table></div>
+<p><b>La flotte large devient dangereuse.</b> Avec 3 instances seulement, une panne enlève un tiers de la capacité. Les deux restantes travaillent à <b>94 %</b> : on est tout près de ρ = 1, là où la latence explose (cours 1.8, courbe en « crosse de hockey »). La moindre rafale de trafic sature les serveurs et des requêtes échouent. Les flottes small et medium passent à 75 % : c'est au-dessus de la cible de 70 %, mais encore loin de la saturation, et l'auto-scaling a le temps d'ajouter une instance.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Acheter des instances, c'est acheter des œufs en boîtes. Pour une recette de 31 œufs, avec des boîtes de 6 on en achète 36 ; avec des boîtes de 30, on en achète 60. Plus la boîte est petite, moins on paie d'œufs inutiles.</li><li>Mettre tout sur 3 grosses machines, c'est porter les œufs dans 3 paniers : en faire tomber un, c'est perdre un tiers des œufs.</li></ul></div>
+<div class="ret"><b>À retenir</b>On arrondit le nombre d'instances au-dessus. De petites instances collent mieux au besoin et une panne en enlève une part plus petite ; de grosses instances rendent chaque panne plus grave.</div>
+</section>
+
+<section class="ex" id="p2">
+<h2><span class="num">Partie 2</span>Disponibilité en série et en parallèle <span class="cours">1.10</span></h2>
+<div class="sit"><b>La situation.</b> Une requête traverse trois éléments à la suite : répartiteur (99,99 %) → instance → base de données (99,95 %). S'<b>un seul</b> des trois est en panne, la requête échoue : ils sont <b>en série</b>. Plusieurs instances identiques derrière le répartiteur sont <b>en parallèle</b> : il suffit qu'<b>une</b> marche.</div>
+<div class="qa"><p class="q"><b>Q2.1</b>Disponibilité d'une instance</p>
+<div class="f">A = MTBF / (MTBF + MTTR) = 99 / (99 + 1) = 99 / 100 = 0,99 = 99 %</div>
+<p>L'instance marche 99 h, puis est en panne 1 h : elle est disponible 99 heures sur 100.</p></div>
+
+<div class="qa"><p class="q"><b>Q2.2</b>Les trois architectures</p>
+<h4>(a) Répartiteur → 1 instance → base</h4>
+<div class="f">A = 0,9999 × 0,99 × 0,9995 = 0,98941   →   98,94 %
+Arrêt = (1 − 0,98941) × 8 760 h = 0,01059 × 8 760 ≈ 92,8 h par an (presque 4 jours)</div>
+<h4>(b) Répartiteur → 3 instances en parallèle → base</h4>
+<div class="f">Instances : 1 − (1 − 0,99)³ = 1 − 0,01³ = 1 − 0,000001 = 0,999999
+A = 0,9999 × 0,999999 × 0,9995 = 0,99940   →   99,94 %
+Arrêt = (1 − 0,99940) × 8 760 ≈ 5,26 h par an</div>
+<h4>(c) Comme (b), avec 2 bases en parallèle</h4>
+<div class="f">Bases : 1 − (1 − 0,9995)² = 1 − 0,0005² = 1 − 0,00000025 = 0,99999975
+A = 0,9999 × 0,999999 × 0,99999975 = 0,99990   →   99,99 %
+Arrêt = (1 − 0,99990) × 8 760 ≈ 0,89 h ≈ 53 min par an</div>
+<div class="tbl"><table><tr><th>Architecture</th><th>Disponibilité des instances</th><th>Disponibilité totale</th><th>Arrêt par an</th></tr>
+<tr><td>(a) Répartiteur → 1 instance → base</td><td>0,99</td><td class="bad">0,98941 (98,94 %)</td><td class="bad">≈ 92,8 h</td></tr>
+<tr><td>(b) Répartiteur → 3 instances en parallèle → base</td><td>0,999999</td><td>0,99940 (99,94 %)</td><td>≈ 5,3 h</td></tr>
+<tr><td>(c) Comme (b), avec 2 bases en parallèle</td><td>0,999999</td><td class="hl">0,99990 (99,99 %)</td><td class="hl">≈ 53 min</td></tr></table></div>
+<div class="trap"><b>Erreur à éviter</b><ul><li>Additionner ou faire la moyenne des disponibilités. En série, on <b>multiplie</b> les disponibilités ; en parallèle, on multiplie les <b>indisponibilités</b> (1 − A), puis on retire le résultat de 1.</li><li>Arrondir trop tôt : 0,9999 × 0,99 × 0,9995 arrondi à 0,99 donnerait 87,6 h d'arrêt au lieu de 92,8 h.</li></ul></div></div>
+
+<div class="qa"><p class="q"><b>Q2.3</b>Quel élément limite la disponibilité</p>
+<p><b>Dans (b) :</b> les 3 instances en parallèle atteignent 99,9999 %. Le maillon le plus faible est maintenant la <b>base de données</b> (99,95 %) : le total, 99,94 %, est juste en dessous d'elle.</p>
+<p><b>Dans (c) :</b> les bases doublées atteignent 99,99998 %. Le maillon le plus faible devient le <b>répartiteur</b> (99,99 %) : le total, 99,99 %, est collé à lui. Pour aller plus loin, il faudrait doubler aussi le répartiteur.</p>
+<div class="def">Cours : « Un système n'est jamais plus disponible que son maillon le plus faible. »</div></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>En série, c'est une chaîne : elle casse à son maillon le plus fragile. En parallèle, ce sont des cordes de secours : il suffit qu'une tienne.</li><li>Passer de (a) à (b) divise l'arrêt par 18 ; passer de (b) à (c) le divise encore par 6. Chaque fois, on renforce le maillon le plus faible.</li></ul></div>
+<div class="ret"><b>À retenir</b>Série : A₁ × A₂. Parallèle : 1 − (1 − A₁)(1 − A₂). Pour gagner en disponibilité, on double l'élément le plus faible ; doubler ce qui est déjà fort ne sert à rien.</div>
+</section>
+
+<section class="ex" id="p3">
+<h2><span class="num">Partie 3</span>Une zone ou trois zones ? <span class="cours">1.7 · 1.10</span></h2>
+<div class="sit"><b>La situation.</b> 6 instances small à 99 % chacune. Une zone (bâtiment avec sa propre électricité) est disponible à 99,9 %. Si la zone tombe, <b>toutes</b> ses instances tombent : la zone est en série avec ses instances.</div>
+<div class="qa"><p class="q"><b>Q3.1</b>Les 6 instances dans la même zone</p>
+<div class="f">Instances : 1 − 0,01⁶ = 1 − 10⁻¹² = 0,999999999999
+A = 0,999 × 0,999999999999 ≈ 0,999   →   99,9 %   (≈ 8,76 h d'arrêt par an)</div>
+<p>Les 6 instances en parallèle sont presque parfaites, mais elles ne servent à rien : la <b>zone</b> (99,9 %) en série limite tout.</p></div>
+<div class="qa"><p class="q"><b>Q3.2</b>2 instances par zone, sur 3 zones</p>
+<ol class="steps"><li><b>Une zone avec ses 2 instances :</b> instances en parallèle 1 − 0,01² = 0,9999 ; en série avec la zone : 0,999 × 0,9999 = <b>0,9989</b> (99,89 %).</li>
+<li><b>Les 3 zones en parallèle :</b> 1 − (1 − 0,9989)³ = 1 − 0,0011³ = 1 − 0,0000000013 = <b>0,9999999987</b>, soit <b>99,9999999 %</b>.</li>
+<li><b>Arrêt par an :</b> 0,0000000013 × 8 760 h ≈ 0,0000117 h ≈ <b>0,04 seconde</b> par an.</li></ol></div>
+<div class="qa"><p class="q"><b>Q3.3</b>Pourquoi un tel écart</p>
+<p>Même nombre d'instances, même prix, mais on passe de <b>8,76 h</b> à <b>0,04 s</b> d'arrêt par an. Dans une seule zone, la zone est un <b>point de défaillance unique</b> : une coupure électrique arrête les 6 instances en même temps. Sur 3 zones, les pannes sont <b>indépendantes</b> : il faudrait que les 3 zones (ou toutes leurs instances) tombent en même temps, ce qui est extrêmement rare. C'est le <b>rayon d'impact</b> du cours : une panne de zone n'arrête plus qu'un tiers des instances.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Mettre ses 6 copies de sauvegarde dans le même tiroir, c'est les perdre toutes dans un incendie. Les ranger dans 3 maisons différentes, c'est ne plus rien craindre d'un incendie.</li></ul></div>
+<div class="ret"><b>À retenir</b>Ajouter des instances ne protège que des pannes d'instances. Contre la panne d'une zone, il faut <b>répartir</b> les instances sur plusieurs zones.</div>
+</section>
+
+<section class="ex" id="p4">
+<h2><span class="num">Partie 4</span>Pannes et requêtes perdues <span class="cours">1.10</span></h2>
+<div class="sit"><b>La situation.</b> Le répartiteur envoie la même part du trafic à chaque instance. Quand une instance tombe, il continue à lui en envoyer pendant <b>30 s</b>, le temps de détecter la panne : ces requêtes échouent.</div>
+<div class="f">Requêtes perdues ≈ (part du trafic envoyée à l'instance) × débit × temps de détection</div>
+<div class="qa"><p class="q"><b>Q4.1</b>Une instance tombe à 300 req/s</p>
+<ol class="steps"><li><b>Flotte small (11 instances) :</b> chaque instance reçoit 1/11 du trafic. Perdues = (1/11) × 300 × 30 = 9 000 / 11 ≈ <b>818 requêtes</b>.</li>
+<li><b>Flotte large (3 instances) :</b> chaque instance reçoit 1/3. Perdues = (1/3) × 300 × 30 = <b>3 000 requêtes</b>, presque 4 fois plus.</li></ol>
+<p>Et après la détection, les 2 large restantes sont à ρ = 0,94 (question 1.4) : la flotte large perd plus pendant la panne <b>et</b> reste fragile après.</p></div>
+<div class="qa"><p class="q"><b>Q4.2</b>Supporter la perte d'une zone sur 3</p>
+<p>Si une zone tombe, il reste 2 zones sur 3. Ces 2 zones doivent servir seules les 300 req/s sous 70 % de CPU.</p>
+<ol class="steps"><li><b>small :</b> 2 zones doivent offrir 300 ÷ 28 = 10,71 → 11 instances, donc 5,36 par zone → <b>6 par zone</b>, soit <b>18 small</b>. Coût : 18 × 0,10 = <b>1,80 $/h</b>.</li>
+<li><b>medium :</b> 300 ÷ 56 = 5,36 → 2,68 par zone → <b>3 par zone</b>, soit <b>9 medium</b>. Coût : 9 × 0,20 = <b>1,80 $/h</b>.</li>
+<li><b>Vérification :</b> après la perte d'une zone, il reste 12 small (480 req/s) ou 6 medium (480 req/s) : ρ = 300 / 480 = 0,625, sous 70 %.</li></ol>
+<div class="tbl"><table><tr><th>Flotte</th><th>Sans protection (partie 1)</th><th>Perte d'une zone supportée</th><th>Surcoût</th></tr>
+<tr><td>small</td><td>11 → 1,10 $/h</td><td>18 → 1,80 $/h</td><td>+0,70 $/h (+64 %)</td></tr>
+<tr><td>medium</td><td>6 → 1,20 $/h</td><td>9 → 1,80 $/h</td><td>+0,60 $/h (+50 %)</td></tr></table></div>
+<p><b>Comparaison :</b> les deux flottes coûtent ici <b>le même prix</b>, 1,80 $/h. Le « même nombre dans chaque zone » oblige à prendre un multiple de 3 : la small perd son avantage d'arrondi (17 aurait suffi, il en faut 18). On retrouve la règle du cours : prévoir <b>1,5 fois</b> la capacité nécessaire (11 × 1,5 = 16,5 → 18 ; 6 × 1,5 = 9).</p></div>
+<div class="qa"><p class="q"><b>Q4.3</b>Une zone tombe : requêtes perdues et budget d'erreur</p>
+<ol class="steps"><li><b>Requêtes perdues :</b> la zone reçoit 1/3 du trafic. Perdues = (1/3) × 300 × 30 = <b>3 000 requêtes</b>.</li>
+<li><b>Requêtes d'une journée :</b> 300 × 86 400 s = <b>25 920 000</b>.</li>
+<li><b>Budget d'erreur :</b> (1 − 0,999) × 25 920 000 = <b>25 920 échecs permis</b> par jour.</li>
+<li><b>Part consommée :</b> 3 000 / 25 920 = <b>11,6 %</b> du budget de la journée, pour une seule panne.</li>
+<li><b>Avec une détection de 10 s :</b> perdues = (1/3) × 300 × 10 = <b>1 000</b>, soit 1 000 / 25 920 = <b>3,9 %</b> du budget.</li></ol>
+<div class="tbl"><table><tr><th>Détection</th><th>Requêtes perdues</th><th>Part du budget du jour</th></tr>
+<tr><td>30 s</td><td>3 000</td><td class="bad">11,6 %</td></tr><tr><td>10 s</td><td>1 000</td><td class="hl">3,9 %</td></tr></table></div>
+<p>Les pertes sont <b>proportionnelles</b> au temps de détection : diviser ce temps par 3 divise les pertes par 3. Des contrôles de santé plus fréquents coûtent peu et protègent beaucoup.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Le répartiteur est un facteur qui continue à déposer le courrier dans une boîte aux lettres détruite tant qu'on ne l'a pas prévenu. Plus on le prévient vite, moins on perd de lettres.</li></ul></div>
+<div class="ret"><b>À retenir</b>Perdues ≈ part × débit × détection. Beaucoup de petites instances réduisent les pertes d'une panne ; supporter une zone perdue coûte 1,5 fois la capacité ; détecter vite économise le budget d'erreur.</div>
+</section>
+
+<section class="ex" id="p5">
+<h2><span class="num">Partie 5</span>L'auto-scaling face au pic <span class="cours">1.9</span></h2>
+<div class="sit"><b>La situation.</b> À 10:00, le trafic passe de 300 à 900 req/s. Le groupe a 11 small (440 req/s). La règle ajoute 2 instances à chaque décision. Décisions à 60 s (fin de la fenêtre de mesure), puis toutes les 120 s (refroidissement) : 60, 180, 300, 420, 540, 660 s. Chaque VM sert 60 s après la décision : la capacité augmente à 120, 240, 360, 480, 600 et 720 s.</div>
+<div class="qa"><p class="q"><b>Q5.1</b>Combien de small pour 900 req/s</p>
+<ol class="steps"><li><b>Sous 70 % de CPU :</b> 900 ÷ 28 = 32,1 → <b>33 small</b> (c'est le nombre utilisé dans la partie 6).</li>
+<li><b>Pour ne plus perdre de requêtes (CPU à 100 %) :</b> 900 ÷ 40 = 22,5 → <b>23 small</b>.</li></ol></div>
+<div class="qa"><p class="q"><b>Q5.2</b>La chronologie de référence</p>
+<div class="f">capacité = 40 × instances      perdues par seconde = 900 − capacité      perdues sur l'intervalle = perdues/s × 120 s</div>
+<div class="tbl"><table><tr><th>Intervalle (s)</th><th>Instances en service</th><th>Capacité (req/s)</th><th>Perdues par seconde</th><th>Perdues sur l'intervalle</th></tr>
+<tr><td>0 – 120</td><td>11</td><td>440</td><td>460</td><td>55 200</td></tr>
+<tr><td>120 – 240</td><td>13</td><td>520</td><td>380</td><td>45 600</td></tr>
+<tr><td>240 – 360</td><td>15</td><td>600</td><td>300</td><td>36 000</td></tr>
+<tr><td>360 – 480</td><td>17</td><td>680</td><td>220</td><td>26 400</td></tr>
+<tr><td>480 – 600</td><td>19</td><td>760</td><td>140</td><td>16 800</td></tr>
+<tr><td>600 – 720</td><td>21</td><td>840</td><td>60</td><td>7 200</td></tr>
+<tr><td><b>Total</b></td><td colspan="3">À 720 s : 23 instances, 920 req/s ≥ 900, plus aucune perte</td><td class="hl">187 200</td></tr></table></div>
+<svg viewBox="0 0 660 230" role="img" aria-label="Capacité en escalier de 440 à 920 req/s face à un trafic de 900 req/s" style="width:100%;max-width:660px;height:auto;display:block;margin:8px 0">
+<polygon points="40,40 580,40 580,59.2 490,59.2 490,84.8 400,84.8 400,110.4 310,110.4 310,136 220,136 220,161.6 130,161.6 130,187.2 40,187.2" style="fill:var(--warm);opacity:.25"/>
+<line x1="40" y1="40" x2="625" y2="40" style="stroke:var(--warm);stroke-width:2;stroke-dasharray:6 4"/>
+<path d="M40,187.2 H130 V161.6 H220 V136 H310 V110.4 H400 V84.8 H490 V59.2 H580 V33.6 H625" style="fill:none;stroke:var(--acc);stroke-width:3"/>
+<line x1="40" y1="205" x2="630" y2="205" style="stroke:var(--line)"/>
+<g style="fill:var(--muted);font:12px var(--fm)"><text x="40" y="222">0</text><text x="122" y="222">120</text><text x="212" y="222">240</text><text x="302" y="222">360</text><text x="392" y="222">480</text><text x="482" y="222">600</text><text x="572" y="222">720 s</text></g>
+<text x="420" y="32" style="fill:var(--warm);font:600 12px var(--fb)">trafic : 900 req/s</text>
+<text x="48" y="182" style="fill:var(--acc);font:600 12px var(--fb)">capacité</text>
+<text x="160" y="80" style="fill:var(--ink);font:600 13px var(--fb)">requêtes perdues : 187 200</text>
+</svg>
+<p>La zone orange est l'écart entre le trafic et la capacité : c'est l'aire des requêtes perdues. Le premier intervalle, à lui seul, coûte 55 200 requêtes : on attend la mesure (60 s), puis le démarrage (60 s), sans rien gagner.</p>
+<p>Remarque : à 720 s, les 23 small sont à ρ = 900 / 920 = 0,98. Plus rien n'est perdu dans le modèle simplifié, mais le CPU reste au-dessus de 70 % et la latence est très élevée. Le groupe continue donc à ajouter 2 instances toutes les 120 s et atteint les 33 instances à 1 320 s (22 min).</p></div>
+
+<div class="qa"><p class="q"><b>Q5.3</b>Les deux variantes</p>
+<h4>(a) +6 instances par action, refroidissement 120 s</h4>
+<ol class="steps"><li>0 – 120 s : 11 instances, 460 perdues/s → 55 200.</li>
+<li>120 – 240 s : 17 instances, 680 req/s, 220 perdues/s → 26 400.</li>
+<li>À 240 s : 23 instances, 920 req/s : plus de perte. <b>Total : 81 600</b>.</li></ol>
+<h4>(b) +2 instances, refroidissement 30 s</h4>
+<p>Décisions à 60, 90, 120, 150, 180, 210 s ; capacité augmentée à 120, 150, 180, 210, 240, 270 s.</p>
+<ol class="steps"><li>0 – 120 s : 11 instances → 460 × 120 = 55 200.</li>
+<li>120 – 150 : 13 → 380 × 30 = 11 400 ; 150 – 180 : 15 → 300 × 30 = 9 000 ; 180 – 210 : 17 → 220 × 30 = 6 600 ; 210 – 240 : 19 → 140 × 30 = 4 200 ; 240 – 270 : 21 → 60 × 30 = 1 800.</li>
+<li>À 270 s : 23 instances, 920 req/s. <b>Total : 88 200</b>.</li></ol>
+<div class="tbl"><table><tr><th>Variante</th><th>Instant où la flotte sert 900 req/s</th><th>Requêtes perdues</th></tr>
+<tr><td>Référence (+2, refroidissement 120 s)</td><td>720 s (12 min)</td><td class="bad">187 200</td></tr>
+<tr><td>(a) +6 par action</td><td>240 s (4 min)</td><td class="hl">81 600</td></tr>
+<tr><td>(b) Refroidissement 30 s</td><td>270 s (4 min 30 s)</td><td>88 200</td></tr></table></div>
+<p><b>La variante (a) perd le moins</b> (81 600), de peu devant (b) (88 200). Les deux divisent les pertes par plus de 2.</p>
+<p><b>Ce qui freinait la référence :</b> la <b>cadence d'ajout</b>, c'est-à-dire le pas de +2 combiné au refroidissement de 120 s. La référence n'ajoute que 80 req/s de capacité toutes les 2 minutes : il lui faut 6 actions et 12 minutes pour rattraper un écart de 460 req/s. C'est le point « 1. Le retard » du cours : mesurer, attendre le refroidissement, démarrer.</p>
+<p>Les 55 200 requêtes des 120 premières secondes restent perdues dans les trois cas : elles viennent de la fenêtre de mesure (60 s) et du démarrage des VM (60 s), que ni le pas ni le refroidissement ne changent. Après ces 120 s, la référence perd 132 000 requêtes, (a) 26 400 et (b) 33 000. Pour réduire la première partie, il faudrait des conteneurs (5 s de démarrage) ou ajouter des instances <b>avant</b> 10:00, puisque l'heure de publication est connue.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Une file s'allonge à la caisse. Le gérant regarde pendant une minute, puis ouvre 2 caisses, qui mettent une minute à s'installer, puis attend 2 minutes avant d'en ouvrir d'autres. Il vaut mieux ouvrir 6 caisses d'un coup, ou décider plus souvent.</li><li>Ordre de grandeur : la journée compte 300 × 79 200 s + 900 × 7 200 s = 30 240 000 requêtes, soit un budget d'erreur de 30 240. Les 187 200 requêtes perdues de la référence font <b>6 fois</b> ce budget : sans réglage, le SLO est perdu dès 10:12.</li></ul></div>
+<div class="ret"><b>À retenir</b>L'auto-scaling réagit avec retard. Face à un pic brutal, il faut ajouter beaucoup d'instances à la fois ou décider souvent ; face à un pic prévisible, il vaut mieux préparer la capacité à l'avance.</div>
+</section>
+
+<section class="ex" id="p6">
+<h2><span class="num">Partie 6</span>Le coût de la journée <span class="cours">1.11</span></h2>
+<div class="sit"><b>La situation.</b> 11 small pendant 22 h, 33 small pendant les 2 h du pic. Prix d'une small : à la demande 0,10 $/h ; réservée 0,10 × 0,6 = <b>0,06 $/h</b> (payée 24 h sur 24) ; Spot 0,10 × 0,3 = <b>0,03 $/h</b>.</div>
+<div class="tbl"><table><tr><th>Stratégie</th><th>Calcul</th><th>Coût / jour ($)</th></tr>
+<tr><td>(a) 33 small fixes, 24 h, à la demande</td><td>33 × 24 h × 0,10</td><td class="bad">79,20</td></tr>
+<tr><td>(b) Auto-scaling, tout à la demande</td><td>11 × 22 h × 0,10 + 33 × 2 h × 0,10 = 24,20 + 6,60</td><td>30,80</td></tr>
+<tr><td>(c) 11 réservées + 22 à la demande pendant le pic</td><td>11 × 24 h × 0,06 + 22 × 2 h × 0,10 = 15,84 + 4,40</td><td>20,24</td></tr>
+<tr><td>(d) 11 réservées + 22 en Spot pendant le pic</td><td>11 × 24 h × 0,06 + 22 × 2 h × 0,03 = 15,84 + 1,32</td><td class="hl">17,16</td></tr></table></div>
+<div class="trap"><b>Erreur à éviter</b><ul><li>Compter les 11 réservées sur 22 h seulement : une instance réservée se paie <b>en permanence</b>, 24 h sur 24, qu'elle serve ou non.</li><li>Dans (b), oublier les 11 instances de base pendant le pic : pendant les 2 h, ce sont bien 33 instances qui tournent.</li></ul></div>
+<div class="qa"><p class="q"><b>Q6.1</b>Justifier (c) et le risque de (d)</p>
+<p><b>Pourquoi (c) :</b> le réservé coûte 60 % du prix à la demande, mais on le paie tout le temps. Il est donc rentable pour une instance qui tourne <b>plus de 60 % du temps</b>.</p>
+<ul><li>Les <b>11 instances de base</b> tournent 24 h sur 24, soit 100 % du temps &gt; 60 % → on les <b>réserve</b>. Elles coûtent 15,84 $ au lieu de 26,40 $.</li>
+<li>Les <b>22 instances du pic</b> tournent 2 h sur 24, soit 8 % du temps &lt; 60 % → on les paie <b>à la demande</b>. Réservées, elles coûteraient 22 × 24 × 0,06 = 31,68 $ au lieu de 4,40 $.</li></ul>
+<p>C'est la règle du cours : réserver la base, payer les pics à la demande.</p>
+<p><b>Le risque de (d) :</b> une instance Spot peut être <b>reprise par le fournisseur</b> avec un préavis de 2 minutes. Le jour où tous les étudiants consultent leurs résultats, on aurait besoin de ces 22 instances à tout prix ; si le fournisseur les reprend pendant le pic, la flotte retombe à 11 small (440 req/s) face à 900 req/s : près de la moitié des requêtes échoue, comme au début de la partie 5. On économise 3,08 $ par jour en risquant le service au moment le plus important. Le Spot convient aux tâches qui supportent une interruption (calculs en lots, tests), pas à un pic critique.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Réservé = abonnement mensuel au bus : rentable si on le prend presque tous les jours. À la demande = ticket à l'unité : pour les trajets rares. Spot = place debout à prix cassé, mais le chauffeur peut vous faire descendre.</li></ul></div>
+<div class="ret"><b>À retenir</b>Base réservée, pics à la demande, Spot pour ce qui peut être interrompu. La stratégie (c) coûte 4 fois moins que (a) sans prendre de risque sur le service.</div>
+</section>
+
+<section class="ex" id="syn">
+<h2><span class="num">Synthèse</span>Ce que le TP 2 montre</h2>
+<div class="tbl"><table><tr><th>Partie</th><th>Résultat clé</th><th>Notion du cours</th></tr>
+<tr><td>1 · Flotte</td><td>11 small à 1,10 $/h ; les large deviennent dangereuses après une panne (ρ = 0,94)</td><td>Dimensionnement, ρ sous 70 % <span class="cours">1.8</span></td></tr>
+<tr><td>2 · Disponibilité</td><td>98,94 % → 99,94 % → 99,99 % en doublant le maillon le plus faible</td><td>Série / parallèle <span class="cours">1.10</span></td></tr>
+<tr><td>3 · Zones</td><td>8,76 h → 0,04 s d'arrêt par an, même nombre d'instances</td><td>Zones, rayon d'impact <span class="cours">1.7 · 1.10</span></td></tr>
+<tr><td>4 · Pannes</td><td>818 ou 3 000 requêtes perdues ; 18 small ou 9 medium pour une zone perdue ; détection 10 s = 3 fois moins de pertes</td><td>Détection, budget d'erreur <span class="cours">1.10</span></td></tr>
+<tr><td>5 · Auto-scaling</td><td>187 200 perdues ; 81 600 avec +6 ; 88 200 avec 30 s</td><td>Le retard de l'auto-scaling <span class="cours">1.9</span></td></tr>
+<tr><td>6 · Coûts</td><td>79,20 $ → 30,80 $ → 20,24 $ (17,16 $ en Spot, risqué)</td><td>À la demande, réservé, Spot <span class="cours">1.11</span></td></tr></table></div>
+</section>
+
+<footer>Solution du TP 2 « Calculer avant de déployer : capacité, disponibilité, pannes et auto-scaling », chapitre 3 « Traitement de données dans les systèmes clouds » (sections 1.7 à 1.11). Prof. Izountar Yousra · Université d'Alger 1 · M2 ASD.</footer>
+</div>
+
+</body>
+</html>
