@@ -95,6 +95,7 @@ code, kbd, .ltr { direction: ltr; unicode-bidi: isolate; }
     <li data-ch="12"><span class="n">12</span><span class="t">نصائح لخط دقيق</span><span class="p"></span></li>
     <li data-ch="13"><span class="n">13</span><span class="t">حلّ المشاكل<span class="d">أسئلة متكررة</span></span><span class="p"></span></li>
     <li data-ch="14"><span class="n">14</span><span class="t">اختصارات لوحة المفاتيح، الخصوصية، طريقة العمل</span><span class="p"></span></li>
+    <li data-ch="15"><span class="n">15</span><span class="t">دروس XML باليد<span class="d">فصول وأعمال SSD التطبيقية تُقاد باليد</span></span><span class="p"></span></li>
   </ol>
 
   <h2>البدء السريع</h2>
@@ -945,6 +946,28 @@ code, kbd, .ltr { direction: ltr; unicode-bidi: isolate; }
   <p>نموذج الرؤية <b>MediaPipe Hand Landmarker</b> (من Google، برخصة Apache 2.0) يحدّد 21 نقطة على كل يد: المعصم وأربعة مفاصل لكل إصبع. يستنتج Hand Board منها وضعية اليد (مفتوحة، ضمّ، قبضة، إبهام مرفوع…) بمقارنة المسافات بين هذه النقاط، وهذا يعمل مهما كان اتجاه اليد. يُنعَّم المؤشر بمرشّح يزيل الارتعاش دون أن يُبطئ الحركات الكبيرة؛ وعند بداية الضمّ، تؤخذ نقطة البداية قبل انغلاق الأصابع بلحظة، لأن الضمّ يحرّك اليد قليلاً.</p>
   <p>في وضع الجدار، تحسب المعايرة <b>تحويلاً إسقاطياً (homographie)</b>: التحويل الذي ينقل من الصورة التي تراها كاميرا الويب بمنظور مائل إلى الشاشة. النقاط العشرون تصحّح أيضاً تشوّه العدسة وتعطي الدقة بالبكسل؛ والضبط بالإصبع يصحّح الفارق المتبقي عند طرف الإصبع.</p>
   <p class="small muted">شيفرة Hand Board واختباراتها الآلية ومصدر هذا الدليل (الملف <code>docs/manuel/manuel-ar.html</code>) موجودة في مجلد المشروع.</p>
+</section>
+
+<!-- ============================================================ 15. COURSE PAGES -->
+<section class="chapter">
+  <p class="kicker">الفصل 15</p>
+  <h1>دروس XML باليد</h1>
+  <p>دروس مقياس <b>المعطيات شبه المهيكلة (XML)</b> وأعماله التطبيقية تُقاد باليد دون فتح السبورة: <b>الفصول من 1 إلى 9</b> (شرائح) و<b>منصة الأعمال التطبيقية SSD</b>. أسفل يسار كل صفحة، الزر <b>✋ Main</b> (أو المفتاح <kbd>H</kbd>) يشغّل الكاميرا، و<b>■ Arrêter la main</b> يوقفها. تبقى اليد مشغّلة عند الانتقال إلى الفصل التالي. أزرار هذه الصفحات بالفرنسية.</p>
+  <figure><img src="img-ar/cours-ssd.jpg" alt="الفصل 5 يُقاد باليد"><figcaption>الفصل 5 (XPath): خط مكتوب باليد تحت «select nodes»، والمؤشر، ومساعدة الإشارات.</figcaption></figure>
+  <table class="compact">
+    <tbody>
+      <tr><td class="k">✋ يد مفتوحة</td><td>تحريك المؤشر</td></tr>
+      <tr><td class="k">🤏 قرصة قصيرة</td><td>نقر: الأزرار ◀ ▶، الروابط، <b>▶ Run</b> في إطارات «Try it»، <b>▶ Check</b> في الأعمال التطبيقية. على منطقة الشيفرة يوضع فيها مؤشر الكتابة: اكتب بلوحة مفاتيح الحاسوب.</td></tr>
+      <tr><td class="k">🤏 قرصة مع التحريك</td><td>الكتابة على الشريحة (لكل شريحة حبرها) أو على صفحة العمل التطبيقي (يتبع الحبر التمرير)</td></tr>
+      <tr><td class="k">✌️ سريعة ← / →</td><td>الشريحة التالية / السابقة</td></tr>
+      <tr><td class="k">✌️ إلى الأعلى / الأسفل</td><td>تمرير الصفحة أو النتيجة تحت المؤشر</td></tr>
+      <tr><td class="k">👎 / 👍 مع الإبقاء</td><td>مسح آخر خط / إرجاعه؛ <b>🧽 Tout effacer</b> يمسح الشريحة</td></tr>
+      <tr><td class="k">3 أصابع مع الإبقاء</td><td>اللون التالي (أحمر، أزرق، أخضر، أسود، برتقالي)</td></tr>
+      <tr><td class="k">✊ قبضة</td><td>إيقاف مؤقت</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><span class="emo">🔗</span> افتح الدروس من عنوانها على GitHub Pages (<code dir="ltr">https://yousra1991.github.io/Course_materials_yousra_izountar/</code>، قسم «Semi-structured data (XML)»): لا يُسمح بالكاميرا إلا على عنوان <b>https</b> أو <code>localhost</code>. إذا ضبطت <b>منطقة الكتابة</b> أو <b>المرآة</b> أو <b>الكاميرا</b> في Hand Board المفتوح على العنوان نفسه، تأخذ الدروس هذه الإعدادات. إنه <b>وضع الهواء</b>: اليد أمام الكاميرا.</div>
+  <p class="small muted">كما في السبورة، صورة الكاميرا لا تُعرض ولا تُحفظ ولا تُرسل. الحبر لا يُحفظ: يختفي عند غلق الصفحة.</p>
 </section>
 
 </body>

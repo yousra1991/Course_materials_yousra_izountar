@@ -627,6 +627,59 @@ async function scenesWall(browser, marks) {
   await page.close();
 }
 
+// The SSD (XML) course deck driven by the hand (app/js/pagehand.js): the repository root is
+// served, the real gesture engine writes a line on a slide, the help of the gestures is open.
+async function scenesCourse(browser) {
+  const port = PORT + 50;
+  const server = await startServer(port, path.resolve(ROOT, '..'));
+  try {
+    const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DSF, locale: LANGS[LANG].locale });
+    const page = await ctx.newPage();
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await page.goto(`http://127.0.0.1:${port}/lectures/ssd/chapter5.html#3`);
+    await page.waitForFunction(() => window.pageHand);
+    await page.evaluate(async () => {
+      const ph = window.pageHand;
+      ph.fakeCamera(1280, 720);
+      ph.$('ph-bar').hidden = false;
+      ph.$('ph-go').classList.add('on');
+      ph.$('ph-go').textContent = '■ Arrêter la main';
+      const { synthHand, distanceForSize } = await import('/interactive_projector/app/js/synth.js');
+      const D = distanceForSize(90);
+      const z = ph.zone;
+      const hand = (pose, [sx, sy]) => {
+        const target = [z.x + (1 - sx / innerWidth) * z.w, z.y + (sy / innerHeight) * z.h];
+        let c = target.slice();
+        for (let i = 0; i < 3; i++) {
+          const h = synthHand(pose, { center: c, distance: D });
+          const k = [(h.image[5][0] + h.image[9][0]) / 2, (h.image[5][1] + h.image[9][1]) / 2];
+          c = [c[0] + target[0] - k[0], c[1] + target[1] - k[1]];
+        }
+        return synthHand(pose, { center: c, distance: D });
+      };
+      // underline "select nodes" by hand, then hover
+      let t = 1000;
+      const feed = (pose, p, n) => { for (let i = 0; i < n; i++) { ph.step(t, [hand(pose, p(i / Math.max(1, n - 1)))]); t += 33; } };
+      const r = document.querySelector('.slide.on .def b:nth-of-type(2)').getBoundingClientRect();
+      const a = [r.left, r.bottom + 6];
+      const b = [r.right, r.bottom + 6];
+      feed('OPEN', () => a, 10);
+      feed('PINCH', () => a, 4);
+      feed('PINCH', (f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + Math.sin(f * 9) * 3], 22);
+      feed('PINCH', () => b, 4);
+      feed('OPEN', () => b, 8);
+      feed('OPEN', (f) => [b[0] + 220 * f, b[1] + 120 * f], 12);
+      ph.$('ph-helpb').click();
+      ph.status('Main détectée ✋ — « ? Gestes » pour l’aide');
+    });
+    await page.waitForTimeout(300);
+    await shot(page, 'cours-ssd.jpg');
+    await ctx.close();
+  } finally {
+    server.close();
+  }
+}
+
 async function shots() {
   fs.mkdirSync(IMG, { recursive: true });
   fs.mkdirSync(TMP, { recursive: true });
@@ -653,6 +706,7 @@ async function shots() {
     let browser = await chromium.launch();
     await scenesNoCamera(browser);
     await scenesTools(browser);
+    await scenesCourse(browser);
     await browser.close();
 
     const fake = (file) => ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${file}`];

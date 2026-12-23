@@ -71,6 +71,7 @@
     <li data-ch="12"><span class="n">12</span><span class="t">Conseils pour un tracé précis</span><span class="p"></span></li>
     <li data-ch="13"><span class="n">13</span><span class="t">Dépannage<span class="d">questions fréquentes</span></span><span class="p"></span></li>
     <li data-ch="14"><span class="n">14</span><span class="t">Raccourcis clavier, confidentialité, fonctionnement</span><span class="p"></span></li>
+    <li data-ch="15"><span class="n">15</span><span class="t">Vos cours XML à la main<span class="d">les chapitres et les TP SSD pilotés avec la main</span></span><span class="p"></span></li>
   </ol>
 
   <h2>Démarrage express</h2>
@@ -938,6 +939,28 @@
   <p>Le modèle de vision <b>MediaPipe Hand Landmarker</b> (Google, licence Apache 2.0) repère 21 points sur chaque main&nbsp;: le poignet et quatre articulations par doigt. Hand Board en déduit la pose (main ouverte, pincement, poing, pouce levé…) en comparant les distances entre ces points, ce qui marche quelle que soit l’orientation de la main. Le curseur est lissé par un filtre qui supprime les tremblements sans ralentir les grands gestes&nbsp;; au début d’un pincement, le point de départ est pris un instant <i>avant</i> que les doigts se ferment, car le pincement déplace légèrement la main.</p>
   <p>En Mode Mur, la calibration calcule une <b>homographie</b>&nbsp;: la transformation qui fait passer de l’image vue en perspective par la webcam à l’écran. Les 20 points corrigent aussi la déformation de l’objectif et donnent la précision, en pixels&nbsp;; l’affinage au doigt corrige l’écart restant au bout du doigt.</p>
   <p class="small muted">Le code de Hand Board, ses tests automatiques et la source de ce manuel (fichier <code>docs/manuel/manuel.html</code>) sont dans le dossier du projet.</p>
+</section>
+
+<!-- ============================================================ 15. COURSE PAGES -->
+<section class="chapter">
+  <p class="kicker">CHAPITRE 15</p>
+  <h1>Vos cours XML à la main</h1>
+  <p>Les cours et les TP du module <b>Données semi-structurées (XML)</b> se pilotent avec la main, sans ouvrir le tableau&nbsp;: les <b>chapitres 1 à 9</b> (diapositives) et la <b>plateforme des TP SSD</b>. En bas à gauche de chaque page, le bouton <b>✋ Main</b> (ou la touche <kbd>H</kbd>) allume la webcam&nbsp;; <b>■ Arrêter la main</b> l’éteint. La main reste allumée quand vous passez au chapitre suivant.</p>
+  <figure><img src="img/cours-ssd.jpg" alt="Chapitre 5 piloté à la main"><figcaption>Chapitre 5 (XPath)&nbsp;: un trait écrit à la main sous «&nbsp;select nodes&nbsp;», le curseur et l’aide des gestes.</figcaption></figure>
+  <table class="compact">
+    <tbody>
+      <tr><td class="k">✋ Main ouverte</td><td>déplace le curseur</td></tr>
+      <tr><td class="k">🤏 Pincer court</td><td>clique&nbsp;: boutons ◀ ▶, liens, <b>▶ Run</b> des cadres «&nbsp;Try it&nbsp;», <b>▶ Check</b> des TP. Sur une zone de code, le curseur de texte s’y place&nbsp;: tapez au clavier du PC.</td></tr>
+      <tr><td class="k">🤏 Pincer et bouger</td><td>écrit sur la diapositive (chaque diapositive garde son encre) ou sur la page du TP (l’encre suit le défilement)</td></tr>
+      <tr><td class="k">✌️ rapide ← / →</td><td>diapositive suivante / précédente</td></tr>
+      <tr><td class="k">✌️ vers le haut / le bas</td><td>fait défiler la page ou le résultat sous le curseur</td></tr>
+      <tr><td class="k">👎 / 👍 maintenu</td><td>efface le dernier trait / le remet&nbsp;; <b>🧽 Tout effacer</b> vide la diapositive</td></tr>
+      <tr><td class="k">3 doigts maintenus</td><td>couleur suivante (rouge, bleu, vert, noir, orange)</td></tr>
+      <tr><td class="k">✊ Poing</td><td>pause</td></tr>
+    </tbody>
+  </table>
+  <div class="box tip"><span class="emo">🔗</span> Ouvrez les cours par leur adresse GitHub Pages (<code>https://yousra1991.github.io/Course_materials_yousra_izountar/</code>, rubrique «&nbsp;Semi-structured data (XML)&nbsp;»)&nbsp;: la caméra n’est autorisée que sur une adresse <b>https</b> ou <code>localhost</code>. Si vous avez réglé la <b>zone d’écriture</b>, le <b>miroir</b> ou la <b>caméra</b> dans Hand Board ouvert à la même adresse, les cours reprennent ces réglages. C’est le <b>Mode Air</b>&nbsp;: la main devant la webcam.</div>
+  <p class="small muted">Comme au tableau, l’image de la caméra n’est ni affichée, ni enregistrée, ni envoyée. L’encre n’est pas enregistrée&nbsp;: elle disparaît quand la page se ferme.</p>
 </section>
 
 </body>

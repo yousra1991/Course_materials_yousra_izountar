@@ -7,7 +7,7 @@
   "scripts": {
     "serve": "node tools/serve.mjs 8765",
     "test": "node --test tests/js/*.test.mjs",
-    "test:e2e": "node --test tests/e2e/app.e2e.mjs tests/e2e/features.e2e.mjs tests/e2e/camera.e2e.mjs tests/e2e/layout.e2e.mjs",
+    "test:e2e": "node --test tests/e2e/app.e2e.mjs tests/e2e/features.e2e.mjs tests/e2e/camera.e2e.mjs tests/e2e/layout.e2e.mjs tests/e2e/pages.e2e.mjs",
     "test:all": "npm test && npm run test:e2e && python -m pytest -q",
     "manual": "node tools/make_manual.mjs",
     "manual:pdf": "node tools/make_manual.mjs pdf",

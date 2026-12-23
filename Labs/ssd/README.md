@@ -99,3 +99,10 @@ A change of `LAB_MINUTES` or `REPORT_HOURS` applies to the sessions opened after
 - The PIN is stored as a salted SHA-256 hash; after 8 wrong PINs the account waits 15 minutes.
 - The checks run in the browser; the dashboard *Re-check all* runs them again on the saved code, so a modified browser cannot fake a mark.
 - XSLT previews are shown in a sandboxed frame (no script).
+
+## Driving the course and the labs with the hand (Hand Board)
+
+The course decks (`lectures/ssd/chapter*.html`, through `deck.js`) and `ssd-lab.html` have a **✋ Main** button (bottom left, or key H).
+It starts the webcam and the hand of [Hand Board](../../interactive_projector/README.md) drives the page: the open hand moves a cursor, a short pinch clicks (◀ ▶, ▶ Run, ▶ Check, a code box), pinch and move writes on the slide, ✌️ fast sideways changes slide, ✌️ up / down scrolls, held 👎 removes the last line.
+The camera picture is never shown, stored or sent. Details: Hand Board manual, chapter 15.
+

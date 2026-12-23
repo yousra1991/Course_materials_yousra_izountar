@@ -1,12 +1,19 @@
 /* SSD course decks – shared engine for every chapter.
    Keys: → ↓ Space PageDown = next · ← ↑ PageUp = back · Home / End · F full screen · N teacher notes
-         O all slides · B black screen · P print (one slide per page).
+         O all slides · B black screen · P print (one slide per page) · H hand control (webcam).
    In the HTML: <section class="slide" data-part="Part name"> … </section>
    Code:  <script type="text/plain" data-code="xml|dtd|xpath|xquery|json|java|text" data-mark="2,4-5" data-size="s">…</script>
           ⟦ … ⟧ inside the code marks an error in red.
    Tree:  <script type="text/plain" data-tree="attrs text" data-h="420">xml…</script> draws the XML tree. */
 (function () {
   'use strict';
+  // Hand Board: a ✋ button drives the deck with the hand (webcam), see interactive_projector/app/js/pagehand.js
+  if (document.currentScript) {
+    const ph = document.createElement('script');
+    ph.type = 'module';
+    ph.src = new URL('../../interactive_projector/app/js/pagehand.js', document.currentScript.src).href;
+    document.head.appendChild(ph);
+  }
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   /* ---------------- syntax colouring ---------------- */

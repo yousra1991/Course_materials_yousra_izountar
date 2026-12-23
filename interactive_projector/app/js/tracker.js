@@ -12,8 +12,9 @@
 import { fromMediaPipe, palmSize2d } from './hands.js';
 import { tr } from './i18n.js';
 
-const MODEL = 'models/hand_landmarker.task';
-const WASM = 'vendor/mediapipe/wasm';
+// absolute, so the tracker also works from pages outside app/ (course pages, see pagehand.js)
+const MODEL = new URL('../models/hand_landmarker.task', import.meta.url).href;
+const WASM = new URL('../vendor/mediapipe/wasm', import.meta.url).href;
 
 export class Tracker {
   constructor() {

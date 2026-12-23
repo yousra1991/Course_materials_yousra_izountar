@@ -118,6 +118,7 @@ the fingers, then 👌, and a score is kept.
 | `calc.js` | calculator tokens, precedence, French number format, exact fractions, exercises, tables |
 | `shapes.js` | Formes nettes: recognises a line, arrow, ellipse, rectangle or polygon in a stroke (pure) |
 | `handwriting.js` | Écriture nette: handwritten digits, signs and letters to text ($P recognizer, pure) |
+| `pagehand.js` | hand control of ordinary web pages (the SSD / XML course decks and labs page): ✋ button, cursor, click, ink per slide, swipes, scrolling. Reuses `engine.js` and `tracker.js` |
 | `expr.js` | y = f(x) parser (implicit products, ² ³ √, sin cos tan ln log exp…) and curve sampling (pure) |
 | `keyboard.js` | the on-board keyboard (French, Arabic, digits and maths) |
 | `instruments.js` | ruler and protractor: drawing, dragging, turning, snapping the pen to the ruler edge |
@@ -160,6 +161,20 @@ photo and a simulated wall camera) and prints both PDFs; `npm run manual:pdf` on
 One language only: `node tools/make_manual.mjs all|shots|pdf fr|ar`. Real classroom photos can
 replace the pictures (same names), then run `npm run manual:pdf`. The Arabic PDF needs an Arabic
 font (on Linux: `apt-get install fonts-noto-core`).
+
+## Course pages driven by the hand (SSD / XML)
+
+The decks of the course **Semi-structured data (XML)** (`lectures/ssd/chapter1.html` … `chapter9.html`,
+through `lectures/ssd/deck.js`) and the SSD labs page (`Labs/ssd/ssd-lab.html`) load
+`app/js/pagehand.js`. A **✋ Main** button (bottom left, or key H) starts the webcam in Mode Air:
+the open hand moves a cursor, a short pinch clicks (◀ ▶, links, **▶ Run** of the Try boxes,
+**▶ Check** of the labs, a code box gets the text cursor), pinch and move writes on the slide
+(each slide keeps its ink), ✌️ fast sideways changes slide, ✌️ up / down scrolls, held 👎 / 👍
+remove / restore the last line, three fingers held change the colour, the fist pauses. The hand
+stays on from one chapter to the next. Open the courses on GitHub Pages (https: the camera needs
+https or localhost); the board's Mode Air settings (zone, mirror, camera, GPU/CPU) are reused when
+the board was opened at the same address. Tests: `tests/e2e/pages.e2e.mjs` (serves the repository
+root). Manual: chapter 15.
 
 ## Tutorial video
 `npm run video` films the real app driven by synthetic hands in real time (Chromium screencast,
