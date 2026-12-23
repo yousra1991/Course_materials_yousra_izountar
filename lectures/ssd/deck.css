@@ -26,7 +26,7 @@ button,textarea,input,select{font:inherit;color:inherit}
 #bar .home{flex:0 0 auto;padding:0 14px;color:var(--g-dark);background:transparent}
 
 /* ---------- stage ---------- */
-#view{position:fixed;left:0;right:0;top:46px;bottom:0;display:grid;place-items:center}
+#view{position:fixed;left:0;right:0;top:46px;bottom:0;display:grid;place-items:center;place-content:center}
 #stage{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
 .slide{position:absolute;inset:0;display:none;flex-direction:column;background:var(--surface);border-radius:18px;box-shadow:0 10px 40px rgba(16,32,26,.16);padding:64px 84px 62px;overflow:hidden}
 .slide.on{display:flex}
