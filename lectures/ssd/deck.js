@@ -151,7 +151,7 @@
   function title(sl) { const h = sl.querySelector('h1,h2'); return sl.dataset.title || (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Slide'); }
   function frags(sl) { return Array.from(sl.querySelectorAll('.frag')); }
   function fit() {
-    const st = $('stage'), vw = window.innerWidth, vh = window.innerHeight - 46 - (window.SSD_RESERVE || 0);
+    const st = $('stage'), vw = window.innerWidth, vh = window.innerHeight - 46;
     const s = Math.min(vw / 1640, vh / 930);
     st.style.transform = 'scale(' + s + ')';
   }
@@ -244,6 +244,6 @@
     else if (a === 'ov') { const o = $('ov'); o.hidden = !o.hidden; if (!o.hidden) buildOv(); }
     else if (a === 'print') window.print();
   }
-  window.SSDDeck = { next, prev, show, fit, frags, get slide() { return slides[cur]; }, get cur() { return cur; }, get n() { return slides.length; } };
+  window.SSDDeck = { next, prev, show, get cur() { return cur; }, get n() { return slides.length; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
