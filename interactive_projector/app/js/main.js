@@ -1587,7 +1587,9 @@ $('#fileMenu').addEventListener('click', async (e) => {
   if (!b) return;
   ui.closeFlyouts();
   const f = b.dataset.file;
-  if (f === 'import') {
+  if (f === 'courses') {
+    openCourses();
+  } else if (f === 'import') {
     if (app.handClick) ui.toast(tr('Pour choisir un fichier, cliquez avec la souris (ou glissez le fichier sur le tableau)'), { emo: '🖱️', ms: 4500 });
     $('#fileInput').click();
   } else if (f === 'png') {
@@ -1622,6 +1624,39 @@ $('#fileMenu').addEventListener('click', async (e) => {
     }
   }
 });
+
+// ------------------------------------------------------------------ the teacher's courses
+// The launcher serves the downloaded course folder under /cours/ (GitHub Pages: two folders up).
+// They open in this window, so a hand pinch works (a new window would need a mouse click); the
+// board is saved and comes back with the course pages' "Tableau" button. The hand stays on.
+async function courseHome() {
+  const tries = ['/cours/'];
+  if (/\/interactive_projector\/app\//.test(location.pathname)) tries.push(new URL('../../index.html', location.href).pathname);
+  for (const u of tries) {
+    try {
+      const r = await fetch(u, { method: 'HEAD', cache: 'no-store' });
+      if (r.ok) return u;
+    } catch {
+      /* offline file or no server: try the next one */
+    }
+  }
+  return null;
+}
+
+async function openCourses() {
+  const u = await courseHome();
+  if (!u) {
+    ui.toast(tr('Cours introuvables : lancez Hand Board depuis le dossier des cours téléchargé (celui qui contient « lectures »).'), { emo: '📚', kind: 'bad', ms: 7000 });
+    return;
+  }
+  try {
+    if (app.camOn) sessionStorage.setItem('pagehand.on', '1');
+  } catch {
+    /* private mode */
+  }
+  await autosave.flush();
+  location.href = u;
+}
 
 // ------------------------------------------------------------------ filming the lesson (board only)
 const two = (n) => String(n).padStart(2, '0');

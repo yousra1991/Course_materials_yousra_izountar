@@ -1,5 +1,6 @@
 // HandBoard launcher: serves the Hand Board web app (the "app" folder next to this program) on
-// http://localhost:8765 and opens it in Edge or Chrome as an app window.
+// http://localhost:8765 and opens it in Edge or Chrome as an app window. When the program sits in
+// the downloaded course repository, the courses (lectures/, Labs/, ...) are served under /cours/.
 //
 // Why a local server: browsers give the webcam only to secure pages, and http://localhost is one.
 // Everything stays on this PC: the server listens on 127.0.0.1 only and sends nothing anywhere.
@@ -31,6 +32,17 @@ var types = map[string]string{
 	".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json",
 	".wasm": "application/wasm", ".task": "application/octet-stream", ".svg": "image/svg+xml", ".png": "image/png",
 	".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".ico": "image/x-icon", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8",
+	".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".xml": "application/xml", ".xsl": "application/xml",
+}
+
+// The teacher's course folder: the folder that holds "interactive_projector" and "lectures"
+// (the downloaded repository). Served under /cours/ so the course pages can use the hand too.
+func findCourses(app string) string {
+	c := filepath.Dir(filepath.Dir(app))
+	if st, err := os.Stat(filepath.Join(c, "lectures")); err == nil && st.IsDir() {
+		return c
+	}
+	return ""
 }
 
 func findApp(start string) string {
@@ -46,14 +58,38 @@ func findApp(start string) string {
 	return ""
 }
 
-func handler(root string) http.Handler {
+func handler(root, courses string) http.Handler {
 	files := http.FileServer(http.Dir(root))
+	var lessons http.Handler
+	if courses != "" {
+		lessons = http.StripPrefix("/cours", http.FileServer(http.Dir(courses)))
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == ping {
 			io.WriteString(w, "handboard")
 			return
 		}
 		p := r.URL.Path
+		if p == "/cours" {
+			http.Redirect(w, r, "/cours/", http.StatusMovedPermanently)
+			return
+		}
+		inCourses := strings.HasPrefix(p, "/cours/")
+		if inCourses && lessons == nil {
+			http.NotFound(w, r)
+			return
+		}
+		// no folder listings: a folder is served only through its index.html
+		if strings.HasSuffix(p, "/") {
+			base, rel := root, p
+			if inCourses {
+				base, rel = courses, strings.TrimPrefix(p, "/cours")
+			}
+			if _, err := os.Stat(filepath.Join(base, filepath.FromSlash(rel), "index.html")); err != nil {
+				http.NotFound(w, r)
+				return
+			}
+		}
 		if strings.HasSuffix(p, "/") {
 			p += "index.html"
 		}
@@ -62,6 +98,10 @@ func handler(root string) http.Handler {
 		}
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if inCourses {
+			lessons.ServeHTTP(w, r)
+			return
+		}
 		files.ServeHTTP(w, r)
 	})
 }
@@ -172,7 +212,8 @@ func main() {
 		}
 		ln = ln2
 	}
-	srv := &http.Server{Handler: handler(root), ReadHeaderTimeout: 10 * time.Second}
+	courses := findCourses(root)
+	srv := &http.Server{Handler: handler(root, courses), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		if e := srv.Serve(ln); e != nil && !errors.Is(e, http.ErrServerClosed) {
 			fmt.Println("Erreur du serveur :", e)
@@ -181,6 +222,9 @@ func main() {
 	fmt.Println("==============================================================")
 	fmt.Println("  Hand Board — tableau interactif à la main")
 	fmt.Println("  Ouvert sur", url)
+	if courses != "" {
+		fmt.Println("  Vos cours :", url+"cours/  (ou Fichier > Mes cours)")
+	}
 	fmt.Println("  Laissez cette fenêtre ouverte pendant le cours.")
 	fmt.Println("  Fermez-la pour arrêter Hand Board.")
 	fmt.Println("==============================================================")

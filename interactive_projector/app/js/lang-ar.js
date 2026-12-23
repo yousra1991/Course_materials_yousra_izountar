@@ -383,6 +383,8 @@ export default {
   "Le film de la leçon commence : le tableau, sans le son (micro non autorisé)": "بدأ تصوير الدرس: السبورة دون صوت (الميكروفون غير مسموح)",
   "Ce navigateur ne peut pas filmer le tableau": "هذا المتصفح لا يستطيع تصوير السبورة",
   "Filmer la leçon (vidéo)": "تصوير الدرس (فيديو)",
+  "Mes cours (pilotés à la main)": "دروسي (تُقاد باليد)",
+  "Cours introuvables : lancez Hand Board depuis le dossier des cours téléchargé (celui qui contient « lectures »).": "لم يتم العثور على الدروس: شغّل Hand Board من مجلد الدروس الذي تم تنزيله (الذي يحتوي على «lectures»).",
   "Film enregistré ({m} min {s} s) dans Téléchargements": "حُفظ الفيديو ({m} د {s} ث) في التنزيلات",
   "Texte au tableau": "نص على السبورة",
   "Pincez sur la page à l’endroit du texte": "اضمم الأصابع على الصفحة في مكان النص",

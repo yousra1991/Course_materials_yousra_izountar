@@ -8,6 +8,7 @@
 //   ✌️ up / down ......... scrolls what is under the cursor
 //   held 👎 / 👍 ......... removes the last line / puts it back;  held 3 fingers: next colour
 //   fist ................ pause (the cursor stops)
+// Buttons: ↩ Retour (previous page) and, when the page comes from the launcher (/cours/), 🖍️ Tableau.
 // The camera picture is only given to the hand landmarker: it is never shown, stored or sent.
 // The Mode Air settings of the board (mirror, zone, camera, GPU/CPU) are reused when the page
 // has the same origin as the board (GitHub Pages, or the launcher with -dir at the repository).
@@ -120,6 +121,8 @@ const CSS = `
   -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
 .ph-pressed{outline:3px solid #f59e0b!important;outline-offset:2px}
 @media print{#ph-dock,#ph-cur,#ph-ink{display:none!important}}
+/* phones and small tablets (students reading the course): no hand button */
+@media (pointer:coarse) and (max-width:900px){#ph-dock{display:none!important}}
 `;
 
 const HELP = [
@@ -178,6 +181,8 @@ export class PageHand {
       '<button id="ph-undo" title="Effacer le dernier trait (ou 👎 maintenu)">↶ Trait</button>' +
       '<button id="ph-clear" title="Effacer l’encre de cette diapositive">🧽 Tout effacer</button>' +
       '<button id="ph-helpb" aria-expanded="false">? Gestes</button>' +
+      '<button id="ph-back" title="Page précédente">↩ Retour</button>' +
+      (this.boardUrl() ? '<button id="ph-board" title="Revenir au tableau Hand Board">🖍️ Tableau</button>' : '') +
       '<ul id="ph-help" hidden>' + HELP.map((h) => '<li>' + h + '</li>').join('') + '</ul>' +
       '</div>' +
       '<button id="ph-go" title="Piloter la page avec la main (touche H)">✋ Main</button>';
@@ -195,6 +200,8 @@ export class PageHand {
       h.hidden = !h.hidden;
       this.$('ph-helpb').setAttribute('aria-expanded', String(!h.hidden));
     };
+    this.$('ph-back').onclick = () => this.win.history.back();
+    if (this.$('ph-board')) this.$('ph-board').onclick = () => (this.win.location.href = this.boardUrl());
     this.paintDot();
     this.win.addEventListener('resize', () => {
       this.setMapping();
@@ -213,6 +220,11 @@ export class PageHand {
     this.resizeCanvas();
     if (sessionStorage.getItem(ON_KEY) === '1') this.start(); // the hand stays on from one chapter to the next
     return this;
+  }
+
+  // The board, when the page comes from Hand Board's launcher (courses under /cours/).
+  boardUrl() {
+    return this.win.location.pathname.startsWith('/cours/') ? '/' : null;
   }
 
   status(text) {
@@ -395,6 +407,12 @@ export class PageHand {
     if (el.matches('input,textarea,select,[contenteditable="true"]')) {
       el.focus();
       if (el.matches('input[type="checkbox"],input[type="radio"]')) el.click();
+      return;
+    }
+    // a link to a new tab: a click made by the hand is not a user click for the browser, which
+    // blocks the new tab, so the page opens here (↩ Retour comes back)
+    if (el.matches('a[href][target="_blank"]')) {
+      this.win.location.href = el.href;
       return;
     }
     if (el.focus) el.focus({ preventScroll: true });

@@ -138,7 +138,7 @@ licence) and the model in `app/models/hand_landmarker.task`.
 ### Launchers
 | File | What it is |
 |---|---|
-| `HandBoard.exe` | Go program (`launcher/main.go`): static server on 127.0.0.1:8765, then Edge or Chrome with `--app`. Options `-port`, `-dir`, `-no-browser`, `-tab`. Rebuild: `npm run build:exe` (Go ≥ 1.21, reproducible) |
+| `HandBoard.exe` | Go program (`launcher/main.go`): static server on 127.0.0.1:8765 (and the course folder under `/cours/` when it is next to `interactive_projector`), then Edge or Chrome with `--app`. Options `-port`, `-dir`, `-no-browser`, `-tab`. Rebuild: `npm run build:exe` (Go ≥ 1.21, reproducible) |
 | `HandBoard-secours.bat` | the same with PowerShell (`launcher/serve.ps1`), for PCs that block unknown programs |
 | `handboard.sh` | macOS / Linux, `launcher/serve.py` (Python 3) |
 | `tools/serve.mjs` | development server: `npm run serve` |
@@ -171,10 +171,14 @@ the open hand moves a cursor, a short pinch clicks (◀ ▶, links, **▶ Run** 
 **▶ Check** of the labs, a code box gets the text cursor), pinch and move writes on the slide
 (each slide keeps its ink), ✌️ fast sideways changes slide, ✌️ up / down scrolls, held 👎 / 👍
 remove / restore the last line, three fingers held change the colour, the fist pauses. The hand
-stays on from one chapter to the next. Open the courses on GitHub Pages (https: the camera needs
-https or localhost); the board's Mode Air settings (zone, mirror, camera, GPU/CPU) are reused when
-the board was opened at the same address. Tests: `tests/e2e/pages.e2e.mjs` (serves the repository
-root). Manual: chapter 15.
+stays on from one chapter to the next. **Local use (no Internet):** when the launcher runs from the
+downloaded repository (the folder that holds `interactive_projector` and `lectures`), all three
+launchers also serve that folder under `/cours/`; the board's **Fichier → Mes cours** opens it in
+the same window (a hand click cannot open a new tab), and the course pages get **↩ Retour** and
+**🖍️ Tableau** (back to the board). The course portal (`index.html` at the repository root) has the
+hand too. Same origin, so the board's Mode Air settings (zone, mirror, camera, GPU/CPU) are reused.
+Online, GitHub Pages works as well (https). On phones the ✋ button is hidden.
+Tests: `tests/e2e/pages.e2e.mjs` (served like the launchers). Manual: chapter 15.
 
 ## Tutorial video
 `npm run video` films the real app driven by synthetic hands in real time (Chromium screencast,

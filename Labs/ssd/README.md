@@ -104,5 +104,6 @@ A change of `LAB_MINUTES` or `REPORT_HOURS` applies to the sessions opened after
 
 The course decks (`lectures/ssd/chapter*.html`, through `deck.js`) and `ssd-lab.html` have a **✋ Main** button (bottom left, or key H).
 It starts the webcam and the hand of [Hand Board](../../interactive_projector/README.md) drives the page: the open hand moves a cursor, a short pinch clicks (◀ ▶, ▶ Run, ▶ Check, a code box), pinch and move writes on the slide, ✌️ fast sideways changes slide, ✌️ up / down scrolls, held 👎 removes the last line.
+Locally, without Internet, start `HandBoard.exe` from the downloaded repository and choose **Fichier → Mes cours** in the board (the labs platform itself needs Internet for the accounts).
 The camera picture is never shown, stored or sent. Details: Hand Board manual, chapter 15.
 

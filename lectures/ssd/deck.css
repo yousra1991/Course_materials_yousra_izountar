@@ -26,8 +26,9 @@ button,textarea,input,select{font:inherit;color:inherit}
 #bar .home{flex:0 0 auto;padding:0 14px;color:var(--g-dark);background:transparent}
 
 /* ---------- stage ---------- */
-#view{position:fixed;left:0;right:0;top:46px;bottom:0;display:grid;place-items:center}
-#stage{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
+#view{position:fixed;left:0;right:0;top:46px;bottom:0;overflow:hidden}
+/* centred on the view's centre at any size: in a grid, a 1600 px slide wider than a phone starts at the left edge and its scaled picture lands off screen */
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;margin:-450px 0 0 -800px;transform-origin:center center}
 .slide{position:absolute;inset:0;display:none;flex-direction:column;background:var(--surface);border-radius:18px;box-shadow:0 10px 40px rgba(16,32,26,.16);padding:64px 84px 62px;overflow:hidden}
 .slide.on{display:flex}
 .slide>h2{font-size:58px;font-weight:800;color:var(--ink);margin:0 0 30px;max-width:1300px}
@@ -155,7 +156,7 @@ pre.code .k{color:#8A5300;font-weight:600}pre.code .er{background:#F9DEDC;color:
   html,body{overflow:visible;height:auto;background:#fff}
   #bar,#ctl,#notes,#ov{display:none!important}
   #view{position:static;display:block}
-  #stage{transform:none!important;width:auto;height:auto}
+  #stage{transform:none!important;width:auto;height:auto;position:static;margin:0}
   .slide{display:flex!important;position:relative;width:1600px;height:900px;border-radius:0;box-shadow:none;page-break-after:always;break-after:page}
   .frag{visibility:visible;opacity:1}
   .slide.cover,.slide.part,table.t th,.box,.tag,.card,pre.code .ln.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}

@@ -1,6 +1,6 @@
 // End-to-end tests of the hand control of the course pages (app/js/pagehand.js) in the SSD (XML)
-// course decks and the SSD labs page, with synthetic hands. The repository root is served, as
-// on GitHub Pages; the web fonts are blocked (offline).
+// course decks and the SSD labs page, with synthetic hands. Served as the launchers do: the board
+// at /, the course folder (the repository) under /cours/. The web fonts are blocked (offline).
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -19,7 +19,7 @@ let server;
 let browser;
 
 before(async () => {
-  server = await startServer(PORT, REPO);
+  server = await startServer(PORT, path.join(here, '..', '..', 'app'), REPO);
   browser = await chromium.launch();
 });
 after(async () => {
@@ -31,7 +31,7 @@ after(async () => {
 // on screen points or on the centre of an element, and feeds them to window.pageHand.
 const DRIVER = `window.drive = async function (steps) {
   const ph = window.pageHand;
-  const { synthHand, distanceForSize } = await import('/interactive_projector/app/js/synth.js');
+  const { synthHand, distanceForSize } = await import('/js/synth.js');
   const D = distanceForSize(90);
   let t = ph._t || 1000;
   const z = ph.zone;
@@ -76,7 +76,7 @@ async function open(url) {
     if (m.type() === 'error' && !/ERR_|Failed to load resource/.test(m.text())) errors.push(m.text());
   });
   await page.route(/fonts\.(googleapis|gstatic)\.com|script\.google\.com/, (r) => r.abort());
-  await page.goto(`http://127.0.0.1:${PORT}${url}`);
+  await page.goto(`http://127.0.0.1:${PORT}/cours${url}`);
   await page.waitForFunction(() => window.pageHand && document.getElementById('ph-go'));
   await page.addScriptTag({ content: DRIVER });
   await page.evaluate(() => window.pageHand.fakeCamera(1280, 720));
@@ -189,7 +189,7 @@ test('SSD course deck: the ✋ button starts the real webcam pipeline (fake came
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-    await page.goto(`http://127.0.0.1:${PORT}/lectures/ssd/chapter2.html`);
+    await page.goto(`http://127.0.0.1:${PORT}/cours/lectures/ssd/chapter2.html`);
     // the board's settings are shared (same origin): run on the CPU like the other camera tests
     await page.evaluate(() => localStorage.setItem('handboard.settings.v1', JSON.stringify({ delegate: 'CPU' })));
     await page.waitForFunction(() => window.pageHand);
@@ -206,4 +206,42 @@ test('SSD course deck: the ✋ button starts the real webcam pipeline (fake came
     await b.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('local use: the board opens the courses (Fichier → Mes cours), a pinch opens a chapter, 🖍️ Tableau comes back', async () => {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto(`http://127.0.0.1:${PORT}/?test=1`);
+  await page.waitForFunction(() => window.handboard);
+  await page.evaluate(() => window.handboard.doAction('file'));
+  await page.click('[data-file="courses"]');
+  await page.waitForURL(/\/cours\/$/);
+  // the course portal has the hand too
+  await page.waitForFunction(() => window.pageHand && document.getElementById('ph-board'));
+  await page.addScriptTag({ content: DRIVER });
+  await page.evaluate(() => window.pageHand.fakeCamera(1280, 720));
+  // the list of the XML lectures (the portal's own hash), then chapter 5 by hand: a link to a new
+  // tab opens in this window, as a hand click cannot open a new tab
+  await page.evaluate(() => {
+    /* global DATA, TYPES */
+    DATA.forEach((sp, si) => sp.modules.forEach((m, mi) => TYPES.forEach((t, ti) => {
+      if ((m[t.key] || []).some((f) => f.f === 'lectures/ssd/chapter5.html')) location.hash = `${si}/${mi}/${ti}`;
+    })));
+  });
+  await page.waitForSelector('a[href="lectures/ssd/chapter5.html"]');
+  await page.evaluate(() => (document.querySelector('a[href="lectures/ssd/chapter5.html"]').id = 'ch5'));
+  await drive(page, tap('#ch5'));
+  await page.waitForURL(/chapter5\.html/);
+  await page.waitForFunction(() => window.SSDDeck && window.pageHand);
+  assert.equal(await page.locator('#ph-board').count(), 1);
+  await page.click('#ph-go').catch(() => {}); // no webcam here: the start fails quietly
+  await page.evaluate(() => window.pageHand.stop());
+  await page.evaluate(() => (document.getElementById('ph-bar').hidden = false));
+  await page.click('#ph-board');
+  await page.waitForURL(`http://127.0.0.1:${PORT}/`);
+  await page.waitForFunction(() => window.handboard || document.getElementById('board'));
+  assert.deepEqual(errors, []);
+  await page.close();
 });
