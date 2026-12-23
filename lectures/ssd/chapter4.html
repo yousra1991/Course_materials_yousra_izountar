@@ -21,6 +21,28 @@
   <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP3 – XML Schema</span></div>
 </div></section>
 
+<section class="slide intro">
+  <h2>In this chapter</h2>
+  <div class="cols">
+    <div>
+      <h3>At the end, you can:</h3>
+      <ul class="goals">
+        <li>Write a schema with simple and complex types</li>
+        <li>Create your own types with facets</li>
+        <li>Control counts and reuse types</li>
+        <li>Declare keys and references, and choose DTD or XSD</li>
+      </ul>
+      <div class="builds">Builds on: Chapter 3 – DTD, the first grammar.</div>
+    </div>
+    <div>
+      <h3>Plan</h3>
+      <ol class="plan"></ol>
+    </div>
+  </div>
+  <div class="notes"><p>Read the goals aloud, then come back to this slide at the end of the lecture: can the students do each one?</p></div>
+</section>
+
+
 <!-- ============ PART 1 ============ -->
 <section class="slide part" data-part="First schema">
   <div class="pn">Part 1</div>
@@ -336,7 +358,7 @@
 
 <section class="slide">
   <h2>Extension: a type built on another</h2>
-  <div class="cols">
+  <div class="cols" style="grid-template-columns:1.35fr 1fr">
     <script type="text/plain" data-code="xsd" data-size="s" data-mark="3,4">
       <xs:complexType name="LabType">
         <xs:complexContent>
@@ -445,7 +467,7 @@
 <section class="slide">
   <h2>xs:key and xs:keyref</h2>
   <div class="cols w64">
-    <script type="text/plain" data-code="xsd" data-size="xs" data-mark="2-5,6-9">
+    <script type="text/plain" data-code="xsd" data-size="s" data-mark="2-5,6-9">
       <xs:element name="faculty"> … complexType …
         <xs:key name="groupKey">
           <xs:selector xpath="groups/group"/>
@@ -567,6 +589,7 @@
     <li>E. R. Harold, W. S. Means. <i>XML in a Nutshell</i>, 3rd ed., O'Reilly, 2004. Chapter 17 (XML Schemas).</li>
   </ul>
   <p class="tiny muted">The validator used in class and in the labs (libxml2) implements XSD 1.0.</p>
+  <p class="next"><a href="chapter5.html">Next: Chapter 5 – XPath: finding your way in the tree →</a></p>
 </section>
 
 </div></div>

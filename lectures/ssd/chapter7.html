@@ -21,6 +21,28 @@
   <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Lab: TP5 – XSLT</span></div>
 </div></section>
 
+<section class="slide intro">
+  <h2>In this chapter</h2>
+  <div class="cols">
+    <div>
+      <h3>At the end, you can:</h3>
+      <ul class="goals">
+        <li>Write a stylesheet that turns XML into an HTML page</li>
+        <li>Loop and sort with for-each and sort</li>
+        <li>Show things only in some cases (if, choose)</li>
+        <li>Organise a stylesheet with templates</li>
+      </ul>
+      <div class="builds">Builds on: Chapter 5 – XPath, used in every select and test.</div>
+    </div>
+    <div>
+      <h3>Plan</h3>
+      <ol class="plan"></ol>
+    </div>
+  </div>
+  <div class="notes"><p>Read the goals aloud, then come back to this slide at the end of the lecture: can the students do each one?</p></div>
+</section>
+
+
 <!-- ============ PART 1 ============ -->
 <section class="slide part" data-part="First stylesheet">
   <div class="pn">Part 1</div>
@@ -211,14 +233,14 @@
   <h2>xsl:if and xsl:choose</h2>
   <div class="cols">
     <div class="card"><h3>xsl:if: one case</h3>
-      <script type="text/plain" data-code="xml" data-size="xs">
+      <script type="text/plain" data-code="xml" data-size="s">
         <xsl:if test="not(@back)">
           <b>not returned</b>
         </xsl:if>
       </script>
       <p class="small">No “else” in <code>xsl:if</code>.</p></div>
     <div class="card"><h3>xsl:choose: several cases</h3>
-      <script type="text/plain" data-code="xml" data-size="xs">
+      <script type="text/plain" data-code="xml" data-size="s">
         <xsl:choose>
           <xsl:when test="@back">
             back on <xsl:value-of select="@back"/>
@@ -429,6 +451,7 @@
     <li>D. Tidwell. <i>XSLT</i>, 2nd ed., O'Reilly, 2008.</li>
   </ul>
   <p class="tiny muted">The Try boxes and the lab platform use xslt-processor (XSLT 1.0 in JavaScript).</p>
+  <p class="next"><a href="chapter8.html">Next: Chapter 8 – DOM and SAX: XML in a Java program →</a></p>
 </section>
 
 </div></div>

@@ -193,12 +193,18 @@
     slides.forEach((s, k) => {
       if (k === 0) { s.dataset.partIndex = 0; pname = ''; return; }
       if (s.dataset.part && s.dataset.part !== pname) { pname = s.dataset.part; pi++; parts.push({ name: pname, first: k }); }
-      s.dataset.part = pname; s.dataset.partIndex = Math.max(0, pi) + 1;
+      s.dataset.part = pname; s.dataset.partIndex = pi < 0 ? 0 : pi + 1;
       if (!s.classList.contains('cover') && !s.querySelector('.foot')) {
         const f = document.createElement('div'); f.className = 'foot';
-        f.innerHTML = '<span>Semi-structured data · ' + esc(body.dataset.chapter || '') + ' · ' + esc(body.dataset.short || '') + '</span><span>' + (k + 1) + ' / ' + slides.length + '</span>';
+        const where = pi < 0 ? esc(body.dataset.short || '') : '<b>Part ' + (pi + 1) + '</b> · ' + esc(pname);
+        f.innerHTML = '<span>Semi-structured data · ' + esc(body.dataset.chapter || '') + ' · ' + where + '</span><span>' + (k + 1) + ' / ' + slides.length + '</span>';
         s.appendChild(f);
       }
+    });
+    document.querySelectorAll('ol.plan').forEach(ol => {
+      ol.innerHTML = parts.map((p, k) => { const ps = slides[p.first], h = ps.querySelector('h2'), d = ps.querySelector('p');
+        return '<li data-k="' + p.first + '"><span class="no">' + (k + 1) + '</span><span><b>' + esc(h ? h.textContent : p.name) + '</b>' + (d ? '<small>' + esc(d.textContent) + '</small>' : '') + '</span></li>'; }).join('');
+      ol.querySelectorAll('li').forEach(li => li.onclick = e => { e.stopPropagation(); show(+li.dataset.k); });
     });
     parts.unshift({ name: body.dataset.chapter || 'Cover', first: 0, home: true });
     const bar = document.createElement('nav'); bar.id = 'bar'; bar.setAttribute('aria-label', 'Chapter progress');

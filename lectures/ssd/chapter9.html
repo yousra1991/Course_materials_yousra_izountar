@@ -21,6 +21,28 @@
   <div class="meta"><span>Dr. Izountar Yousra</span><span>Lecture · 1h30</span><span>Closing chapter of the module</span></div>
 </div></section>
 
+<section class="slide intro">
+  <h2>In this chapter</h2>
+  <div class="cols">
+    <div>
+      <h3>At the end, you can:</h3>
+      <ul class="goals">
+        <li>Write correct JSON and find syntax errors</li>
+        <li>Convert XML to JSON without the classic traps</li>
+        <li>Describe JSON with JSON Schema and query it with JSONPath</li>
+        <li>Choose XML or JSON, with reasons</li>
+      </ul>
+      <div class="builds">Builds on: the whole module – XML, its grammars and its queries.</div>
+    </div>
+    <div>
+      <h3>Plan</h3>
+      <ol class="plan"></ol>
+    </div>
+  </div>
+  <div class="notes"><p>Read the goals aloud, then come back to this slide at the end of the lecture: can the students do each one?</p></div>
+</section>
+
+
 <!-- ============ PART 1 ============ -->
 <section class="slide part" data-part="Syntax">
   <div class="pn">Part 1</div>
@@ -216,7 +238,7 @@
   <h2>What the schema says about two books</h2>
   <div class="cols">
     <div class="card"><h3 class="ok">Valid</h3>
-      <script type="text/plain" data-code="json" data-size="xs">
+      <script type="text/plain" data-code="json" data-size="s">
         {"id": "B05", "year": 1999,
          "title": "Data on the Web",
          "authors": ["Serge Abiteboul",
@@ -225,12 +247,12 @@
       </script>
       <p class="small"><code>copies</code> is not in the schema, and it is accepted: extra keys are allowed unless <code>"additionalProperties": false</code>.</p></div>
     <div class="card"><h3 class="no">3 errors</h3>
-      <script type="text/plain" data-code="json" data-size="xs">
+      <script type="text/plain" data-code="json" data-size="s">
         {"id": "B5", "year": "1999",
          "title": "Data on the Web",
          "authors": "Dan Suciu"}
       </script>
-      <script type="text/plain" data-code="text" data-size="xs">
+      <script type="text/plain" data-code="text" data-size="s">
         authors: 'Dan Suciu' is not of type
                  'array'
         id: 'B5' does not match '^B[0-9]{2}$'
@@ -385,6 +407,7 @@ return ($b?title, array:size($b?authors), $b?authors?2,
     <li>W3C. <i>XML Path Language (XPath) 3.1</i>, 2017, §3.11 Maps and Arrays. <a href="https://www.w3.org/TR/xpath-31/">https://www.w3.org/TR/xpath-31/</a></li>
     <li>D. Crockford. <i>Introducing JSON</i>. <a href="https://www.json.org/">https://www.json.org/</a></li>
   </ul>
+  <p class="next"><a href="../../index.html">End of the module – back to the course page</a></p>
 </section>
 
 </div></div>
