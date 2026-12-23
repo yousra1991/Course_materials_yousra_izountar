@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 4 MongoDB – Solution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: answer key for Lab 4 — sticky part bar, one section per part: code, result, explanation. */
+:root{--bg:#F1F4F8;--card:#FFFFFF;--ink:#14202E;--muted:#556273;--line:#D6DEE8;--acc:#1D4ED8;--teal:#0F766E;--warm:#B45309;--soft:#EAF0FB;--tip:#ECF7F5;--warn:#FFF4E5;
+--fd:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fm:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D141D;--card:#152030;--ink:#E3EAF2;--muted:#9AABBE;--line:#2A3A4E;--acc:#7EA6FF;--teal:#4CC2B2;--warm:#F0A956;--soft:#1A2A44;--tip:#14302C;--warn:#3A2A14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D141D;--card:#152030;--ink:#E3EAF2;--muted:#9AABBE;--line:#2A3A4E;--acc:#7EA6FF;--teal:#4CC2B2;--warm:#F0A956;--soft:#1A2A44;--tip:#14302C;--warn:#3A2A14;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 72px}
+h1{font:700 clamp(1.7rem,4vw,2.5rem)/1.12 var(--fd);margin:.15em 0 .35em;text-wrap:balance}
+.eyebrow{margin:0;font:600 .78rem/1 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.lead{color:var(--muted);max-width:72ch;margin:0 0 14px}
+.note{background:var(--warn);border-radius:10px;padding:10px 14px;font-size:.93rem;max-width:80ch}
+nav.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-top:18px;border-bottom:1px solid var(--line)}
+nav.bar a{flex:none;font:600 .8rem/1 var(--fm);color:var(--acc);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 11px}
+nav.bar a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+section.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:26px;scroll-margin-top:60px}
+section.ex>h2{font:700 1.45rem/1.2 var(--fd);margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+section.ex>h2 .num{font:600 .95rem/1 var(--fm);color:var(--card);background:var(--acc);border-radius:6px;padding:5px 8px}
+.goal{color:var(--muted);margin:0 0 12px}
+h3{font:700 1.05rem/1.3 var(--fd);margin:20px 0 6px;color:var(--acc)}
+.qa{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:12px 0}
+.qa>.q{font-weight:700;margin:0 0 4px}
+.qa>.q b{font-family:var(--fm);color:var(--acc);margin-right:6px}
+.qa p{margin:0 0 6px}
+.f{font-family:var(--fm);font-size:.9rem;background:var(--soft);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto;white-space:pre-wrap}
+.tbl{overflow-x:auto;margin:8px 0 10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td.hl{font-weight:700;color:var(--teal)}
+td.bad{color:var(--warm);font-weight:600}
+.tip{background:var(--tip);border-radius:10px;padding:12px 16px;margin:14px 0 4px}
+.tip>b:first-child{display:block;font:700 .82rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.tip ul{margin:0;padding-left:20px}.tip li{margin:3px 0}
+.trap{background:var(--warn);border-radius:10px;padding:10px 16px;margin:10px 0 0}
+.trap>b:first-child{font:700 .82rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--warm)}
+.trap ul{margin:4px 0 0;padding-left:20px}
+code{font-family:var(--fm);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.plan div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.plan b{display:block;font-family:var(--fd)}
+footer{color:var(--muted);font-size:.85rem;margin-top:30px}
+@media (max-width:640px){section.ex{padding:16px 14px}}
+.cours{display:inline-block;font:600 .74rem/1 var(--fm);color:var(--teal);border:1px solid var(--teal);border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:2px}
+.def{border-left:3px solid var(--teal);background:var(--tip);border-radius:0 8px 8px 0;padding:6px 12px;margin:6px 0;font-size:.95rem}
+.ret{background:var(--soft);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0 4px}
+.ret>b:first-child{display:block;font:700 .8rem/1.2 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.sit{background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0}
+.lex td:first-child{font-weight:600}.lex td:last-child{font-size:1.02rem;direction:rtl;text-align:right}
+h4{font:700 .98rem/1.3 var(--fd);margin:14px 0 4px}
+ol.steps{padding-left:20px}ol.steps li{margin:4px 0}
+@media print{.toplinks{display:none}}
+@media print{@page{size:A4;margin:14mm 13mm 16mm}body{background:#fff;font-size:10.5pt;padding:0}nav.bar{display:none}.wrap{padding:0;max-width:none}section.ex{border:1px solid #D6DEE8;margin-top:12px;padding:12px 14px}section.ex>h2,h3,h4{break-after:avoid}.tbl,table,.tip,.trap,.def,.f,.ret,.sit{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.toplinks{font-size:.88rem;margin:0 0 12px}.toplinks a{color:var(--acc)}
+pre.f{white-space:pre;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="toplinks"><a href="../../index.html">Accueil</a> · <a href="lab4-d31e7a72.html">Énoncé du Lab 4</a> · <a href="#" onclick="window.print();return false">Imprimer / PDF</a></p>
+<p class="eyebrow">Solution détaillée · NoSQL &amp; Cloud · MongoDB · TP 4 · M2 ASD</p>
+<h1>TP 4 Agrégation, validation et index : la solution expliquée pas à pas</h1>
+<p class="lead">Pour chaque étape du Lab 4 : le code à taper dans <code>mongosh</code>, le résultat obtenu et l'explication. Essayez d'abord de faire l'étape seul, puis comparez avec cette solution. Le code est écrit pour <code>mongosh</code> (MongoDB Atlas ou local).</p>
+<p class="note"><b>Avant de commencer.</b> Toutes les étapes utilisent la base <code>univ</code> et les 8 étudiants créés en 1.1. Si vos résultats sont différents, relancez d'abord le script de l'étape 1.1 : il remet les données à zéro. L'ordre des documents d'un même groupe peut varier d'une machine à l'autre quand aucun tri n'est demandé.</p>
+<nav class="bar" aria-label="Parties"><a href="#p0">Données</a><a href="#p1">1 · Agrégation</a><a href="#p2">2 · Validation</a><a href="#p3">3 · Index</a><a href="#p4">4 · Défi</a><a href="#p5">5 · Experts</a><a href="#syn">Synthèse</a></nav>
+
+<section class="ex" id="p0">
+<h2><span class="num">0</span>Les données du TP</h2>
+<div class="sit"><b>Le script de l'étape 1.1.</b> Il crée 8 étudiants et une petite collection <code>specialities</code> utilisée pour les jointures.</div>
+<pre class="f">use("univ")
+db.students.drop()
+db.students.insertMany([
+  { name: "Amine",   age: 22, city: "Alger",       speciality: "ASD", average: 14.5, modules: ["NoSQL", "BI"],       scholarship: true },
+  { name: "Yasmine", age: 23, city: "Oran",        speciality: "ASD", average: 16.2, modules: ["NoSQL", "ML", "BI"] },
+  { name: "Karim",   age: 24, city: "Constantine", speciality: "SIC", average: 11.8, modules: ["Web"] },
+  { name: "Lina",    age: 22, city: "Alger",       speciality: "ASD", average: 17.1, modules: ["NoSQL", "ML"],       scholarship: true },
+  { name: "Samir",   age: 25, city: "Annaba",      speciality: "SIC", average: 9.5,  modules: ["Web", "NoSQL"] },
+  { name: "Nadia",   age: 23, city: "Oran",        speciality: "ASD", average: 13.0, modules: ["BI"],                scholarship: false },
+  { name: "Walid",   age: 26, city: "Blida",       speciality: "SIC", average: 8.7,  modules: [] },
+  { name: "Sarah",   age: 22, city: "Alger",       speciality: "ASD", average: 15.4, modules: ["NoSQL", "ML", "BI"], scholarship: true }
+])
+db.specialities.drop()
+db.specialities.insertMany([
+  { _id: "ASD", label: "Advanced Software &amp; Data",            room: "B12" },
+  { _id: "SIC", label: "Information Systems &amp; Communication", room: "A03" }
+])</pre>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Un pipeline d'agrégation est une chaîne d'étapes : <code>db.students.aggregate([ {étape1}, {étape2}, … ])</code>. Chaque étape reçoit les documents produits par la précédente, comme une chaîne de montage.</li><li>Une agrégation ne modifie jamais la collection, sauf avec <code>$out</code> ou <code>$merge</code>, qui écrivent le résultat dans une autre collection.</li></ul></div>
+</section>
+
+<section class="ex" id="p1">
+<h2><span class="num">Partie 1</span>Le pipeline d'agrégation</h2>
+
+<h3>Étape 1.1 · Premier pipeline : $match, $project, $sort, $count</h3>
+<div class="qa"><p class="q"><b>(a)</b>Étudiants ASD ayant une moyenne ≥ 14, nom et moyenne, meilleure moyenne en premier</p>
+<pre class="f">db.students.aggregate([
+  { $match:   { speciality: "ASD", average: { $gte: 14 } } },
+  { $project: { _id: 0, name: 1, average: 1 } },
+  { $sort:    { average: -1 } }
+])</pre>
+<pre class="f">{ name: 'Lina',    average: 17.1 }
+{ name: 'Yasmine', average: 16.2 }
+{ name: 'Sarah',   average: 15.4 }
+{ name: 'Amine',   average: 14.5 }</pre></div>
+<div class="qa"><p class="q"><b>(b)</b>Nombre d'étudiants admis (moyenne ≥ 10)</p>
+<pre class="f">db.students.aggregate([
+  { $match: { average: { $gte: 10 } } },
+  { $count: "admitted" }
+])</pre>
+<pre class="f">{ admitted: 6 }</pre>
+<p>Samir (9.5) et Walid (8.7) sont filtrés par <code>$match</code> ; <code>$count</code> remplace les 6 documents restants par un seul document compteur.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li><code>$match</code> utilise exactement la syntaxe de filtre de <code>find()</code>. Placez-le le plus tôt possible : moins de documents passent dans les étapes suivantes.</li></ul></div>
+
+<h3>Étape 1.2 · Regrouper et calculer : $group et accumulateurs</h3>
+<div class="qa"><p class="q"><b>(a)</b>Statistiques par spécialité, triées par spécialité</p>
+<pre class="f">db.students.aggregate([
+  { $group: {
+      _id:   "$speciality",
+      count: { $sum: 1 },
+      avg:   { $avg: "$average" },
+      best:  { $max: "$average" },
+      worst: { $min: "$average" }
+  } },
+  { $sort: { _id: 1 } }
+])</pre>
+<pre class="f">{ _id: 'ASD', count: 5, avg: 15.24, best: 17.1, worst: 13 }
+{ _id: 'SIC', count: 3, avg: 10,    best: 11.8, worst: 8.7 }</pre>
+<p>Sur votre écran, <code>avg</code> peut s'afficher <code>15.239999999999998</code> : c'est la même valeur (voir l'étape 5.3 sur les nombres décimaux).</p></div>
+<div class="qa"><p class="q"><b>(b)</b>Nombre d'étudiants par ville, la plus grande ville en premier</p>
+<pre class="f">db.students.aggregate([
+  { $group: { _id: "$city", count: { $sum: 1 } } },
+  { $sort:  { count: -1, _id: 1 } }
+])</pre>
+<pre class="f">Alger 3, Oran 2, Annaba 1, Blida 1, Constantine 1</pre>
+<p>La deuxième clé de tri (<code>_id: 1</code>) départage les villes ex-aequo par ordre alphabétique.</p></div>
+<div class="qa"><p class="q"><b>(c)</b>Seulement les villes qui ont au moins 2 étudiants</p>
+<pre class="f">db.students.aggregate([
+  { $group: { _id: "$city", count: { $sum: 1 } } },
+  { $match: { count: { $gte: 2 } } },
+  { $sort:  { count: -1, _id: 1 } }
+])</pre>
+<pre class="f">{ _id: 'Alger', count: 3 }
+{ _id: 'Oran',  count: 2 }</pre></div>
+<div class="ret"><b>À retenir</b>Un <code>$match</code> placé <b>avant</b> <code>$group</code> joue le rôle du <code>WHERE</code> de SQL ; placé <b>après</b>, sur un champ calculé par le groupe, il joue le rôle du <code>HAVING</code>.</div>
+
+<h3>Étape 1.3 · Champs calculés avec $project</h3>
+<div class="qa"><p class="q"><b>1.3</b>name, on100, result et nbModules dans une seule étape $project</p>
+<pre class="f">db.students.aggregate([
+  { $project: {
+      _id: 0,
+      name: 1,
+      on100:     { $multiply: ["$average", 5] },
+      result:    { $cond: [ { $gte: ["$average", 10] }, "Admitted", "Failed" ] },
+      nbModules: { $size: "$modules" }
+  } }
+])</pre>
+<pre class="f">{ name: 'Amine',   on100: 72.5, result: 'Admitted', nbModules: 2 }
+{ name: 'Yasmine', on100: 81,   result: 'Admitted', nbModules: 3 }
+{ name: 'Karim',   on100: 59,   result: 'Admitted', nbModules: 1 }
+{ name: 'Lina',    on100: 85.5, result: 'Admitted', nbModules: 2 }
+{ name: 'Samir',   on100: 47.5, result: 'Failed',   nbModules: 2 }
+{ name: 'Nadia',   on100: 65,   result: 'Admitted', nbModules: 1 }
+{ name: 'Walid',   on100: 43.5, result: 'Failed',   nbModules: 0 }
+{ name: 'Sarah',   on100: 77,   result: 'Admitted', nbModules: 3 }</pre>
+<p>Une note sur 20 multipliée par 5 donne une note sur 100. La collection n'est pas modifiée : les nouveaux champs n'existent que dans le résultat.</p></div>
+<div class="trap"><b>Piège</b><ul><li>Dans une <b>expression</b>, <code>$gte</code> prend un tableau : <code>{ $gte: ["$average", 10] }</code>. Dans un <b>filtre</b> (<code>$match</code>, <code>find</code>), il s'écrit <code>{ average: { $gte: 10 } }</code>.</li><li><code>$size</code> échoue si le champ n'est pas un tableau. Ici, tous les étudiants ont un tableau <code>modules</code> (Walid a un tableau vide).</li></ul></div>
+
+<h3>Étape 1.4 · Décomposer les tableaux : $unwind</h3>
+<div class="qa"><p class="q"><b>(a)</b>Pour chaque module : nombre d'étudiants et liste des noms</p>
+<pre class="f">db.students.aggregate([
+  { $unwind: "$modules" },
+  { $group:  { _id: "$modules", count: { $sum: 1 }, names: { $push: "$name" } } },
+  { $sort:   { count: -1 } }
+])</pre>
+<pre class="f">{ _id: 'NoSQL', count: 5, names: [ 'Amine', 'Yasmine', 'Lina', 'Samir', 'Sarah' ] }
+{ _id: 'BI',    count: 4, names: [ 'Amine', 'Yasmine', 'Nadia', 'Sarah' ] }
+{ _id: 'ML',    count: 3, names: [ 'Yasmine', 'Lina', 'Sarah' ] }
+{ _id: 'Web',   count: 2, names: [ 'Karim', 'Samir' ] }</pre></div>
+<div class="qa"><p class="q"><b>(b)</b>Combien de documents produit $unwind seul ?</p>
+<pre class="f">db.students.aggregate([ { $unwind: "$modules" }, { $count: "documents" } ])</pre>
+<pre class="f">{ documents: 14 }</pre>
+<p>2 + 3 + 1 + 2 + 2 + 1 + 0 + 3 = 14 : chaque étudiant devient autant de documents qu'il a de modules.</p></div>
+<div class="qa"><p class="q"><b>(c)</b>Où est passé Walid ?</p>
+<pre class="f">db.students.aggregate([
+  { $unwind: { path: "$modules", preserveNullAndEmptyArrays: true } },
+  { $count: "documents" }
+])</pre>
+<pre class="f">{ documents: 15 }</pre>
+<p>Walid a un tableau vide : <code>$unwind</code> ne produit aucun document pour lui, il disparaît. Avec <code>preserveNullAndEmptyArrays: true</code>, il est gardé (sans champ <code>modules</code>) : 14 + 1 = 15.</p></div>
+
+<h3>Étape 1.5 · Joindre et enregistrer : $lookup et $out</h3>
+<div class="qa"><p class="q"><b>(a)</b>Nom et salle de chaque étudiant, triés par nom</p>
+<pre class="f">db.students.aggregate([
+  { $lookup: { from: "specialities", localField: "speciality", foreignField: "_id", as: "spec" } },
+  { $unwind: "$spec" },
+  { $project: { _id: 0, name: 1, room: "$spec.room" } },
+  { $sort: { name: 1 } }
+])</pre>
+<pre class="f">Amine B12, Karim A03, Lina B12, Nadia B12, Samir A03, Sarah B12, Walid A03, Yasmine B12</pre>
+<p><code>$lookup</code> met les documents correspondants dans un <b>tableau</b> <code>spec</code> (ici un seul élément) ; <code>$unwind</code> l'aplatit pour pouvoir lire <code>$spec.room</code>.</p></div>
+<div class="qa"><p class="q"><b>(b)</b>Moyenne par spécialité enregistrée dans stats_speciality</p>
+<pre class="f">db.students.aggregate([
+  { $group:   { _id: "$speciality", avg: { $avg: "$average" } } },
+  { $project: { avg: { $round: ["$avg", 2] } } },
+  { $out:     "stats_speciality" }
+])
+db.stats_speciality.find()</pre>
+<pre class="f">{ _id: 'ASD', avg: 15.24 }
+{ _id: 'SIC', avg: 10 }</pre>
+<p>L'agrégation elle-même n'affiche rien : <code>$out</code> écrit le résultat dans la collection, qu'on lit ensuite avec <code>find()</code>.</p></div>
+<div class="trap"><b>Piège</b><ul><li><code>$out</code> doit être la <b>dernière</b> étape. Il <b>remplace</b> entièrement la collection si elle existe déjà.</li></ul></div>
+</section>
+
+<section class="ex" id="p2">
+<h2><span class="num">Partie 2</span>La validation de schéma</h2>
+
+<h3>Étape 2.1 · Collection avec un validateur $jsonSchema</h3>
+<div class="sit"><b>D'abord le script de l'énoncé</b>, qui crée <code>candidates</code> avec son validateur.</div>
+<pre class="f">db.candidates.drop()
+db.createCollection("candidates", {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["name", "email", "average"],
+    properties: {
+      name:       { bsonType: "string" },
+      email:      { bsonType: "string", pattern: "@" },
+      average:    { bsonType: ["double", "int"], minimum: 0, maximum: 20 },
+      speciality: { enum: ["ASD", "SIC"] }
+    }
+  } }
+})</pre>
+<div class="qa"><p class="q"><b>2.1</b>Les six insertions, une par une</p>
+<pre class="f">db.candidates.insertOne({ name: "Rania", email: "rania@univ.dz", average: 14.5, speciality: "ASD" })  // 1 ✔
+db.candidates.insertOne({ name: "Bilal", email: "bilal@univ.dz", average: 25 })                     // 2 ✘
+db.candidates.insertOne({ name: "Ines",  average: 12 })                                             // 3 ✘
+db.candidates.insertOne({ name: "Yanis", email: "yanis@univ.dz", average: 13, speciality: "IA" })   // 4 ✘
+db.candidates.insertOne({ name: "Mehdi", email: "mehdi.univ.dz", average: 11 })                     // 5 ✘
+db.candidates.insertOne({ name: "Sofia", email: "sofia@univ.dz", average: NumberInt(15) })          // 6 ✔
+db.candidates.countDocuments()</pre>
+<div class="tbl"><table><tr><th>Insertion</th><th>Résultat</th><th>Règle concernée</th></tr>
+<tr><td>1. Rania</td><td class="hl">accepté</td><td>toutes les règles sont respectées</td></tr>
+<tr><td>2. Bilal</td><td class="bad">refusé</td><td><code>average</code> : <code>maximum: 20</code> (25 &gt; 20)</td></tr>
+<tr><td>3. Ines</td><td class="bad">refusé</td><td><code>required</code> : le champ <code>email</code> manque</td></tr>
+<tr><td>4. Yanis</td><td class="bad">refusé</td><td><code>speciality</code> : <code>enum</code> (IA n'est pas dans la liste)</td></tr>
+<tr><td>5. Mehdi</td><td class="bad">refusé</td><td><code>email</code> : <code>pattern: "@"</code> (pas de @)</td></tr>
+<tr><td>6. Sofia</td><td class="hl">accepté</td><td>un entier <code>int</code> est autorisé par <code>["double", "int"]</code></td></tr></table></div>
+<pre class="f">db.candidates.countDocuments()   → 2
+Message d'erreur : MongoServerError: Document failed validation (code 121)</pre>
+<p>Le détail de l'erreur (<code>errInfo</code>) indique la propriété et la règle non respectées.</p></div>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Les champs non décrits (par exemple <code>age</code>) restent autorisés : le validateur ne contrôle que ce qu'il décrit. MongoDB reste flexible.</li></ul></div>
+
+<h3>Étape 2.2 · Vérifier les données existantes et choisir le mode</h3>
+<div class="qa"><p class="q"><b>(a)</b>Les étudiants qui ne respectent pas { required: ["scholarship"] }</p>
+<pre class="f">db.students.find(
+  { $nor: [ { $jsonSchema: { required: ["scholarship"] } } ] },
+  { _id: 0, name: 1 }
+)</pre>
+<pre class="f">{ name: 'Yasmine' }  { name: 'Karim' }  { name: 'Samir' }  { name: 'Walid' }   → 4</pre>
+<p>Nadia a <code>scholarship: false</code> : le champ existe, elle respecte donc la règle. Seuls les étudiants <b>sans</b> le champ sont renvoyés.</p></div>
+<div class="qa"><p class="q"><b>(b)</b>Afficher le validateur de candidates</p>
+<pre class="f">db.getCollectionInfos({ name: "candidates" })[0].options.validator</pre>
+<p>On retrouve exactement les règles de l'étape 2.1 (<code>$jsonSchema</code> avec <code>required</code> et <code>properties</code>).</p></div>
+<div class="qa"><p class="q"><b>(c)</b>Une collection drafts en mode "warn"</p>
+<pre class="f">db.drafts.drop()
+db.createCollection("drafts", {
+  validator: { $jsonSchema: { required: ["email"] } },
+  validationAction: "warn"
+})
+db.drafts.insertOne({ name: "Test" })
+db.drafts.countDocuments()</pre>
+<pre class="f">insertOne → acknowledged: true (accepté)
+countDocuments() → 1</pre>
+<p><b>Différence :</b> avec <code>"error"</code> (le mode par défaut), une écriture qui ne respecte pas le schéma est refusée ; avec <code>"warn"</code>, elle est acceptée et MongoDB écrit seulement un avertissement dans le journal du serveur.</p></div>
+<div class="ret"><b>À retenir</b>Un validateur ne contrôle que les <b>nouvelles</b> écritures. Avant de l'ajouter sur une collection existante, cherchez les documents invalides avec <code>$nor</code> + <code>$jsonSchema</code>. Le mode <code>"warn"</code> sert pendant une migration, pour repérer les problèmes sans bloquer l'application.</div>
+</section>
+
+<section class="ex" id="p3">
+<h2><span class="num">Partie 3</span>Les index</h2>
+
+<h3>Étape 3.1 · Mesurer avec explain(), puis ajouter un index</h3>
+<div class="qa"><p class="q"><b>3.1</b>Avant et après l'index sur city</p>
+<pre class="f">db.students.find({ city: "Oran" }).explain("executionStats")   // avant
+db.students.createIndex({ city: 1 })                            // → 'city_1'
+db.students.find({ city: "Oran" }).explain("executionStats")   // après
+db.students.getIndexes()</pre>
+<div class="tbl"><table><tr><th></th><th>Avant l'index</th><th>Après createIndex({ city: 1 })</th></tr>
+<tr><td>Étape gagnante (winningPlan)</td><td class="bad">COLLSCAN</td><td class="hl">IXSCAN → FETCH</td></tr>
+<tr><td>totalKeysExamined</td><td>0</td><td>2</td></tr>
+<tr><td>totalDocsExamined</td><td>8</td><td>2</td></tr>
+<tr><td>nReturned</td><td>2</td><td>2</td></tr>
+<tr><td>getIndexes()</td><td>_id_</td><td>_id_, city_1</td></tr></table></div>
+<p>Sans index, MongoDB lit les 8 documents pour en garder 2. Avec l'index, il lit 2 clés puis va chercher (FETCH) seulement les 2 documents utiles : <code>totalDocsExamined</code> = <code>nReturned</code>, c'est le signe d'un bon index.</p></div>
+
+<h3>Étape 3.2 · Index composé, règle du préfixe et requête couverte</h3>
+<pre class="f">db.students.createIndex({ speciality: 1, average: -1 })   // → 'speciality_1_average_-1'</pre>
+<div class="qa"><p class="q"><b>(a)</b>Étudiants ASD triés par moyenne décroissante</p>
+<pre class="f">db.students.find({ speciality: "ASD" }).sort({ average: -1 }).explain("executionStats")</pre>
+<pre class="f">IXSCAN, totalKeysExamined: 5, totalDocsExamined: 5, pas d'étape SORT</pre></div>
+<div class="qa"><p class="q"><b>(b)</b>Étudiants avec une moyenne &gt; 15, sans filtre sur la spécialité</p>
+<pre class="f">db.students.find({ average: { $gt: 15 } }).explain("executionStats")</pre>
+<pre class="f">COLLSCAN, totalDocsExamined: 8</pre></div>
+<div class="qa"><p class="q"><b>(c)</b>Étudiants ASD, seulement speciality et average</p>
+<pre class="f">db.students.find({ speciality: "ASD" }, { _id: 0, speciality: 1, average: 1 }).explain("executionStats")</pre>
+<pre class="f">IXSCAN + PROJECTION_COVERED, totalDocsExamined: 0</pre></div>
+<p><b>Pourquoi (b) n'utilise pas l'index :</b> l'index est trié d'abord par <code>speciality</code>, puis par <code>average</code> à l'intérieur de chaque spécialité. Les moyennes ne sont donc pas rangées dans un seul ordre : <code>average</code> seul n'est pas un <b>préfixe</b> de l'index, et MongoDB parcourt toute la collection.</p>
+<p><b>Pourquoi (c) lit 0 document :</b> le filtre et tous les champs affichés (<code>speciality</code>, <code>average</code>) sont dans l'index, et <code>_id</code> est exclu. MongoDB répond avec l'index seul, sans ouvrir les documents : c'est une <b>requête couverte</b>.</p>
+<div class="trap"><b>Piège</b><ul><li>Si vous oubliez <code>_id: 0</code> en (c), la requête n'est plus couverte : <code>_id</code> n'est pas dans l'index, donc MongoDB doit lire les documents (FETCH).</li></ul></div>
+
+<h3>Étape 3.3 · Index unique et gestion des index</h3>
+<div class="qa"><p class="q"><b>(a)</b>Rendre email unique dans candidates</p>
+<pre class="f">db.candidates.createIndex({ email: 1 }, { unique: true })   // → 'email_1'</pre></div>
+<div class="qa"><p class="q"><b>(b)</b>Insérer un doublon</p>
+<pre class="f">db.candidates.insertOne({ name: "Rania B.", email: "rania@univ.dz", average: 10 })</pre>
+<pre class="f">MongoServerError: E11000 duplicate key error collection: univ.candidates index: email_1 dup key: { email: "rania@univ.dz" }</pre>
+<p>Le document respecte le validateur, mais l'index unique le refuse : l'email existe déjà. Une application doit intercepter le code 11000 et prévenir l'utilisateur.</p></div>
+<div class="qa"><p class="q"><b>(c)</b>Supprimer l'index sur city</p>
+<pre class="f">db.students.dropIndex("city_1")    // → { nIndexesWas: 3, ok: 1 }
+db.students.getIndexes()           // → _id_, speciality_1_average_-1</pre></div>
+<p><b>Pourquoi ne pas indexer tous les champs ?</b> Chaque index occupe de la place (disque et mémoire) et doit être mis à jour à chaque <code>insert</code>, <code>update</code> et <code>delete</code> : trop d'index ralentissent les écritures. On indexe seulement les champs utilisés par les requêtes fréquentes.</p>
+<div class="ret"><b>À retenir</b>L'index <code>_id_</code> existe toujours et ne peut pas être supprimé. Un index unique est aussi une <b>règle</b> sur les données, pas seulement un outil de vitesse.</div>
+</section>
+
+<section class="ex" id="p4">
+<h2><span class="num">Partie 4</span>Défi final : le tableau de bord des modules</h2>
+<div class="qa"><p class="q"><b>Q1</b>Admis seulement, par module : nombre et moyenne (1 décimale), au moins 3 étudiants, meilleure moyenne en premier</p>
+<pre class="f">db.students.aggregate([
+  { $match:   { average: { $gte: 10 } } },                 // WHERE
+  { $unwind:  "$modules" },
+  { $group:   { _id: "$modules", students: { $sum: 1 }, avg: { $avg: "$average" } } },
+  { $match:   { students: { $gte: 3 } } },                 // HAVING
+  { $project: { students: 1, avg: { $round: ["$avg", 1] } } },
+  { $sort:    { avg: -1 } }
+])</pre>
+<pre class="f">{ _id: 'ML',    students: 3, avg: 16.2 }
+{ _id: 'NoSQL', students: 4, avg: 15.8 }
+{ _id: 'BI',    students: 4, avg: 14.8 }</pre>
+<p>Web disparaît : parmi Karim et Samir, seul Karim est admis, donc 1 étudiant. NoSQL passe de 5 à 4 étudiants car Samir (9.5) est filtré par le premier <code>$match</code>.</p></div>
+<div class="qa"><p class="q"><b>Q2</b>Enregistrer dans module_dashboard</p>
+<pre class="f">db.students.aggregate([
+  { $match:   { average: { $gte: 10 } } },
+  { $unwind:  "$modules" },
+  { $group:   { _id: "$modules", students: { $sum: 1 }, avg: { $avg: "$average" } } },
+  { $match:   { students: { $gte: 3 } } },
+  { $project: { students: 1, avg: { $round: ["$avg", 1] } } },
+  { $sort:    { avg: -1 } },
+  { $out:     "module_dashboard" }
+])
+db.module_dashboard.countDocuments()   // → 3</pre></div>
+<div class="qa"><p class="q"><b>Q3</b>La spécialité qui a la meilleure moyenne, avec sa salle</p>
+<pre class="f">db.students.aggregate([
+  { $group:   { _id: "$speciality", avg: { $avg: "$average" } } },
+  { $sort:    { avg: -1 } },
+  { $limit:   1 },
+  { $lookup:  { from: "specialities", localField: "_id", foreignField: "_id", as: "spec" } },
+  { $unwind:  "$spec" },
+  { $project: { avg: { $round: ["$avg", 2] }, room: "$spec.room" } }
+])</pre>
+<pre class="f">{ _id: 'ASD', avg: 15.24, room: 'B12' }</pre>
+<p>On fait la jointure <b>après</b> <code>$limit: 1</code> : <code>$lookup</code> ne travaille que sur un seul document au lieu de deux.</p></div>
+</section>
+
+<section class="ex" id="p5">
+<h2><span class="num">Partie 5</span>Exercices experts</h2>
+
+<h3>Étape 5.1 · Répartition des notes : $bucket</h3>
+<pre class="f">db.students.aggregate([
+  { $bucket: {
+      groupBy: "$average",
+      boundaries: [0, 10, 12, 14, 16, 21],
+      default: "other",
+      output: { count: { $sum: 1 }, names: { $push: "$name" } }
+  } }
+])</pre>
+<pre class="f">{ _id: 0,  count: 2, names: [ 'Samir', 'Walid' ] }
+{ _id: 10, count: 1, names: [ 'Karim' ] }
+{ _id: 12, count: 1, names: [ 'Nadia' ] }
+{ _id: 14, count: 2, names: [ 'Amine', 'Sarah' ] }
+{ _id: 16, count: 2, names: [ 'Yasmine', 'Lina' ] }</pre>
+<p>Chaque tranche contient sa borne inférieure mais pas sa borne supérieure : [16, 21) contient donc 20. Avec une dernière borne à 20, un 20/20 tomberait dans <code>"other"</code>. Le <code>_id</code> de chaque tranche est sa borne inférieure.</p>
+
+<h3>Étape 5.2 · Trois rapports en une requête : $facet</h3>
+<pre class="f">db.students.aggregate([
+  { $facet: {
+      byCity:   [ { $group: { _id: "$city", n: { $sum: 1 } } },
+                  { $sort: { n: -1, _id: 1 } },
+                  { $limit: 2 } ],
+      top2:     [ { $sort: { average: -1 } },
+                  { $limit: 2 },
+                  { $project: { _id: 0, name: 1, average: 1 } } ],
+      admitted: [ { $match: { average: { $gte: 10 } } },
+                  { $count: "n" } ]
+  } }
+])</pre>
+<pre class="f">{
+  byCity:   [ { _id: 'Alger', n: 3 }, { _id: 'Oran', n: 2 } ],
+  top2:     [ { name: 'Lina', average: 17.1 }, { name: 'Yasmine', average: 16.2 } ],
+  admitted: [ { n: 6 } ]
+}</pre>
+<p>Chaque facette est un petit pipeline indépendant qui reçoit <b>tous</b> les documents d'entrée. Le résultat est un seul document, avec un tableau par facette.</p>
+
+<h3>Étape 5.3 · Meilleur étudiant de chaque spécialité : $sort + $first</h3>
+<pre class="f">db.students.aggregate([
+  { $sort:  { average: -1 } },
+  { $group: {
+      _id:      "$speciality",
+      best:     { $first: "$name" },
+      bestAvg:  { $first: "$average" },
+      worstAvg: { $last:  "$average" }
+  } },
+  { $project: { best: 1, bestAvg: 1, gap: { $round: [ { $subtract: ["$bestAvg", "$worstAvg"] }, 1 ] } } },
+  { $sort: { _id: 1 } }
+])</pre>
+<pre class="f">{ _id: 'ASD', best: 'Lina',  bestAvg: 17.1, gap: 4.1 }
+{ _id: 'SIC', best: 'Karim', bestAvg: 11.8, gap: 3.1 }</pre>
+<p><code>$max</code> donne la meilleure moyenne mais pas le nom. En triant <b>avant</b> le regroupement, le premier document de chaque groupe est le meilleur étudiant (<code>$first</code>) et le dernier est le plus faible (<code>$last</code>). On pourrait aussi utiliser <code>worstAvg: { $min: "$average" }</code>.</p>
+<p><b>Pourquoi $round ?</b> Les nombres décimaux sont stockés en binaire et 17.1 n'a pas de représentation exacte : 17.1 − 13 donne 4.100000000000001. <code>$round</code> remet le résultat à 4.1.</p>
+
+<h3>Étape 5.4 · Travailler dans les tableaux sans $unwind</h3>
+<div class="qa"><p class="q"><b>(a)</b>Étudiants qui suivent NoSQL : autres modules et hasML</p>
+<pre class="f">db.students.aggregate([
+  { $match: { modules: "NoSQL" } },
+  { $project: {
+      _id: 0,
+      name: 1,
+      others: { $filter: { input: "$modules", as: "m", cond: { $ne: ["$$m", "NoSQL"] } } },
+      hasML:  { $in: ["ML", "$modules"] }
+  } }
+])</pre>
+<pre class="f">{ name: 'Amine',   others: [ 'BI' ],       hasML: false }
+{ name: 'Yasmine', others: [ 'ML', 'BI' ], hasML: true }
+{ name: 'Lina',    others: [ 'ML' ],       hasML: true }
+{ name: 'Samir',   others: [ 'Web' ],      hasML: false }
+{ name: 'Sarah',   others: [ 'ML', 'BI' ], hasML: true }</pre>
+<p><code>{ modules: "NoSQL" }</code> dans <code>$match</code> trouve les tableaux qui <b>contiennent</b> NoSQL. Dans <code>$filter</code>, <code>$$m</code> désigne l'élément courant du tableau.</p></div>
+<div class="qa"><p class="q"><b>(b)</b>En partant de specialities : salle, nombre d'étudiants, meilleure moyenne</p>
+<pre class="f">db.specialities.aggregate([
+  { $lookup: { from: "students", localField: "_id", foreignField: "speciality", as: "st" } },
+  { $project: {
+      room: 1,
+      nbStudents:  { $size: "$st" },
+      bestAverage: { $max: "$st.average" }
+  } },
+  { $sort: { _id: 1 } }
+])</pre>
+<pre class="f">{ _id: 'ASD', room: 'B12', nbStudents: 5, bestAverage: 17.1 }
+{ _id: 'SIC', room: 'A03', nbStudents: 3, bestAverage: 11.8 }</pre>
+<p><code>$st.average</code> est le tableau des moyennes des étudiants joints ; <code>$max</code> appliqué à ce tableau donne la plus grande.</p></div>
+
+<h3>Étape 5.5 · Une collection validée remplie par un pipeline</h3>
+<div class="qa"><p class="q"><b>1</b>Créer enrollments avec son validateur et son index</p>
+<pre class="f">db.enrollments.drop()
+db.createCollection("enrollments", {
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["student", "module", "grade"],
+    properties: {
+      student: { bsonType: "string" },
+      module:  { enum: ["NoSQL", "ML", "BI", "Web"] },
+      grade:   { bsonType: ["double", "int"], minimum: 0, maximum: 20 }
+    }
+  } }
+})
+db.enrollments.createIndex({ student: 1, module: 1 }, { unique: true })   // → 'student_1_module_1'</pre></div>
+<div class="qa"><p class="q"><b>2</b>Une inscription par (étudiant, module) avec $merge</p>
+<pre class="f">db.students.aggregate([
+  { $unwind:  "$modules" },
+  { $project: { _id: 0, student: "$name", module: "$modules", grade: "$average" } },
+  { $merge:   { into: "enrollments" } }
+])
+db.enrollments.countDocuments()   // → 14</pre>
+<p>14 = le nombre de documents produits par <code>$unwind</code> (étape 1.4). Walid n'a aucun module, donc aucune inscription.</p></div>
+<div class="qa"><p class="q"><b>3</b>Prouver que l'index et le validateur fonctionnent</p>
+<pre class="f">db.enrollments.insertOne({ student: "Amine", module: "NoSQL", grade: 12 })
+// → MongoServerError: E11000 duplicate key error … dup key: { student: "Amine", module: "NoSQL" }
+db.enrollments.insertOne({ student: "Amine", module: "IA", grade: 12 })
+// → MongoServerError: Document failed validation</pre></div>
+<div class="qa"><p class="q"><b>4</b>Les étudiants inscrits à au moins 3 modules</p>
+<pre class="f">db.enrollments.aggregate([
+  { $group: { _id: "$student", n: { $sum: 1 } } },
+  { $match: { n: { $gte: 3 } } },
+  { $sort:  { _id: 1 } }
+])</pre>
+<pre class="f">{ _id: 'Sarah', n: 3 }
+{ _id: 'Yasmine', n: 3 }</pre></div>
+<div class="trap"><b>Piège</b><ul><li>Avec <code>$out</code>, la collection serait <b>remplacée</b>, et on perdrait les règles qu'on vient de créer. <code>$merge</code> garde la collection, son validateur et ses index : chaque document écrit est validé.</li><li>Si vous relancez l'étape 2 sans vider la collection, <code>$merge</code> échoue avec E11000 : les inscriptions existent déjà. Faites <code>db.enrollments.deleteMany({})</code> avant.</li></ul></div>
+
+<h3>Étape 5.6 · Choisir le bon index : la règle ESR</h3>
+<pre class="f">db.students.find({ speciality: "ASD", average: { $gte: 14 } }).sort({ age: 1 })
+// → Amine, Lina, Sarah (22), Yasmine (23)</pre>
+<div class="qa"><p class="q"><b>(a)</b>Avec seulement { speciality: 1, average: -1 }</p>
+<pre class="f">db.students.getIndexes()   // _id_, speciality_1_average_-1 (city_1 supprimé en 3.3)
+db.students.find({ speciality: "ASD", average: { $gte: 14 } }).sort({ age: 1 }).explain("executionStats")</pre>
+<pre class="f">IXSCAN + étape SORT (le tri sur age est fait en mémoire)</pre></div>
+<div class="qa"><p class="q"><b>(b)</b>L'index qui suit la règle ESR</p>
+<pre class="f">db.students.createIndex({ speciality: 1, age: 1, average: 1 })
+db.students.find({ speciality: "ASD", average: { $gte: 14 } }).sort({ age: 1 }).explain("executionStats")
+// si MongoDB choisit encore l'autre index, on force :
+db.students.find({ speciality: "ASD", average: { $gte: 14 } })
+  .sort({ age: 1 })
+  .hint({ speciality: 1, age: 1, average: 1 })
+  .explain("executionStats")</pre>
+<pre class="f">IXSCAN, pas d'étape SORT, totalDocsExamined: 4</pre></div>
+<p><b>Pourquoi l'ordre des champs compte :</b> un index est trié champ par champ, dans l'ordre où on les écrit. Avec <b>E</b>galité (<code>speciality</code>) puis <b>S</b>ort (<code>age</code>), les clés d'une même spécialité sont déjà rangées par âge, donc MongoDB lit le résultat dans le bon ordre sans trier ; le champ de <b>R</b>ange (<code>average</code>) vient en dernier, où il filtre les clés sans casser cet ordre.</p>
+<div class="tip"><b>Pour bien comprendre</b><ul><li>Une étape <code>SORT</code> dans <code>explain()</code> veut dire que le tri est fait en mémoire : c'est plus lent et limité à 100 Mo.</li><li>Les ex-aequo sur l'âge (Amine, Lina, Sarah, 22 ans) peuvent sortir dans n'importe quel ordre.</li></ul></div>
+</section>
+
+<section class="ex" id="syn">
+<h2><span class="num">Synthèse</span>Ce que le TP 4 montre</h2>
+<div class="tbl"><table><tr><th>Partie</th><th>Résultat clé</th><th>Notion</th></tr>
+<tr><td>1 · Agrégation</td><td>6 admis ; ASD 15.24 / SIC 10 ; 14 documents après $unwind, 15 avec Walid</td><td>$match, $group, $project, $unwind, $lookup, $out</td></tr>
+<tr><td>2 · Validation</td><td>2 candidats acceptés sur 6 ; 4 étudiants sans scholarship</td><td>$jsonSchema, "error" / "warn"</td></tr>
+<tr><td>3 · Index</td><td>8 → 2 documents lus ; requête couverte : 0 document lu</td><td>explain(), préfixe, index unique</td></tr>
+<tr><td>4 · Défi</td><td>ML 16.2, NoSQL 15.8, BI 14.8 ; ASD en salle B12</td><td>WHERE + HAVING, $limit avant $lookup</td></tr>
+<tr><td>5 · Experts</td><td>5 tranches ; 3 rapports en 1 requête ; 14 inscriptions validées ; tri sans SORT</td><td>$bucket, $facet, $first, $filter, $merge, règle ESR</td></tr></table></div>
+</section>
+
+<footer>Solution du TP 4 « MongoDB : agrégation, validation de schéma et index » (Lab 4). Prof. Izountar Yousra · Université d'Alger 1 · M2 ASD.</footer>
+</div>
+
+</body>
+</html>
