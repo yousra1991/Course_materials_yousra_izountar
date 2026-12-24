@@ -181,6 +181,15 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
 .note.amber{background:var(--amber-soft);color:var(--amber)}
 .fb{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:12px 14px}
 
+/* weekly questions */
+.wkc{margin-bottom:16px;padding:16px 18px}
+.wkc h2{font-size:20px}
+.wkc details{margin-top:10px}
+.wkc summary{cursor:pointer;font-weight:700;color:var(--g);font-size:14.5px}
+.wn{font:700 13px var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px;white-space:nowrap}
+.repl li.now{background:var(--amber-soft);border-color:transparent}
+.wq{font-weight:700;font-size:16px;line-height:1.45;margin:16px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wcode{max-width:260px;font:700 20px var(--mono);letter-spacing:.18em;text-transform:uppercase;text-align:center}
 /* modal */
 .repc{margin-bottom:16px;padding:16px 18px}
 .repl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
@@ -267,6 +276,12 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
       <div id="attMsg"></div>
       <details id="attDet"><summary id="attDetS">My sessions</summary><ul class="attl" id="attList"></ul></details>
     </div>
+    <div class="card wkc" id="wkCard" hidden>
+      <h2>Course questions</h2>
+      <p class="hint">Each week, answer the two questions of the lecture. Your answers mark you <b>present</b> at the course.</p>
+      <ul class="repl" id="wkNow"></ul>
+      <details id="wkDet"><summary id="wkDetS"></summary><ul class="repl" id="wkList"></ul></details>
+    </div>
     <div class="card repc" id="repCard" hidden>
       <h2>Lab reports</h2>
       <p class="hint">After each lab, write a short report. You can send it from the start of your lab session until <b id="repHours">24 h</b> after the end of the lab. After that, it is closed.</p>
@@ -331,6 +346,16 @@ iframe.prev{width:100%;height:420px;border:1px solid var(--line);border-radius:1
   <div class="rf"><span class="hint" id="rCount"></span><span class="sp"></span><span class="hint" id="rDraft"></span><button class="btn" id="rSend">Send the report</button></div>
   <div id="rMsg" style="padding:0 16px 12px"></div>
 </div></div>
+<div class="modal rep" id="wkOv" hidden><div class="box"><div class="mh"><h3 id="wTitle"></h3><button class="x" id="wX" aria-label="Close">×</button></div>
+  <div class="mb">
+    <div id="wWin"></div>
+    <label for="w1" class="wq" id="wq1"></label><textarea id="w1" maxlength="2000"></textarea>
+    <label for="w2" class="wq" id="wq2"></label><textarea id="w2" maxlength="2000"></textarea>
+    <div id="wCodeBox"><label for="wCode">Code <small>— written on the board by your teacher</small></label><input id="wCode" class="wcode" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <div class="rf"><span class="hint" id="wDraft"></span><span class="sp"></span><button class="btn" id="wSend"></button></div>
+  <div id="wMsg" style="padding:0 16px 12px"></div>
+</div></div>
 <div class="modal" id="modal" hidden><div class="box"><div class="mh"><h3 id="mTitle"></h3><button class="x" id="mX" aria-label="Close">×</button></div><div class="mb" id="mBody"></div></div></div>
 
 <script src="vendor/codemirror/codemirror.js"></script>
@@ -353,11 +378,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KINDS = { xml: 'XML document', xmldtd: 'XML + internal DTD', dtd: 'DTD', xsd: 'XML Schema', query: 'Query', xslt: 'XSLT stylesheet', text: 'Written answer' };
 
-let sess = load('ssd_session'), cfg = null, prog = {}, att = [], reps = {}, skew = 0, repTp = null, cur = { tp: null, ex: null }, codes = {}, lastRes = {}, cm = null, dirty = false, saving = null, pending = null;
+let sess = load('ssd_session'), cfg = null, prog = {}, att = [], reps = {}, weeks = [], wkN = 0, skew = 0, repTp = null, cur = { tp: null, ex: null }, codes = {}, lastRes = {}, cm = null, dirty = false, saving = null, pending = null;
 
 function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-function toast(t, ms) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2600); }
+function toast(t, ms) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2600); }
 function show(v) { ['vLogin', 'vHome', 'vLab', 'vBoot'].forEach(x => { $(x).hidden = x !== v; }); $('userBox').hidden = !(sess && v !== 'vLogin' && v !== 'vBoot'); window.scrollTo(0, 0); }
 
 async function api(q) {
@@ -399,7 +424,7 @@ $('homeBtn').onclick = () => { if (dirty) flushSave(); home(); };
 async function refresh() {
   const j = await api(authQ({ action: 'state' }));
   if (!j.ok) throw new Error(j.error);
-  cfg = j.config; prog = j.progress; att = j.attendance || []; reps = j.reports || {}; sess.me = j.me; store('ssd_session', sess);
+  cfg = j.config; prog = j.progress; att = j.attendance || []; reps = j.reports || {}; weeks = j.weeks || []; sess.me = j.me; store('ssd_session', sess);
   if (cfg.now) skew = Date.parse(cfg.now) - Date.now();
   $('userName').textContent = j.me.prenom + ' ' + j.me.nom + ' · ' + j.me.groupe;
 }
@@ -448,7 +473,7 @@ function home() {
       '<div class="foot"><span>' + m.done + ' / ' + m.n + ' exercises done' + (m.chal ? ' · ⭐ challenge' : '') + '</span><b>' + (m.done || m.override ? m.total + ' / 20' : '') + '</b></div></button>';
   }).join('');
   $('tpGrid').querySelectorAll('.tp:not(.lock)').forEach(b => { b.onclick = () => openTp(b.dataset.tp); });
-  renderAtt(); renderReps();
+  renderAtt(); renderWeeks(); renderReps();
   $('hAvg').textContent = marks.length ? (Math.round(marks.reduce((a, b) => a + b, 0) / marks.length * 100) / 100) : '–';
   show('vHome');
   if (location.hash === '#att') { $('attCard').scrollIntoView({ block: 'start' }); $('attCode').focus(); }
@@ -470,7 +495,7 @@ function renderAtt() {
   const parts = ['Course', 'Lab'].map(part).filter(String);
   $('attSum').innerHTML = parts.length ? parts.join(' · ') : 'Type the code your teacher shows at the start of each course and lab.';
   const waiting = att.filter(x => x.open && !x.status);
-  $('attOpen').innerHTML = waiting.map(x => '<div class="nowopen">Open now: ' + esc(x.label) + ' — type the code shown on the screen.</div>').join('');
+  $('attOpen').innerHTML = waiting.map(x => '<div class="nowopen">Open now: ' + esc(x.label) + (x.week ? ' — answer the two questions below.' : ' — type the code shown on the screen.') + '</div>').join('');
   $('attDetS').textContent = 'My sessions (' + att.length + ')';
   $('attDet').hidden = !att.length;
   $('attList').innerHTML = att.map(x => { const k = x.status || 'O';
@@ -489,6 +514,70 @@ $('fAtt').onsubmit = async e => {
     try { await refresh(); renderAtt(); } catch (err) {}
   } catch (err) { msg($('attMsg'), err.message); } finally { $('attGo').disabled = false; }
 };
+
+/* ---------------- weekly questions ---------------- */
+function wkState(w) {
+  if (w.state === 'none' || !w.start) return 'none';
+  const t = srvNow(); return t < Date.parse(w.start) ? 'before' : t >= Date.parse(w.end) ? 'closed' : 'open';
+}
+function wkDay(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+function wkRow(w) {
+  const k = wkState(w), a = att.find(x => x.week === w.n), st = a && a.status;
+  const info = k === 'none' ? 'Date not fixed yet' : k === 'before' ? wkDay(w.date) + ' · opens at ' + fmtDate(w.start).slice(-5) : k === 'open' ? 'Today · closes at ' + fmtDate(w.end).slice(-5) + ' (in ' + left(w.end) + ')' : wkDay(w.date);
+  const more = w.sent ? ' · answered on ' + w.sent.slice(8, 10) + '/' + w.sent.slice(5, 7) + ' at ' + w.sent.slice(11, 16) : k === 'closed' ? ' · not answered' : '';
+  const tag = st === 'P' || st === 'E' || st === 'A' ? '<span class="st ' + st + '">' + ST_TXT[st] + '</span>' : k === 'closed' ? '<span class="st A">Absent</span>' : '';
+  const btn = k === 'open' && w.q1 ? '<button class="btn' + (w.sent ? ' light' : '') + '" data-wk="' + w.n + '">' + (w.sent ? 'Change my answers' : 'Answer') + '</button>' : k === 'open' ? '<button class="btn" data-wk="' + w.n + '">Open</button>' : k === 'closed' ? '<button class="btn light" data-wk="' + w.n + '">Read</button>' : '';
+  return '<li' + (k === 'open' && !w.sent ? ' class="now"' : '') + '><span class="wn">Week ' + w.n + '</span><span class="l"><b>' + esc(w.title) + '</b><small>' + esc(info + more) + '</small></span>' + tag + btn + '</li>';
+}
+function renderWeeks() {
+  $('wkCard').hidden = !weeks.length; if (!weeks.length) return;
+  const open = weeks.filter(w => wkState(w) === 'open'), next = weeks.filter(w => wkState(w) === 'before').sort((a, b) => a.start < b.start ? -1 : 1)[0];
+  const top = open.length ? open : next ? [next] : [];
+  $('wkNow').innerHTML = top.length ? top.map(wkRow).join('') : '<li><span class="l">No question open today.</span></li>';
+  $('wkDetS').textContent = 'All the weeks (' + weeks.filter(w => w.sent).length + ' answered of ' + weeks.length + ')';
+  $('wkList').innerHTML = weeks.map(wkRow).join('');
+  $('wkCard').querySelectorAll('[data-wk]').forEach(b => { b.onclick = async () => {
+    const n = Number(b.dataset.wk), w = weeks.find(x => x.n === n);
+    if (!w.q1) { b.disabled = true; try { await refresh(); renderAtt(); renderWeeks(); } catch (e) { toast(e.message); b.disabled = false; return; } }   // opened while the page was already on screen
+    openWeek(n);
+  }; });
+}
+function wkKey(n) { return 'ssd_wk_' + sess.me.mat + '_' + n; }
+function openWeek(n) {
+  const w = weeks.find(x => x.n === n); if (!w || !w.q1) return;
+  const ro = wkState(w) !== 'open', dr = load(wkKey(n)), useDr = !ro && dr && (!w.updated || dr.t > Date.parse(w.updated.replace(' ', 'T') + '+01:00'));
+  wkN = n;
+  $('wTitle').textContent = 'Week ' + n + ' · ' + w.title;
+  $('wq1').textContent = '1. ' + w.q1; $('wq2').textContent = '2. ' + w.q2;
+  $('w1').value = useDr ? dr.v[0] : w.a1 || ''; $('w2').value = useDr ? dr.v[1] : w.a2 || '';
+  $('w1').readOnly = $('w2').readOnly = ro;
+  $('wCodeBox').hidden = ro || !w.needCode || !!w.sent; $('wCode').value = '';
+  $('wWin').innerHTML = '<div class="note' + (ro ? '' : ' amber') + '">' + (ro ? 'These questions are closed. You can read them again.' : 'Answer in your own words, a sentence or two each. Open until <b>' + esc(fmtDate(w.end)) + '</b>.') + '</div>';
+  $('wSend').hidden = ro; $('wSend').textContent = w.sent ? 'Send the new version' : 'Send and mark me present';
+  $('wDraft').textContent = useDr ? 'Draft restored on this device' : '';
+  msg($('wMsg'), w.sent ? 'Sent on ' + w.sent.slice(0, 16) + '.' : '', 'ok');
+  $('wkOv').hidden = false; if (!ro) $('w1').focus();
+}
+['w1', 'w2'].forEach(k => { $(k).addEventListener('input', () => { if (!wkN) return; store(wkKey(wkN), { v: [$('w1').value, $('w2').value], t: Date.now() }); $('wDraft').textContent = 'Draft kept on this device (not sent)'; }); });
+$('wCode').oninput = () => { const i = $('wCode'), v = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== i.value) i.value = v; };
+$('wX').onclick = () => { $('wkOv').hidden = true; wkN = 0; };
+$('wkOv').addEventListener('click', e => { if (e.target === $('wkOv')) $('wX').onclick(); });
+$('wSend').onclick = async () => {
+  const n = wkN; if (!n) return;
+  if ([$('w1'), $('w2')].some(t => t.value.replace(/\s/g, '').length < 5)) return msg($('wMsg'), 'Answer the two questions (a few words each).');
+  if (!$('wCodeBox').hidden && !$('wCode').value) { $('wCode').focus(); return msg($('wMsg'), 'Type the code written on the board.'); }
+  $('wSend').disabled = true; msg($('wMsg'), 'Sending…', 'info');
+  try {
+    const j = await api(authQ({ action: 'answer', week: n, a1: $('w1').value, a2: $('w2').value, code: $('wCode').value, device: device() }));
+    if (!j.ok) return msg($('wMsg'), j.error);
+    store(wkKey(n), null);
+    try { await refresh(); } catch (e) {}
+    renderAtt(); renderWeeks(); openWeek(n);
+    const a = att.find(x => x.week === n);
+    msg($('wMsg'), 'Your answers are sent.' + (a && a.status === 'P' ? ' You are marked present for week ' + n + '.' : ''), 'ok');
+  } catch (err) { msg($('wMsg'), err.message); } finally { $('wSend').disabled = false; }
+};
+setInterval(() => { if (!$('vHome').hidden && weeks.length) renderWeeks(); }, 60000);
 
 /* ---------------- lab reports ---------------- */
 const R_HEAD = ['### What I did', '### Problems and how I solved them', '### What I learned', '### Challenge exercise'];
