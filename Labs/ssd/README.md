@@ -41,7 +41,7 @@ They are not in this repository.
 
 1. Create a Google Sheet named **SSD Labs**.
 2. Sheet → Extensions → Apps Script → paste the private `Code.gs` → change `TEACHER_KEY` at the top → Save.
-3. Run `setupSheets` once and accept the authorisation. The tabs `Settings`, `Accounts`, `Roster`, `Progress`, `Codes`, `Sessions`, `Attendance`, `Reports`, `Log` appear. (With an older version of the script, run `setupSheets` again: it adds the new columns and tabs and keeps the data.)
+3. Run `setupSheets` once and accept the authorisation. The tabs `Settings`, `Accounts`, `Roster`, `Progress`, `Codes`, `Sessions`, `Attendance`, `Reports`, `Weeks`, `Answers`, `Log` appear. (With an older version of the script, run `setupSheets` again: it adds the new columns and tabs and keeps the data.)
 4. Deploy → New deployment → Web app → execute as **Me**, access **Anyone** → copy the `/exec` address.
 5. Paste it in `ssd-lab-config.js` (`window.SSD_API = '…/exec';`), commit, push. When the config changes, change `?v=1` in both pages.
 6. After any change of `Code.gs`: Deploy → Manage deployments → pencil → Version: **New version** → Deploy.
@@ -79,6 +79,23 @@ After the session:
 - `ABS_LIMIT` in the Settings tab of the Sheet (default 3) colours in red the students who reach that number of unjustified absences of one type. 0 = no colour.
 
 Students see their own list (date, course or lab, present / excused / absent) and their counts on their home page.
+
+## Course questions (weeks 1 to 13): the answers mark the attendance
+
+Each lecture ends with two questions. The students answer them in their space (**Course questions** box), and **sending the answers marks them present** at the course of that week. No session to open: the date does it.
+
+**Dates.** Dashboard → **Weeks**: one line per week.
+- Type the date of week 1, click **↓ Fill the next weeks** (one every 7 days), correct the weeks you want (holidays, exams), then **Save the dates**. A date can be changed at any time: the students' page and the attendance table follow, and the answers already sent are kept.
+- **From / To** (Algiers time): the questions are open only between these times. Empty = the whole day.
+- **Code** (optional): write it on the board. The students must type it with their answers, so only the students in the room can answer. Without a code, a student at home can answer too.
+
+**What the students see.** Before the date: the title and the date only (the questions stay on the server). During the opening: the two questions, *Send and mark me present*; they can change their answers until the end. After: read only. They never receive the expected answers or the code.
+
+**What the teacher sees.** *Questions and answers* on a line: the questions, the expected answers, every student's answers (filter by group), and *Change the questions*. *Export the answers (CSV)* gives all the weeks.
+
+In **Attendance**, each week whose date has come is a column *Week N*; a click on a cell corrects it (absent → present → excused). One phone answers for one student per week. For a lecture, use the week **or** a session with a code, not both: the same course would be counted twice.
+
+The questions and the expected answers are **not in this repository**: `setupSheets` puts them in the `Weeks` tab of the private Sheet.
 
 ## Lab reports (open 24 h after the lab)
 

@@ -131,6 +131,19 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
 .c.P{background:var(--g-soft);color:var(--g-dark)}.c.E{background:var(--blue-soft);color:var(--blue)}.c.A{background:var(--red-soft);color:var(--red)}.c.O{color:var(--amber)}.c.N{color:#b8c4be}
 .tbl.att tfoot td{background:var(--surface2);font-weight:700;font-size:12.5px;text-align:center;position:sticky;bottom:0}
 .redn{color:var(--red);font-weight:800}
+/* weeks */
+.wtbl td{vertical-align:middle}
+.wtbl input{padding:7px 9px}
+.wtbl input.chg{border-color:var(--amber);background:var(--amber-soft)}
+.wtbl .wd{width:158px}.wtbl .wt{width:132px}.wtbl .wc{width:104px;font-family:var(--mono);text-transform:uppercase}
+.wtbl .wc::placeholder{text-transform:none;color:#8aa096}.wtbl .pill{white-space:nowrap}
+.wtbl .nm{min-width:190px;white-space:normal;line-height:1.3}
+.wtbl .btn{padding:7px 11px;font-size:13.5px;white-space:nowrap}
+.whelp{margin:0 0 12px}.whelp p{margin:4px 0}
+.ansq{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ansq .ea{color:var(--g-dark);border-left:3px solid var(--g);padding-left:9px;margin-top:5px}
+.anst td{white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top;min-width:150px;line-height:1.4}
+.wed label{display:block;font-weight:700;font-size:13.5px;color:var(--muted);margin:8px 0 3px}.wed textarea{width:100%;min-height:58px}
 .proj{position:fixed;inset:0;z-index:80;background:#fff;color:#10201A;display:flex;flex-direction:column}
 .proj .pin{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4vw;align-items:center;padding:4vh 5vw}
 .proj .plabel{font:800 clamp(22px,3.2vw,44px) 'Bricolage Grotesque',sans-serif;color:var(--g-dark)}
@@ -150,7 +163,7 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
 <header class="top"><div class="in">
   <div><b>SSD Labs · Teacher</b><br><span>Semi-structured data · follow-up of the labs</span></div>
   <div class="sp"></div>
-  <nav class="nav" id="nav" hidden><button data-v="vStu" class="on">Students</button><button data-v="vAtt">Attendance</button><button data-v="vEx">Exercises</button><button data-v="vSet">Settings</button></nav>
+  <nav class="nav" id="nav" hidden><button data-v="vStu" class="on">Students</button><button data-v="vWk">Weeks</button><button data-v="vAtt">Attendance</button><button data-v="vEx">Exercises</button><button data-v="vSet">Settings</button></nav>
   <button class="ghost" id="refBtn" hidden>Refresh</button>
   <button class="ghost" id="outBtn" hidden>Lock</button>
 </div></header>
@@ -168,6 +181,14 @@ iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:1
       <button class="btn light" id="csvBtn">Export CSV</button>
     </div>
     <div class="wrap"><table class="tbl" id="stuTbl"></table></div>
+  </section>
+
+  <section id="vWk" hidden>
+    <div class="card whelp"><h3 style="font-size:18px">Course questions, weeks 1 to 13</h3>
+      <p class="muted">On the date of a week, the students answer its two questions in their space. <b>Sending the answers marks them present</b> at that course. Empty times = the whole day.</p>
+      <p class="muted"><b>Code (optional):</b> write it on the board. Without a code, a student at home can answer too.</p></div>
+    <div class="bar0"><button class="btn" id="wSave" disabled>Save the dates</button><span class="muted" id="wInfo"></span><span class="sp"></span><button class="btn light" id="wCsv">Export the answers (CSV)</button></div>
+    <div class="wrap"><table class="tbl wtbl" id="wTbl"></table></div>
   </section>
 
   <section id="vAtt" hidden>
@@ -236,7 +257,7 @@ const API = (window.SSD_API || '').trim(), TPS = window.SSD.tps;
 const EX = {}; TPS.forEach(tp => tp.exercises.forEach(e => { EX[e.id] = e; }));
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const toast = (t, ms) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2500); };
+const toast = (t, ms) => { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms || 2500); };
 let KEY = sessionStorage.getItem('ssd_tkey') || '', D = null, sortBy = { k: 'nom', dir: 1 };
 
 async function api(q) {
@@ -247,7 +268,7 @@ $('fKey').onsubmit = async e => { e.preventDefault(); KEY = $('key').value.trim(
 $('outBtn').onclick = () => { sessionStorage.removeItem('ssd_tkey'); location.reload(); };
 $('refBtn').onclick = () => loadAll();
 $('nav').querySelectorAll('button').forEach(b => { b.onclick = () => view(b.dataset.v); });
-function view(v) { ['vKey', 'vStu', 'vAtt', 'vEx', 'vSet'].forEach(x => { $(x).hidden = x !== v; }); $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function view(v) { ['vKey', 'vStu', 'vWk', 'vAtt', 'vEx', 'vSet'].forEach(x => { $(x).hidden = x !== v; }); $('nav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 
 async function loadAll(first) {
   if (!API) { $('kMsg').innerHTML = '<div class="msg bad">No server address in ssd-lab-config.js.</div>'; return; }
@@ -256,7 +277,7 @@ async function loadAll(first) {
   sessionStorage.setItem('ssd_tkey', KEY);
   D = j; D.byMat = {}; D.accounts.forEach(a => { a.tp = {}; D.byMat[a.mat] = a; });
   D.progress.forEach(p => { if (D.byMat[p.mat]) D.byMat[p.mat].tp[p.tp] = p; });
-  D.sessions = D.sessions || []; D.attendance = D.attendance || []; attIndex();
+  D.sessions = D.sessions || []; D.attendance = D.attendance || []; D.weeks = (D.weeks || []).sort((a, b) => a.n - b.n); D.answers = D.answers || []; attIndex();
   $('nav').hidden = $('refBtn').hidden = $('outBtn').hidden = false;
   const groups = Array.from(new Set(D.accounts.map(a => a.groupe))).sort();
   const gOpts = '<option value="">All groups</option>' + groups.map(g => '<option>' + esc(g) + '</option>').join('');
@@ -265,7 +286,7 @@ async function loadAll(first) {
   const keepM = $('mGrp').value, sgroups = Array.from(new Set(groups.concat(cfgGroups()))).sort();
   $('mGrp').innerHTML = '<option value="">All groups</option>' + sgroups.map(g => '<option>' + esc(g) + '</option>').join(''); $('mGrp').value = keepM;
   if (!$('eTp').options.length) $('eTp').innerHTML = TPS.map(t => '<option value="' + t.id + '">TP' + t.n + ' · ' + esc(t.title) + '</option>').join('');
-  renderStu(); renderEx(); renderSet(); renderAtt();
+  renderStu(); renderEx(); renderSet(); renderAtt(); if (!wkDirty()) renderWk();
   if (first || !$('vKey').hidden) view('vStu');
 }
 
@@ -487,11 +508,12 @@ function renderAtt() {
   if ($('aGroups').dataset.g !== gs.join(',')) { $('aGroups').dataset.g = gs.join(','); $('aGroups').innerHTML = gs.map(g => '<label><input type="checkbox" value="' + esc(g) + '">' + esc(g) + '</label>').join(''); }
   if (!$('aMin').value) $('aMin').value = (D.settings || {}).ATT_MINUTES || 15;
   const open = D.sessions.filter(isOpen);
-  $('attLive').innerHTML = open.map(se => '<div class="lc" data-id="' + esc(se.id) + '"><div class="code">' + esc(se.code) + '</div><div class="info"><b>' + esc(se.label) + '</b><br><span class="muted">' + esc(se.type) + ' · ' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + ' · <span data-left="' + esc(se.id) + '">' + left(se) + '</span> left · <b data-n="' + esc(se.id) + '">' + nPresent(se.id) + '</b> present</span></div>' +
-    '<div class="acts"><button class="btn" data-a="show">Show on screen</button><button class="btn light" data-a="newcode">New code</button><button class="btn light" data-a="add">+5 min</button><button class="btn light" data-a="list">List</button><button class="btn red" data-a="close">Close</button></div></div>').join('');
+  $('attLive').innerHTML = open.map(se => '<div class="lc" data-id="' + esc(se.id) + '"><div class="code">' + esc(se.week ? 'W' + se.week : se.code) + '</div><div class="info"><b>' + esc(se.label) + '</b><br><span class="muted">' + esc(se.type) + ' · ' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + ' · <span data-left="' + esc(se.id) + '">' + left(se) + '</span> left · <b data-n="' + esc(se.id) + '">' + nPresent(se.id) + '</b> present</span></div>' +
+    (se.week ? '<div class="acts"><button class="btn" data-a="answers">Answers</button><button class="btn light" data-a="list">List</button></div></div>' : '') +
+    (se.week ? '' : '<div class="acts"><button class="btn" data-a="show">Show on screen</button><button class="btn light" data-a="newcode">New code</button><button class="btn light" data-a="add">+5 min</button><button class="btn light" data-a="list">List</button><button class="btn red" data-a="close">Close</button></div></div>')).join('');
   $('attLive').querySelectorAll('.lc').forEach(c => c.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => {
     const id = c.dataset.id, a = b.dataset.a;
-    if (a === 'show') showProj(id); else if (a === 'list') openSession(id); else sessOp(id, a);
+    if (a === 'show') showProj(id); else if (a === 'answers') openWk(sessById(id).week); else if (a === 'list') openSession(id); else sessOp(id, a);
   }; }));
   const all = D.sessions.slice().sort((x, y) => (y.date + y.opened).localeCompare(x.date + x.opened));
   $('sList').innerHTML = all.length ? all.map(se => '<div class="srow" data-id="' + esc(se.id) + '"><span class="mono muted">' + ddmm(se.date) + '</span><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span>' + (se.tp ? '<span class="pill a">TP' + se.tp.slice(2) + ' report</span>' : '') + '<span class="l"><b>' + esc(se.label) + '</b> <span class="muted">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span></span>' + (isOpen(se) ? '<span class="pill g">open</span>' : '') + '<span class="mono">' + nPresent(se.id) + ' present</span></div>').join('') : '<p class="muted">No session yet. Open one at the start of your next course or lab.</p>';
@@ -507,7 +529,7 @@ function matrixData() {
 const CELL = { P: '✓', E: 'E', A: '✗', O: '…', N: '·' };
 function renderMatrix() {
   const { sess, studs } = matrixData(), L = absLimit();
-  const head = '<tr><th>Name</th><th>Group</th>' + sess.map(se => '<th class="s" data-sid="' + esc(se.id) + '" title="' + esc(se.label) + '">' + ddmm(se.date) + '<small>' + (se.type === 'Lab' ? 'Lab' : 'Course') + (se.groups.length ? ' ' + esc(se.groups.join('+')) : '') + '</small></th>').join('') + '<th>Present</th><th>Excused</th><th title="Unjustified absences">Absent C / L</th></tr>';
+  const head = '<tr><th>Name</th><th>Group</th>' + sess.map(se => '<th class="s" data-sid="' + esc(se.id) + '" title="' + esc(se.label) + '">' + ddmm(se.date) + '<small>' + (se.week ? 'Week ' + se.week : se.type === 'Lab' ? 'Lab' : 'Course') + (se.groups.length ? ' ' + esc(se.groups.join('+')) : '') + '</small></th>').join('') + '<th>Present</th><th>Excused</th><th title="Unjustified absences">Absent C / L</th></tr>';
   const body = studs.map(a => { const o = absOf(a), f = n => (L && n >= L ? '<span class="redn">' + n + '</span>' : n);
     return '<tr><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + '</td><td>' + esc(a.groupe) + '</td>' + sess.map(se => { const s = cellSt(se, a); return '<td class="c ' + s + '" data-sid="' + esc(se.id) + '" data-mat="' + esc(a.mat) + '">' + CELL[s] + '</td>'; }).join('') +
       '<td class="mono">' + (o.Course.P + o.Lab.P) + '</td><td class="mono">' + (o.Course.E + o.Lab.E) + '</td><td class="mono">' + f(o.Course.A) + ' / ' + f(o.Lab.A) + '</td></tr>'; }).join('');
@@ -562,13 +584,14 @@ function openSession(id, keep) {
   const studs = D.accounts.filter(a => showAll || concerned(se, a) || D.att[id + '|' + a.mat]).sort((x, y) => (x.nom + x.prenom).localeCompare(y.nom + y.prenom));
   const on = isOpen(se), n = { P: 0, E: 0, A: 0, O: 0, N: 0 }; studs.forEach(a => n[cellSt(se, a)]++);
   $('drawer').hidden = false;
-  $('pane').innerHTML = '<div class="dh"><h2>' + esc(se.label) + '</h2><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span><span class="pill">' + ddmm(se.date) + '</span><span class="pill">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span>' + (on ? '<span class="pill g">open · code ' + esc(se.code) + '</span>' : '<span class="pill">closed</span>') + '<button class="x" id="dX">×</button></div>' +
+  $('pane').innerHTML = '<div class="dh"><h2>' + esc(se.label) + '</h2><span class="pill' + (se.type === 'Lab' ? ' b' : '') + '">' + esc(se.type) + '</span><span class="pill">' + ddmm(se.date) + '</span><span class="pill">' + (se.groups.length ? esc(se.groups.join(', ')) : 'all groups') + '</span>' + (on ? '<span class="pill g">open' + (se.week ? '' : ' · code ' + esc(se.code)) + '</span>' : '<span class="pill">closed</span>') + '<button class="x" id="dX">×</button></div>' +
+    (se.week ? '<div class="grade"><div><button class="btn" id="sAns">Answers of the students</button></div><div><button class="btn light" id="sCsv">CSV</button></div><div class="muted"><span>Change the date of this session in <b>Weeks</b>.</span></div></div>' :
     '<div class="grade">' + (on ? '<div><button class="btn" id="sShow">Show the code</button></div><div><button class="btn light" id="sNew">New code</button></div><div><button class="btn light" id="sAdd">+5 min</button></div><div><button class="btn red" id="sClose">Close</button></div>' : '<div><button class="btn light" id="sRe">Reopen 5 min</button></div>') +
     '<div><label>Name</label><input id="sLab" value="' + esc(se.label) + '" style="width:220px"></div><div><label>Type</label><select id="sType"><option' + (se.type === 'Course' ? ' selected' : '') + '>Course</option><option' + (se.type === 'Lab' ? ' selected' : '') + '>Lab</option></select></div><div><label>Date</label><input id="sDate" type="date" value="' + esc(se.date) + '"></div>' +
     (se.type === 'Lab' ? '<div><label>Lab report of</label><select id="sTp"><option value="">— none —</option>' + TPS.map(t => '<option value="' + t.id + '"' + (se.tp === t.id ? ' selected' : '') + '>TP' + t.n + '</option>').join('') + '</select></div>' +
       (se.tp ? '<div><label>Reports accepted until (Algiers)</label><input id="sRepU" type="datetime-local" value="' + esc(algiers(se.reportUntil)) + '"></div><div><label>Reports sent</label><b class="mono" style="font-size:18px">' + repCount(se) + '</b></div>' : '') : '') +
     '<div><label>Groups</label><div class="chips" id="sGroups">' + cfgGroups().map(g => '<label><input type="checkbox" value="' + esc(g) + '"' + (se.groups.indexOf(g) >= 0 ? ' checked' : '') + '>' + esc(g) + '</label>').join('') + '</div></div>' +
-    '<div><button class="btn light" id="sSave">Save</button></div><div><button class="btn light" id="sCsv">CSV</button></div><div><button class="btn red" id="sDel">Delete</button></div></div>' +
+    '<div><button class="btn light" id="sSave">Save</button></div><div><button class="btn light" id="sCsv">CSV</button></div><div><button class="btn red" id="sDel">Delete</button></div></div>') +
     '<div class="bar0" style="margin:0"><b>' + n.P + ' present · ' + n.E + ' excused · ' + (on ? n.O + ' not yet' : n.A + ' absent') + '</b><span class="sp"></span><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sAll"' + (showAll ? ' checked' : '') + ' style="width:auto"> show students of every group</label><input id="sQ" placeholder="Search" value="' + esc(q) + '"></div>' +
     '<table class="tbl"><thead><tr><th>Name</th><th>Group</th><th>Status</th><th>Time</th><th></th></tr></thead><tbody>' +
     studs.filter(a => !q || (a.nom + ' ' + a.prenom + ' ' + a.mat).toLowerCase().includes(q.toLowerCase())).map(a => { const s = cellSt(se, a), r = D.att[id + '|' + a.mat];
@@ -576,7 +599,7 @@ function openSession(id, keep) {
         '<td style="white-space:nowrap"><button class="btn light" data-m="' + esc(a.mat) + '" data-s="P">Present</button> <button class="btn light" data-m="' + esc(a.mat) + '" data-s="E">Excused</button> <button class="btn light" data-m="' + esc(a.mat) + '" data-s="">Absent</button></td></tr>'; }).join('') + '</tbody></table>';
   $('dX').onclick = () => { sessOpenId = null; closeD(); };
   const b = (k, f) => { if ($(k)) $(k).onclick = f; };
-  b('sShow', () => showProj(id)); b('sNew', () => sessOp(id, 'newcode')); b('sAdd', () => sessOp(id, 'add')); b('sClose', () => sessOp(id, 'close')); b('sRe', () => sessOp(id, 'reopen'));
+  b('sAns', () => openWk(se.week)); b('sShow', () => showProj(id)); b('sNew', () => sessOp(id, 'newcode')); b('sAdd', () => sessOp(id, 'add')); b('sClose', () => sessOp(id, 'close')); b('sRe', () => sessOp(id, 'reopen'));
   b('sSave', () => { const x = { label: $('sLab').value, type: $('sType').value, date: $('sDate').value, groups: selGroups($('sGroups')) };
     if ($('sTp')) x.tp = $('sTp').value; if ($('sRepU') && $('sRepU').value && $('sRepU').value !== algiers(se.reportUntil)) x.reportUntil = $('sRepU').value.replace('T', ' ');
     sessOp(id, 'edit', x); });
@@ -592,18 +615,78 @@ $('attCsv').onclick = () => {
   studs.forEach(a => { const o = absOf(a); lines.push([a.mat, a.nom, a.prenom, a.groupe].concat(sess.map(se => ({ P: 'P', E: 'E', A: 'A', O: '', N: '' })[cellSt(se, a)]), [o.Course.P + o.Lab.P, o.Course.E + o.Lab.E, o.Course.A, o.Lab.A])); });
   dlCsv(lines, 'presence-' + ($('mGrp').value || 'all') + '.csv');
 };
+/* ================= weeks: dates, questions, answers ================= */
+let wkEd = {}, wkGrp = '';
+const WF = ['date', 'from', 'to', 'code'];
+function wkDirty() { return Object.keys(wkEd).length > 0; }
+function wkById(n) { return D.weeks.find(w => w.n === n); }
+function wkVal(w, k) { return wkEd[w.n] && wkEd[w.n][k] !== undefined ? wkEd[w.n][k] : w[k]; }
+function wkSet(n, k, v) { const w = wkById(n), e = wkEd[n] = wkEd[n] || {}; if (v === w[k]) delete e[k]; else e[k] = v; if (!Object.keys(e).length) delete wkEd[n]; }
+function wkNow(w) { const t = Date.now() + clockOff; return !w.start ? 'none' : t < Date.parse(w.start) ? 'before' : t >= Date.parse(w.end) ? 'closed' : 'open'; }
+function addDays(d, n) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function wkBar() { const n = Object.keys(wkEd).length; $('wSave').disabled = !n; $('wInfo').innerHTML = n ? '<b style="color:var(--amber)">' + n + ' week' + (n > 1 ? 's' : '') + ' changed, not saved yet</b>' : ''; }
+function renderWk() {
+  if (!D.weeks.length) { $('wTbl').innerHTML = '<tbody><tr><td class="muted">The weeks are not in your Google Sheet yet: paste the new Code.gs, run <b>setupSheets</b> once, then deploy a new version.</td></tr></tbody>'; return; }
+  const ST = { none: '<span class="pill">no date</span>', before: '<span class="pill b">planned</span>', open: '<span class="pill g">open now</span>', closed: '<span class="pill">finished</span>' };
+  $('wTbl').innerHTML = '<thead><tr><th>Week</th><th>Lecture</th><th>Date</th><th>From</th><th>To</th><th>Code</th><th>Status</th><th>Answers</th><th></th></tr></thead><tbody>' + D.weeks.map(w => {
+    const inp = (k, t, c) => '<input type="' + t + '" class="' + c + (wkEd[w.n] && wkEd[w.n][k] !== undefined ? ' chg' : '') + '" data-n0="' + w.n + '" data-f="' + k + '" value="' + esc(wkVal(w, k)) + '" aria-label="Week ' + w.n + ' ' + k + '"' + (k === 'code' ? ' maxlength="8" placeholder="none"' : '') + '>';
+    return '<tr><td class="mono"><b>' + w.n + '</b></td><td class="nm">' + esc(w.title) + '</td><td>' + inp('date', 'date', 'wd') + '</td><td>' + inp('from', 'time', 'wt') + '</td><td>' + inp('to', 'time', 'wt') + '</td><td>' + inp('code', 'text', 'wc') + '</td><td>' + ST[wkNow(w)] + '</td><td class="mono">' + D.answers.filter(x => x.week === w.n).length + ' / ' + D.accounts.length + '</td>' +
+      '<td style="white-space:nowrap"><button class="btn light" data-wo="' + w.n + '">Questions and answers</button>' + (w.n < D.weeks[D.weeks.length - 1].n ? ' <button class="btn light" data-wf="' + w.n + '" title="Give the weeks after this one a date, one every 7 days">↓ Fill the next weeks</button>' : '') + '</td></tr>'; }).join('') + '</tbody>';
+  $('wTbl').querySelectorAll('input[data-f]').forEach(i => { i.oninput = () => { const n = Number(i.dataset.n0), k = i.dataset.f; wkSet(n, k, k === 'code' ? i.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : i.value); i.classList.toggle('chg', !!(wkEd[n] && wkEd[n][k] !== undefined)); wkBar(); }; });
+  $('wTbl').querySelectorAll('[data-wo]').forEach(b => { b.onclick = () => openWk(Number(b.dataset.wo)); });
+  $('wTbl').querySelectorAll('[data-wf]').forEach(b => { b.onclick = () => {
+    const w = wkById(Number(b.dataset.wf)), d = wkVal(w, 'date'); if (!d) return toast('Give week ' + w.n + ' a date first.', 3500);
+    D.weeks.filter(x => x.n > w.n).forEach(x => { wkSet(x.n, 'date', addDays(d, 7 * (x.n - w.n))); ['from', 'to'].forEach(k => wkSet(x.n, k, wkVal(w, k))); });
+    renderWk(); toast('The next weeks are filled, one every 7 days. Check them, then Save the dates.', 4500); }; });
+  wkBar();
+}
+async function wkSend(list) {
+  const j = await api({ action: 'tWeeks', weeks: list }); if (!j.ok) { toast(j.error, 5000); return false; }
+  D.weeks = j.weeks.sort((a, b) => a.n - b.n); D.sessions = j.sessions; return true;
+}
+$('wSave').onclick = async () => {
+  const list = Object.keys(wkEd).map(n => Object.assign({ n: Number(n) }, wkEd[n]));
+  $('wSave').disabled = true;
+  try { if (await wkSend(list)) { wkEd = {}; toast('Dates saved. The students see them now.'); renderWk(); renderAtt(); renderStu(); } } catch (e) { toast(e.message, 5000); } finally { wkBar(); }
+};
+function openWk(n) {
+  const w = wkById(n); if (!w) return; sessOpenId = null;
+  const gs = Array.from(new Set(D.accounts.map(a => a.groupe))).sort(), by = {}; D.answers.filter(x => x.week === n).forEach(x => { by[x.mat] = x; });
+  const st = D.accounts.filter(a => by[a.mat] && (!wkGrp || a.groupe === wkGrp)).sort((x, y) => (x.groupe + x.nom + x.prenom).localeCompare(y.groupe + y.nom + y.prenom));
+  $('drawer').hidden = false;
+  $('pane').innerHTML = '<div class="dh"><h2>Week ' + n + ' · ' + esc(w.title) + '</h2>' + (w.date ? '<span class="pill">' + ddmm(w.date) + '</span>' : '') + '<button class="x" id="dX">×</button></div>' +
+    '<div class="ansq"><b>1. ' + esc(w.q1) + '</b><div class="ea">' + esc(w.e1) + '</div></div><div class="ansq"><b>2. ' + esc(w.q2) + '</b><div class="ea">' + esc(w.e2) + '</div></div>' +
+    '<p class="muted small" style="margin:0 0 8px">The green text is the expected answer. The students never see it.</p>' +
+    '<details class="wed"><summary style="cursor:pointer;font-weight:700;color:var(--g)">Change the questions</summary><label>Question 1</label><textarea id="q1">' + esc(w.q1) + '</textarea><label>Expected answer 1</label><textarea id="e1">' + esc(w.e1) + '</textarea><label>Question 2</label><textarea id="q2">' + esc(w.q2) + '</textarea><label>Expected answer 2</label><textarea id="e2">' + esc(w.e2) + '</textarea><button class="btn" id="qSave" style="margin:10px 0">Save the questions</button></details>' +
+    '<div class="bar0" style="margin:12px 0 8px"><b>' + st.length + ' answer' + (st.length === 1 ? '' : 's') + '</b><span class="sp"></span><select id="wG"><option value="">All groups</option>' + gs.map(g => '<option' + (g === wkGrp ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select></div>' +
+    '<div class="wrap"><table class="tbl anst"><thead><tr><th>Student</th><th>Answer 1</th><th>Answer 2</th><th>Sent</th></tr></thead><tbody>' + (st.map(a => { const x = by[a.mat]; return '<tr><td><b>' + esc(a.nom) + '</b> ' + esc(a.prenom) + '\n<span class="muted">' + esc(a.groupe) + '</span></td><td>' + esc(x.a1.trim()) + '</td><td>' + esc(x.a2.trim()) + '</td><td class="mono muted" style="min-width:60px">' + esc(ddmm(x.sent) + ' ' + x.sent.slice(11, 16)) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">No answer yet.</td></tr>') + '</tbody></table></div>';
+  $('dX').onclick = closeD;
+  $('wG').onchange = () => { wkGrp = $('wG').value; openWk(n); };
+  $('qSave').onclick = async () => { try { if (await wkSend([{ n, q1: $('q1').value, q2: $('q2').value, e1: $('e1').value, e2: $('e2').value }])) { toast('Questions saved.'); openWk(n); } } catch (e) { toast(e.message, 5000); } };
+}
+$('wCsv').onclick = () => {
+  const lines = [['Matricule', 'Nom', 'Prenom', 'Groupe', 'Semaine', 'Reponse 1', 'Reponse 2', 'Envoye']];
+  const safe = t => t.trim().replace(/^[=+\-@]/, "'$&");   // never a formula in Excel
+  D.answers.slice().sort((a, b) => a.week - b.week || a.mat.localeCompare(b.mat)).forEach(x => { const a = D.byMat[x.mat]; if (a) lines.push([a.mat, a.nom, a.prenom, a.groupe, x.week, safe(x.a1), safe(x.a2), x.sent.slice(0, 16)]); });
+  dlCsv(lines, 'questions-cours.csv');
+};
+window.addEventListener('beforeunload', e => { if (wkDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
 /* live: poll the open sessions */
-let ticking = false;
+let ticking = false, tickN = 0;
 async function tick() {
   if (ticking || !D) return; ticking = true;
   try {
-    const open = D.sessions.filter(se => se.open);
+    tickN++; const slow = tickN % 8 === 0 && !document.hidden && (!$('vAtt').hidden || !$('vWk').hidden);   // a week stays open for hours: ask the server less often
+    const open = D.sessions.filter(se => se.open && (!se.week || slow));
     for (const se of open) {
       const j = await api({ action: 'tAttLive', id: se.id }); if (!j.ok) continue;
       clockOff = new Date(j.now).getTime() - Date.now();
       const i = D.sessions.findIndex(x => x.id === se.id); D.sessions[i] = j.session;
       D.attendance = D.attendance.filter(r => r.sid !== se.id).concat(j.rows);
+      if (se.week && j.answers) D.answers = D.answers.filter(x => x.week !== se.week).concat(j.answers);
     }
+    if (slow && open.length && !$('vWk').hidden && !wkDirty()) renderWk();
     if (open.length) {
       attIndex();
       const sig = JSON.stringify([D.sessions.map(x => x.id + x.code + x.open + x.closesAt), D.attendance.length]);
