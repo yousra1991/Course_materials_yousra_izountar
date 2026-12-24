@@ -304,7 +304,12 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
       }
       if (p.criteria && p.criteria.length) {
         box.appendChild(el('p', 'fr', 'The remarks are written in French by your teacher.'));
+        var MAX = { 'Context & objectives': 2, 'Personas & needs': 2, 'Wireframes': 2, 'Final mockups': 2,
+          'Prototype (Figma)': 4, 'Design choices': 1, 'Presentation video': 2 };   // out of 15
+        var sum = 0;
         p.criteria.forEach(function (c) {
+          if (MAX[c.name]) c.max = String(MAX[c.name]);
+          sum += n(c.mark) || 0;
           var m = n(c.mark), mx = n(c.max);
           var k = m == null ? '' : m >= mx ? ' full' : m <= 0 ? ' zero' : ' part';
           var d = el('div', 'crit' + k);
@@ -316,7 +321,6 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
           box.appendChild(d);
         });
         var t2 = el('table', 'rows'), b2 = el('tbody'); t2.appendChild(b2);
-        row(b2, 'Total of the criteria / 10', null, show(p.total10));
         var lk = el('div', 'links');
         if (p.hasReport) {
           var rb = el('button', 'lbtn', 'Show our project report');
@@ -331,9 +335,8 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
         });
         var docBox = el('div', 'doc');
         if (lk.children.length) { box.appendChild(lk); box.appendChild(docBox); }
-        var c15 = n(p.computed15);
-        var pcalc = p.adjusted ? 'Set by your teacher' : show(p.total10) + ' × 1.5 = ' + String(c15) +
-          (c15 != null && q(c15) !== c15 ? ', rounded to 0.25 = ' + f(q(c15)) : '');
+        var pcalc = Math.abs(q(sum) - n(p.mark15)) > 0.01 ? 'Set by your teacher' : 'Sum of the criteria above = ' + f(sum) +
+          (q(sum) !== Math.round(sum * 100) / 100 ? ', rounded to 0.25 = ' + f(q(sum)) : '');
         row(b2, 'Project mark / 15', pcalc, show(p.mark15), 'tot');
         t2.style.marginTop = '12px';
         box.appendChild(t2);
