@@ -132,6 +132,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
       <p class="hint" style="font-size:15px" id="cIntro">Read the detail of your marks first. If you think something is wrong,
         choose what it is about and explain why. Your teacher will read it and answer you on this page. <span id="cLeft"></span></p>
       <div id="cFields">
+        <p class="sub" id="cWho"></p>
         <label for="cPart">Which part? <span class="req">*</span></label>
         <select id="cPart"></select>
         <label for="cItem">What exactly? <span class="req">*</span></label>
@@ -243,15 +244,16 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
     row(b, 'Attendance + participation / 5', ppc, show(td.pp5));
     row(b, 'Test / 15', null, show(td.test));
     // the sheet adds 1 point to the SI students present at the lecture of 9 December (mark limited to 20)
-    var cc = n(td.cc), tc = null;
+    var cc = n(td.cc), tc = null, bonus = n(td.bonus) > 0;
     if (pp != null && test != null) {
       var gap = cc == null ? 0 : Math.round((cc - pp - test) * 100) / 100;
       tc = f(pp) + ' + ' + f(test);
       if (gap === 1 || (gap > 0 && gap < 1 && cc === 20)) {
-        row(b, 'Bonus', 'Present at the lecture of 9 December', '+1');
+        bonus = true;
         tc += ' + 1' + (gap < 1 ? ', maximum 20' : '');
       } else if (gap) tc = 'Set by your teacher';
     }
+    if (bonus) row(b, 'Bonus', 'Present at the lecture of 9 December', '+1');
     row(b, 'TD mark / 20', tc, show(td.cc), 'tot');
     box.appendChild(t);
   }
@@ -439,6 +441,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
       var o = el('option', '', x[1]); o.value = x[0]; ps.appendChild(o);
     });
     fillItems();
+    $('cWho').textContent = d.name + ' · ' + d.section + ' · group ' + d.group + ' · ID ' + CUR;
     $('cMsg').value = ''; $('cCount').textContent = '0'; cSay('');
     $('claim').hidden = !d.claimsOpen && !(d.claims && d.claims.length);
     $('cFields').hidden = !d.claimsOpen;
