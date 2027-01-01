@@ -177,11 +177,6 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
     var x = n(v);
     return x == null ? (String(v || '').trim() || '–') : f(x);
   }
-  var TP_MAX = 19.75;           // teacher's rule: a TP mark is never 20 (TD can be 20)
-  function showTP(v) {
-    var x = n(v);
-    return x != null && x > TP_MAX ? f(TP_MAX) : show(v);
-  }
   function row(tbody, label, calc, value, cls) {
     var tr = el('tr', cls || '');
     var a = el('td'); a.appendChild(document.createTextNode(label));
@@ -256,7 +251,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
     if (tp.closed) { box.hidden = true; return; }
     box.hidden = false;
     var p = tp.project || { state: 'unknown' };
-    head(box, 'TP (lab)', 'Lab reports / 5 + HCI project / 15', tp.tp20 ? showTP(tp.tp20) : '–', 20);
+    head(box, 'TP (lab)', 'Lab reports / 5 + HCI project / 15', tp.tp20 ? show(tp.tp20) : '–', 20);
 
     // reports
     box.appendChild(el('h3', '', 'Lab reports'));
@@ -358,8 +353,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
     var t4 = el('table', 'rows'), b4 = el('tbody'); t4.appendChild(b4);
     t4.style.marginTop = '18px';
     var tc = (n(tp.rep5) != null && n(p.mark15) != null) ? show(tp.rep5) + ' + ' + show(p.mark15) : (p.state === 'pending' ? 'Waiting for the project mark' : null);
-    if (tc && n(tp.tp20) > TP_MAX) tc += ', maximum ' + f(TP_MAX);
-    row(b4, 'TP mark / 20', tc, tp.tp20 ? showTP(tp.tp20) : '–', 'tot');
+    row(b4, 'TP mark / 20', tc, tp.tp20 ? show(tp.tp20) : '–', 'tot');
     box.appendChild(t4);
   }
 
