@@ -246,8 +246,8 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
   }
 
   // ---------- TP ----------
-  // false: only the project mark / 15 is shown, without the detail by criterion (hidden on 1 Jan 2027, being repaired)
-  var PROJECT_DETAILS = false;
+  // false: only the project mark / 15 is shown, without the detail by criterion
+  var PROJECT_DETAILS = true;
   function renderTP(tp) {
     var box = $('tp'); box.innerHTML = '';
     if (tp.closed) { box.hidden = true; return; }
@@ -343,7 +343,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
         t2.style.marginTop = '12px';
         box.appendChild(t2);
         if (p.opinion) { var o = el('div', 'note'); o.appendChild(el('b', '', 'Overall opinion')); o.appendChild(document.createTextNode(p.opinion)); box.appendChild(o); }
-        if (p.comment) { var cm = el('div', 'note'); cm.appendChild(el('b', '', 'Comment from your teacher')); cm.appendChild(document.createTextNode(p.comment)); box.appendChild(cm); }
+        if (p.comment && !/^(true|false)$/i.test(p.comment)) { var cm = el('div', 'note'); cm.appendChild(el('b', '', 'Comment from your teacher')); cm.appendChild(document.createTextNode(p.comment)); box.appendChild(cm); }
       } else {
         var t3 = el('table', 'rows'), b3 = el('tbody'); t3.appendChild(b3);
         row(b3, 'Project mark / 15', null, show(p.mark15), 'tot');
