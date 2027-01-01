@@ -241,7 +241,17 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
     }
     row(b, 'Attendance + participation / 5', ppc, show(td.pp5));
     row(b, 'Test / 15', null, show(td.test));
-    row(b, 'TD mark / 20', (pp != null && test != null) ? f(pp) + ' + ' + f(test) : null, show(td.cc), 'tot');
+    // the sheet adds 1 point to the SI students present at the lecture of 9 December (mark limited to 20)
+    var cc = n(td.cc), tc = null;
+    if (pp != null && test != null) {
+      var gap = cc == null ? 0 : Math.round((cc - pp - test) * 100) / 100;
+      tc = f(pp) + ' + ' + f(test);
+      if (gap === 1 || (gap > 0 && gap < 1 && cc === 20)) {
+        row(b, 'Bonus', 'Present at the lecture of 9 December', '+1');
+        tc += ' + 1' + (gap < 1 ? ', maximum 20' : '');
+      } else if (gap) tc = 'Set by your teacher';
+    }
+    row(b, 'TD mark / 20', tc, show(td.cc), 'tot');
     box.appendChild(t);
   }
 
