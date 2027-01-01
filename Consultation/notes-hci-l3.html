@@ -246,6 +246,8 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
   }
 
   // ---------- TP ----------
+  // false: only the project mark / 15 is shown, without the detail by criterion (hidden on 1 Jan 2027, being repaired)
+  var PROJECT_DETAILS = false;
   function renderTP(tp) {
     var box = $('tp'); box.innerHTML = '';
     if (tp.closed) { box.hidden = true; return; }
@@ -302,7 +304,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
         var tl = el('p', 'sub', 'Team ' + p.team + (p.site ? ' · ' + p.site : ''));
         box.appendChild(tl);
       }
-      if (p.criteria && p.criteria.length) {
+      if (PROJECT_DETAILS && p.criteria && p.criteria.length) {
         box.appendChild(el('p', 'fr', 'The remarks are written in French by your teacher.'));
         var MAX = { 'Context & objectives': 2, 'Personas & needs': 2, 'Wireframes': 2, 'Final mockups': 2,
           'Prototype (Figma)': 4, 'Design choices': 1, 'Presentation video': 2 };   // out of 15
@@ -405,7 +407,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
       out.push('Reports counted for my group');
     } else if (part === 'Project') {
       var p = d.tp && d.tp.project;
-      if (p && p.criteria) p.criteria.forEach(function (c) { out.push(c.name); });
+      if (PROJECT_DETAILS && p && p.criteria) p.criteria.forEach(function (c) { out.push(c.name); });
       out.push('Project mark (total)', 'My name is missing from the team', 'Project marked as not sent');
     } else if (part === 'Other') {
       out.push('Something else');
