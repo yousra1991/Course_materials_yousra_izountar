@@ -238,6 +238,7 @@ select:focus,textarea:focus{outline:3px solid var(--blue-soft);border-color:var(
     if (pres != null && part != null) {
       var raw = (pres + part) * 5 / 3.5;
       ppc = '(' + f(pres) + ' + ' + f(part) + ') × 5 ÷ 3.5 = ' + f(raw) + ', rounded to 0.25 = ' + f(Math.round(raw * 4) / 4);
+      if (pp != null && Math.abs(pp - Math.round(raw * 4) / 4) > 0.01) ppc = 'Set by your teacher';
     }
     row(b, 'Attendance + participation / 5', ppc, show(td.pp5));
     row(b, 'Test / 15', null, show(td.test));
